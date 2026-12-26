@@ -1,9 +1,13 @@
 import { AdminCard } from "./admin-card";
 import { ChildCard } from "./child-card";
+import { ChildCardEditor } from "./child-card-editor";
 import { registerCard } from "./ha";
 import { ParentCard } from "./parent-card";
 
 const german = navigator.language.startsWith("de");
+
+if (!customElements.get("kinderarbeit-child-card-editor"))
+  customElements.define("kinderarbeit-child-card-editor", ChildCardEditor);
 
 registerCard(
   {

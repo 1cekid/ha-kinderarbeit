@@ -25,21 +25,23 @@ from .const import (
     ACTOR_TIME,
     ATTR_CHILD_ID,
     ATTR_CHILD_NAME,
-    CONF_APPROVAL_TIMEOUT,
     CONF_CURRENCY_ICON,
     CONF_CURRENCY_NAME,
     CONF_PARENTS,
+    CONF_PARENTS_NOTIFY,
     CONF_POOL_LIMIT,
+    CONF_REMINDER,
     CONF_TTS_ENGINE,
-    DEFAULT_APPROVAL_TIMEOUT,
     DEFAULT_CURRENCY_ICON,
     DEFAULT_CURRENCY_NAMES,
     DEFAULT_POOL_LIMIT,
+    DEFAULT_REMINDER,
     DOMAIN,
+    MODEL_CHILD,
     NAME,
     SIGNAL_CHANGED,
 )
-from .engine import Engine, EngineError
+from .engine import Engine, EngineError, EngineEvent
 from .model import Child, Data
 
 STORAGE_VERSION = 1
@@ -70,6 +72,7 @@ class Manager:
         self.engine = self._create_engine(Data())
         self._store = create_store(hass)
         self._listeners: set[CALLBACK_TYPE] = set()
+        self._event_listeners: set[Callable[[list[EngineEvent]], None]] = set()
         self._cancel_timer: CALLBACK_TYPE | None = None
         self._started = False
         self.user_names: dict[str, str | None] = {}
@@ -81,9 +84,7 @@ class Manager:
             tz=dt_util.get_default_time_zone(),
             new_id=ulid_now,
             pool_limit=int(options.get(CONF_POOL_LIMIT, DEFAULT_POOL_LIMIT)),
-            approval_timeout=timedelta(
-                minutes=options.get(CONF_APPROVAL_TIMEOUT, DEFAULT_APPROVAL_TIMEOUT)
-            ),
+            reminder=timedelta(minutes=options.get(CONF_REMINDER, DEFAULT_REMINDER)),
         )
 
     @property
@@ -91,6 +92,12 @@ class Manager:
         """Return the ids of the users that are parents without being admins."""
         parents: list[str] = self.entry.options.get(CONF_PARENTS, [])
         return parents
+
+    @property
+    def parents_notify(self) -> list[str]:
+        """Return the notify actions and entities that reach the parents."""
+        targets: list[str] = self.entry.options.get(CONF_PARENTS_NOTIFY, [])
+        return targets
 
     @property
     def tts_engine(self) -> str | None:
@@ -170,6 +177,7 @@ class Manager:
             config_entry_id=self.entry.entry_id,
             identifiers={(DOMAIN, child.id)},
             name=child.name,
+            model_id=MODEL_CHILD,
             entry_type=dr.DeviceEntryType.SERVICE,
         )
 
@@ -228,7 +236,8 @@ class Manager:
                 translation_key=err.key,
                 translation_placeholders=err.placeholders,
             ) from err
-        for event in self.engine.take_events():
+        events = self.engine.take_events()
+        for event in events:
             child = self.engine.data.children.get(event.child_id or "")
             self.hass.bus.async_fire(
                 f"{DOMAIN}_{event.name}",
@@ -240,6 +249,9 @@ class Manager:
                 },
                 context=context,
             )
+        if events:
+            for tell in list(self._event_listeners):
+                tell(events)
         self._store.async_delay_save(self.engine.data.as_dict, SAVE_DELAY)
         self._async_schedule()
         self._async_update_listeners()
@@ -253,6 +265,19 @@ class Manager:
         @callback
         def remove() -> None:
             self._listeners.discard(listener)
+
+        return remove
+
+    @callback
+    def async_add_event_listener(
+        self, listener: Callable[[list[EngineEvent]], None]
+    ) -> CALLBACK_TYPE:
+        """Call the listener with all events of a change at once."""
+        self._event_listeners.add(listener)
+
+        @callback
+        def remove() -> None:
+            self._event_listeners.discard(listener)
 
         return remove
 

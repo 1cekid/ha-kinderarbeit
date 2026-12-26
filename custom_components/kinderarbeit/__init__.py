@@ -13,6 +13,7 @@ from .frontend import (
     async_unload_cards,
 )
 from .manager import KinderarbeitConfigEntry, Manager, create_store
+from .messages import async_setup_messages
 from .notification import async_setup_notifications
 from .services import async_setup_services
 from .websocket import async_setup_websocket
@@ -38,6 +39,7 @@ async def async_setup_entry(
     entry.runtime_data = manager
     await manager.async_load()
     async_setup_notifications(hass, entry)
+    await async_setup_messages(hass, entry)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     await async_load_cards(hass)
     # Cards that are open during a reload.

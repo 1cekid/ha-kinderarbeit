@@ -243,13 +243,6 @@ export const styles = css`
     color: #fff;
     font-size: 32px;
   }
-  .ticket .icon img {
-    width: 58px;
-    height: 100%;
-    max-height: 90px;
-    border-radius: 10px 0 0 10px;
-    object-fit: cover;
-  }
   .text {
     flex: 1;
     align-self: center;
@@ -352,9 +345,6 @@ export const styles = css`
     background: none;
     color: inherit;
   }
-  .off img {
-    opacity: 0.5;
-  }
   .ticket.off:not(.missed) {
     padding-bottom: 7px;
   }
@@ -414,11 +404,6 @@ export const styles = css`
   }
   .note > ha-icon {
     font-size: 36px;
-  }
-  .note > img {
-    width: 100%;
-    height: 72px;
-    object-fit: cover;
   }
   .note small {
     color: #46505f;
@@ -532,11 +517,6 @@ export const styles = css`
     background: var(--task);
     color: #fff;
     font-size: 124px;
-  }
-  .picture > img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
   }
   .picture > ha-icon {
     animation: sway 2.4s infinite;
@@ -653,12 +633,6 @@ export const styles = css`
   .grid button > ha-icon {
     color: light-dark(var(--task), #fff);
     font-size: 44px;
-  }
-  .grid img {
-    width: 56px;
-    height: 48px;
-    border-radius: 6px;
-    object-fit: cover;
   }
   .grid .amount {
     font-size: 19px;

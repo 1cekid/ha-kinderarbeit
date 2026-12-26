@@ -79,6 +79,9 @@ export const adminStyles = css`
     height: 72px;
     font-size: 32px;
   }
+  .photo > .face ha-icon {
+    font-size: 42px;
+  }
   form label.chip {
     display: flex;
     color: var(--text);
@@ -122,27 +125,6 @@ export const adminStyles = css`
   .colors input::-webkit-color-swatch {
     border: 3px dashed var(--soft);
     border-radius: 50%;
-  }
-  .own-icon {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    color: var(--text);
-  }
-  .own-icon ha-icon {
-    font-size: 28px;
-  }
-  .own-icon input {
-    flex: 1;
-    height: 48px;
-    padding: 0 12px;
-    border: 1px solid var(--soft);
-    border-radius: 10px;
-    background: none;
-    font-size: 16px;
-  }
-  .own-icon input:invalid {
-    border-color: var(--bad);
   }
   details {
     border: 1px solid var(--line);

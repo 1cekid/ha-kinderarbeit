@@ -9,11 +9,11 @@ import {
 } from "lit";
 import { styleMap } from "lit/directives/style-map.js";
 import { initial, kidColor } from "./format";
-import { type Hass, failureText, showToast } from "./ha";
+import { type Hass, failureText, loadIconPicker, showToast } from "./ha";
 import { type Translate, translator } from "./i18n";
 import { styles } from "./parent-card-styles";
 import { subscribeView } from "./subscription";
-import type { Kid, Kind, ParentView } from "./view";
+import type { ChildView, Kind, ParentView } from "./view";
 
 /** What stands out from ordinary tasks. */
 const KIND_ICONS: Partial<Record<Kind, string>> = {
@@ -23,22 +23,14 @@ const KIND_ICONS: Partial<Record<Kind, string>> = {
 };
 /** Things move up when something is done; don't let a second tap hit the next. */
 const PAUSE = 350;
-export const ICONS = [
-  "mdi:broom",
-  "mdi:bed",
-  "mdi:silverware-fork-knife",
-  "mdi:dishwasher",
-  "mdi:trash-can",
-  "mdi:washing-machine",
-  "mdi:toothbrush",
-  "mdi:tshirt-crew",
-  "mdi:bag-personal",
-  "mdi:book-open-variant",
-  "mdi:cart",
-  "mdi:dog",
-  "mdi:watering-can",
-  "mdi:music",
-];
+/** What a new task shows until another icon is picked. */
+export const FIRST_ICON = "mdi:broom";
+
+/** What a form explains on request. */
+type Topic = "mandatory" | "from" | "until" | "approval" | "notify_parents";
+type Face = Pick<ChildView["child"], "id" | "color" | "picture" | "name"> & {
+  icon?: string | null;
+};
 
 /** What the cards for parents have in common; `S` is what their dialog is about. */
 export abstract class GrownUpCard<
@@ -53,6 +45,7 @@ export abstract class GrownUpCard<
     _problem: { state: true },
     _sheet: { state: true },
     _failure: { state: true },
+    _help: { state: true },
   };
 
   static getStubConfig() {
@@ -69,6 +62,8 @@ export abstract class GrownUpCard<
   protected _sheet?: S;
   /** Why the dialog couldn't do what it should. */
   protected _failure?: string;
+  /** What is explained right now. */
+  private _help?: Topic;
   protected _t: Translate = translator("en");
   private _busy = false;
   private _unsubscribe?: () => void;
@@ -96,6 +91,8 @@ export abstract class GrownUpCard<
 
   override connectedCallback(): void {
     super.connectedCallback();
+    // Without it, only the icon itself is missing in the forms.
+    void loadIconPicker().catch(() => undefined);
     if (this.hass) this._subscribe();
   }
 
@@ -227,11 +224,11 @@ export abstract class GrownUpCard<
     >`;
   }
 
-  protected _face(kid?: Pick<Kid, "id" | "color" | "picture" | "name">) {
+  protected _face(kid?: Face) {
     if (!kid)
       return html`<span class="face"><ha-icon icon="mdi:bulletin-board"></ha-icon></span>`;
     return html`<span class="face" style=${styleMap({ "--kid": kidColor(kid) })}
-      >${kid.picture ? html`<img src=${kid.picture} alt="" />` : initial(kid.name)}</span
+      >${kid.picture ? html`<img src=${kid.picture} alt="" />` : kid.icon ? html`<ha-icon .icon=${kid.icon}></ha-icon>` : initial(kid.name)}</span
     >`;
   }
 
@@ -277,6 +274,83 @@ export abstract class GrownUpCard<
     </button>`;
   }
 
+  protected _iconPicker(value: string | null, set: (icon: string | null) => void) {
+    return html`<ha-icon-picker
+      .hass=${this.hass}
+      .label=${this._t("icon")}
+      .value=${value ?? ""}
+      @value-changed=${(event: CustomEvent<{ value?: string }>) => {
+        event.stopPropagation();
+        set(event.detail.value || null);
+      }}
+    ></ha-icon-picker>`;
+  }
+
+  /** A button that shows and hides an explanation. */
+  protected _helpFor(topic: Topic, label: string) {
+    const open = this._help === topic;
+    return html`<button
+      type="button"
+      class="help"
+      aria-label=${this._t("help_for", { label })}
+      aria-expanded=${open}
+      @click=${() => {
+        this._help = open ? undefined : topic;
+      }}
+    >
+      <ha-icon icon="mdi:help-circle-outline"></ha-icon>
+    </button>`;
+  }
+
+  /** The explanation, if it's about one of the topics. */
+  protected _explain(...topics: Topic[]) {
+    return this._help && topics.includes(this._help)
+      ? html`<p class="explain" role="status">${this._t(`help_${this._help}`)}</p>`
+      : nothing;
+  }
+
+  /** A time to choose, with an explanation. */
+  protected _time(
+    topic: "from" | "until",
+    name: string,
+    value = "",
+    changed?: (value: string | null) => void,
+  ) {
+    const label = this._t(`${topic}_time`);
+    return html`<div class="field">
+      <span class="head"
+        ><label for=${name}>${label}</label>${this._helpFor(topic, label)}</span
+      >
+      <input
+        type="time"
+        id=${name}
+        name=${name}
+        value=${value}
+        @input=${(event: Event) =>
+          changed?.((event.target as HTMLInputElement).value || null)}
+      />
+    </div>`;
+  }
+
+  /** A box to tick, with an explanation. */
+  protected _check(
+    topic: Exclude<Topic, "from" | "until">,
+    on: boolean,
+    set: (on: boolean) => void,
+  ) {
+    const label = this._t(topic);
+    return html`<div class="head">
+        <label class="check"
+          ><input
+            type="checkbox"
+            .checked=${on}
+            @change=${(event: Event) => set((event.target as HTMLInputElement).checked)}
+          />${label}</label
+        >${this._helpFor(topic, label)}
+      </div>
+      ${this._explain(topic)}`;
+  }
+
   private _dialog(sheet: S) {
     const [title, content] = this._form(sheet);
     return html`<dialog
@@ -284,6 +358,7 @@ export abstract class GrownUpCard<
       @close=${() => {
         this._sheet = undefined;
         this._failure = undefined;
+        this._help = undefined;
       }}
     >
       <form @submit=${this._submitSheet}>

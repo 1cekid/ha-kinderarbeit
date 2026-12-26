@@ -5,14 +5,15 @@ from typing import Any
 from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.core import HomeAssistant
 
-from .const import CONF_PARENTS
+from .const import CONF_PARENTS, CONF_PARENTS_NOTIFY
 from .manager import KinderarbeitConfigEntry
 
 TO_REDACT = {
     CONF_PARENTS,
+    CONF_PARENTS_NOTIFY,
     "description",
-    "image",
     "name",
+    "notify",
     "picture",
     "reason",
     "text",

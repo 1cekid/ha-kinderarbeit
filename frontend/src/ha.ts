@@ -27,6 +27,8 @@ interface Device {
   id: string;
   identifiers: [string, string][];
   primary_config_entry: string | null;
+  name: string | null;
+  name_by_user: string | null;
 }
 
 export interface Connection {
@@ -50,6 +52,9 @@ export interface CardInfo {
 declare global {
   interface Window {
     customCards?: CardInfo[];
+    loadCardHelpers?(): Promise<{
+      createCardElement(config: { type: string }): HTMLElement;
+    }>;
   }
 }
 
@@ -63,14 +68,23 @@ export function registerCard(
   (window.customCards ??= []).push(info);
 }
 
-/** Return the device of the first child, as an example for a new card. */
-export function firstChildDevice(hass: Hass): string | undefined {
-  return Object.values(hass.devices ?? {}).find((device) =>
-    device?.identifiers.some(
-      ([domain, id]) =>
-        domain === "kinderarbeit" && id !== device.primary_config_entry,
-    ),
-  )?.id;
+/** Return the devices that are children, not the one of the integration. */
+export function childDevices(hass: Hass): Device[] {
+  return Object.values(hass.devices ?? {}).filter(
+    (device): device is Device =>
+      !!device?.identifiers.some(
+        ([domain, id]) =>
+          domain === "kinderarbeit" && id !== device.primary_config_entry,
+      ),
+  );
+}
+
+/** Load the icon picker, which Home Assistant only does when it edits something. */
+export async function loadIconPicker(): Promise<void> {
+  if (customElements.get("ha-icon-picker")) return;
+  const helpers = await window.loadCardHelpers?.();
+  const card = await helpers?.createCardElement({ type: "button" });
+  await (card?.constructor as { getConfigElement?(): unknown })?.getConfigElement?.();
 }
 
 /** Return the readable part of whatever a call was rejected with. */

@@ -1,6 +1,7 @@
 """Test the rules, without Home Assistant."""
 
 from datetime import UTC, date, datetime, time, timedelta
+from functools import partial
 from itertools import count
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -45,7 +46,7 @@ def engine() -> Engine:
         tz=TZ,
         new_id=lambda: f"id{next(ids)}",
         pool_limit=2,
-        approval_timeout=timedelta(minutes=15),
+        reminder=timedelta(minutes=30),
     )
 
 
@@ -105,31 +106,78 @@ def test_no_approval_needed(engine: Engine) -> None:
     assert "approval_required" not in names(engine)
 
 
-def test_automatic_approval_times_out(engine: Engine) -> None:
-    """Parents are only asked when no automation decided in time."""
+def test_approval_by_an_automation(engine: Engine) -> None:
+    """Parents see it and can decide, but aren't asked unless it gives up."""
     task = add(engine, approval=Approval.AUTOMATIC)
     submission = engine.submit_task(NOW, task.id, "anna")
-    assert "approval_required" not in names(engine)
-    assert engine.pending_approvals() == []
-    assert engine.next_due(NOW) == NOW + timedelta(minutes=15)
-
-    engine.process(NOW + timedelta(minutes=14))
+    asked = engine.request_points(NOW, "anna", "Cooked", 1)
+    assert names(engine).count("approval_required") == 1
+    assert engine.pending_approvals() == [asked, submission]
     assert not submission.escalated
-    engine.process(NOW + timedelta(minutes=15))
-    assert submission.escalated
+
+    engine.escalate_submission(submission.id)
+    engine.escalate_submission(submission.id)
     assert names(engine) == ["approval_required"]
-    assert engine.next_due(NOW) is None
+    assert engine.pending_approvals() == [submission, asked]
 
 
-def test_own_approval_timeout_and_escalation(engine: Engine) -> None:
-    """A task has its own timeout, and an automation can give up early."""
-    task = add(engine, approval=Approval.AUTOMATIC, approval_timeout=60)
-    submission = engine.submit_task(NOW, task.id, "anna")
-    assert engine.next_due(NOW) == NOW + timedelta(minutes=1)
+def test_reminder(engine: Engine) -> None:
+    """A child is reminded once of what it has to do."""
+    task = add(engine, mandatory=True, deadline=at(8))
+    add(engine, "Voluntary", deadline=at(8))
+    add(
+        engine,
+        "By itself",
+        mandatory=True,
+        deadline=at(8),
+        on_deadline=OnDeadline.SUBMIT,
+    )
+    add(engine, "News", mandatory=True, deadline=at(6, 20))
+    add(engine, "Late", mandatory=True, deadline=at(9), available_from=at(8, 45))
+    done = add(engine, "Done", mandatory=True, deadline=at(8))
+    engine.submit_task(NOW, done.id, "anna")
+    pool = add(engine, "Pool", child=None, mandatory=True, deadline=at(8))
     engine.take_events()
-    engine.escalate_submission(submission.id)
-    engine.escalate_submission(submission.id)
-    assert names(engine) == ["approval_required"]
+
+    def reminded(now: datetime) -> list[str]:
+        engine.process(now)
+        events = engine.take_events()
+        return [e.data["title"] for e in events if e.name == "task_due_soon"]
+
+    assert reminded(at(7, 29)) == []
+    assert engine.next_due(at(7, 29)) == at(7, 30)
+    assert reminded(at(7, 30)) == ["Task"]
+    assert reminded(at(7, 31)) == []
+    # Whoever takes it now knows that it is urgent.
+    engine.claim_task(at(7, 40), pool.id, "anna")
+    assert reminded(at(7, 41)) == []
+    engine.update_task(at(7, 45), task.id, {"deadline": at(10)})
+    assert reminded(at(8, 45)) == ["Late"]
+    assert reminded(at(9, 30)) == ["Task"]
+
+    # Too late after an outage.
+    add(engine, "Outage", mandatory=True, deadline=at(12), now=at(10))
+    assert reminded(at(13)) == []
+
+
+def test_time_shift(engine: Engine) -> None:
+    """All times of a group move together, even out of the past."""
+    engine.save_template(
+        Template(key="bed", title="Bed", available_from=time(5), deadline=time(5, 30))
+    )
+    engine.save_group(Group(key="morning", name="Morning", templates=["bed"]))
+    create = partial(engine.create_group, NOW, group_key="morning", child_id="anna")
+    assert create().skipped == [("bed", "deadline_passed")]
+    [task] = create(time_shift=timedelta(hours=1, minutes=30)).created
+    assert (task.available_from, task.deadline) == (at(6, 30), at(7))
+    [other] = engine.create_task(
+        NOW,
+        template_key=None,
+        child_id="anna",
+        changes={"title": "Lunch", "deadline": time(13)},
+        time_shift=timedelta(hours=-1),
+    ).created
+    assert (other.available_from, other.deadline) == (None, at(12))
 
 
 def test_reject_before_deadline(engine: Engine) -> None:

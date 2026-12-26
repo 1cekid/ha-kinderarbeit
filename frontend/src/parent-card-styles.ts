@@ -406,6 +406,9 @@ export const styles = css`
   .tag ha-icon {
     font-size: 14px;
   }
+  .tag.robot {
+    --tag: light-dark(#2f5f8a, #9cc7ee);
+  }
   .tag.mandatory {
     --tag: var(--bad);
   }
@@ -492,6 +495,48 @@ export const styles = css`
     background: none;
     font-size: 16px;
   }
+  .field {
+    display: grid;
+    gap: 5px;
+  }
+  .field > input {
+    width: 100%;
+    height: 48px;
+    padding: 0 12px;
+    border: 1px solid var(--soft);
+    border-radius: 10px;
+    background: none;
+    font-size: 16px;
+  }
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .help {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin: -10px -8px -10px 0;
+    color: var(--soft);
+  }
+  .help ha-icon {
+    font-size: 22px;
+  }
+  .help[aria-expanded="true"] {
+    color: var(--main);
+  }
+  .explain {
+    padding: 12px;
+    border-radius: 10px;
+    background: var(--fill);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.45;
+    white-space: pre-line;
+  }
   form .check {
     display: flex;
     align-items: center;
@@ -544,20 +589,6 @@ export const styles = css`
   [aria-pressed="true"] {
     background: color-mix(in srgb, var(--main) 18%, var(--back));
     box-shadow: inset 0 0 0 2px var(--main);
-  }
-  .icons {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 6px;
-  }
-  .icons button {
-    display: grid;
-    place-items: center;
-    height: 44px;
-    border-radius: 10px;
-  }
-  .icons ha-icon {
-    font-size: 26px;
   }
   @media (prefers-reduced-motion: reduce) {
     * {

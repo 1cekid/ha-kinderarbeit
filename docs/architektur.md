@@ -10,14 +10,14 @@ Home-Assistant-Integration mit Karten: Aufgaben an Kinder verteilen, Tagesroutin
 2. Jede Zustandsänderung löst ein Event aus.
 3. Der Setup-Flow legt nur die Integration an. Alles andere passiert in der Verwaltungskarte oder per Aktion.
 4. *Wann* und *für wen* eine Aufgabe entsteht, entscheiden HA-Automationen (z. B. „morgen ist Schule“). Die Integration kennt keine Schultage.
-5. Die Integration verschickt keine Benachrichtigungen. Sie liefert Trigger, dazu gibt es Blueprints.
+5. Die Integration verschickt Benachrichtigungen über beliebige Notify-Dienste, aber nur an eingetragene Ziele. Trigger gibt es für alles andere.
 6. Es gelten die Regeln der [HA Integration Quality Scale](https://contributors.home-assistant.io/core/quality-scale/).
 
 ## Objekte
 
 | Objekt | Code | Inhalt |
 |---|---|---|
-| Kind | `child` | Name, Bild, Farbe, HA-Benutzer, Ansicht (`normal` / `simple`) |
+| Kind | `child` | Name, Bild oder Symbol, Farbe, HA-Benutzer, Notify-Dienst |
 | Vorlage | `template` | Schlüssel und Standardwerte einer Aufgabe |
 | Gruppe | `group` | geordnete Liste von Vorlagen, z. B. „Schulmorgen“ |
 | Aufgabe | `task` | konkrete Aufgabe für genau ein Kind oder im Pool |
@@ -31,7 +31,7 @@ Vorlagen geben Standardwerte vor, beim Anlegen lässt sich jedes Feld überschre
 
 | Feld | Bedeutung |
 |---|---|
-| `title`, `description`, `icon`, `image` | Darstellung |
+| `title`, `description`, `icon` | Darstellung |
 | `date` | Tag der Aufgabe, Standard heute (nur beim Anlegen) |
 | `mandatory` | Pflichtaufgabe |
 | `points` | feste Punktzahl |
@@ -45,7 +45,6 @@ Vorlagen geben Standardwerte vor, beim Anlegen lässt sich jedes Feld überschre
 | `repeatable` | mehrfach einreichbar |
 | `photo` | `none`, `optional` oder `required` (kommt in Phase 5) |
 | `approval` | `parent`, `automatic` oder `none` (siehe Freigabe) |
-| `approval_timeout` | Wartezeit auf den Automatismus |
 | `claim_timeout` | Frist nach dem Schnappen (nur Pool) |
 
 ## Lebenszyklus einer Aufgabe
@@ -109,21 +108,33 @@ Sie bleiben bis zur Frist offen, jede Einreichung wird einzeln entschieden. Als 
 
 Läuft eine Automation zweimal, entsteht nichts doppelt: Gibt es heute schon eine Aufgabe aus derselben Vorlage für dasselbe Kind, wird sie übersprungen. `allow_duplicate: true` hebt das auf.
 
+### Zeitverschiebung
+
+`time_shift` verschiebt beim Anlegen `available_from` und `deadline` aller Aufgaben, z. B. für einen späteren Schulbeginn. Der Tag der Aufgabe bleibt. Aufgaben, deren Frist auch verschoben schon vorbei ist, überspringt eine Gruppe.
+
 ## Freigabe
 
 | `approval` | Ablauf |
 |---|---|
 | `parent` | Eltern werden sofort gefragt |
-| `automatic` | Eine Automation entscheidet. Bleibt das bis `approval_timeout` aus, werden die Eltern gefragt |
+| `automatic` | Eine Automation entscheidet. Eltern sehen es ohne Benachrichtigung als „Wartet auf Automation“ und können jederzeit selbst entscheiden |
 | `none` | Sofort genehmigt |
 
-Der Trigger `kinderarbeit.approval_required` feuert **nur**, wenn wirklich Eltern gebraucht werden. Eine Eltern-Benachrichtigung braucht also nur diesen einen Trigger. Eine Automation, die unsicher ist, gibt mit `escalate_submission` sofort an die Eltern ab.
+Der Trigger `kinderarbeit.approval_required` feuert **nur**, wenn wirklich Eltern gebraucht werden. Eine Eltern-Benachrichtigung braucht also nur diesen einen Trigger. Eine Automation, die unsicher ist, gibt mit `escalate_submission` an die Eltern ab. Von selbst passiert das nicht.
 
 Auch eine Genehmigung lässt sich mit `reject_submission` zurücknehmen, die Punkte werden dann storniert.
 
 Eltern können genehmigen, mit anderer Punktzahl genehmigen oder mit Begründung ablehnen. Punkteanträge ohne Aufgabe laufen immer über die Eltern.
 
-**Beispiel „Bus erwischt“:** `deadline: 07:30`, `on_deadline: submit`, `approval: automatic`. Um 07:30 wird automatisch eingereicht, die Automation prüft den Standort und genehmigt. Ist der Standort unklar, fragt das System die Eltern.
+**Beispiel „Bus erwischt“:** `deadline: 07:30`, `on_deadline: submit`, `approval: automatic`. Um 07:30 wird automatisch eingereicht, die Automation prüft den Standort und genehmigt. Ist der Standort unklar, wartet die Einreichung in der Elternkarte.
+
+## Benachrichtigungen
+
+`messages.py` macht aus den Events einer Änderung Nachrichten, höchstens eine je Kind und Anlass. Ziel ist jeder Notify-Dienst oder jede Notify-Entität, für Eltern in den Optionen, für Kinder am Kind.
+
+- Was ein Kind selbst ausgelöst hat, meldet es ihm nicht.
+- Aufgaben für spätere Tage werden nicht gemeldet, weil die Karte sie noch nicht zeigt.
+- An `notify.mobile_app_*` geht `clear_notification`, sobald eine Nachricht erledigt ist. Andere Dienste würden das als Text zeigen.
 
 ## Punkte und Shop
 
@@ -159,6 +170,7 @@ Für Automationen gibt es eigene Trigger, die im Automations-Editor auswählbar 
 | `kinderarbeit_task_changed` | alter und neuer Status |
 | `kinderarbeit_task_deleted` | nur als Event, ohne eigenen Trigger |
 | `kinderarbeit_task_unlocked` | Aufgabe ist jetzt machbar |
+| `kinderarbeit_task_due_soon` | Pflichtaufgabe eines Kindes, kurz vor der Frist noch offen |
 | `kinderarbeit_submission_created` | Einstieg für Automatismen |
 | `kinderarbeit_approval_required` | nur wenn Eltern gebraucht werden |
 | `kinderarbeit_submission_reviewed` | Ergebnis, Punkte, Begründung |
@@ -204,8 +216,8 @@ Kinder nutzen eigene Geräte mit eigenem HA-Benutzer. Geprüft wird im Backend, 
 ## Technik
 
 - **Mindestversion:** Home Assistant 2026.12
-- **Aussehen je Kind:** Farbe, Bild, Ansicht, Klang (`sound`) und Konfetti (`confetti`) gehören zum Kind und kommen über das WebSocket-Abo. Klänge (`sound.ts`) und Konfetti (`confetti.ts`) sind unabhängig vom Stempelkarten-Stil (`child-card-styles.ts`, Stempelgeräusch), damit spätere Themen nur den Stil ersetzen.
-- **Benachrichtigungen:** Verschicken tun Blueprints. Auf die Knöpfe (`KINDERARBEIT_APPROVE_…`, `KINDERARBEIT_REJECT_…`) reagiert die Integration selbst, weil nur so der Benutzer des Handys geprüft und gespeichert wird.
+- **Aussehen je Kind:** Farbe, Bild oder Symbol, Klang (`sound`) und Konfetti (`confetti`) gehören zum Kind und kommen über das WebSocket-Abo. Klänge (`sound.ts`) und Konfetti (`confetti.ts`) sind unabhängig vom Stempelkarten-Stil (`child-card-styles.ts`, Stempelgeräusch), damit spätere Themen nur den Stil ersetzen.
+- **Benachrichtigungen:** Auf die Knöpfe (`KINDERARBEIT_APPROVE_…`, `KINDERARBEIT_REJECT_…`) reagiert die Integration selbst, weil nur so der Benutzer des Handys geprüft und gespeichert wird.
 - **Auslöser:** Buchungen und Einreichungen merken sich, wer sie zuletzt geändert hat: Benutzer-ID, Entity-ID der Automation oder `time` bei Fristen. Aufgelöst wird das erst für die Elternkarte, Kinder bekommen es nicht.
 - **Geräte:** Die Karten nutzen nur Web-Standards und hängen von keinem Betriebssystem ab.
 - **Backend:** Python, Speicherung über den HA-`Store`. Die Aufgabenlogik ist von HA getrennt und dadurch einzeln testbar.

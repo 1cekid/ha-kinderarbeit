@@ -18,6 +18,7 @@ import probatio
 from .activity import activity, family_log, progress, submission_kind
 from .const import ACTOR_AUTOMATION, ACTOR_TIME, DOMAIN, SIGNAL_CHANGED
 from .manager import KinderarbeitConfigEntry, Manager
+from .messages import async_notify_targets
 from .model import Submission, SubmissionStatus, Task
 
 # Cards stay open while the entry is reloaded, which ends with an update.
@@ -152,8 +153,8 @@ def _child_view(hass: HomeAssistant, manager: Manager, child_id: str) -> dict[st
             "device_id": manager.async_device_id(child.id),
             "name": child.name,
             "color": child.color,
+            "icon": child.icon,
             "picture": child.picture,
-            "view": child.view.value,
             "sound": child.sound.value,
             "confetti": child.confetti.value,
         },
@@ -182,6 +183,7 @@ def _parent_view(hass: HomeAssistant, manager: Manager) -> dict[str, Any]:
                 "device_id": manager.async_device_id(child.id),
                 "name": child.name,
                 "color": child.color,
+                "icon": child.icon,
                 "picture": child.picture,
                 "balance": engine.balance(child.id),
                 "progress": progress(engine, child.id, now),
@@ -239,6 +241,7 @@ def _admin_view(hass: HomeAssistant, manager: Manager) -> dict[str, Any]:
             }
             for state in persons.values()
         ],
+        "notify_targets": async_notify_targets(hass),
         "templates": [item.as_dict() for item in engine.data.templates.values()],
         "groups": [item.as_dict() for item in engine.data.groups.values()],
     }
@@ -262,6 +265,7 @@ def _actor_view(
             "id": child.id,
             "name": child.name,
             "color": child.color,
+            "icon": child.icon,
             "picture": child.picture,
         }
     person = next(
@@ -296,6 +300,8 @@ def _approval_view(manager: Manager, submission: Submission) -> dict[str, Any]:
         "kind": submission_kind(engine, submission),
         "points": engine.default_points(submission),
         "proposed": submission.proposed_points is not None,
+        # Nobody was asked yet: an automation is supposed to decide.
+        "asked": submission.escalated,
         "can_repeat": task is not None or submission.task_id is None,
         "deadline": task.deadline.isoformat() if task and task.deadline else None,
     }
@@ -332,7 +338,6 @@ def _task_view(manager: Manager, task: Task, now: datetime) -> dict[str, Any]:
             "title",
             "description",
             "icon",
-            "image",
             "mandatory",
             "points",
             "points_mode",

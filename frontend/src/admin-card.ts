@@ -3,18 +3,29 @@ import { repeat } from "lit/directives/repeat.js";
 import { adminStyles } from "./admin-card-styles";
 import { confetti } from "./confetti";
 import { KID_COLORS, kidColor, number, signed, timeText } from "./format";
-import { GrownUpCard, ICONS } from "./grown-up-card";
+import { FIRST_ICON, GrownUpCard } from "./grown-up-card";
 import { iconPath } from "./ha";
 import { styles } from "./parent-card-styles";
 import { uploadFace } from "./photo";
 import { playDone } from "./sound";
 import type { AdminView, Booking, Child, Group, Template } from "./view";
 
-type Look = Pick<Child, "color" | "picture" | "person" | "view" | "sound" | "confetti">;
+type Draft = Pick<
+  Child,
+  | "name"
+  | "color"
+  | "icon"
+  | "picture"
+  | "person"
+  | "sound"
+  | "confetti"
+  | "notify"
+  | "notices"
+>;
 
 /** What the dialog is about. Drafts hold what isn't typed into a field. */
 type Sheet =
-  | { kind: "child"; child?: Child; draft: Look }
+  | { kind: "child"; child?: Child; draft: Draft }
   | { kind: "template"; template?: Template; draft: Template }
   | { kind: "group"; group?: Group; draft: string[] }
   | { kind: "ledger"; child: Child; balance?: number; entries?: Booking[] }
@@ -39,20 +50,23 @@ const SOUNDS = [
 ] as const;
 const CONFETTI = ["paper", "stars", "currency", "fireworks", "balloons", "none"] as const;
 const NO_ICON = "mdi:clipboard-check-outline";
-const NEW_LOOK: Look = {
+const NOTICES = ["new_task", "reminder", "feedback", "pool"] as const;
+const NEW_CHILD: Draft = {
+  name: "",
   color: null,
+  icon: null,
   picture: null,
   person: null,
-  view: "normal",
   sound: "cannon",
   confetti: "paper",
+  notify: null,
+  notices: [...NOTICES],
 };
 const NEW_TEMPLATE: Template = {
   key: "",
   title: "",
   description: null,
-  icon: ICONS[0]!,
-  image: null,
+  icon: FIRST_ICON,
   mandatory: false,
   points: 1,
   points_mode: "fixed",
@@ -61,7 +75,6 @@ const NEW_TEMPLATE: Template = {
   on_deadline: "miss",
   repeatable: false,
   approval: "parent",
-  approval_timeout: null,
   claim_timeout: null,
   available_from: null,
   deadline: null,
@@ -85,7 +98,7 @@ function newKey(name: string, others: { key: string }[]): string {
   return key;
 }
 
-const toggled = (list: string[], item: string) =>
+const toggled = <T>(list: T[], item: T) =>
   list.includes(item) ? list.filter((other) => other !== item) : [...list, item];
 
 const shortTime = (time: string | null) => time?.slice(0, 5) ?? "";
@@ -136,7 +149,7 @@ export class AdminCard extends GrownUpCard<AdminView, Sheet> {
       const picture = await uploadFace(this.hass!, file);
       const sheet = this._sheet;
       if (sheet?.kind === "child" && sheet.child === child)
-        this._sheet = { ...sheet, draft: { ...sheet.draft, picture } };
+        this._sheet = { ...sheet, draft: { ...sheet.draft, picture, icon: null } };
     } catch {
       if (this._sheet) this._failure = this._t("photo_failed");
     } finally {
@@ -155,15 +168,17 @@ export class AdminCard extends GrownUpCard<AdminView, Sheet> {
     if (sheet.kind === "child") {
       if (this._uploading) return;
       const { child, draft } = sheet;
-      const { person, color, picture, view, sound, confetti } = draft;
+      const { name, person, color, icon, picture, sound, confetti, notify, notices } = draft;
       this._finish("save_child", {
+        name: name.trim(),
         color,
+        icon,
         picture,
-        view,
         sound,
         confetti,
+        notify,
+        notices,
         ...(child && { device_id: child.device_id }),
-        name: value("name"),
         // A person that was deleted since then would be refused.
         ...(person !== (child?.person ?? null) && { person }),
       });
@@ -176,16 +191,12 @@ export class AdminCard extends GrownUpCard<AdminView, Sheet> {
         title,
         icon: draft.icon,
         description: value("description") || null,
-        image: value("image") || null,
         mandatory: draft.mandatory,
         points: draft.points,
         points_mode: draft.points_mode,
         max_points: (proposal && Number(value("max_points"))) || null,
         penalty: draft.mandatory ? draft.penalty : 0,
         approval: draft.approval,
-        // Hidden fields keep what they had.
-        approval_timeout:
-          draft.approval === "automatic" ? seconds("approval_timeout") : null,
         claim_timeout: seconds("claim_timeout"),
         repeatable: form.has("repeatable"),
         available_from: value("available_from") || null,
@@ -278,7 +289,7 @@ export class AdminCard extends GrownUpCard<AdminView, Sheet> {
         </div>`
       : html`<p>${this._t("no_children_yet")}</p>`}
     ${this._add(this._t("add_child"), () => {
-      this._sheet = { kind: "child", draft: NEW_LOOK };
+      this._sheet = { kind: "child", draft: NEW_CHILD };
     })}
     ${this.hass!.user?.is_admin
       ? html`<a href="/config/integrations/integration/kinderarbeit">
@@ -385,30 +396,30 @@ export class AdminCard extends GrownUpCard<AdminView, Sheet> {
 
   private _childForm(sheet: Sheet & { kind: "child" }): [string, unknown] {
     const { child, draft } = sheet;
-    const { children, persons, currency } = this._view!;
-    const set = (change: Partial<Look>) => {
+    const { children, persons, currency, notify_targets: targets } = this._view!;
+    const set = (change: Partial<Draft>) => {
       this._sheet = { ...sheet, draft: { ...draft, ...change } };
     };
     const person = persons.find(({ entity_id: id }) => id === draft.person);
+    const choose = (id: string) => {
+      const next = persons.find(({ entity_id }) => entity_id === id);
+      // Take over what wasn't chosen on purpose.
+      set({
+        person: next?.entity_id ?? null,
+        ...(next && (!draft.name.trim() || draft.name === person?.name) && { name: next.name }),
+        ...(next &&
+          !draft.icon &&
+          (!draft.picture || draft.picture === person?.picture) && { picture: next.picture }),
+      });
+    };
     const taken = children.filter(({ id }) => id !== child?.id).map((other) => other.person);
     const color = child ? kidColor({ id: child.id, color: draft.color }) : draft.color;
     return [
       child?.name ?? this._t("add_child"),
       html`<label
-          >${this._t("name")}
-          <input
-            name="name"
-            maxlength="50"
-            required
-            pattern=".*\\S.*"
-            value=${child?.name ?? ""}
-          />
-        </label>
-        <label
           >${this._t("person")}
           <select
-            @change=${(event: Event) =>
-              set({ person: (event.target as HTMLSelectElement).value || null })}
+            @change=${(event: Event) => choose((event.target as HTMLSelectElement).value)}
           >
             <option value="" ?selected=${!person}>${this._t("nobody")}</option>
             ${persons
@@ -420,9 +431,19 @@ export class AdminCard extends GrownUpCard<AdminView, Sheet> {
           </select>
           <small>${this._t("person_hint")}</small>
         </label>
+        <label
+          >${this._t("name")}
+          <input
+            maxlength="50"
+            required
+            pattern=".*\\S.*"
+            .value=${draft.name}
+            @input=${(event: Event) => set({ name: (event.target as HTMLInputElement).value })}
+          />
+        </label>
         <h4>${this._t("picture")}</h4>
         <div class="photo" aria-busy=${this._uploading}>
-          ${this._face({ id: child?.id ?? "", name: child?.name ?? "?", color, picture: draft.picture })}
+          ${this._face({ ...draft, id: child?.id ?? "", name: draft.name || "?", color })}
           <div class="chips">
             <label class="chip"
               ><input type="file" accept="image/*" @change=${this._upload} /><ha-icon
@@ -431,13 +452,18 @@ export class AdminCard extends GrownUpCard<AdminView, Sheet> {
               >${this._t("choose_photo")}</label
             >
             ${person?.picture && person.picture !== draft.picture
-              ? this._option(this._t("from_person"), () => set({ picture: person.picture }))
+              ? this._option(this._t("from_person"), () =>
+                  set({ picture: person.picture, icon: null }),
+                )
               : nothing}
             ${draft.picture
               ? this._option(this._t("remove"), () => set({ picture: null }))
               : nothing}
           </div>
         </div>
+        ${this._iconPicker(draft.icon, (icon) =>
+          set(icon ? { icon, picture: null } : { icon }),
+        )}
         <h4>${this._t("color")}</h4>
         <div class="colors">
           ${KID_COLORS.map(
@@ -456,12 +482,6 @@ export class AdminCard extends GrownUpCard<AdminView, Sheet> {
             @change=${(event: Event) =>
               set({ color: (event.target as HTMLInputElement).value })}
           />
-        </div>
-        <h4>${this._t("look")}</h4>
-        <div class="chips two">
-          ${(["normal", "simple"] as const).map((view) =>
-            this._choice(this._t(`view_${view}`), view === draft.view, () => set({ view })),
-          )}
         </div>
         <h4>${this._t("sound")}</h4>
         <div class="chips">
@@ -489,6 +509,30 @@ export class AdminCard extends GrownUpCard<AdminView, Sheet> {
             ),
           )}
         </div>
+        <label
+          >${this._t("notify")}
+          <select
+            @change=${(event: Event) =>
+              set({ notify: (event.target as HTMLSelectElement).value || null })}
+          >
+            <option value="" ?selected=${!draft.notify}>${this._t("no_notifications")}</option>
+            ${[...new Set([...(child?.notify ? [child.notify] : []), ...targets])].map(
+              (target) =>
+                html`<option value=${target} ?selected=${target === draft.notify}>
+                  ${target}
+                </option>`,
+            )}
+          </select>
+        </label>
+        ${draft.notify
+          ? html`<div class="chips" role="group" aria-label=${this._t("notify")}>
+              ${NOTICES.map((notice) =>
+                this._choice(this._t(`notice_${notice}`), draft.notices.includes(notice), () =>
+                  set({ notices: toggled(draft.notices, notice) }),
+                ),
+              )}
+            </div>`
+          : nothing}
         <button class="solid" ?disabled=${this._uploading}>${this._t("save")}</button>
         ${child
           ? html`<button type="button" class="wide" @click=${() => this._showLedger(child)}>
@@ -562,35 +606,7 @@ export class AdminCard extends GrownUpCard<AdminView, Sheet> {
             value=${template?.title ?? ""}
           />
         </label>
-        <div class="icons" role="group" aria-label=${this._t("icon")}>
-          ${ICONS.map(
-            (icon) => html`<button
-              type="button"
-              aria-label=${icon.slice(4).replaceAll("-", " ")}
-              aria-pressed=${icon === draft.icon}
-              @click=${() => set({ icon })}
-            >
-              <ha-icon .icon=${icon}></ha-icon>
-            </button>`,
-          )}
-        </div>
-        <label
-          >${this._t("own_icon")}
-          <span class="own-icon"
-            ><ha-icon .icon=${draft.icon ?? NO_ICON}></ha-icon
-            ><input
-              placeholder="mdi:rocket"
-              pattern="[a-z0-9\\-]+:[a-z0-9\\-]+"
-              autocapitalize="none"
-              autocomplete="off"
-              spellcheck="false"
-              .value=${draft.icon && !ICONS.includes(draft.icon) ? draft.icon : ""}
-              @change=${(event: Event) => {
-                const input = event.target as HTMLInputElement;
-                if (input.validity.valid) set({ icon: input.value || null });
-              }}
-          /></span>
-        </label>
+        ${this._iconPicker(draft.icon, (icon) => set({ icon }))}
         <h4>${this._t("who_decides")}</h4>
         <div class="chips two">
           ${(["fixed", "proposal"] as const).map((mode) =>
@@ -603,48 +619,25 @@ export class AdminCard extends GrownUpCard<AdminView, Sheet> {
           ? this._stepper(draft.points, 0, (points) => set({ points }))
           : this._number("max_points", "max_points", template?.max_points?.toString())}
         <div class="pair">
-          <label
-            >${this._t("from_time")}<input
-              type="time"
-              name="available_from"
-              value=${shortTime(draft.available_from)}
-          /></label>
-          <label
-            >${this._t("until_time")}<input
-              type="time"
-              value=${shortTime(template?.deadline ?? null)}
-              @input=${(event: Event) =>
-                set({ deadline: (event.target as HTMLInputElement).value || null })}
-          /></label>
+          ${this._time("from", "available_from", shortTime(template?.available_from ?? null))}
+          ${this._time("until", "deadline", shortTime(template?.deadline ?? null), (deadline) =>
+            set({ deadline }),
+          )}
         </div>
-        <label class="check"
-          ><input
-            type="checkbox"
-            .checked=${draft.mandatory}
-            @change=${(event: Event) =>
-              set({ mandatory: (event.target as HTMLInputElement).checked })}
-          />${this._t("must_be_done")}</label
-        >
+        ${this._explain("from", "until")}
+        ${this._check("mandatory", draft.mandatory, (mandatory) => set({ mandatory }))}
         ${draft.mandatory
           ? html`<h4>${this._t("penalty")}</h4>
               ${this._stepper(draft.penalty, 0, (penalty) => set({ penalty }))}`
           : nothing}
-        <h4>${this._t("approval")}</h4>
-        <div class="chips">
-          ${(["parent", "automatic", "none"] as const).map((approval) =>
-            this._choice(this._t(`approval_${approval}`), approval === draft.approval, () =>
-              set({ approval }),
-            ),
-          )}
-        </div>
-        ${draft.approval === "automatic"
-          ? this._number(
-              "approval_timeout",
-              "approval_timeout",
-              minutes(template?.approval_timeout),
-              "default_value",
-            )
-          : nothing}
+        ${this._check("approval", draft.approval !== "none", (on) =>
+          set({ approval: on ? "parent" : "none" }),
+        )}
+        ${draft.approval === "none"
+          ? nothing
+          : this._check("notify_parents", draft.approval === "parent", (on) =>
+              set({ approval: on ? "parent" : "automatic" }),
+            )}
         <details>
           <summary>${this._t("more_settings")}</summary>
           <div>
@@ -685,15 +678,6 @@ export class AdminCard extends GrownUpCard<AdminView, Sheet> {
               minutes(template?.claim_timeout),
               "no_limit",
             )}
-            <label
-              >${this._t("image")}
-              <input
-                name="image"
-                placeholder="/local/…"
-                autocapitalize="none"
-                value=${template?.image ?? ""}
-              />
-            </label>
           </div>
         </details>
         <button class="solid">${this._t("save")}</button>
@@ -710,9 +694,9 @@ export class AdminCard extends GrownUpCard<AdminView, Sheet> {
 
   private _number(
     name: string,
-    label: "max_points" | "approval_timeout" | "claim_timeout",
+    label: "max_points" | "claim_timeout",
     value = "",
-    empty?: "default_value" | "no_limit",
+    empty?: "no_limit",
   ) {
     return html`<label
       >${this._t(label)}

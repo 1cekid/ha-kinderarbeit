@@ -10,7 +10,7 @@ from homeassistant.util.yaml import load_yaml_dict
 import pytest
 
 from custom_components.kinderarbeit.const import DOMAIN
-from custom_components.kinderarbeit.model import ChildView, Confetti, Sound
+from custom_components.kinderarbeit.model import Confetti, Notice, Sound
 from custom_components.kinderarbeit.trigger import TRIGGERS
 
 INTEGRATION = Path(__file__).parent.parent / "custom_components" / DOMAIN
@@ -66,6 +66,14 @@ async def test_triggers_are_described(hass: HomeAssistant) -> None:
         assert options == set(described[name].get("fields", {})), name
 
 
+def test_notifications_have_a_text() -> None:
+    """Every text a notification needs is translated, and none is left over."""
+    source = (INTEGRATION / "messages.py").read_text("utf-8")
+    calls = re.findall(r"_text\(\s*([^(),]*)", source)
+    used = {key for call in calls for key in re.findall(r'"(\w+)"', call)}
+    assert used == ENGLISH["common"].keys()
+
+
 def test_errors_have_a_text() -> None:
     """Every error that can be raised is translated, and none is left over."""
     used: set[str] = set()
@@ -78,11 +86,11 @@ def test_errors_have_a_text() -> None:
 
 
 async def test_choices_are_complete(hass: HomeAssistant) -> None:
-    """Every choice of a child's card can be selected and has a name."""
+    """Every choice for a child can be selected and has a name."""
     described = await hass.async_add_executor_job(
         load_yaml_dict, str(INTEGRATION / "services.yaml")
     )
     fields = described["save_child"]["fields"]
-    for key, choices in (("sound", Sound), ("confetti", Confetti), ("view", ChildView)):
+    for key, choices in (("sound", Sound), ("confetti", Confetti), ("notices", Notice)):
         assert fields[key]["selector"]["select"]["options"] == list(choices)
         assert list(ENGLISH["selector"][key]["options"]) == list(choices)

@@ -1,6 +1,6 @@
-var ae=globalThis,re=ae.ShadowRoot&&(ae.ShadyCSS===void 0||ae.ShadyCSS.nativeShadow)&&"adoptedStyleSheets"in Document.prototype&&"replace"in CSSStyleSheet.prototype,Me=Symbol(),et=new WeakMap,Z=class{constructor(i,e,t){if(this._$cssResult$=!0,t!==Me)throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");this.cssText=i,this.t=e}get styleSheet(){let i=this.o,e=this.t;if(re&&i===void 0){let t=e!==void 0&&e.length===1;t&&(i=et.get(e)),i===void 0&&((this.o=i=new CSSStyleSheet).replaceSync(this.cssText),t&&et.set(e,i))}return i}toString(){return this.cssText}},tt=o=>new Z(typeof o=="string"?o:o+"",void 0,Me),z=(o,...i)=>{let e=o.length===1?o[0]:i.reduce((t,n,s)=>t+(a=>{if(a._$cssResult$===!0)return a.cssText;if(typeof a=="number")return a;throw Error("Value passed to 'css' function must be a 'css' function result: "+a+". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.")})(n)+o[s+1],o[0]);return new Z(e,o,Me)},it=(o,i)=>{if(re)o.adoptedStyleSheets=i.map(e=>e instanceof CSSStyleSheet?e:e.styleSheet);else for(let e of i){let t=document.createElement("style"),n=ae.litNonce;n!==void 0&&t.setAttribute("nonce",n),t.textContent=e.cssText,o.appendChild(t)}},Le=re?o=>o:o=>o instanceof CSSStyleSheet?(i=>{let e="";for(let t of i.cssRules)e+=t.cssText;return tt(e)})(o):o;var{is:It,defineProperty:Ut,getOwnPropertyDescriptor:Ft,getOwnPropertyNames:Wt,getOwnPropertySymbols:Gt,getPrototypeOf:Zt}=Object,le=globalThis,nt=le.trustedTypes,Yt=nt?nt.emptyScript:"",Jt=le.reactiveElementPolyfillSupport,Y=(o,i)=>o,je={toAttribute(o,i){switch(i){case Boolean:o=o?Yt:null;break;case Object:case Array:o=o==null?o:JSON.stringify(o)}return o},fromAttribute(o,i){let e=o;switch(i){case Boolean:e=o!==null;break;case Number:e=o===null?null:Number(o);break;case Object:case Array:try{e=JSON.parse(o)}catch{e=null}}return e}},st=(o,i)=>!It(o,i),ot={attribute:!0,type:String,converter:je,reflect:!1,useDefault:!1,hasChanged:st};Symbol.metadata??=Symbol("metadata"),le.litPropertyMetadata??=new WeakMap;var w=class extends HTMLElement{static addInitializer(i){this._$Ei(),(this.l??=[]).push(i)}static get observedAttributes(){return this.finalize(),this._$Eh&&[...this._$Eh.keys()]}static createProperty(i,e=ot){if(e.state&&(e.attribute=!1),this._$Ei(),this.prototype.hasOwnProperty(i)&&((e=Object.create(e)).wrapped=!0),this.elementProperties.set(i,e),!e.noAccessor){let t=Symbol(),n=this.getPropertyDescriptor(i,t,e);n!==void 0&&Ut(this.prototype,i,n)}}static getPropertyDescriptor(i,e,t){let{get:n,set:s}=Ft(this.prototype,i)??{get(){return this[e]},set(a){this[e]=a}};return{get:n,set(a){let d=n?.call(this);s?.call(this,a),this.requestUpdate(i,d,t)},configurable:!0,enumerable:!0}}static getPropertyOptions(i){return this.elementProperties.get(i)??ot}static _$Ei(){if(this.hasOwnProperty(Y("elementProperties")))return;let i=Zt(this);i.finalize(),i.l!==void 0&&(this.l=[...i.l]),this.elementProperties=new Map(i.elementProperties)}static finalize(){if(this.hasOwnProperty(Y("finalized")))return;if(this.finalized=!0,this._$Ei(),this.hasOwnProperty(Y("properties"))){let e=this.properties,t=[...Wt(e),...Gt(e)];for(let n of t)this.createProperty(n,e[n])}let i=this[Symbol.metadata];if(i!==null){let e=litPropertyMetadata.get(i);if(e!==void 0)for(let[t,n]of e)this.elementProperties.set(t,n)}this._$Eh=new Map;for(let[e,t]of this.elementProperties){let n=this._$Eu(e,t);n!==void 0&&this._$Eh.set(n,e)}this.elementStyles=this.finalizeStyles(this.styles)}static finalizeStyles(i){let e=[];if(Array.isArray(i)){let t=new Set(i.flat(1/0).reverse());for(let n of t)e.unshift(Le(n))}else i!==void 0&&e.push(Le(i));return e}static _$Eu(i,e){let t=e.attribute;return t===!1?void 0:typeof t=="string"?t:typeof i=="string"?i.toLowerCase():void 0}constructor(){super(),this._$Ep=void 0,this.isUpdatePending=!1,this.hasUpdated=!1,this._$Em=null,this._$Ev()}_$Ev(){this._$ES=new Promise(i=>this.enableUpdating=i),this._$AL=new Map,this._$E_(),this.requestUpdate(),this.constructor.l?.forEach(i=>i(this))}addController(i){(this._$EO??=new Set).add(i),this.renderRoot!==void 0&&this.isConnected&&i.hostConnected?.()}removeController(i){this._$EO?.delete(i)}_$E_(){let i=new Map,e=this.constructor.elementProperties;for(let t of e.keys())this.hasOwnProperty(t)&&(i.set(t,this[t]),delete this[t]);i.size>0&&(this._$Ep=i)}createRenderRoot(){let i=this.shadowRoot??this.attachShadow(this.constructor.shadowRootOptions);return it(i,this.constructor.elementStyles),i}connectedCallback(){this.renderRoot??=this.createRenderRoot(),this.enableUpdating(!0),this._$EO?.forEach(i=>i.hostConnected?.())}enableUpdating(i){}disconnectedCallback(){this._$EO?.forEach(i=>i.hostDisconnected?.())}attributeChangedCallback(i,e,t){this._$AK(i,t)}_$ET(i,e){let t=this.constructor.elementProperties.get(i),n=this.constructor._$Eu(i,t);if(n!==void 0&&t.reflect===!0){let s=(t.converter?.toAttribute!==void 0?t.converter:je).toAttribute(e,t.type);this._$Em=i,s==null?this.removeAttribute(n):this.setAttribute(n,s),this._$Em=null}}_$AK(i,e){let t=this.constructor,n=t._$Eh.get(i);if(n!==void 0&&this._$Em!==n){let s=t.getPropertyOptions(n),a=typeof s.converter=="function"?{fromAttribute:s.converter}:s.converter?.fromAttribute!==void 0?s.converter:je;this._$Em=n;let d=a.fromAttribute(e,s.type);this[n]=d??this._$Ej?.get(n)??d,this._$Em=null}}requestUpdate(i,e,t,n=!1,s){if(i!==void 0){let a=this.constructor;if(n===!1&&(s=this[i]),t??=a.getPropertyOptions(i),!((t.hasChanged??st)(s,e)||t.useDefault&&t.reflect&&s===this._$Ej?.get(i)&&!this.hasAttribute(a._$Eu(i,t))))return;this.C(i,e,t)}this.isUpdatePending===!1&&(this._$ES=this._$EP())}C(i,e,{useDefault:t,reflect:n,wrapped:s},a){t&&!(this._$Ej??=new Map).has(i)&&(this._$Ej.set(i,a??e??this[i]),s!==!0||a!==void 0)||(this._$AL.has(i)||(this.hasUpdated||t||(e=void 0),this._$AL.set(i,e)),n===!0&&this._$Em!==i&&(this._$Eq??=new Set).add(i))}async _$EP(){this.isUpdatePending=!0;try{await this._$ES}catch(e){Promise.reject(e)}let i=this.scheduleUpdate();return i!=null&&await i,!this.isUpdatePending}scheduleUpdate(){return this.performUpdate()}performUpdate(){if(!this.isUpdatePending)return;if(!this.hasUpdated){if(this.renderRoot??=this.createRenderRoot(),this._$Ep){for(let[n,s]of this._$Ep)this[n]=s;this._$Ep=void 0}let t=this.constructor.elementProperties;if(t.size>0)for(let[n,s]of t){let{wrapped:a}=s,d=this[n];a!==!0||this._$AL.has(n)||d===void 0||this.C(n,void 0,s,d)}}let i=!1,e=this._$AL;try{i=this.shouldUpdate(e),i?(this.willUpdate(e),this._$EO?.forEach(t=>t.hostUpdate?.()),this.update(e)):this._$EM()}catch(t){throw i=!1,this._$EM(),t}i&&this._$AE(e)}willUpdate(i){}_$AE(i){this._$EO?.forEach(e=>e.hostUpdated?.()),this.hasUpdated||(this.hasUpdated=!0,this.firstUpdated(i)),this.updated(i)}_$EM(){this._$AL=new Map,this.isUpdatePending=!1}get updateComplete(){return this.getUpdateComplete()}getUpdateComplete(){return this._$ES}shouldUpdate(i){return!0}update(i){this._$Eq&&=this._$Eq.forEach(e=>this._$ET(e,this[e])),this._$EM()}updated(i){}firstUpdated(i){}};w.elementStyles=[],w.shadowRootOptions={mode:"open"},w[Y("elementProperties")]=new Map,w[Y("finalized")]=new Map,Jt?.({ReactiveElement:w}),(le.reactiveElementVersions??=[]).push("2.1.2");var Ne=globalThis,at=o=>o,de=Ne.trustedTypes,rt=de?de.createPolicy("lit-html",{createHTML:o=>o}):void 0,Oe="$lit$",A=`lit$${Math.random().toFixed(9).slice(2)}$`,Be="?"+A,Qt=`<${Be}>`,L=document,Q=()=>L.createComment(""),X=o=>o===null||typeof o!="object"&&typeof o!="function",Ve=Array.isArray,ut=o=>Ve(o)||typeof o?.[Symbol.iterator]=="function",De=`[ 	
-\f\r]`,J=/<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g,lt=/-->/g,dt=/>/g,R=RegExp(`>|${De}(?:([^\\s"'>=/]+)(${De}*=${De}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`,"g"),ct=/'/g,pt=/"/g,mt=/^(?:script|style|textarea|title)$/i,He=o=>(i,...e)=>({_$litType$:o,strings:i,values:e}),l=He(1),Si=He(2),Ti=He(3),b=Symbol.for("lit-noChange"),h=Symbol.for("lit-nothing"),ht=new WeakMap,M=L.createTreeWalker(L,129);function _t(o,i){if(!Ve(o)||!o.hasOwnProperty("raw"))throw Error("invalid template strings array");return rt!==void 0?rt.createHTML(i):i}var gt=(o,i)=>{let e=o.length-1,t=[],n,s=i===2?"<svg>":i===3?"<math>":"",a=J;for(let d=0;d<e;d++){let r=o[d],c,m,p=-1,u=0;for(;u<r.length&&(a.lastIndex=u,m=a.exec(r),m!==null);)u=a.lastIndex,a===J?m[1]==="!--"?a=lt:m[1]!==void 0?a=dt:m[2]!==void 0?(mt.test(m[2])&&(n=RegExp("</"+m[2],"g")),a=R):m[3]!==void 0&&(a=R):a===R?m[0]===">"?(a=n??J,p=-1):m[1]===void 0?p=-2:(p=a.lastIndex-m[2].length,c=m[1],a=m[3]===void 0?R:m[3]==='"'?pt:ct):a===pt||a===ct?a=R:a===lt||a===dt?a=J:(a=R,n=void 0);let _=a===R&&o[d+1].startsWith("/>")?" ":"";s+=a===J?r+Qt:p>=0?(t.push(c),r.slice(0,p)+Oe+r.slice(p)+A+_):r+A+(p===-2?d:_)}return[_t(o,s+(o[e]||"<?>")+(i===2?"</svg>":i===3?"</math>":"")),t]},ee=class o{constructor({strings:i,_$litType$:e},t){let n;this.parts=[];let s=0,a=0,d=i.length-1,r=this.parts,[c,m]=gt(i,e);if(this.el=o.createElement(c,t),M.currentNode=this.el.content,e===2||e===3){let p=this.el.content.firstChild;p.replaceWith(...p.childNodes)}for(;(n=M.nextNode())!==null&&r.length<d;){if(n.nodeType===1){if(n.hasAttributes())for(let p of n.getAttributeNames())if(p.endsWith(Oe)){let u=m[a++],_=n.getAttribute(p).split(A),g=/([.?@])?(.*)/.exec(u);r.push({type:1,index:s,name:g[2],strings:_,ctor:g[1]==="."?pe:g[1]==="?"?he:g[1]==="@"?ue:D}),n.removeAttribute(p)}else p.startsWith(A)&&(r.push({type:6,index:s}),n.removeAttribute(p));if(mt.test(n.tagName)){let p=n.textContent.split(A),u=p.length-1;if(u>0){n.textContent=de?de.emptyScript:"";for(let _=0;_<u;_++)n.append(p[_],Q()),M.nextNode(),r.push({type:2,index:++s});n.append(p[u],Q())}}}else if(n.nodeType===8)if(n.data===Be)r.push({type:2,index:s});else{let p=-1;for(;(p=n.data.indexOf(A,p+1))!==-1;)r.push({type:7,index:s}),p+=A.length-1}s++}}static createElement(i,e){let t=L.createElement("template");return t.innerHTML=i,t}};function j(o,i,e=o,t){if(i===b)return i;let n=t!==void 0?e._$Co?.[t]:e._$Cl,s=X(i)?void 0:i._$litDirective$;return n?.constructor!==s&&(n?._$AO?.(!1),s===void 0?n=void 0:(n=new s(o),n._$AT(o,e,t)),t!==void 0?(e._$Co??=[])[t]=n:e._$Cl=n),n!==void 0&&(i=j(o,n._$AS(o,i.values),n,t)),i}var ce=class{constructor(i,e){this._$AV=[],this._$AN=void 0,this._$AD=i,this._$AM=e}get parentNode(){return this._$AM.parentNode}get _$AU(){return this._$AM._$AU}u(i){let{el:{content:e},parts:t}=this._$AD,n=(i?.creationScope??L).importNode(e,!0);M.currentNode=n;let s=M.nextNode(),a=0,d=0,r=t[0];for(;r!==void 0;){if(a===r.index){let c;r.type===2?c=new q(s,s.nextSibling,this,i):r.type===1?c=new r.ctor(s,r.name,r.strings,this,i):r.type===6&&(c=new me(s,this,i)),this._$AV.push(c),r=t[++d]}a!==r?.index&&(s=M.nextNode(),a++)}return M.currentNode=L,n}p(i){let e=0;for(let t of this._$AV)t!==void 0&&(t.strings!==void 0?(t._$AI(i,t,e),e+=t.strings.length-2):t._$AI(i[e])),e++}},q=class o{get _$AU(){return this._$AM?._$AU??this._$Cv}constructor(i,e,t,n){this.type=2,this._$AH=h,this._$AN=void 0,this._$AA=i,this._$AB=e,this._$AM=t,this.options=n,this._$Cv=n?.isConnected??!0}get parentNode(){let i=this._$AA.parentNode,e=this._$AM;return e!==void 0&&i?.nodeType===11&&(i=e.parentNode),i}get startNode(){return this._$AA}get endNode(){return this._$AB}_$AI(i,e=this){i=j(this,i,e),X(i)?i===h||i==null||i===""?(this._$AH!==h&&this._$AR(),this._$AH=h):i!==this._$AH&&i!==b&&this._(i):i._$litType$!==void 0?this.$(i):i.nodeType!==void 0?this.T(i):ut(i)?this.k(i):this._(i)}O(i){return this._$AA.parentNode.insertBefore(i,this._$AB)}T(i){this._$AH!==i&&(this._$AR(),this._$AH=this.O(i))}_(i){this._$AH!==h&&X(this._$AH)?this._$AA.nextSibling.data=i:this.T(L.createTextNode(i)),this._$AH=i}$(i){let{values:e,_$litType$:t}=i,n=typeof t=="number"?this._$AC(i):(t.el===void 0&&(t.el=ee.createElement(_t(t.h,t.h[0]),this.options)),t);if(this._$AH?._$AD===n)this._$AH.p(e);else{let s=new ce(n,this),a=s.u(this.options);s.p(e),this.T(a),this._$AH=s}}_$AC(i){let e=ht.get(i.strings);return e===void 0&&ht.set(i.strings,e=new ee(i)),e}k(i){Ve(this._$AH)||(this._$AH=[],this._$AR());let e=this._$AH,t,n=0;for(let s of i)n===e.length?e.push(t=new o(this.O(Q()),this.O(Q()),this,this.options)):t=e[n],t._$AI(s),n++;n<e.length&&(this._$AR(t&&t._$AB.nextSibling,n),e.length=n)}_$AR(i=this._$AA.nextSibling,e){for(this._$AP?.(!1,!0,e);i!==this._$AB;){let t=at(i).nextSibling;at(i).remove(),i=t}}setConnected(i){this._$AM===void 0&&(this._$Cv=i,this._$AP?.(i))}},D=class{get tagName(){return this.element.tagName}get _$AU(){return this._$AM._$AU}constructor(i,e,t,n,s){this.type=1,this._$AH=h,this._$AN=void 0,this.element=i,this.name=e,this._$AM=n,this.options=s,t.length>2||t[0]!==""||t[1]!==""?(this._$AH=Array(t.length-1).fill(new String),this.strings=t):this._$AH=h}_$AI(i,e=this,t,n){let s=this.strings,a=!1;if(s===void 0)i=j(this,i,e,0),a=!X(i)||i!==this._$AH&&i!==b,a&&(this._$AH=i);else{let d=i,r,c;for(i=s[0],r=0;r<s.length-1;r++)c=j(this,d[t+r],e,r),c===b&&(c=this._$AH[r]),a||=!X(c)||c!==this._$AH[r],c===h?i=h:i!==h&&(i+=(c??"")+s[r+1]),this._$AH[r]=c}a&&!n&&this.j(i)}j(i){i===h?this.element.removeAttribute(this.name):this.element.setAttribute(this.name,i??"")}},pe=class extends D{constructor(){super(...arguments),this.type=3}j(i){this.element[this.name]=i===h?void 0:i}},he=class extends D{constructor(){super(...arguments),this.type=4}j(i){this.element.toggleAttribute(this.name,!!i&&i!==h)}},ue=class extends D{constructor(i,e,t,n,s){super(i,e,t,n,s),this.type=5}_$AI(i,e=this){if((i=j(this,i,e,0)??h)===b)return;let t=this._$AH,n=i===h&&t!==h||i.capture!==t.capture||i.once!==t.once||i.passive!==t.passive,s=i!==h&&(t===h||n);n&&this.element.removeEventListener(this.name,this,t),s&&this.element.addEventListener(this.name,this,i),this._$AH=i}handleEvent(i){typeof this._$AH=="function"?this._$AH.call(this.options?.host??this.element,i):this._$AH.handleEvent(i)}},me=class{constructor(i,e,t){this.element=i,this.type=6,this._$AN=void 0,this._$AM=e,this.options=t}get _$AU(){return this._$AM._$AU}_$AI(i){j(this,i)}},ft={M:Oe,P:A,A:Be,C:1,L:gt,R:ce,D:ut,V:j,I:q,H:D,N:he,U:ue,B:pe,F:me},Xt=Ne.litHtmlPolyfillSupport;Xt?.(ee,q),(Ne.litHtmlVersions??=[]).push("3.3.3");var bt=(o,i,e)=>{let t=e?.renderBefore??i,n=t._$litPart$;if(n===void 0){let s=e?.renderBefore??null;t._$litPart$=n=new q(i.insertBefore(Q(),s),s,void 0,e??{})}return n._$AI(o),n};var qe=globalThis,$=class extends w{constructor(){super(...arguments),this.renderOptions={host:this},this._$Do=void 0}createRenderRoot(){let i=super.createRenderRoot();return this.renderOptions.renderBefore??=i.firstChild,i}update(i){let e=this.render();this.hasUpdated||(this.renderOptions.isConnected=this.isConnected),super.update(i),this._$Do=bt(e,this.renderRoot,this.renderOptions)}connectedCallback(){super.connectedCallback(),this._$Do?.setConnected(!0)}disconnectedCallback(){super.disconnectedCallback(),this._$Do?.setConnected(!1)}render(){return b}};$._$litElement$=!0,$.finalized=!0,qe.litElementHydrateSupport?.({LitElement:$});var ei=qe.litElementPolyfillSupport;ei?.({LitElement:$});(qe.litElementVersions??=[]).push("4.2.2");var K={ATTRIBUTE:1,CHILD:2,PROPERTY:3,BOOLEAN_ATTRIBUTE:4,EVENT:5,ELEMENT:6},I=o=>(...i)=>({_$litDirective$:o,values:i}),S=class{constructor(i){}get _$AU(){return this._$AM._$AU}_$AT(i,e,t){this._$Ct=i,this._$AM=e,this._$Ci=t}_$AS(i,e){return this.update(i,e)}update(i,e){return this.render(...e)}};var{I:ti}=ft,vt=o=>o;var xt=()=>document.createComment(""),U=(o,i,e)=>{let t=o._$AA.parentNode,n=i===void 0?o._$AB:i._$AA;if(e===void 0){let s=t.insertBefore(xt(),n),a=t.insertBefore(xt(),n);e=new ti(s,a,o,o.options)}else{let s=e._$AB.nextSibling,a=e._$AM,d=a!==o;if(d){let r;e._$AQ?.(o),e._$AM=o,e._$AP!==void 0&&(r=o._$AU)!==a._$AU&&e._$AP(r)}if(s!==n||d){let r=e._$AA;for(;r!==s;){let c=vt(r).nextSibling;vt(t).insertBefore(r,n),r=c}}}return e},T=(o,i,e=o)=>(o._$AI(i,e),o),ii={},yt=(o,i=ii)=>o._$AH=i,$t=o=>o._$AH,_e=o=>{o._$AR(),o._$AA.remove()};var kt=(o,i,e)=>{let t=new Map;for(let n=i;n<=e;n++)t.set(o[n],n);return t},f=I(class extends S{constructor(o){if(super(o),o.type!==K.CHILD)throw Error("repeat() can only be used in text expressions")}dt(o,i,e){let t;e===void 0?e=i:i!==void 0&&(t=i);let n=[],s=[],a=0;for(let d of o)n[a]=t?t(d,a):a,s[a]=e(d,a),a++;return{values:s,keys:n}}render(o,i,e){return this.dt(o,i,e).values}update(o,[i,e,t]){let n=$t(o),{values:s,keys:a}=this.dt(i,e,t);if(!Array.isArray(n))return this.ut=a,s;let d=this.ut??=[],r=[],c,m,p=0,u=n.length-1,_=0,g=s.length-1;for(;p<=u&&_<=g;)if(n[p]===null)p++;else if(n[u]===null)u--;else if(d[p]===a[_])r[_]=T(n[p],s[_]),p++,_++;else if(d[u]===a[g])r[g]=T(n[u],s[g]),u--,g--;else if(d[p]===a[g])r[g]=T(n[p],s[g]),U(o,r[g+1],n[p]),p++,g--;else if(d[u]===a[_])r[_]=T(n[u],s[_]),U(o,n[p],n[u]),u--,_++;else if(c===void 0&&(c=kt(a,_,g),m=kt(d,p,u)),c.has(d[p]))if(c.has(d[u])){let x=m.get(a[_]),Re=x!==void 0?n[x]:null;if(Re===null){let Xe=U(o,n[p]);T(Xe,s[_]),r[_]=Xe}else r[_]=T(Re,s[_]),U(o,n[p],Re),n[x]=null;_++}else _e(n[u]),u--;else _e(n[p]),p++;for(;_<=g;){let x=U(o,r[g+1]);T(x,s[_]),r[_++]=x}for(;p<=u;){let x=n[p++];x!==null&&_e(x)}return this.ut=a,yt(o,r),b}});var wt=z`
+var re=globalThis,le=re.ShadowRoot&&(re.ShadyCSS===void 0||re.ShadyCSS.nativeShadow)&&"adoptedStyleSheets"in Document.prototype&&"replace"in CSSStyleSheet.prototype,Ne=Symbol(),it=new WeakMap,Z=class{constructor(i,e,t){if(this._$cssResult$=!0,t!==Ne)throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");this.cssText=i,this.t=e}get styleSheet(){let i=this.o,e=this.t;if(le&&i===void 0){let t=e!==void 0&&e.length===1;t&&(i=it.get(e)),i===void 0&&((this.o=i=new CSSStyleSheet).replaceSync(this.cssText),t&&it.set(e,i))}return i}toString(){return this.cssText}},nt=o=>new Z(typeof o=="string"?o:o+"",void 0,Ne),M=(o,...i)=>{let e=o.length===1?o[0]:i.reduce((t,n,s)=>t+(a=>{if(a._$cssResult$===!0)return a.cssText;if(typeof a=="number")return a;throw Error("Value passed to 'css' function must be a 'css' function result: "+a+". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.")})(n)+o[s+1],o[0]);return new Z(e,o,Ne)},ot=(o,i)=>{if(le)o.adoptedStyleSheets=i.map(e=>e instanceof CSSStyleSheet?e:e.styleSheet);else for(let e of i){let t=document.createElement("style"),n=re.litNonce;n!==void 0&&t.setAttribute("nonce",n),t.textContent=e.cssText,o.appendChild(t)}},je=le?o=>o:o=>o instanceof CSSStyleSheet?(i=>{let e="";for(let t of i.cssRules)e+=t.cssText;return nt(e)})(o):o;var{is:Gt,defineProperty:Zt,getOwnPropertyDescriptor:Yt,getOwnPropertyNames:Jt,getOwnPropertySymbols:Qt,getPrototypeOf:Xt}=Object,de=globalThis,st=de.trustedTypes,ei=st?st.emptyScript:"",ti=de.reactiveElementPolyfillSupport,Y=(o,i)=>o,He={toAttribute(o,i){switch(i){case Boolean:o=o?ei:null;break;case Object:case Array:o=o==null?o:JSON.stringify(o)}return o},fromAttribute(o,i){let e=o;switch(i){case Boolean:e=o!==null;break;case Number:e=o===null?null:Number(o);break;case Object:case Array:try{e=JSON.parse(o)}catch{e=null}}return e}},rt=(o,i)=>!Gt(o,i),at={attribute:!0,type:String,converter:He,reflect:!1,useDefault:!1,hasChanged:rt};Symbol.metadata??=Symbol("metadata"),de.litPropertyMetadata??=new WeakMap;var A=class extends HTMLElement{static addInitializer(i){this._$Ei(),(this.l??=[]).push(i)}static get observedAttributes(){return this.finalize(),this._$Eh&&[...this._$Eh.keys()]}static createProperty(i,e=at){if(e.state&&(e.attribute=!1),this._$Ei(),this.prototype.hasOwnProperty(i)&&((e=Object.create(e)).wrapped=!0),this.elementProperties.set(i,e),!e.noAccessor){let t=Symbol(),n=this.getPropertyDescriptor(i,t,e);n!==void 0&&Zt(this.prototype,i,n)}}static getPropertyDescriptor(i,e,t){let{get:n,set:s}=Yt(this.prototype,i)??{get(){return this[e]},set(a){this[e]=a}};return{get:n,set(a){let d=n?.call(this);s?.call(this,a),this.requestUpdate(i,d,t)},configurable:!0,enumerable:!0}}static getPropertyOptions(i){return this.elementProperties.get(i)??at}static _$Ei(){if(this.hasOwnProperty(Y("elementProperties")))return;let i=Xt(this);i.finalize(),i.l!==void 0&&(this.l=[...i.l]),this.elementProperties=new Map(i.elementProperties)}static finalize(){if(this.hasOwnProperty(Y("finalized")))return;if(this.finalized=!0,this._$Ei(),this.hasOwnProperty(Y("properties"))){let e=this.properties,t=[...Jt(e),...Qt(e)];for(let n of t)this.createProperty(n,e[n])}let i=this[Symbol.metadata];if(i!==null){let e=litPropertyMetadata.get(i);if(e!==void 0)for(let[t,n]of e)this.elementProperties.set(t,n)}this._$Eh=new Map;for(let[e,t]of this.elementProperties){let n=this._$Eu(e,t);n!==void 0&&this._$Eh.set(n,e)}this.elementStyles=this.finalizeStyles(this.styles)}static finalizeStyles(i){let e=[];if(Array.isArray(i)){let t=new Set(i.flat(1/0).reverse());for(let n of t)e.unshift(je(n))}else i!==void 0&&e.push(je(i));return e}static _$Eu(i,e){let t=e.attribute;return t===!1?void 0:typeof t=="string"?t:typeof i=="string"?i.toLowerCase():void 0}constructor(){super(),this._$Ep=void 0,this.isUpdatePending=!1,this.hasUpdated=!1,this._$Em=null,this._$Ev()}_$Ev(){this._$ES=new Promise(i=>this.enableUpdating=i),this._$AL=new Map,this._$E_(),this.requestUpdate(),this.constructor.l?.forEach(i=>i(this))}addController(i){(this._$EO??=new Set).add(i),this.renderRoot!==void 0&&this.isConnected&&i.hostConnected?.()}removeController(i){this._$EO?.delete(i)}_$E_(){let i=new Map,e=this.constructor.elementProperties;for(let t of e.keys())this.hasOwnProperty(t)&&(i.set(t,this[t]),delete this[t]);i.size>0&&(this._$Ep=i)}createRenderRoot(){let i=this.shadowRoot??this.attachShadow(this.constructor.shadowRootOptions);return ot(i,this.constructor.elementStyles),i}connectedCallback(){this.renderRoot??=this.createRenderRoot(),this.enableUpdating(!0),this._$EO?.forEach(i=>i.hostConnected?.())}enableUpdating(i){}disconnectedCallback(){this._$EO?.forEach(i=>i.hostDisconnected?.())}attributeChangedCallback(i,e,t){this._$AK(i,t)}_$ET(i,e){let t=this.constructor.elementProperties.get(i),n=this.constructor._$Eu(i,t);if(n!==void 0&&t.reflect===!0){let s=(t.converter?.toAttribute!==void 0?t.converter:He).toAttribute(e,t.type);this._$Em=i,s==null?this.removeAttribute(n):this.setAttribute(n,s),this._$Em=null}}_$AK(i,e){let t=this.constructor,n=t._$Eh.get(i);if(n!==void 0&&this._$Em!==n){let s=t.getPropertyOptions(n),a=typeof s.converter=="function"?{fromAttribute:s.converter}:s.converter?.fromAttribute!==void 0?s.converter:He;this._$Em=n;let d=a.fromAttribute(e,s.type);this[n]=d??this._$Ej?.get(n)??d,this._$Em=null}}requestUpdate(i,e,t,n=!1,s){if(i!==void 0){let a=this.constructor;if(n===!1&&(s=this[i]),t??=a.getPropertyOptions(i),!((t.hasChanged??rt)(s,e)||t.useDefault&&t.reflect&&s===this._$Ej?.get(i)&&!this.hasAttribute(a._$Eu(i,t))))return;this.C(i,e,t)}this.isUpdatePending===!1&&(this._$ES=this._$EP())}C(i,e,{useDefault:t,reflect:n,wrapped:s},a){t&&!(this._$Ej??=new Map).has(i)&&(this._$Ej.set(i,a??e??this[i]),s!==!0||a!==void 0)||(this._$AL.has(i)||(this.hasUpdated||t||(e=void 0),this._$AL.set(i,e)),n===!0&&this._$Em!==i&&(this._$Eq??=new Set).add(i))}async _$EP(){this.isUpdatePending=!0;try{await this._$ES}catch(e){Promise.reject(e)}let i=this.scheduleUpdate();return i!=null&&await i,!this.isUpdatePending}scheduleUpdate(){return this.performUpdate()}performUpdate(){if(!this.isUpdatePending)return;if(!this.hasUpdated){if(this.renderRoot??=this.createRenderRoot(),this._$Ep){for(let[n,s]of this._$Ep)this[n]=s;this._$Ep=void 0}let t=this.constructor.elementProperties;if(t.size>0)for(let[n,s]of t){let{wrapped:a}=s,d=this[n];a!==!0||this._$AL.has(n)||d===void 0||this.C(n,void 0,s,d)}}let i=!1,e=this._$AL;try{i=this.shouldUpdate(e),i?(this.willUpdate(e),this._$EO?.forEach(t=>t.hostUpdate?.()),this.update(e)):this._$EM()}catch(t){throw i=!1,this._$EM(),t}i&&this._$AE(e)}willUpdate(i){}_$AE(i){this._$EO?.forEach(e=>e.hostUpdated?.()),this.hasUpdated||(this.hasUpdated=!0,this.firstUpdated(i)),this.updated(i)}_$EM(){this._$AL=new Map,this.isUpdatePending=!1}get updateComplete(){return this.getUpdateComplete()}getUpdateComplete(){return this._$ES}shouldUpdate(i){return!0}update(i){this._$Eq&&=this._$Eq.forEach(e=>this._$ET(e,this[e])),this._$EM()}updated(i){}firstUpdated(i){}};A.elementStyles=[],A.shadowRootOptions={mode:"open"},A[Y("elementProperties")]=new Map,A[Y("finalized")]=new Map,ti?.({ReactiveElement:A}),(de.reactiveElementVersions??=[]).push("2.1.2");var Ve=globalThis,lt=o=>o,ce=Ve.trustedTypes,dt=ce?ce.createPolicy("lit-html",{createHTML:o=>o}):void 0,Be="$lit$",T=`lit$${Math.random().toFixed(9).slice(2)}$`,Ie="?"+T,ii=`<${Ie}>`,N=document,Q=()=>N.createComment(""),X=o=>o===null||typeof o!="object"&&typeof o!="function",qe=Array.isArray,gt=o=>qe(o)||typeof o?.[Symbol.iterator]=="function",Oe=`[ 	
+\f\r]`,J=/<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g,ct=/-->/g,pt=/>/g,D=RegExp(`>|${Oe}(?:([^\\s"'>=/]+)(${Oe}*=${Oe}*(?:[^ 	
+\f\r"'\`<>=]|("|')|))|$)`,"g"),ht=/'/g,ut=/"/g,_t=/^(?:script|style|textarea|title)$/i,Fe=o=>(i,...e)=>({_$litType$:o,strings:i,values:e}),l=Fe(1),Pi=Fe(2),zi=Fe(3),v=Symbol.for("lit-noChange"),p=Symbol.for("lit-nothing"),mt=new WeakMap,L=N.createTreeWalker(N,129);function ft(o,i){if(!qe(o)||!o.hasOwnProperty("raw"))throw Error("invalid template strings array");return dt!==void 0?dt.createHTML(i):i}var bt=(o,i)=>{let e=o.length-1,t=[],n,s=i===2?"<svg>":i===3?"<math>":"",a=J;for(let d=0;d<e;d++){let r=o[d],c,m,h=-1,g=0;for(;g<r.length&&(a.lastIndex=g,m=a.exec(r),m!==null);)g=a.lastIndex,a===J?m[1]==="!--"?a=ct:m[1]!==void 0?a=pt:m[2]!==void 0?(_t.test(m[2])&&(n=RegExp("</"+m[2],"g")),a=D):m[3]!==void 0&&(a=D):a===D?m[0]===">"?(a=n??J,h=-1):m[1]===void 0?h=-2:(h=a.lastIndex-m[2].length,c=m[1],a=m[3]===void 0?D:m[3]==='"'?ut:ht):a===ut||a===ht?a=D:a===ct||a===pt?a=J:(a=D,n=void 0);let _=a===D&&o[d+1].startsWith("/>")?" ":"";s+=a===J?r+ii:h>=0?(t.push(c),r.slice(0,h)+Be+r.slice(h)+T+_):r+T+(h===-2?d:_)}return[ft(o,s+(o[e]||"<?>")+(i===2?"</svg>":i===3?"</math>":"")),t]},ee=class o{constructor({strings:i,_$litType$:e},t){let n;this.parts=[];let s=0,a=0,d=i.length-1,r=this.parts,[c,m]=bt(i,e);if(this.el=o.createElement(c,t),L.currentNode=this.el.content,e===2||e===3){let h=this.el.content.firstChild;h.replaceWith(...h.childNodes)}for(;(n=L.nextNode())!==null&&r.length<d;){if(n.nodeType===1){if(n.hasAttributes())for(let h of n.getAttributeNames())if(h.endsWith(Be)){let g=m[a++],_=n.getAttribute(h).split(T),u=/([.?@])?(.*)/.exec(g);r.push({type:1,index:s,name:u[2],strings:_,ctor:u[1]==="."?he:u[1]==="?"?ue:u[1]==="@"?me:H}),n.removeAttribute(h)}else h.startsWith(T)&&(r.push({type:6,index:s}),n.removeAttribute(h));if(_t.test(n.tagName)){let h=n.textContent.split(T),g=h.length-1;if(g>0){n.textContent=ce?ce.emptyScript:"";for(let _=0;_<g;_++)n.append(h[_],Q()),L.nextNode(),r.push({type:2,index:++s});n.append(h[g],Q())}}}else if(n.nodeType===8)if(n.data===Ie)r.push({type:2,index:s});else{let h=-1;for(;(h=n.data.indexOf(T,h+1))!==-1;)r.push({type:7,index:s}),h+=T.length-1}s++}}static createElement(i,e){let t=N.createElement("template");return t.innerHTML=i,t}};function j(o,i,e=o,t){if(i===v)return i;let n=t!==void 0?e._$Co?.[t]:e._$Cl,s=X(i)?void 0:i._$litDirective$;return n?.constructor!==s&&(n?._$AO?.(!1),s===void 0?n=void 0:(n=new s(o),n._$AT(o,e,t)),t!==void 0?(e._$Co??=[])[t]=n:e._$Cl=n),n!==void 0&&(i=j(o,n._$AS(o,i.values),n,t)),i}var pe=class{constructor(i,e){this._$AV=[],this._$AN=void 0,this._$AD=i,this._$AM=e}get parentNode(){return this._$AM.parentNode}get _$AU(){return this._$AM._$AU}u(i){let{el:{content:e},parts:t}=this._$AD,n=(i?.creationScope??N).importNode(e,!0);L.currentNode=n;let s=L.nextNode(),a=0,d=0,r=t[0];for(;r!==void 0;){if(a===r.index){let c;r.type===2?c=new I(s,s.nextSibling,this,i):r.type===1?c=new r.ctor(s,r.name,r.strings,this,i):r.type===6&&(c=new ge(s,this,i)),this._$AV.push(c),r=t[++d]}a!==r?.index&&(s=L.nextNode(),a++)}return L.currentNode=N,n}p(i){let e=0;for(let t of this._$AV)t!==void 0&&(t.strings!==void 0?(t._$AI(i,t,e),e+=t.strings.length-2):t._$AI(i[e])),e++}},I=class o{get _$AU(){return this._$AM?._$AU??this._$Cv}constructor(i,e,t,n){this.type=2,this._$AH=p,this._$AN=void 0,this._$AA=i,this._$AB=e,this._$AM=t,this.options=n,this._$Cv=n?.isConnected??!0}get parentNode(){let i=this._$AA.parentNode,e=this._$AM;return e!==void 0&&i?.nodeType===11&&(i=e.parentNode),i}get startNode(){return this._$AA}get endNode(){return this._$AB}_$AI(i,e=this){i=j(this,i,e),X(i)?i===p||i==null||i===""?(this._$AH!==p&&this._$AR(),this._$AH=p):i!==this._$AH&&i!==v&&this._(i):i._$litType$!==void 0?this.$(i):i.nodeType!==void 0?this.T(i):gt(i)?this.k(i):this._(i)}O(i){return this._$AA.parentNode.insertBefore(i,this._$AB)}T(i){this._$AH!==i&&(this._$AR(),this._$AH=this.O(i))}_(i){this._$AH!==p&&X(this._$AH)?this._$AA.nextSibling.data=i:this.T(N.createTextNode(i)),this._$AH=i}$(i){let{values:e,_$litType$:t}=i,n=typeof t=="number"?this._$AC(i):(t.el===void 0&&(t.el=ee.createElement(ft(t.h,t.h[0]),this.options)),t);if(this._$AH?._$AD===n)this._$AH.p(e);else{let s=new pe(n,this),a=s.u(this.options);s.p(e),this.T(a),this._$AH=s}}_$AC(i){let e=mt.get(i.strings);return e===void 0&&mt.set(i.strings,e=new ee(i)),e}k(i){qe(this._$AH)||(this._$AH=[],this._$AR());let e=this._$AH,t,n=0;for(let s of i)n===e.length?e.push(t=new o(this.O(Q()),this.O(Q()),this,this.options)):t=e[n],t._$AI(s),n++;n<e.length&&(this._$AR(t&&t._$AB.nextSibling,n),e.length=n)}_$AR(i=this._$AA.nextSibling,e){for(this._$AP?.(!1,!0,e);i!==this._$AB;){let t=lt(i).nextSibling;lt(i).remove(),i=t}}setConnected(i){this._$AM===void 0&&(this._$Cv=i,this._$AP?.(i))}},H=class{get tagName(){return this.element.tagName}get _$AU(){return this._$AM._$AU}constructor(i,e,t,n,s){this.type=1,this._$AH=p,this._$AN=void 0,this.element=i,this.name=e,this._$AM=n,this.options=s,t.length>2||t[0]!==""||t[1]!==""?(this._$AH=Array(t.length-1).fill(new String),this.strings=t):this._$AH=p}_$AI(i,e=this,t,n){let s=this.strings,a=!1;if(s===void 0)i=j(this,i,e,0),a=!X(i)||i!==this._$AH&&i!==v,a&&(this._$AH=i);else{let d=i,r,c;for(i=s[0],r=0;r<s.length-1;r++)c=j(this,d[t+r],e,r),c===v&&(c=this._$AH[r]),a||=!X(c)||c!==this._$AH[r],c===p?i=p:i!==p&&(i+=(c??"")+s[r+1]),this._$AH[r]=c}a&&!n&&this.j(i)}j(i){i===p?this.element.removeAttribute(this.name):this.element.setAttribute(this.name,i??"")}},he=class extends H{constructor(){super(...arguments),this.type=3}j(i){this.element[this.name]=i===p?void 0:i}},ue=class extends H{constructor(){super(...arguments),this.type=4}j(i){this.element.toggleAttribute(this.name,!!i&&i!==p)}},me=class extends H{constructor(i,e,t,n,s){super(i,e,t,n,s),this.type=5}_$AI(i,e=this){if((i=j(this,i,e,0)??p)===v)return;let t=this._$AH,n=i===p&&t!==p||i.capture!==t.capture||i.once!==t.once||i.passive!==t.passive,s=i!==p&&(t===p||n);n&&this.element.removeEventListener(this.name,this,t),s&&this.element.addEventListener(this.name,this,i),this._$AH=i}handleEvent(i){typeof this._$AH=="function"?this._$AH.call(this.options?.host??this.element,i):this._$AH.handleEvent(i)}},ge=class{constructor(i,e,t){this.element=i,this.type=6,this._$AN=void 0,this._$AM=e,this.options=t}get _$AU(){return this._$AM._$AU}_$AI(i){j(this,i)}},vt={M:Be,P:T,A:Ie,C:1,L:bt,R:pe,D:gt,V:j,I,H,N:ue,U:me,B:he,F:ge},ni=Ve.litHtmlPolyfillSupport;ni?.(ee,I),(Ve.litHtmlVersions??=[]).push("3.3.3");var xt=(o,i,e)=>{let t=e?.renderBefore??i,n=t._$litPart$;if(n===void 0){let s=e?.renderBefore??null;t._$litPart$=n=new I(i.insertBefore(Q(),s),s,void 0,e??{})}return n._$AI(o),n};var Ue=globalThis,x=class extends A{constructor(){super(...arguments),this.renderOptions={host:this},this._$Do=void 0}createRenderRoot(){let i=super.createRenderRoot();return this.renderOptions.renderBefore??=i.firstChild,i}update(i){let e=this.render();this.hasUpdated||(this.renderOptions.isConnected=this.isConnected),super.update(i),this._$Do=xt(e,this.renderRoot,this.renderOptions)}connectedCallback(){super.connectedCallback(),this._$Do?.setConnected(!0)}disconnectedCallback(){super.disconnectedCallback(),this._$Do?.setConnected(!1)}render(){return v}};x._$litElement$=!0,x.finalized=!0,Ue.litElementHydrateSupport?.({LitElement:x});var oi=Ue.litElementPolyfillSupport;oi?.({LitElement:x});(Ue.litElementVersions??=[]).push("4.2.2");var q={ATTRIBUTE:1,CHILD:2,PROPERTY:3,BOOLEAN_ATTRIBUTE:4,EVENT:5,ELEMENT:6},F=o=>(...i)=>({_$litDirective$:o,values:i}),S=class{constructor(i){}get _$AU(){return this._$AM._$AU}_$AT(i,e,t){this._$Ct=i,this._$AM=e,this._$Ci=t}_$AS(i,e){return this.update(i,e)}update(i,e){return this.render(...e)}};var{I:si}=vt,yt=o=>o;var $t=()=>document.createComment(""),U=(o,i,e)=>{let t=o._$AA.parentNode,n=i===void 0?o._$AB:i._$AA;if(e===void 0){let s=t.insertBefore($t(),n),a=t.insertBefore($t(),n);e=new si(s,a,o,o.options)}else{let s=e._$AB.nextSibling,a=e._$AM,d=a!==o;if(d){let r;e._$AQ?.(o),e._$AM=o,e._$AP!==void 0&&(r=o._$AU)!==a._$AU&&e._$AP(r)}if(s!==n||d){let r=e._$AA;for(;r!==s;){let c=yt(r).nextSibling;yt(t).insertBefore(r,n),r=c}}}return e},E=(o,i,e=o)=>(o._$AI(i,e),o),ai={},kt=(o,i=ai)=>o._$AH=i,wt=o=>o._$AH,_e=o=>{o._$AR(),o._$AA.remove()};var At=(o,i,e)=>{let t=new Map;for(let n=i;n<=e;n++)t.set(o[n],n);return t},b=F(class extends S{constructor(o){if(super(o),o.type!==q.CHILD)throw Error("repeat() can only be used in text expressions")}dt(o,i,e){let t;e===void 0?e=i:i!==void 0&&(t=i);let n=[],s=[],a=0;for(let d of o)n[a]=t?t(d,a):a,s[a]=e(d,a),a++;return{values:s,keys:n}}render(o,i,e){return this.dt(o,i,e).values}update(o,[i,e,t]){let n=wt(o),{values:s,keys:a}=this.dt(i,e,t);if(!Array.isArray(n))return this.ut=a,s;let d=this.ut??=[],r=[],c,m,h=0,g=n.length-1,_=0,u=s.length-1;for(;h<=g&&_<=u;)if(n[h]===null)h++;else if(n[g]===null)g--;else if(d[h]===a[_])r[_]=E(n[h],s[_]),h++,_++;else if(d[g]===a[u])r[u]=E(n[g],s[u]),g--,u--;else if(d[h]===a[u])r[u]=E(n[h],s[u]),U(o,r[u+1],n[h]),h++,u--;else if(d[g]===a[_])r[_]=E(n[g],s[_]),U(o,n[h],n[g]),g--,_++;else if(c===void 0&&(c=At(a,_,u),m=At(d,h,g)),c.has(d[h]))if(c.has(d[g])){let f=m.get(a[_]),w=f!==void 0?n[f]:null;if(w===null){let ae=U(o,n[h]);E(ae,s[_]),r[_]=ae}else r[_]=E(w,s[_]),U(o,n[h],w),n[f]=null;_++}else _e(n[g]),g--;else _e(n[h]),h++;for(;_<=u;){let f=U(o,r[u+1]);E(f,s[_]),r[_++]=f}for(;h<=g;){let f=n[h++];f!==null&&_e(f)}return this.ut=a,kt(o,r),v}});var Tt=M`
   .tabs {
     display: flex;
     border-bottom: 1px solid var(--line);
@@ -78,6 +78,9 @@ var ae=globalThis,re=ae.ShadowRoot&&(ae.ShadyCSS===void 0||ae.ShadyCSS.nativeSha
     height: 72px;
     font-size: 32px;
   }
+  .photo > .face ha-icon {
+    font-size: 42px;
+  }
   form label.chip {
     display: flex;
     color: var(--text);
@@ -122,27 +125,6 @@ var ae=globalThis,re=ae.ShadowRoot&&(ae.ShadyCSS===void 0||ae.ShadyCSS.nativeSha
     border: 3px dashed var(--soft);
     border-radius: 50%;
   }
-  .own-icon {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    color: var(--text);
-  }
-  .own-icon ha-icon {
-    font-size: 28px;
-  }
-  .own-icon input {
-    flex: 1;
-    height: 48px;
-    padding: 0 12px;
-    border: 1px solid var(--soft);
-    border-radius: 10px;
-    background: none;
-    font-size: 16px;
-  }
-  .own-icon input:invalid {
-    border-color: var(--bad);
-  }
   details {
     border: 1px solid var(--line);
     border-radius: 10px;
@@ -181,7 +163,15 @@ var ae=globalThis,re=ae.ShadowRoot&&(ae.ShadyCSS===void 0||ae.ShadyCSS.nativeSha
     justify-content: space-between;
     padding: 0 4px;
   }
-`;var F=()=>matchMedia("(prefers-reduced-motion: reduce)").matches,ge=class{constructor(i){this._host=i;i.addController(this)}_elements(){return[...this._host.renderRoot?.querySelectorAll("[data-id]")??[]]}hostUpdate(){this._before=new Map(this._elements().map(i=>[i.dataset.id,i.getBoundingClientRect()]))}hostUpdated(){let i=this._before;if(!(!i?.size||F()))for(let e of this._elements()){let t=i.get(e.dataset.id);if(!t){e.animate([{scale:.6,opacity:0},{scale:1,opacity:1}],{duration:320,easing:"cubic-bezier(.3,1.6,.5,1)"});continue}let n=e.getBoundingClientRect(),s=t.left-n.left,a=t.top-n.top;Math.abs(s)+Math.abs(a)<1||e.animate([{translate:`${s}px ${a}px`},{translate:"0 0"}],{duration:420,easing:"cubic-bezier(.3,1.4,.5,1)"})}}};var Ke=["#f7c325","#ff7b6e","#f7f1e3","#5b95f5","#4fbf80"],At=["#f7c325","#ffe07a","#ffffff"],St="M12,17.27L18.18,21L16.54,13.97L22,9.24L14.81,8.62L12,2L9.19,8.62L2,9.24L7.45,13.97L5.82,21L12,17.27Z",ni="M13.16,12.74L14,14H12.5C12.35,16.71 12,19.41 11.5,22.08L10.5,21.92C11,19.3 11.34,16.66 11.5,14H10L10.84,12.74C8.64,11.79 7,8.36 7,6A5,5 0 0,1 12,1A5,5 0 0,1 17,6C17,8.36 15.36,11.79 13.16,12.74Z",y=(o,i)=>o+Math.random()*(i-o),fe=(o,i)=>o[i%o.length],be=(o,i)=>Array.from({length:o},(e,t)=>i(t)),Et=(o,i)=>({x:o,y:i,dx:y(-7.5,7.5),dy:y(-19,-3),gravity:.5,life:95,turn:y(0,6),spin:.14});function Tt(o,i,e,t,n){let s=new Path2D(t);return be(e,a=>({...Et(o,i),shape:s,size:y(.8,1.8),color:fe(n,a)}))}function oi(){return[0,1,2,3].flatMap(o=>{let i=innerWidth*y(.15,.85),e=innerHeight*y(.12,.5);return be(44,t=>{let n=t/44*2*Math.PI,s=y(3,7);return{x:i,y:e,dx:Math.cos(n)*s,dy:Math.sin(n)*s,gravity:.06,drag:.96,life:62,delay:o*13,shape:"spark",color:fe(Ke,o)}})})}function si(){let o=new Path2D(ni);return be(16,i=>({x:innerWidth*Math.random(),y:innerHeight+y(40,260),dx:y(-.6,.6),dy:y(-10,-6),life:190,shape:o,size:y(2.2,3.6),color:fe(Ke,i)}))}function ai(o,i,e,t){switch(o){case"none":return[];case"stars":return Tt(i,e,45,St,At);case"currency":return Tt(i,e,30,t??St,At.slice(0,1));case"fireworks":return oi();case"balloons":return si();default:return be(90,n=>({...Et(i,e),color:fe(Ke,n)}))}}function ri(o,i){let{shape:e,size:t=1}=i;o.save(),o.translate(i.x,i.y),o.rotate(i.turn??0),o.globalAlpha=Math.min(1,i.life/25),o.fillStyle=i.color,e==="spark"?(o.beginPath(),o.arc(0,0,3.4,0,2*Math.PI),o.fill()):e?(o.scale(t,t),o.translate(-12,-12),o.fill(e)):o.fillRect(-6,-3.5,12,7),o.restore()}function ve(o,i,e){if(F())return;let t=i.getBoundingClientRect(),n=ai(o,t.x+t.width/2,t.y+t.height/2,e);if(!n.length)return;let s=document.createElement("canvas");s.width=innerWidth,s.height=innerHeight,s.style.cssText="position:fixed;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;background:none;pointer-events:none;z-index:9999",s.popover="manual",document.body.append(s),s.showPopover?.();let a=s.getContext("2d"),d,r=c=>{let m=Math.min((c-(d??c))/16.7,3);d=c,a.clearRect(0,0,s.width,s.height);for(let p of n){if(p.delay&&p.delay>0){p.delay-=m;continue}let u=(p.drag??1)**m;p.life-=m,p.dx*=u,p.dy=p.dy*u+(p.gravity??0)*m,p.x+=p.dx*m,p.y+=p.dy*m,p.turn=(p.turn??0)+(p.spin??0)*m,p.life>0&&ri(a,p)}n=n.filter(p=>p.life>0),n.length?requestAnimationFrame(r):s.remove()};requestAnimationFrame(r)}var Ie=["#10645f","#24479f","#8a3b1f","#6a2f7d","#7a2741","#3d5a1e"];function Ue(o,i){let e=0;for(let t of o)e=e*31+t.codePointAt(0)>>>0;return i[e%i.length]}function E(o){return o.color||Ue(o.id,Ie)}function xe(o){return[...o][0]?.toUpperCase()}function W({language:o,config:i},e,t){return new Date(e).toLocaleString(o,{...t,timeZone:i.time_zone})}function te(o,i,e){let t={day:"numeric",month:"numeric",year:"numeric"};return W(o,i,t)===W(o,e,t)}function Fe(o,i){return W(o,i,{hour:"numeric",minute:"2-digit"})}function N(o,i){let e=Fe(o,i);return te(o,i,new Date)?e:`${W(o,i,{day:"numeric",month:"numeric"})} ${e}`}function C(o){return o<0?`−${-o}`:String(o)}function P(o){return o>0?`+${o}`:C(o)}var Ct="important",li=" !"+Ct,O=I(class extends S{constructor(o){if(super(o),o.type!==K.ATTRIBUTE||o.name!=="style"||o.strings?.length>2)throw Error("The `styleMap` directive must be used in the `style` attribute and must be the only part in the attribute.")}render(o){return Object.keys(o).reduce((i,e)=>{let t=o[e];return t==null?i:i+`${e=e.includes("-")?e:e.replace(/(?:^(webkit|moz|ms|o)|)(?=[A-Z])/g,"-$&").toLowerCase()}:${t};`},"")}update(o,[i]){let{style:e}=o.element;if(this.ft===void 0)return this.ft=new Set(Object.keys(i)),this.render(i);for(let t of this.ft)i[t]==null&&(this.ft.delete(t),t.includes("-")?e.removeProperty(t):e[t]=null);for(let t in i){let n=i[t];if(n!=null){this.ft.add(t);let s=typeof n=="string"&&n.endsWith(li);t.includes("-")||s?e.setProperty(t,s?n.slice(0,-11):n,s?Ct:""):e[t]=n}}return b}});function ye(o,i){customElements.get(o.type)||(customElements.define(o.type,i),(window.customCards??=[]).push(o))}function Pt(o){return Object.values(o.devices??{}).find(i=>i?.identifiers.some(([e,t])=>e==="kinderarbeit"&&t!==i.primary_config_entry))?.id}function We(o){return o&&typeof o=="object"&&"message"in o?String(o.message):String(o)}async function $e(o,i){let{translation_domain:e,translation_key:t,translation_placeholders:n}=i??{};if(e&&t&&o.loadBackendTranslation){let a=(await o.loadBackendTranslation("exceptions",e).catch(()=>{}))?.(`component.${e}.exceptions.${t}.message`,n);if(a)return a}return We(i)}function k(o,i){o.dispatchEvent(new CustomEvent("hass-notification",{detail:{message:i},bubbles:!0,composed:!0}))}function ke(o){return o.shadowRoot?.querySelector("ha-svg-icon")?.shadowRoot?.querySelector("path")?.getAttribute("d")??void 0}var di={tasks:"Tasks",today:"Today",must:"Must do",until:"until {time}",from:"from {time}",first:"First: {titles}",missed:"Missed",again:"Once more",you_propose:"you propose",board:"Notice board",take:"I'll do it",time_left:"{time} to do it",hours:"{n} h",minutes:"{n} min",give_back:"Give back",locked:"Not now",all_done:"All done!",add:"I did something else",what_did_you_do:"What did you do?",details:"Tell us more",example_request:"e.g. helped grandma",example_task:"e.g. maths, page 14",hand_in:"Hand in",done:"Done",close:"Close",more:"more",less:"less",read_aloud:"Read aloud: {title}",progress:"{done} of {total} done",waiting:"waiting for your parents",rejected:"not accepted",taken_back:"taken back",bonus:"Bonus",deduction:"Deduction",total:"Today's total",nothing_yet:"Nothing has happened yet",loading:"Loading …",choose_child:"Choose a child in the settings of this card.",child_gone:"This child is no longer available.",not_allowed:"You can't see this. Link your user to a child, or have it added as a parent in the options of Kinderarbeit.",no_voice:"Reading aloud needs a voice (text-to-speech) in Home Assistant.",voice_failed:"Reading aloud doesn't work right now.",card_child:"Child",card_child_help:"Not needed on a child's own device: they see themselves.",card_mute:"No sounds",parents:"Parents",nothing_to_do:"Nothing waits for you",approve:"Approve",approve_all:"Approve all {n}",reject:"Reject",points_missing:"Please set the points first.",by_deadline:"handed in automatically",suggested:"suggests {n}",original_points:"instead of {n}",children:"Children",no_children:"No children yet. Add them with the setup card.",no_children_yet:"No children yet.",counts:"{done} of {total} done",no_tasks:"Nothing to do today",points:"Points",new_task:"Task",log:"Activity",show_more:"Show more",yesterday:"Yesterday",give:"Give",take_away:"Take away",reason:"Reason (optional)",example_reason:"e.g. set the table without being asked",book:"Book",points_for:"{points} for {name}",task_for:"New task",whom:"For whom?",from_template:"From a template",own_task:"Or a new one",title:"What is to be done?",must_be_done:"Has to be done",by_time:"Until (optional)",create:"Create",created:"Created: {titles}",exists:"{title} already exists today.",too_late:"It's too late for {title} today.",reject_title:"Not yet: {title}",give_back_to_child:"Give back to child",back_to_child:"Do it again",no_second_try:"Reject for good",reject_final_title:"Reject: {title}",deadline_needed:"New deadline (the old one has passed)",kind_mandatory:"Must",kind_pool:"Board",kind_extra:"Extra",by:"by {name}",automation:"Automation",time:"Automatic",someone:"Unknown user",rework:"Change it",rework_why:"What should be different? (optional)",say_more:"Please tell us more",too_many:"That's too many points",goes_without_saying:"That goes without saying",not_agreed:"That wasn't agreed",not_done:"Not done",too_long:"Took too long",final_hint:"There is no second try. The task counts as missed.",reject_why:"What is missing? (optional)",again_until:"New deadline (optional)",revoke:"Take back approval",not_good:"Not quite done yet",do_again:"Please do it again",tick_off:"Tick off as done",delete:"Delete",assign:"Give to",reopen:"Open again",waits_automation:"handed in, waiting for an automation",deleted:"Deleted: {title}",icon:"Picture",setup:"Setup",templates:"Templates",groups:"Groups",add_child:"Add child",add_template:"New template",add_group:"New group",no_templates:"Templates are tasks that come up again and again. Parents create them with a tap, automations by their key.",no_groups:"A group creates several tasks at once, like everything for a school morning.",group_needs_templates:"Create a template first. A group consists of templates.",save:"Save",name:"Name",person:"Person in Home Assistant",nobody:"None",person_hint:"Needed for the child to use its card on its own device. Only persons with a login are listed.",linked:"Linked to {name}",not_linked:"Without a login",picture:"Picture",choose_photo:"Choose photo",from_person:"From the person",remove:"Remove",photo_failed:"This picture can't be used.",color:"Color",own_color:"Own color",look:"Card",view_normal:"Normal",view_simple:"Without reading",sound:"Sound",confetti:"Confetti",sound_cannon:"Confetti cannon",sound_fanfare:"Fanfare",sound_level_up:"Level up",sound_cash_register:"Cash register",sound_applause:"Applause",sound_magic:"Magic wand",sound_chime:"Chime",sound_none:"Only the stamp",confetti_paper:"Paper",confetti_stars:"Stars",confetti_currency:"Your currency",confetti_fireworks:"Fireworks",confetti_balloons:"Balloons",confetti_none:"None",ledger:"All bookings",ledger_of:"{points} of {name}",balance_now:"Balance",booking_reversal:"Taken back",booking_penalty:"Missed",booking_carry_over:"Older bookings",booking_manual:"Bonus",booking_task:"Task",booking_request:"Extra",own_icon:"Other icon",who_decides:"Points",fixed:"Fixed",proposal:"Child suggests",max_points:"At most (optional)",from_time:"From (optional)",until_time:"Until (optional)",penalty:"Deduction if missed",approval:"Who approves?",approval_parent:"Parents",approval_automatic:"Automation, else parents",approval_none:"Nobody",approval_timeout:"Wait for the automation (minutes)",default_value:"Default",more_settings:"More settings",description:"Description",after:"Only after",on_deadline:"When the time is up",deadline_miss:"Missed",deadline_submit:"Hand in",deadline_approve:"Approve",repeatable:"Can be done several times",claim_timeout:"On the notice board: minutes to do it",no_limit:"No limit",image:"Address of a picture",key:"Key for automations",contains:"What belongs to it?",choose_one:"Choose at least one template.",delete_title:"Delete {title}?",delete_child:"All tasks and points of {name} will be gone. This can't be undone.",delete_template:"Tasks that were already created stay. Automations that use this template will fail.",delete_group:"Its templates stay. Automations that use this group will fail.",cancel:"Cancel",family_settings:"Currency, parents and times"},ci={tasks:"Aufgaben",today:"Heute",must:"Muss",until:"bis {time}",from:"ab {time}",first:"Erst: {titles}",missed:"Verpasst",again:"Nochmal",you_propose:"du schlägst vor",board:"Schwarzes Brett",take:"Mach ich",time_left:"{time} Zeit",hours:"{n} Std.",minutes:"{n} Min.",give_back:"Zurückgeben",locked:"Geht gerade nicht",all_done:"Feierabend!",add:"Ich hab noch was gemacht",what_did_you_do:"Was hast du gemacht?",details:"Erzähl mal",example_request:"z. B. Oma geholfen",example_task:"z. B. Mathe Seite 14",hand_in:"Einreichen",done:"Fertig",close:"Schließen",more:"mehr",less:"weniger",read_aloud:"Vorlesen: {title}",progress:"{done} von {total} geschafft",waiting:"wartet auf deine Eltern",rejected:"nicht angenommen",taken_back:"zurückgenommen",bonus:"Bonus",deduction:"Abzug",total:"Tagessumme",nothing_yet:"Noch nichts passiert",loading:"Lädt …",choose_child:"Wähle in den Einstellungen der Karte ein Kind aus.",child_gone:"Dieses Kind ist nicht mehr verfügbar.",not_allowed:"Das kannst du nicht sehen. Verknüpfe deinen Benutzer mit einem Kind oder trage ihn in den Optionen von Kinderarbeit als Elternteil ein.",no_voice:"Zum Vorlesen braucht Home Assistant eine Sprachausgabe (TTS).",voice_failed:"Vorlesen klappt gerade nicht.",card_child:"Kind",card_child_help:"Auf dem Gerät des Kindes nicht nötig: Es sieht sich selbst.",card_mute:"Keine Töne",parents:"Eltern",nothing_to_do:"Nichts wartet auf dich",approve:"Genehmigen",approve_all:"Alle {n} genehmigen",reject:"Ablehnen",points_missing:"Bitte erst die Punkte festlegen.",by_deadline:"automatisch eingereicht",suggested:"schlägt {n} vor",original_points:"statt {n}",children:"Kinder",no_children:"Noch keine Kinder. Lege sie in der Verwaltungskarte an.",no_children_yet:"Noch keine Kinder.",counts:"{done} von {total} geschafft",no_tasks:"Heute nichts zu tun",points:"Punkte",new_task:"Aufgabe",log:"Aktivität",show_more:"Mehr anzeigen",yesterday:"Gestern",give:"Geben",take_away:"Abziehen",reason:"Grund (optional)",example_reason:"z. B. ungefragt den Tisch gedeckt",book:"Buchen",points_for:"{points} für {name}",task_for:"Neue Aufgabe",whom:"Für wen?",from_template:"Aus einer Vorlage",own_task:"Oder eine neue",title:"Was ist zu tun?",must_be_done:"Muss erledigt werden",by_time:"Bis (optional)",create:"Anlegen",created:"Angelegt: {titles}",exists:"{title} gibt es heute schon.",too_late:"Für {title} ist es heute zu spät.",reject_title:"Noch nicht: {title}",give_back_to_child:"Zurück ans Kind",back_to_child:"Nochmal machen",no_second_try:"Endgültig ablehnen",reject_final_title:"Ablehnen: {title}",deadline_needed:"Neue Frist (die alte ist vorbei)",kind_mandatory:"Pflicht",kind_pool:"Brett",kind_extra:"Extra",by:"von {name}",automation:"Automation",time:"Automatisch",someone:"Unbekannter Benutzer",rework:"Nachbessern",rework_why:"Was soll anders sein? (optional)",say_more:"Erzähl mal genauer",too_many:"Das sind zu viele Punkte",goes_without_saying:"Das gehört einfach dazu",not_agreed:"Das war so nicht abgemacht",not_done:"Wurde nicht gemacht",too_long:"Hat zu lange gedauert",final_hint:"Es gibt keinen zweiten Versuch. Die Aufgabe gilt dann als verpasst.",reject_why:"Was fehlt noch? (optional)",again_until:"Neue Frist (optional)",revoke:"Genehmigung zurücknehmen",not_good:"Noch nicht ganz fertig",do_again:"Bitte nochmal machen",tick_off:"Als erledigt abhaken",delete:"Löschen",assign:"Geben an",reopen:"Nochmal öffnen",waits_automation:"eingereicht, wartet auf eine Automation",deleted:"Gelöscht: {title}",icon:"Bild",setup:"Verwaltung",templates:"Vorlagen",groups:"Gruppen",add_child:"Kind hinzufügen",add_template:"Neue Vorlage",add_group:"Neue Gruppe",no_templates:"Vorlagen sind Aufgaben, die immer wieder vorkommen. Eltern legen sie mit einem Tippen an, Automationen über ihren Schlüssel.",no_groups:"Eine Gruppe legt mehrere Aufgaben auf einmal an, zum Beispiel alles für den Schulmorgen.",group_needs_templates:"Lege zuerst eine Vorlage an. Eine Gruppe besteht aus Vorlagen.",save:"Speichern",name:"Name",person:"Person in Home Assistant",nobody:"Keine",person_hint:"Nötig, damit das Kind seine Karte am eigenen Gerät nutzen kann. Hier stehen nur Personen mit Benutzerkonto.",linked:"Verknüpft mit {name}",not_linked:"Ohne Benutzerkonto",picture:"Bild",choose_photo:"Foto wählen",from_person:"Von der Person",remove:"Entfernen",photo_failed:"Dieses Bild lässt sich nicht verwenden.",color:"Farbe",own_color:"Eigene Farbe",look:"Karte",view_normal:"Normal",view_simple:"Ohne Lesen",sound:"Klang",confetti:"Konfetti",sound_cannon:"Konfettikanone",sound_fanfare:"Fanfare",sound_level_up:"Level geschafft",sound_cash_register:"Kasse",sound_applause:"Applaus",sound_magic:"Zauberstab",sound_chime:"Glöckchen",sound_none:"Nur der Stempel",confetti_paper:"Papierschnipsel",confetti_stars:"Sterne",confetti_currency:"Eure Währung",confetti_fireworks:"Feuerwerk",confetti_balloons:"Luftballons",confetti_none:"Keins",ledger:"Alle Buchungen",ledger_of:"{points} von {name}",balance_now:"Stand",booking_reversal:"Zurückgenommen",booking_penalty:"Verpasst",booking_carry_over:"Ältere Buchungen",booking_manual:"Bonus",booking_task:"Aufgabe",booking_request:"Extra",own_icon:"Anderes Symbol",who_decides:"Punkte",fixed:"Fest",proposal:"Kind schlägt vor",max_points:"Höchstens (optional)",from_time:"Ab (optional)",until_time:"Bis (optional)",penalty:"Abzug, wenn verpasst",approval:"Wer gibt frei?",approval_parent:"Eltern",approval_automatic:"Automation, sonst Eltern",approval_none:"Niemand",approval_timeout:"Auf die Automation warten (Minuten)",default_value:"Standard",more_settings:"Weitere Einstellungen",description:"Beschreibung",after:"Erst nach",on_deadline:"Wenn die Zeit um ist",deadline_miss:"Verpasst",deadline_submit:"Einreichen",deadline_approve:"Genehmigen",repeatable:"Geht mehrmals",claim_timeout:"Am Schwarzen Brett: Minuten Zeit",no_limit:"Unbegrenzt",image:"Adresse eines Bildes",key:"Schlüssel für Automationen",contains:"Was gehört dazu?",choose_one:"Wähle mindestens eine Vorlage aus.",delete_title:"{title} löschen?",delete_child:"Alle Aufgaben und Punkte von {name} sind dann weg. Das lässt sich nicht rückgängig machen.",delete_template:"Schon angelegte Aufgaben bleiben. Automationen mit dieser Vorlage schlagen dann fehl.",delete_group:"Die Vorlagen bleiben. Automationen mit dieser Gruppe schlagen dann fehl.",cancel:"Abbrechen",family_settings:"Währung, Eltern und Zeiten"};function B(o){let i=o.startsWith("de")?ci:di;return(e,t={})=>i[e].replace(/{(\w+)}/g,(n,s)=>String(t[s]))}var we=z`
+`;var K=()=>matchMedia("(prefers-reduced-motion: reduce)").matches,fe=class{constructor(i){this._host=i;i.addController(this)}_elements(){return[...this._host.renderRoot?.querySelectorAll("[data-id]")??[]]}hostUpdate(){this._before=new Map(this._elements().map(i=>[i.dataset.id,i.getBoundingClientRect()]))}hostUpdated(){let i=this._before;if(!(!i?.size||K()))for(let e of this._elements()){let t=i.get(e.dataset.id);if(!t){e.animate([{scale:.6,opacity:0},{scale:1,opacity:1}],{duration:320,easing:"cubic-bezier(.3,1.6,.5,1)"});continue}let n=e.getBoundingClientRect(),s=t.left-n.left,a=t.top-n.top;Math.abs(s)+Math.abs(a)<1||e.animate([{translate:`${s}px ${a}px`},{translate:"0 0"}],{duration:420,easing:"cubic-bezier(.3,1.4,.5,1)"})}}};var Ke=["#f7c325","#ff7b6e","#f7f1e3","#5b95f5","#4fbf80"],St=["#f7c325","#ffe07a","#ffffff"],Et="M12,17.27L18.18,21L16.54,13.97L22,9.24L14.81,8.62L12,2L9.19,8.62L2,9.24L7.45,13.97L5.82,21L12,17.27Z",ri="M13.16,12.74L14,14H12.5C12.35,16.71 12,19.41 11.5,22.08L10.5,21.92C11,19.3 11.34,16.66 11.5,14H10L10.84,12.74C8.64,11.79 7,8.36 7,6A5,5 0 0,1 12,1A5,5 0 0,1 17,6C17,8.36 15.36,11.79 13.16,12.74Z",$=(o,i)=>o+Math.random()*(i-o),be=(o,i)=>o[i%o.length],ve=(o,i)=>Array.from({length:o},(e,t)=>i(t)),Pt=(o,i)=>({x:o,y:i,dx:$(-7.5,7.5),dy:$(-19,-3),gravity:.5,life:95,turn:$(0,6),spin:.14});function Ct(o,i,e,t,n){let s=new Path2D(t);return ve(e,a=>({...Pt(o,i),shape:s,size:$(.8,1.8),color:be(n,a)}))}function li(){return[0,1,2,3].flatMap(o=>{let i=innerWidth*$(.15,.85),e=innerHeight*$(.12,.5);return ve(44,t=>{let n=t/44*2*Math.PI,s=$(3,7);return{x:i,y:e,dx:Math.cos(n)*s,dy:Math.sin(n)*s,gravity:.06,drag:.96,life:62,delay:o*13,shape:"spark",color:be(Ke,o)}})})}function di(){let o=new Path2D(ri);return ve(16,i=>({x:innerWidth*Math.random(),y:innerHeight+$(40,260),dx:$(-.6,.6),dy:$(-10,-6),life:190,shape:o,size:$(2.2,3.6),color:be(Ke,i)}))}function ci(o,i,e,t){switch(o){case"none":return[];case"stars":return Ct(i,e,45,Et,St);case"currency":return Ct(i,e,30,t??Et,St.slice(0,1));case"fireworks":return li();case"balloons":return di();default:return ve(90,n=>({...Pt(i,e),color:be(Ke,n)}))}}function pi(o,i){let{shape:e,size:t=1}=i;o.save(),o.translate(i.x,i.y),o.rotate(i.turn??0),o.globalAlpha=Math.min(1,i.life/25),o.fillStyle=i.color,e==="spark"?(o.beginPath(),o.arc(0,0,3.4,0,2*Math.PI),o.fill()):e?(o.scale(t,t),o.translate(-12,-12),o.fill(e)):o.fillRect(-6,-3.5,12,7),o.restore()}function xe(o,i,e){if(K())return;let t=i.getBoundingClientRect(),n=ci(o,t.x+t.width/2,t.y+t.height/2,e);if(!n.length)return;let s=document.createElement("canvas");s.width=innerWidth,s.height=innerHeight,s.style.cssText="position:fixed;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;background:none;pointer-events:none;z-index:9999",s.popover="manual",document.body.append(s),s.showPopover?.();let a=s.getContext("2d"),d,r=c=>{let m=Math.min((c-(d??c))/16.7,3);d=c,a.clearRect(0,0,s.width,s.height);for(let h of n){if(h.delay&&h.delay>0){h.delay-=m;continue}let g=(h.drag??1)**m;h.life-=m,h.dx*=g,h.dy=h.dy*g+(h.gravity??0)*m,h.x+=h.dx*m,h.y+=h.dy*m,h.turn=(h.turn??0)+(h.spin??0)*m,h.life>0&&pi(a,h)}n=n.filter(h=>h.life>0),n.length?requestAnimationFrame(r):s.remove()};requestAnimationFrame(r)}var We=["#10645f","#24479f","#8a3b1f","#6a2f7d","#7a2741","#3d5a1e"];function Ge(o,i){let e=0;for(let t of o)e=e*31+t.codePointAt(0)>>>0;return i[e%i.length]}function C(o){return o.color||Ge(o.id,We)}function ye(o){return[...o][0]?.toUpperCase()}function W({language:o,config:i},e,t){return new Date(e).toLocaleString(o,{...t,timeZone:i.time_zone})}function te(o,i,e){let t={day:"numeric",month:"numeric",year:"numeric"};return W(o,i,t)===W(o,e,t)}function Ze(o,i){return W(o,i,{hour:"numeric",minute:"2-digit"})}function O(o,i){let e=Ze(o,i);return te(o,i,new Date)?e:`${W(o,i,{day:"numeric",month:"numeric"})} ${e}`}function P(o){return o<0?`−${-o}`:String(o)}function z(o){return o>0?`+${o}`:P(o)}var zt="important",hi=" !"+zt,V=F(class extends S{constructor(o){if(super(o),o.type!==q.ATTRIBUTE||o.name!=="style"||o.strings?.length>2)throw Error("The `styleMap` directive must be used in the `style` attribute and must be the only part in the attribute.")}render(o){return Object.keys(o).reduce((i,e)=>{let t=o[e];return t==null?i:i+`${e=e.includes("-")?e:e.replace(/(?:^(webkit|moz|ms|o)|)(?=[A-Z])/g,"-$&").toLowerCase()}:${t};`},"")}update(o,[i]){let{style:e}=o.element;if(this.ft===void 0)return this.ft=new Set(Object.keys(i)),this.render(i);for(let t of this.ft)i[t]==null&&(this.ft.delete(t),t.includes("-")?e.removeProperty(t):e[t]=null);for(let t in i){let n=i[t];if(n!=null){this.ft.add(t);let s=typeof n=="string"&&n.endsWith(hi);t.includes("-")||s?e.setProperty(t,s?n.slice(0,-11):n,s?zt:""):e[t]=n}}return v}});function $e(o,i){customElements.get(o.type)||(customElements.define(o.type,i),(window.customCards??=[]).push(o))}function ke(o){return Object.values(o.devices??{}).filter(i=>!!i?.identifiers.some(([e,t])=>e==="kinderarbeit"&&t!==i.primary_config_entry))}async function Rt(){if(customElements.get("ha-icon-picker"))return;await(await(await window.loadCardHelpers?.())?.createCardElement({type:"button"}))?.constructor?.getConfigElement?.()}function Ye(o){return o&&typeof o=="object"&&"message"in o?String(o.message):String(o)}async function we(o,i){let{translation_domain:e,translation_key:t,translation_placeholders:n}=i??{};if(e&&t&&o.loadBackendTranslation){let a=(await o.loadBackendTranslation("exceptions",e).catch(()=>{}))?.(`component.${e}.exceptions.${t}.message`,n);if(a)return a}return Ye(i)}function k(o,i){o.dispatchEvent(new CustomEvent("hass-notification",{detail:{message:i},bubbles:!0,composed:!0}))}function Ae(o){return o.shadowRoot?.querySelector("ha-svg-icon")?.shadowRoot?.querySelector("path")?.getAttribute("d")??void 0}var ui={tasks:"Tasks",today:"Today",must:"Must do",until:"until {time}",from:"from {time}",first:"First: {titles}",missed:"Missed",again:"Once more",you_propose:"you propose",board:"Notice board",take:"I'll do it",time_left:"{time} to do it",hours:"{n} h",minutes:"{n} min",give_back:"Give back",locked:"Not now",all_done:"All done!",add:"I did something else",what_did_you_do:"What did you do?",details:"Tell us more",example_request:"e.g. helped grandma",example_task:"e.g. maths, page 14",hand_in:"Hand in",done:"Done",close:"Close",more:"more",less:"less",read_aloud:"Read aloud: {title}",progress:"{done} of {total} done",waiting:"waiting for your parents",rejected:"not accepted",taken_back:"taken back",bonus:"Bonus",deduction:"Deduction",total:"Today's total",nothing_yet:"Nothing has happened yet",loading:"Loading …",choose_child:"Choose a child in the settings of this card.",child_gone:"This child is no longer available.",not_allowed:"You can't see this. Link your user to a child, or have it added as a parent in the options of Kinderarbeit.",no_voice:"Reading aloud needs a voice (text-to-speech) in Home Assistant.",voice_failed:"Reading aloud doesn't work right now.",card_child:"Child",card_child_help:"Not needed on a child's own device: they see themselves.",card_mute:"No sounds",parents:"Parents",nothing_to_do:"Nothing waits for you",approve:"Approve",approve_all:"Approve all {n}",reject:"Reject",points_missing:"Please set the points first.",by_deadline:"handed in automatically",suggested:"suggests {n}",original_points:"instead of {n}",children:"Children",no_children:"No children yet. Add them with the setup card.",no_children_yet:"No children yet.",counts:"{done} of {total} done",no_tasks:"Nothing to do today",points:"Points",new_task:"Task",log:"Activity",show_more:"Show more",yesterday:"Yesterday",give:"Give",take_away:"Take away",reason:"Reason (optional)",example_reason:"e.g. set the table without being asked",book:"Book",points_for:"{points} for {name}",task_for:"New task",whom:"For whom?",from_template:"From a template",own_task:"Or a new one",title:"What is to be done?",create:"Create",created:"Created: {titles}",exists:"{title} already exists today.",too_late:"It's too late for {title} today.",reject_title:"Not yet: {title}",give_back_to_child:"Give back to child",back_to_child:"Do it again",no_second_try:"Reject for good",reject_final_title:"Reject: {title}",deadline_needed:"New deadline (the old one has passed)",kind_mandatory:"Must",kind_pool:"Board",kind_extra:"Extra",by:"by {name}",automation:"Automation",time:"Automatic",someone:"Unknown user",rework:"Change it",rework_why:"What should be different? (optional)",say_more:"Please tell us more",too_many:"That's too many points",goes_without_saying:"That goes without saying",not_agreed:"That wasn't agreed",not_done:"Not done",too_long:"Took too long",final_hint:"There is no second try. The task counts as missed.",reject_why:"What is missing? (optional)",again_until:"New deadline (optional)",revoke:"Take back approval",not_good:"Not quite done yet",do_again:"Please do it again",tick_off:"Tick off as done",delete:"Delete",assign:"Give to",reopen:"Open again",waits_automation:"Waiting for automation",deleted:"Deleted: {title}",icon:"Icon",setup:"Setup",templates:"Templates",groups:"Groups",add_child:"Add child",add_template:"New template",add_group:"New group",no_templates:"Templates are tasks that come up again and again. Parents create them with a tap, automations by their key.",no_groups:"A group creates several tasks at once, like everything for a school morning.",group_needs_templates:"Create a template first. A group consists of templates.",save:"Save",name:"Name",person:"User in Home Assistant",nobody:"None",person_hint:"Needed for the child to use its card on its own device. Only persons with a login are listed.",linked:"Linked to {name}",not_linked:"Without a login",picture:"Picture",choose_photo:"Choose photo",from_person:"From the person",remove:"Remove",photo_failed:"This picture can't be used.",color:"Color",own_color:"Own color",view_normal:"Normal",view_simple:"Without reading",sound:"Sound",confetti:"Confetti",sound_cannon:"Confetti cannon",sound_fanfare:"Fanfare",sound_level_up:"Level up",sound_cash_register:"Cash register",sound_applause:"Applause",sound_magic:"Magic wand",sound_chime:"Chime",sound_none:"Only the stamp",confetti_paper:"Paper",confetti_stars:"Stars",confetti_currency:"Your currency",confetti_fireworks:"Fireworks",confetti_balloons:"Balloons",confetti_none:"None",ledger:"All bookings",ledger_of:"{points} of {name}",balance_now:"Balance",booking_reversal:"Taken back",booking_penalty:"Missed",booking_carry_over:"Older bookings",booking_manual:"Bonus",booking_task:"Task",booking_request:"Extra",who_decides:"Points",fixed:"Fixed",proposal:"Suggestion",max_points:"At most (optional)",from_time:"From (optional)",until_time:"Until (optional)",penalty:"Deduction if missed",more_settings:"More settings",description:"Description",after:"Only after",on_deadline:"When the time is up",deadline_miss:"Missed",deadline_submit:"Hand in",deadline_approve:"Approve",repeatable:"Can be done several times",claim_timeout:"On the notice board: minutes to do it",no_limit:"No limit",key:"Key for automations",contains:"What belongs to it?",choose_one:"Choose at least one template.",delete_title:"Delete {title}?",delete_child:"All tasks and points of {name} will be gone. This can't be undone.",delete_template:"Tasks that were already created stay. Automations that use this template will fail.",delete_group:"Its templates stay. Automations that use this group will fail.",card_view:"Look",mandatory:"Mandatory task",approval:"Needs approval",notify_parents:"Notify parents",help_for:"Help: {label}",help_mandatory:`If it isn't done in time, it stays on the card as missed and the deduction is booked. With notifications, the child gets a reminder shortly before.
+Other tasks just disappear when the time is up.`,help_from:"Before that, the child sees the task but can't tick it off yet.",help_until:`After that, the task can't be done anymore and counts as missed. A template can also hand it in or approve it then: under “More settings”.
+Without a time it stays open until it's done.`,help_approval:`On: points are only booked when somebody approved.
+Off: they are booked right away.`,help_notify_parents:`Turn this off if an automation should decide. The trigger is “Something was handed in”.
+You still see it in the parents’ card and can always decide yourselves.`,notify:"Notifications through",no_notifications:"No notifications",notice_new_task:"New task",notice_reminder:"Reminder before the deadline",notice_feedback:"Feedback from parents",notice_pool:"Notice board",cancel:"Cancel",family_settings:"More settings"},mi={tasks:"Aufgaben",today:"Heute",must:"Muss",until:"bis {time}",from:"ab {time}",first:"Erst: {titles}",missed:"Verpasst",again:"Nochmal",you_propose:"du schlägst vor",board:"Schwarzes Brett",take:"Mach ich",time_left:"{time} Zeit",hours:"{n} Std.",minutes:"{n} Min.",give_back:"Zurückgeben",locked:"Geht gerade nicht",all_done:"Feierabend!",add:"Ich hab noch was gemacht",what_did_you_do:"Was hast du gemacht?",details:"Erzähl mal",example_request:"z. B. Oma geholfen",example_task:"z. B. Mathe Seite 14",hand_in:"Einreichen",done:"Fertig",close:"Schließen",more:"mehr",less:"weniger",read_aloud:"Vorlesen: {title}",progress:"{done} von {total} geschafft",waiting:"wartet auf deine Eltern",rejected:"nicht angenommen",taken_back:"zurückgenommen",bonus:"Bonus",deduction:"Abzug",total:"Tagessumme",nothing_yet:"Noch nichts passiert",loading:"Lädt …",choose_child:"Wähle in den Einstellungen der Karte ein Kind aus.",child_gone:"Dieses Kind ist nicht mehr verfügbar.",not_allowed:"Das kannst du nicht sehen. Verknüpfe deinen Benutzer mit einem Kind oder trage ihn in den Optionen von Kinderarbeit als Elternteil ein.",no_voice:"Zum Vorlesen braucht Home Assistant eine Sprachausgabe (TTS).",voice_failed:"Vorlesen klappt gerade nicht.",card_child:"Kind",card_child_help:"Auf dem Gerät des Kindes nicht nötig: Es sieht sich selbst.",card_mute:"Keine Töne",parents:"Eltern",nothing_to_do:"Nichts wartet auf dich",approve:"Genehmigen",approve_all:"Alle {n} genehmigen",reject:"Ablehnen",points_missing:"Bitte erst die Punkte festlegen.",by_deadline:"automatisch eingereicht",suggested:"schlägt {n} vor",original_points:"statt {n}",children:"Kinder",no_children:"Noch keine Kinder. Lege sie in der Verwaltungskarte an.",no_children_yet:"Noch keine Kinder.",counts:"{done} von {total} geschafft",no_tasks:"Heute nichts zu tun",points:"Punkte",new_task:"Aufgabe",log:"Aktivität",show_more:"Mehr anzeigen",yesterday:"Gestern",give:"Geben",take_away:"Abziehen",reason:"Grund (optional)",example_reason:"z. B. ungefragt den Tisch gedeckt",book:"Buchen",points_for:"{points} für {name}",task_for:"Neue Aufgabe",whom:"Für wen?",from_template:"Aus einer Vorlage",own_task:"Oder eine neue",title:"Was ist zu tun?",create:"Anlegen",created:"Angelegt: {titles}",exists:"{title} gibt es heute schon.",too_late:"Für {title} ist es heute zu spät.",reject_title:"Noch nicht: {title}",give_back_to_child:"Zurück ans Kind",back_to_child:"Nochmal machen",no_second_try:"Endgültig ablehnen",reject_final_title:"Ablehnen: {title}",deadline_needed:"Neue Frist (die alte ist vorbei)",kind_mandatory:"Pflicht",kind_pool:"Brett",kind_extra:"Extra",by:"von {name}",automation:"Automation",time:"Automatisch",someone:"Unbekannter Benutzer",rework:"Nachbessern",rework_why:"Was soll anders sein? (optional)",say_more:"Erzähl mal genauer",too_many:"Das sind zu viele Punkte",goes_without_saying:"Das gehört einfach dazu",not_agreed:"Das war so nicht abgemacht",not_done:"Wurde nicht gemacht",too_long:"Hat zu lange gedauert",final_hint:"Es gibt keinen zweiten Versuch. Die Aufgabe gilt dann als verpasst.",reject_why:"Was fehlt noch? (optional)",again_until:"Neue Frist (optional)",revoke:"Genehmigung zurücknehmen",not_good:"Noch nicht ganz fertig",do_again:"Bitte nochmal machen",tick_off:"Als erledigt abhaken",delete:"Löschen",assign:"Geben an",reopen:"Nochmal öffnen",waits_automation:"Wartet auf Automation",deleted:"Gelöscht: {title}",icon:"Symbol",setup:"Verwaltung",templates:"Vorlagen",groups:"Gruppen",add_child:"Kind hinzufügen",add_template:"Neue Vorlage",add_group:"Neue Gruppe",no_templates:"Vorlagen sind Aufgaben, die immer wieder vorkommen. Eltern legen sie mit einem Tippen an, Automationen über ihren Schlüssel.",no_groups:"Eine Gruppe legt mehrere Aufgaben auf einmal an, zum Beispiel alles für den Schulmorgen.",group_needs_templates:"Lege zuerst eine Vorlage an. Eine Gruppe besteht aus Vorlagen.",save:"Speichern",name:"Name",person:"Benutzer in Home Assistant",nobody:"Keine",person_hint:"Nötig, damit das Kind seine Karte am eigenen Gerät nutzen kann. Hier stehen nur Personen mit Benutzerkonto.",linked:"Verknüpft mit {name}",not_linked:"Ohne Benutzerkonto",picture:"Bild",choose_photo:"Foto wählen",from_person:"Von der Person",remove:"Entfernen",photo_failed:"Dieses Bild lässt sich nicht verwenden.",color:"Farbe",own_color:"Eigene Farbe",view_normal:"Normal",view_simple:"Ohne Lesen",sound:"Klang",confetti:"Konfetti",sound_cannon:"Konfettikanone",sound_fanfare:"Fanfare",sound_level_up:"Level geschafft",sound_cash_register:"Kasse",sound_applause:"Applaus",sound_magic:"Zauberstab",sound_chime:"Glöckchen",sound_none:"Nur der Stempel",confetti_paper:"Papierschnipsel",confetti_stars:"Sterne",confetti_currency:"Eure Währung",confetti_fireworks:"Feuerwerk",confetti_balloons:"Luftballons",confetti_none:"Keins",ledger:"Alle Buchungen",ledger_of:"{points} von {name}",balance_now:"Stand",booking_reversal:"Zurückgenommen",booking_penalty:"Verpasst",booking_carry_over:"Ältere Buchungen",booking_manual:"Bonus",booking_task:"Aufgabe",booking_request:"Extra",who_decides:"Punkte",fixed:"Fest",proposal:"Vorschlag",max_points:"Höchstens (optional)",from_time:"Ab (optional)",until_time:"Bis (optional)",penalty:"Abzug, wenn verpasst",more_settings:"Weitere Einstellungen",description:"Beschreibung",after:"Erst nach",on_deadline:"Wenn die Zeit um ist",deadline_miss:"Verpasst",deadline_submit:"Einreichen",deadline_approve:"Genehmigen",repeatable:"Geht mehrmals",claim_timeout:"Am Schwarzen Brett: Minuten Zeit",no_limit:"Unbegrenzt",key:"Schlüssel für Automationen",contains:"Was gehört dazu?",choose_one:"Wähle mindestens eine Vorlage aus.",delete_title:"{title} löschen?",delete_child:"Alle Aufgaben und Punkte von {name} sind dann weg. Das lässt sich nicht rückgängig machen.",delete_template:"Schon angelegte Aufgaben bleiben. Automationen mit dieser Vorlage schlagen dann fehl.",delete_group:"Die Vorlagen bleiben. Automationen mit dieser Gruppe schlagen dann fehl.",card_view:"Darstellung",mandatory:"Pflichtaufgabe",approval:"Erfordert Freigabe",notify_parents:"Eltern benachrichtigen",help_for:"Hilfe: {label}",help_mandatory:`Wird sie nicht rechtzeitig erledigt, bleibt sie an dem Tag als verpasst stehen und der Abzug wird gebucht. Mit Benachrichtigungen wird das Kind kurz vorher erinnert.
+Andere Aufgaben verschwinden einfach, wenn die Zeit um ist.`,help_from:"Vorher sieht das Kind die Aufgabe schon, kann sie aber noch nicht abhaken.",help_until:`Danach geht die Aufgabe nicht mehr und gilt als verpasst. Eine Vorlage kann sie dann auch einreichen oder genehmigen lassen: unter „Weitere Einstellungen“.
+Ohne Uhrzeit bleibt sie offen, bis sie erledigt ist.`,help_approval:`An: Punkte gibt es erst, wenn jemand genehmigt hat.
+Aus: Punkte gibt es sofort.`,help_notify_parents:`Schalte das aus, wenn eine Automation entscheiden soll. Der Auslöser dafür heißt „Etwas wurde eingereicht“.
+Ihr seht es trotzdem in der Elternkarte und könnt jederzeit selbst entscheiden.`,notify:"Benachrichtigungen über",no_notifications:"Keine Benachrichtigungen",notice_new_task:"Neue Aufgabe",notice_reminder:"Erinnerung vor Fristende",notice_feedback:"Rückmeldung der Eltern",notice_pool:"Schwarzes Brett",cancel:"Abbrechen",family_settings:"Weitere Einstellungen"};function R(o){let i=o.startsWith("de")?mi:ui;return(e,t={})=>i[e].replace(/{(\w+)}/g,(n,s)=>String(t[s]))}var Te=M`
   :host {
     --text: var(--primary-text-color, light-dark(#1c1c1c, #e4e4e4));
     --soft: var(--secondary-text-color, light-dark(#606060, #a8a8a8));
@@ -586,6 +576,9 @@ var ae=globalThis,re=ae.ShadowRoot&&(ae.ShadyCSS===void 0||ae.ShadyCSS.nativeSha
   .tag ha-icon {
     font-size: 14px;
   }
+  .tag.robot {
+    --tag: light-dark(#2f5f8a, #9cc7ee);
+  }
   .tag.mandatory {
     --tag: var(--bad);
   }
@@ -672,6 +665,48 @@ var ae=globalThis,re=ae.ShadowRoot&&(ae.ShadyCSS===void 0||ae.ShadyCSS.nativeSha
     background: none;
     font-size: 16px;
   }
+  .field {
+    display: grid;
+    gap: 5px;
+  }
+  .field > input {
+    width: 100%;
+    height: 48px;
+    padding: 0 12px;
+    border: 1px solid var(--soft);
+    border-radius: 10px;
+    background: none;
+    font-size: 16px;
+  }
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .help {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin: -10px -8px -10px 0;
+    color: var(--soft);
+  }
+  .help ha-icon {
+    font-size: 22px;
+  }
+  .help[aria-expanded="true"] {
+    color: var(--main);
+  }
+  .explain {
+    padding: 12px;
+    border-radius: 10px;
+    background: var(--fill);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.45;
+    white-space: pre-line;
+  }
   form .check {
     display: flex;
     align-items: center;
@@ -725,33 +760,19 @@ var ae=globalThis,re=ae.ShadowRoot&&(ae.ShadyCSS===void 0||ae.ShadyCSS.nativeSha
     background: color-mix(in srgb, var(--main) 18%, var(--back));
     box-shadow: inset 0 0 0 2px var(--main);
   }
-  .icons {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 6px;
-  }
-  .icons button {
-    display: grid;
-    place-items: center;
-    height: 44px;
-    border-radius: 10px;
-  }
-  .icons ha-icon {
-    font-size: 26px;
-  }
   @media (prefers-reduced-motion: reduce) {
     * {
       transition: none !important;
     }
   }
-`;function Ae({connection:o},i,e,t){let n=!0,s,a,d=async()=>{clearTimeout(s);try{let c=await o.subscribeMessage(m=>n&&e(m),i,{resubscribe:!1});n?a=c:c().catch(()=>{})}catch(c){if(!n)return;let{code:m,translation_key:p}=c;m==="unauthorized"?t("not_allowed"):p==="child_required"?t("choose_child"):p==="child_not_found"?t("child_gone"):s=window.setTimeout(d,5e3)}},r=()=>{d()};return o.addEventListener("ready",r),d(),()=>{n=!1,clearTimeout(s),o.removeEventListener("ready",r),a?.().catch(()=>{})}}var pi={mandatory:"mdi:exclamation-thick",pool:"mdi:pin",extra:"mdi:hand-heart"},hi=350,V=["mdi:broom","mdi:bed","mdi:silverware-fork-knife","mdi:dishwasher","mdi:trash-can","mdi:washing-machine","mdi:toothbrush","mdi:tshirt-crew","mdi:bag-personal","mdi:book-open-variant","mdi:cart","mdi:dog","mdi:watering-can","mdi:music"],G=class extends ${constructor(){super(...arguments);this._t=B("en");this._busy=!1}static{this.styles=we}static{this.properties={hass:{attribute:!1},_view:{state:!0},_problem:{state:!0},_sheet:{state:!0},_failure:{state:!0}}}static getStubConfig(){return{}}static getConfigForm(){return{schema:[]}}setConfig(){}getCardSize(){return 10}getGridOptions(){return{columns:12,min_columns:6,rows:"auto"}}connectedCallback(){super.connectedCallback(),this.hass&&this._subscribe()}disconnectedCallback(){super.disconnectedCallback(),this._unsubscribe?.(),this._unsubscribe=void 0}_subscribe(){this._unsubscribe?.(),this._problem=void 0,this._unsubscribe=Ae(this.hass,{type:this._command},e=>{this._view=e.children?e:void 0,this._problem=e.children?void 0:this._t("not_allowed")},e=>{this._problem=this._t(e)})}shouldUpdate(e){if(!e.has("hass"))return!0;let t=e.get("hass");return e.size>1||t?.language!==this.hass?.language||t?.themes?.darkMode!==this.hass?.themes?.darkMode}willUpdate(){this.hass&&(this._t=B(this.hass.language),this.style.colorScheme=this.hass.themes?.darkMode?"dark":"light")}updated(e){if(this.hass&&!this._unsubscribe&&this.isConnected&&this._subscribe(),e.has("_sheet")&&this._sheet){let t=this.renderRoot.querySelector("dialog");t.open||t.showModal();let n=e.get("_sheet");n&&n.kind!==this._sheet.kind&&(t.scrollTop=0)}e.has("_failure")&&this._failure&&this.renderRoot.querySelector(".failure")?.scrollIntoView({block:"nearest"})}async _call(e,t,n=!1){this._failure=void 0;try{return await this.hass.callService("kinderarbeit",e,t,void 0,!1,n)??{}}catch(s){let a=await $e(this.hass,s);this._sheet?this._failure=a:k(this,a);return}}async _once(e){if(!this._busy){this._busy=!0;try{await e(),await new Promise(t=>setTimeout(t,hi))}finally{this._busy=!1}}}_finish(e,t){this._once(async()=>{await this._call(e,t)&&this._close()})}_close(){this.renderRoot.querySelector("dialog")?.close()}render(){return this.hass?!this._view||this._problem?l`<ha-card class="empty">${this._problem??this._t("loading")}</ha-card>`:l`<ha-card>
-      ${this._content(this._view)} ${this._sheet?this._dialog(this._sheet):h}
-    </ha-card>`:h}_amount(e){return l`<span class="amount"
+`;function Se({connection:o},i,e,t){let n=!0,s,a,d=async()=>{clearTimeout(s);try{let c=await o.subscribeMessage(m=>n&&e(m),i,{resubscribe:!1});n?a=c:c().catch(()=>{})}catch(c){if(!n)return;let{code:m,translation_key:h}=c;m==="unauthorized"?t("not_allowed"):h==="child_required"?t("choose_child"):h==="child_not_found"?t("child_gone"):s=window.setTimeout(d,5e3)}},r=()=>{d()};return o.addEventListener("ready",r),d(),()=>{n=!1,clearTimeout(s),o.removeEventListener("ready",r),a?.().catch(()=>{})}}var gi={mandatory:"mdi:exclamation-thick",pool:"mdi:pin",extra:"mdi:hand-heart"},_i=350,Ee="mdi:broom",G=class extends x{constructor(){super(...arguments);this._t=R("en");this._busy=!1}static{this.styles=Te}static{this.properties={hass:{attribute:!1},_view:{state:!0},_problem:{state:!0},_sheet:{state:!0},_failure:{state:!0},_help:{state:!0}}}static getStubConfig(){return{}}static getConfigForm(){return{schema:[]}}setConfig(){}getCardSize(){return 10}getGridOptions(){return{columns:12,min_columns:6,rows:"auto"}}connectedCallback(){super.connectedCallback(),Rt().catch(()=>{}),this.hass&&this._subscribe()}disconnectedCallback(){super.disconnectedCallback(),this._unsubscribe?.(),this._unsubscribe=void 0}_subscribe(){this._unsubscribe?.(),this._problem=void 0,this._unsubscribe=Se(this.hass,{type:this._command},e=>{this._view=e.children?e:void 0,this._problem=e.children?void 0:this._t("not_allowed")},e=>{this._problem=this._t(e)})}shouldUpdate(e){if(!e.has("hass"))return!0;let t=e.get("hass");return e.size>1||t?.language!==this.hass?.language||t?.themes?.darkMode!==this.hass?.themes?.darkMode}willUpdate(){this.hass&&(this._t=R(this.hass.language),this.style.colorScheme=this.hass.themes?.darkMode?"dark":"light")}updated(e){if(this.hass&&!this._unsubscribe&&this.isConnected&&this._subscribe(),e.has("_sheet")&&this._sheet){let t=this.renderRoot.querySelector("dialog");t.open||t.showModal();let n=e.get("_sheet");n&&n.kind!==this._sheet.kind&&(t.scrollTop=0)}e.has("_failure")&&this._failure&&this.renderRoot.querySelector(".failure")?.scrollIntoView({block:"nearest"})}async _call(e,t,n=!1){this._failure=void 0;try{return await this.hass.callService("kinderarbeit",e,t,void 0,!1,n)??{}}catch(s){let a=await we(this.hass,s);this._sheet?this._failure=a:k(this,a);return}}async _once(e){if(!this._busy){this._busy=!0;try{await e(),await new Promise(t=>setTimeout(t,_i))}finally{this._busy=!1}}}_finish(e,t){this._once(async()=>{await this._call(e,t)&&this._close()})}_close(){this.renderRoot.querySelector("dialog")?.close()}render(){return this.hass?!this._view||this._problem?l`<ha-card class="empty">${this._problem??this._t("loading")}</ha-card>`:l`<ha-card>
+      ${this._content(this._view)} ${this._sheet?this._dialog(this._sheet):p}
+    </ha-card>`:p}_amount(e){return l`<span class="amount"
       >${e}<ha-icon .icon=${this._view.currency.icon}></ha-icon
-    ></span>`}_tag(e){let t=e&&pi[e];return t?l`<span class="tag ${e}"
+    ></span>`}_tag(e){let t=e&&gi[e];return t?l`<span class="tag ${e}"
       ><ha-icon .icon=${t}></ha-icon>${this._t(`kind_${e}`)}</span
-    >`:h}_face(e){return e?l`<span class="face" style=${O({"--kid":E(e)})}
-      >${e.picture?l`<img src=${e.picture} alt="" />`:xe(e.name)}</span
+    >`:p}_face(e){return e?l`<span class="face" style=${V({"--kid":C(e)})}
+      >${e.picture?l`<img src=${e.picture} alt="" />`:e.icon?l`<ha-icon .icon=${e.icon}></ha-icon>`:ye(e.name)}</span
     >`:l`<span class="face"><ha-icon icon="mdi:bulletin-board"></ha-icon></span>`}_stepper(e,t,n){let s=a=>{let d=Math.max(t,Math.min(9999,Math.round(a)||0));return n(d),d};return l`<div
       class="stepper"
       @mousedown=${a=>{a.target.closest("button")&&a.preventDefault()}}
@@ -774,9 +795,42 @@ var ae=globalThis,re=ae.ShadowRoot&&(ae.ShadyCSS===void 0||ae.ShadyCSS.nativeSha
       </button>
     </div>`}_choice(e,t,n){return l`<button type="button" class="chip" aria-pressed=${t} @click=${n}>
       ${e}
-    </button>`}_dialog(e){let[t,n]=this._form(e);return l`<dialog
+    </button>`}_iconPicker(e,t){return l`<ha-icon-picker
+      .hass=${this.hass}
+      .label=${this._t("icon")}
+      .value=${e??""}
+      @value-changed=${n=>{n.stopPropagation(),t(n.detail.value||null)}}
+    ></ha-icon-picker>`}_helpFor(e,t){let n=this._help===e;return l`<button
+      type="button"
+      class="help"
+      aria-label=${this._t("help_for",{label:t})}
+      aria-expanded=${n}
+      @click=${()=>{this._help=n?void 0:e}}
+    >
+      <ha-icon icon="mdi:help-circle-outline"></ha-icon>
+    </button>`}_explain(...e){return this._help&&e.includes(this._help)?l`<p class="explain" role="status">${this._t(`help_${this._help}`)}</p>`:p}_time(e,t,n="",s){let a=this._t(`${e}_time`);return l`<div class="field">
+      <span class="head"
+        ><label for=${t}>${a}</label>${this._helpFor(e,a)}</span
+      >
+      <input
+        type="time"
+        id=${t}
+        name=${t}
+        value=${n}
+        @input=${d=>s?.(d.target.value||null)}
+      />
+    </div>`}_check(e,t,n){let s=this._t(e);return l`<div class="head">
+        <label class="check"
+          ><input
+            type="checkbox"
+            .checked=${t}
+            @change=${a=>n(a.target.checked)}
+          />${s}</label
+        >${this._helpFor(e,s)}
+      </div>
+      ${this._explain(e)}`}_dialog(e){let[t,n]=this._form(e);return l`<dialog
       aria-label=${t}
-      @close=${()=>{this._sheet=void 0,this._failure=void 0}}
+      @close=${()=>{this._sheet=void 0,this._failure=void 0,this._help=void 0}}
     >
       <form @submit=${this._submitSheet}>
         <div class="top">
@@ -786,14 +840,14 @@ var ae=globalThis,re=ae.ShadowRoot&&(ae.ShadyCSS===void 0||ae.ShadyCSS.nativeSha
           </button>
         </div>
         ${n}
-        ${this._failure?l`<p class="failure" role="alert">${this._failure}</p>`:h}
+        ${this._failure?l`<p class="failure" role="alert">${this._failure}</p>`:p}
       </form>
-    </dialog>`}};async function zt(o,i){let e=await createImageBitmap(i,{imageOrientation:"from-image"}),t=Math.min(e.width,e.height),n=document.createElement("canvas");n.width=n.height=512;let s=n.getContext("2d");s.fillStyle="#fff",s.fillRect(0,0,512,512),s.drawImage(e,(e.width-t)/2,(e.height-t)/2,t,t,0,0,512,512),e.close();let a=await new Promise(m=>n.toBlob(m,"image/jpeg",.85)),d=new FormData;d.append("file",a,"child.jpg");let r=await o.fetchWithAuth("/api/image/upload",{method:"POST",body:d});if(!r.ok)throw new Error(r.statusText);let{id:c}=await r.json();return`/api/image/serve/${c}/512x512`}var ie,Ge;async function Rt(){if(ie??=new AudioContext,await Promise.race([ie.resume(),new Promise(o=>setTimeout(o,500))]),ie.state!=="running")throw new Error(`Audio ${ie.state}`);return ie}var Ze=class{constructor(i){this._audio=i;this._now=i.currentTime,this._out=new DynamicsCompressorNode(i),this._out.connect(i.destination),this._noise=i.createBuffer(1,i.sampleRate*2,i.sampleRate);let e=this._noise.getChannelData(0);for(let t=0;t<e.length;t++)e[t]=Math.random()*2-1}_envelope(i,e,t,n){let s=this._audio.createGain();return s.gain.setValueAtTime(1e-4,i),s.gain.exponentialRampToValueAtTime(e,i+t),s.gain.exponentialRampToValueAtTime(1e-4,i+t+n),s.connect(this._out),s}tone(i,e,t,{type:n="triangle",volume:s=.3,attack:a=.01,to:d}={}){let r=this._now+e,c=this._audio.createOscillator();c.type=n,c.frequency.setValueAtTime(i,r),d&&c.frequency.exponentialRampToValueAtTime(d,r+t),c.connect(this._envelope(r,s,a,t)),c.start(r),c.stop(r+a+t+.05)}noise(i,e,{frequency:t,q:n=.8,volume:s=.5,filter:a="bandpass",to:d}){let r=this._now+i,c=new AudioBufferSourceNode(this._audio,{buffer:this._noise}),m=this._audio.createBiquadFilter();m.type=a,m.Q.value=n,m.frequency.setValueAtTime(t,r),d&&m.frequency.exponentialRampToValueAtTime(d,r+e),c.connect(m).connect(this._envelope(r,s,.002,e)),c.start(r,Math.random()),c.stop(r+e+.05)}bell(i,e,t=.7,n=.2){[1,2.76,5.4].forEach((s,a)=>this.tone(i*s,e,t/(a+1),{type:"sine",volume:n/(a*2+1)}))}brass(i,e,t){for(let n of i)this.tone(n,e,t,{type:"sawtooth",volume:.09,attack:.025}),this.tone(n*1.004,e,t,{type:"square",volume:.04,attack:.025})}claps(i,e){for(let t=0;t<i;t++){let n=Math.random()**.8*e;this.noise(n,.03+Math.random()*.03,{frequency:900+Math.random()*1300,q:1.4,volume:.5*(1-n/(e*1.2))})}}},Se={cannon:{done:o=>{o.noise(0,.16,{frequency:900,to:200,volume:1.4,q:.5}),o.tone(260,0,.14,{type:"sine",volume:.9,to:60,attack:.002});for(let i=0;i<14;i++)o.bell(1300+Math.random()*2200,.12+i*.055+Math.random()*.03,.35,.09)},small:o=>{o.noise(0,.07,{frequency:1400,to:500,volume:.8}),[1568,2093,2637].forEach((i,e)=>o.bell(i,.06+e*.06,.3,.1))}},fanfare:{done:o=>{for(let i of[0,.15,.3])o.brass([392,523],i,.12);o.brass([523,659,784],.45,.75),o.noise(.45,.6,{frequency:7e3,filter:"highpass",volume:.12})},small:o=>{o.brass([392,523],0,.1),o.brass([523,659],.13,.3)}},level_up:{done:o=>[523,659,784,1047,784,1047,1319].forEach((i,e)=>o.tone(i,e*.075,e===6?.4:.09,{type:"square",volume:.22,attack:.004})),small:o=>[988,1319].forEach((i,e)=>o.tone(i,e*.08,e?.3:.08,{type:"square",volume:.2,attack:.004}))},cash_register:{done:o=>{o.noise(0,.05,{frequency:2500,volume:.8}),o.noise(.09,.05,{frequency:3200,volume:.7}),o.bell(1568,.17,1.1,.28),o.bell(2093,.2,1.1,.24)},small:o=>o.bell(2093,0,.6,.24)},applause:{done:o=>{o.claps(110,1.5);for(let i of[0,.12])o.tone(700,i,.35,{type:"sine",volume:.05,to:1500})},small:o=>o.claps(18,.4)},magic:{done:o=>[0,2,4,7,9,12,14,16,19,21,24].forEach((i,e)=>o.bell(784*2**(i/12),e*.05,.7,.13)),small:o=>[12,16,19,24].forEach((i,e)=>o.bell(784*2**(i/12),e*.05,.5,.12))},chime:{done:o=>[659,880,1318].forEach((i,e)=>o.tone(i,e*.09,.3)),small:o=>[880,1175].forEach((i,e)=>o.tone(i,e*.09,.3))},none:{done:()=>{},small:()=>{}}};function Ye(o){Rt().then(i=>o(new Ze(i)),()=>{})}function ne(o){Ye((Se[o]??Se.cannon).done)}function Je(o){Ye((Se[o]??Se.cannon).small)}function Mt(){navigator.vibrate?.(40),Ye(o=>{o.tone(170,0,.16,{type:"sine",volume:.9,to:45,attack:.002}),o.noise(0,.06,{frequency:500,volume:.6})})}async function Lt(o,i,e,t){let n=await Rt(),{path:s}=await o.callApi("POST","tts_get_url",{engine_id:i.engine_id,language:i.language??void 0,message:e}),a=await fetch(s);if(!a.ok)throw new Error(`TTS ${a.status}`);let d=await n.decodeAudioData(await a.arrayBuffer());if(!t())return;oe();let r=Ge=n.createBufferSource();r.buffer=d,r.connect(n.destination),await new Promise(c=>{r.onended=()=>c(),r.start()})}function oe(){Ge?.stop(),Ge=void 0}var ui=["children","templates","groups"],mi=["cannon","fanfare","level_up","cash_register","applause","magic","chime","none"],_i=["paper","stars","currency","fireworks","balloons","none"],Qe="mdi:clipboard-check-outline",gi={color:null,picture:null,person:null,view:"normal",sound:"cannon",confetti:"paper"},fi={key:"",title:"",description:null,icon:V[0],image:null,mandatory:!1,points:1,points_mode:"fixed",max_points:null,penalty:0,on_deadline:"miss",repeatable:!1,approval:"parent",approval_timeout:null,claim_timeout:null,available_from:null,deadline:null,depends_on:[]},bi={ä:"ae",ö:"oe",ü:"ue",ß:"ss"};function jt(o,i){let e=o.toLowerCase().replace(/[äöüß]/g,n=>bi[n]).normalize("NFD").replace(/[^a-z0-9\s_-]/g,"").trim().replace(/[\s_-]+/g,"_").replace(/^_|_$/g,"")||"x",t=e;for(let n=2;i.some(s=>s.key===t);n++)t=`${e}_${n}`;return t}var Dt=(o,i)=>o.includes(i)?o.filter(e=>e!==i):[...o,i],Te=o=>o?.slice(0,5)??"",Ee=class extends G{constructor(){super(...arguments);this._command="kinderarbeit/subscribe_admin";this._tab="children";this._uploading=!1}static{this.styles=[we,wt]}static{this.properties={_tab:{state:!0},_uploading:{state:!0}}}_deleteLater(e,t,n,s){this._sheet={kind:"delete",title:e,warning:t,action:n,data:s}}async _showLedger(e){this._sheet={kind:"ledger",child:e};let t=await this._call("get_ledger",{device_id:e.device_id,limit:200},!0);t?.response&&this._sheet?.kind==="ledger"&&(this._sheet={kind:"ledger",child:e,...t.response})}async _upload(e){let t=e.target,n=t.files?.[0];if(!n||this._uploading)return;let{child:s}=this._sheet;this._uploading=!0,this._failure=void 0;try{let a=await zt(this.hass,n),d=this._sheet;d?.kind==="child"&&d.child===s&&(this._sheet={...d,draft:{...d.draft,picture:a}})}catch{this._sheet&&(this._failure=this._t("photo_failed"))}finally{this._uploading=!1,t.value=""}}_submitSheet(e){e.preventDefault();let t=this._sheet,n=new FormData(e.target),s=r=>String(n.get(r)??"").trim(),{templates:a,groups:d}=this._view;if(t.kind==="child"){if(this._uploading)return;let{child:r,draft:c}=t,{person:m,color:p,picture:u,view:_,sound:g,confetti:x}=c;this._finish("save_child",{color:p,picture:u,view:_,sound:g,confetti:x,...r&&{device_id:r.device_id},name:s("name"),...m!==(r?.person??null)&&{person:m}})}else if(t.kind==="template"){let{template:r,draft:c}=t,m=s("title"),p=g=>Number(s(g))*60||null,u=c.points_mode==="proposal",_={title:m,icon:c.icon,description:s("description")||null,image:s("image")||null,mandatory:c.mandatory,points:c.points,points_mode:c.points_mode,max_points:u&&Number(s("max_points"))||null,penalty:c.mandatory?c.penalty:0,approval:c.approval,approval_timeout:c.approval==="automatic"?p("approval_timeout"):null,claim_timeout:p("claim_timeout"),repeatable:n.has("repeatable"),available_from:s("available_from")||null,deadline:c.deadline,on_deadline:c.deadline?c.on_deadline:"miss",depends_on:c.depends_on};this._finish("save_template",{template:r?.key??jt(m,a),...Object.fromEntries(Object.entries(_).filter(([,g])=>g!==null))})}else if(t.kind==="group"){if(!t.draft.length){this._failure=this._t("choose_one");return}let r=s("name");this._finish("save_group",{group:t.group?.key??jt(r,d),name:r,templates:t.draft})}else t.kind==="delete"&&this._finish(t.action,t.data)}_content(e){return l`<header>
+    </dialog>`}};async function Mt(o,i){let e=await createImageBitmap(i,{imageOrientation:"from-image"}),t=Math.min(e.width,e.height),n=document.createElement("canvas");n.width=n.height=512;let s=n.getContext("2d");s.fillStyle="#fff",s.fillRect(0,0,512,512),s.drawImage(e,(e.width-t)/2,(e.height-t)/2,t,t,0,0,512,512),e.close();let a=await new Promise(m=>n.toBlob(m,"image/jpeg",.85)),d=new FormData;d.append("file",a,"child.jpg");let r=await o.fetchWithAuth("/api/image/upload",{method:"POST",body:d});if(!r.ok)throw new Error(r.statusText);let{id:c}=await r.json();return`/api/image/serve/${c}/512x512`}var ie,Je;async function Dt(){if(ie??=new AudioContext,await Promise.race([ie.resume(),new Promise(o=>setTimeout(o,500))]),ie.state!=="running")throw new Error(`Audio ${ie.state}`);return ie}var Qe=class{constructor(i){this._audio=i;this._now=i.currentTime,this._out=new DynamicsCompressorNode(i),this._out.connect(i.destination),this._noise=i.createBuffer(1,i.sampleRate*2,i.sampleRate);let e=this._noise.getChannelData(0);for(let t=0;t<e.length;t++)e[t]=Math.random()*2-1}_envelope(i,e,t,n){let s=this._audio.createGain();return s.gain.setValueAtTime(1e-4,i),s.gain.exponentialRampToValueAtTime(e,i+t),s.gain.exponentialRampToValueAtTime(1e-4,i+t+n),s.connect(this._out),s}tone(i,e,t,{type:n="triangle",volume:s=.3,attack:a=.01,to:d}={}){let r=this._now+e,c=this._audio.createOscillator();c.type=n,c.frequency.setValueAtTime(i,r),d&&c.frequency.exponentialRampToValueAtTime(d,r+t),c.connect(this._envelope(r,s,a,t)),c.start(r),c.stop(r+a+t+.05)}noise(i,e,{frequency:t,q:n=.8,volume:s=.5,filter:a="bandpass",to:d}){let r=this._now+i,c=new AudioBufferSourceNode(this._audio,{buffer:this._noise}),m=this._audio.createBiquadFilter();m.type=a,m.Q.value=n,m.frequency.setValueAtTime(t,r),d&&m.frequency.exponentialRampToValueAtTime(d,r+e),c.connect(m).connect(this._envelope(r,s,.002,e)),c.start(r,Math.random()),c.stop(r+e+.05)}bell(i,e,t=.7,n=.2){[1,2.76,5.4].forEach((s,a)=>this.tone(i*s,e,t/(a+1),{type:"sine",volume:n/(a*2+1)}))}brass(i,e,t){for(let n of i)this.tone(n,e,t,{type:"sawtooth",volume:.09,attack:.025}),this.tone(n*1.004,e,t,{type:"square",volume:.04,attack:.025})}claps(i,e){for(let t=0;t<i;t++){let n=Math.random()**.8*e;this.noise(n,.03+Math.random()*.03,{frequency:900+Math.random()*1300,q:1.4,volume:.5*(1-n/(e*1.2))})}}},Ce={cannon:{done:o=>{o.noise(0,.16,{frequency:900,to:200,volume:1.4,q:.5}),o.tone(260,0,.14,{type:"sine",volume:.9,to:60,attack:.002});for(let i=0;i<14;i++)o.bell(1300+Math.random()*2200,.12+i*.055+Math.random()*.03,.35,.09)},small:o=>{o.noise(0,.07,{frequency:1400,to:500,volume:.8}),[1568,2093,2637].forEach((i,e)=>o.bell(i,.06+e*.06,.3,.1))}},fanfare:{done:o=>{for(let i of[0,.15,.3])o.brass([392,523],i,.12);o.brass([523,659,784],.45,.75),o.noise(.45,.6,{frequency:7e3,filter:"highpass",volume:.12})},small:o=>{o.brass([392,523],0,.1),o.brass([523,659],.13,.3)}},level_up:{done:o=>[523,659,784,1047,784,1047,1319].forEach((i,e)=>o.tone(i,e*.075,e===6?.4:.09,{type:"square",volume:.22,attack:.004})),small:o=>[988,1319].forEach((i,e)=>o.tone(i,e*.08,e?.3:.08,{type:"square",volume:.2,attack:.004}))},cash_register:{done:o=>{o.noise(0,.05,{frequency:2500,volume:.8}),o.noise(.09,.05,{frequency:3200,volume:.7}),o.bell(1568,.17,1.1,.28),o.bell(2093,.2,1.1,.24)},small:o=>o.bell(2093,0,.6,.24)},applause:{done:o=>{o.claps(110,1.5);for(let i of[0,.12])o.tone(700,i,.35,{type:"sine",volume:.05,to:1500})},small:o=>o.claps(18,.4)},magic:{done:o=>[0,2,4,7,9,12,14,16,19,21,24].forEach((i,e)=>o.bell(784*2**(i/12),e*.05,.7,.13)),small:o=>[12,16,19,24].forEach((i,e)=>o.bell(784*2**(i/12),e*.05,.5,.12))},chime:{done:o=>[659,880,1318].forEach((i,e)=>o.tone(i,e*.09,.3)),small:o=>[880,1175].forEach((i,e)=>o.tone(i,e*.09,.3))},none:{done:()=>{},small:()=>{}}};function Xe(o){Dt().then(i=>o(new Qe(i)),()=>{})}function ne(o){Xe((Ce[o]??Ce.cannon).done)}function et(o){Xe((Ce[o]??Ce.cannon).small)}function Lt(){navigator.vibrate?.(40),Xe(o=>{o.tone(170,0,.16,{type:"sine",volume:.9,to:45,attack:.002}),o.noise(0,.06,{frequency:500,volume:.6})})}async function Nt(o,i,e,t){let n=await Dt(),{path:s}=await o.callApi("POST","tts_get_url",{engine_id:i.engine_id,language:i.language??void 0,message:e}),a=await fetch(s);if(!a.ok)throw new Error(`TTS ${a.status}`);let d=await n.decodeAudioData(await a.arrayBuffer());if(!t())return;oe();let r=Je=n.createBufferSource();r.buffer=d,r.connect(n.destination),await new Promise(c=>{r.onended=()=>c(),r.start()})}function oe(){Je?.stop(),Je=void 0}var fi=["children","templates","groups"],bi=["cannon","fanfare","level_up","cash_register","applause","magic","chime","none"],vi=["paper","stars","currency","fireworks","balloons","none"],jt="mdi:clipboard-check-outline",Ot=["new_task","reminder","feedback","pool"],xi={name:"",color:null,icon:null,picture:null,person:null,sound:"cannon",confetti:"paper",notify:null,notices:[...Ot]},yi={key:"",title:"",description:null,icon:Ee,mandatory:!1,points:1,points_mode:"fixed",max_points:null,penalty:0,on_deadline:"miss",repeatable:!1,approval:"parent",claim_timeout:null,available_from:null,deadline:null,depends_on:[]},$i={ä:"ae",ö:"oe",ü:"ue",ß:"ss"};function Ht(o,i){let e=o.toLowerCase().replace(/[äöüß]/g,n=>$i[n]).normalize("NFD").replace(/[^a-z0-9\s_-]/g,"").trim().replace(/[\s_-]+/g,"_").replace(/^_|_$/g,"")||"x",t=e;for(let n=2;i.some(s=>s.key===t);n++)t=`${e}_${n}`;return t}var tt=(o,i)=>o.includes(i)?o.filter(e=>e!==i):[...o,i],Pe=o=>o?.slice(0,5)??"",ze=class extends G{constructor(){super(...arguments);this._command="kinderarbeit/subscribe_admin";this._tab="children";this._uploading=!1}static{this.styles=[Te,Tt]}static{this.properties={_tab:{state:!0},_uploading:{state:!0}}}_deleteLater(e,t,n,s){this._sheet={kind:"delete",title:e,warning:t,action:n,data:s}}async _showLedger(e){this._sheet={kind:"ledger",child:e};let t=await this._call("get_ledger",{device_id:e.device_id,limit:200},!0);t?.response&&this._sheet?.kind==="ledger"&&(this._sheet={kind:"ledger",child:e,...t.response})}async _upload(e){let t=e.target,n=t.files?.[0];if(!n||this._uploading)return;let{child:s}=this._sheet;this._uploading=!0,this._failure=void 0;try{let a=await Mt(this.hass,n),d=this._sheet;d?.kind==="child"&&d.child===s&&(this._sheet={...d,draft:{...d.draft,picture:a,icon:null}})}catch{this._sheet&&(this._failure=this._t("photo_failed"))}finally{this._uploading=!1,t.value=""}}_submitSheet(e){e.preventDefault();let t=this._sheet,n=new FormData(e.target),s=r=>String(n.get(r)??"").trim(),{templates:a,groups:d}=this._view;if(t.kind==="child"){if(this._uploading)return;let{child:r,draft:c}=t,{name:m,person:h,color:g,icon:_,picture:u,sound:f,confetti:w,notify:ae,notices:Wt}=c;this._finish("save_child",{name:m.trim(),color:g,icon:_,picture:u,sound:f,confetti:w,notify:ae,notices:Wt,...r&&{device_id:r.device_id},...h!==(r?.person??null)&&{person:h}})}else if(t.kind==="template"){let{template:r,draft:c}=t,m=s("title"),h=u=>Number(s(u))*60||null,g=c.points_mode==="proposal",_={title:m,icon:c.icon,description:s("description")||null,mandatory:c.mandatory,points:c.points,points_mode:c.points_mode,max_points:g&&Number(s("max_points"))||null,penalty:c.mandatory?c.penalty:0,approval:c.approval,claim_timeout:h("claim_timeout"),repeatable:n.has("repeatable"),available_from:s("available_from")||null,deadline:c.deadline,on_deadline:c.deadline?c.on_deadline:"miss",depends_on:c.depends_on};this._finish("save_template",{template:r?.key??Ht(m,a),...Object.fromEntries(Object.entries(_).filter(([,u])=>u!==null))})}else if(t.kind==="group"){if(!t.draft.length){this._failure=this._t("choose_one");return}let r=s("name");this._finish("save_group",{group:t.group?.key??Ht(r,d),name:r,templates:t.draft})}else t.kind==="delete"&&this._finish(t.action,t.data)}_content(e){return l`<header>
         <ha-icon icon="mdi:cog"></ha-icon>
         <h2>${this._t("setup")}</h2>
       </header>
       <div class="tabs" role="tablist">
-        ${ui.map(t=>l`<button
+        ${fi.map(t=>l`<button
             role="tab"
             aria-selected=${t===this._tab}
             @click=${()=>{this._tab=t}}
@@ -811,24 +865,24 @@ var ae=globalThis,re=ae.ShadowRoot&&(ae.ShadyCSS===void 0||ae.ShadyCSS.nativeSha
         icon="mdi:chevron-right"
       ></ha-icon>
     </button>`}_children({children:e,persons:t}){return l`${e.length?l`<div class="tasks">
-          ${f(e,({id:n})=>n,n=>{let s=t.find(({entity_id:a})=>a===n.person);return this._row(this._face(n),n.name,l`<small
+          ${b(e,({id:n})=>n,n=>{let s=t.find(({entity_id:a})=>a===n.person);return this._row(this._face(n),n.name,l`<small
                 >${s?this._t("linked",{name:s.name}):this._t("not_linked")}</small
-              >`,this._amount(C(n.balance)),()=>{this._sheet={kind:"child",child:n,draft:n}})})}
+              >`,this._amount(P(n.balance)),()=>{this._sheet={kind:"child",child:n,draft:n}})})}
         </div>`:l`<p>${this._t("no_children_yet")}</p>`}
-    ${this._add(this._t("add_child"),()=>{this._sheet={kind:"child",draft:gi}})}
+    ${this._add(this._t("add_child"),()=>{this._sheet={kind:"child",draft:xi}})}
     ${this.hass.user?.is_admin?l`<a href="/config/integrations/integration/kinderarbeit">
           <ha-icon icon="mdi:tune"></ha-icon>${this._t("family_settings")}
-        </a>`:h}`}_templates({templates:e}){return l`${e.length?l`<div class="tasks">
-          ${f(e,({key:t})=>t,t=>{let{icon:n,title:s,mandatory:a,points:d,points_mode:r}=t,c=[t.available_from&&this._t("from",{time:Te(t.available_from)}),t.deadline&&this._t("until",{time:Te(t.deadline)}),r==="proposal"&&this._t("proposal")].filter(Boolean);return this._row(l`<ha-icon .icon=${n??Qe}></ha-icon>`,s,a||c.length?l`<small
+        </a>`:p}`}_templates({templates:e}){return l`${e.length?l`<div class="tasks">
+          ${b(e,({key:t})=>t,t=>{let{icon:n,title:s,mandatory:a,points:d,points_mode:r}=t,c=[t.available_from&&this._t("from",{time:Pe(t.available_from)}),t.deadline&&this._t("until",{time:Pe(t.deadline)}),r==="proposal"&&this._t("proposal")].filter(Boolean);return this._row(l`<ha-icon .icon=${n??jt}></ha-icon>`,s,a||c.length?l`<small
                     >${this._tag(a?"mandatory":null)}${c.join(" · ")}</small
-                  >`:h,r==="fixed"&&d?this._amount(d):h,()=>{this._sheet={kind:"template",template:t,draft:t}})})}
+                  >`:p,r==="fixed"&&d?this._amount(d):p,()=>{this._sheet={kind:"template",template:t,draft:t}})})}
         </div>`:l`<p>${this._t("no_templates")}</p>`}
-    ${this._add(this._t("add_template"),()=>{this._sheet={kind:"template",draft:fi}})}`}_groups({groups:e,templates:t}){let n=new Map(t.map(({key:s,title:a})=>[s,a]));return l`${e.length?l`<div class="tasks">
-          ${f(e,({key:s})=>s,s=>this._row(l`<ha-icon icon="mdi:playlist-star"></ha-icon>`,s.name,l`<small
+    ${this._add(this._t("add_template"),()=>{this._sheet={kind:"template",draft:yi}})}`}_groups({groups:e,templates:t}){let n=new Map(t.map(({key:s,title:a})=>[s,a]));return l`${e.length?l`<div class="tasks">
+          ${b(e,({key:s})=>s,s=>this._row(l`<ha-icon icon="mdi:playlist-star"></ha-icon>`,s.name,l`<small
                 >${s.templates.map(a=>n.get(a)??a).join(", ")}</small
-              >`,h,()=>{this._sheet={kind:"group",group:s,draft:s.templates}}))}
+              >`,p,()=>{this._sheet={kind:"group",group:s,draft:s.templates}}))}
         </div>`:l`<p>${this._t(t.length?"no_groups":"group_needs_templates")}</p>`}
-    ${t.length?this._add(this._t("add_group"),()=>{this._sheet={kind:"group",draft:[]}}):h}`}_form(e){switch(e.kind){case"child":return this._childForm(e);case"template":return this._templateForm(e);case"group":return this._groupForm(e);case"ledger":return this._ledger(e);default:return[this._t("delete_title",{title:e.title}),l`<p>${e.warning}</p>
+    ${t.length?this._add(this._t("add_group"),()=>{this._sheet={kind:"group",draft:[]}}):p}`}_form(e){switch(e.kind){case"child":return this._childForm(e);case"template":return this._templateForm(e);case"group":return this._groupForm(e);case"ledger":return this._ledger(e);default:return[this._t("delete_title",{title:e.title}),l`<p>${e.warning}</p>
             <div class="pair">
               <button type="button" class="wide" @click=${this._close}>
                 ${this._t("cancel")}
@@ -836,29 +890,29 @@ var ae=globalThis,re=ae.ShadowRoot&&(ae.ShadyCSS===void 0||ae.ShadyCSS.nativeSha
               <button class="solid danger">${this._t("delete")}</button>
             </div>`]}}_deleteButton(e){return l`<button type="button" class="wide danger" @click=${e}>
       <ha-icon icon="mdi:delete"></ha-icon>${this._t("delete")}
-    </button>`}_keyHint(e){return e?l`<small class="key">${this._t("key")}: <code>${e}</code></small>`:h}_childForm(e){let{child:t,draft:n}=e,{children:s,persons:a,currency:d}=this._view,r=u=>{this._sheet={...e,draft:{...n,...u}}},c=a.find(({entity_id:u})=>u===n.person),m=s.filter(({id:u})=>u!==t?.id).map(u=>u.person),p=t?E({id:t.id,color:n.color}):n.color;return[t?.name??this._t("add_child"),l`<label
-          >${this._t("name")}
-          <input
-            name="name"
-            maxlength="50"
-            required
-            pattern=".*\\S.*"
-            value=${t?.name??""}
-          />
-        </label>
-        <label
+    </button>`}_keyHint(e){return e?l`<small class="key">${this._t("key")}: <code>${e}</code></small>`:p}_childForm(e){let{child:t,draft:n}=e,{children:s,persons:a,currency:d,notify_targets:r}=this._view,c=u=>{this._sheet={...e,draft:{...n,...u}}},m=a.find(({entity_id:u})=>u===n.person),h=u=>{let f=a.find(({entity_id:w})=>w===u);c({person:f?.entity_id??null,...f&&(!n.name.trim()||n.name===m?.name)&&{name:f.name},...f&&!n.icon&&(!n.picture||n.picture===m?.picture)&&{picture:f.picture}})},g=s.filter(({id:u})=>u!==t?.id).map(u=>u.person),_=t?C({id:t.id,color:n.color}):n.color;return[t?.name??this._t("add_child"),l`<label
           >${this._t("person")}
           <select
-            @change=${u=>r({person:u.target.value||null})}
+            @change=${u=>h(u.target.value)}
           >
-            <option value="" ?selected=${!c}>${this._t("nobody")}</option>
-            ${a.filter(({entity_id:u})=>!m.includes(u)).map(({entity_id:u,name:_})=>l`<option value=${u} ?selected=${u===n.person}>${_}</option>`)}
+            <option value="" ?selected=${!m}>${this._t("nobody")}</option>
+            ${a.filter(({entity_id:u})=>!g.includes(u)).map(({entity_id:u,name:f})=>l`<option value=${u} ?selected=${u===n.person}>${f}</option>`)}
           </select>
           <small>${this._t("person_hint")}</small>
         </label>
+        <label
+          >${this._t("name")}
+          <input
+            maxlength="50"
+            required
+            pattern=".*\\S.*"
+            .value=${n.name}
+            @input=${u=>c({name:u.target.value})}
+          />
+        </label>
         <h4>${this._t("picture")}</h4>
         <div class="photo" aria-busy=${this._uploading}>
-          ${this._face({id:t?.id??"",name:t?.name??"?",color:p,picture:n.picture})}
+          ${this._face({...n,id:t?.id??"",name:n.name||"?",color:_})}
           <div class="chips">
             <label class="chip"
               ><input type="file" accept="image/*" @change=${this._upload} /><ha-icon
@@ -866,53 +920,64 @@ var ae=globalThis,re=ae.ShadowRoot&&(ae.ShadyCSS===void 0||ae.ShadyCSS.nativeSha
               ></ha-icon
               >${this._t("choose_photo")}</label
             >
-            ${c?.picture&&c.picture!==n.picture?this._option(this._t("from_person"),()=>r({picture:c.picture})):h}
-            ${n.picture?this._option(this._t("remove"),()=>r({picture:null})):h}
+            ${m?.picture&&m.picture!==n.picture?this._option(this._t("from_person"),()=>c({picture:m.picture,icon:null})):p}
+            ${n.picture?this._option(this._t("remove"),()=>c({picture:null})):p}
           </div>
         </div>
+        ${this._iconPicker(n.icon,u=>c(u?{icon:u,picture:null}:{icon:u}))}
         <h4>${this._t("color")}</h4>
         <div class="colors">
-          ${Ie.map(u=>l`<button
+          ${We.map(u=>l`<button
               type="button"
               style="background: ${u}"
               aria-label=${u}
-              aria-pressed=${u===p}
-              @click=${()=>r({color:u})}
+              aria-pressed=${u===_}
+              @click=${()=>c({color:u})}
             ></button>`)}
           <input
             type="color"
             aria-label=${this._t("own_color")}
-            .value=${p??"#6b7280"}
-            @change=${u=>r({color:u.target.value})}
+            .value=${_??"#6b7280"}
+            @change=${u=>c({color:u.target.value})}
           />
-        </div>
-        <h4>${this._t("look")}</h4>
-        <div class="chips two">
-          ${["normal","simple"].map(u=>this._choice(this._t(`view_${u}`),u===n.view,()=>r({view:u})))}
         </div>
         <h4>${this._t("sound")}</h4>
         <div class="chips">
-          ${mi.map(u=>this._choice(this._t(`sound_${u}`),u===n.sound,()=>{ne(u),r({sound:u})}))}
+          ${bi.map(u=>this._choice(this._t(`sound_${u}`),u===n.sound,()=>{ne(u),c({sound:u})}))}
         </div>
         <h4>${this._t("confetti")}</h4>
         <div class="chips confetti">
-          ${_i.map(u=>this._choice(u==="currency"?l`<ha-icon .icon=${d.icon}></ha-icon>${this._t("confetti_currency")}`:this._t(`confetti_${u}`),u===n.confetti,()=>{let _=this.renderRoot.querySelector(".confetti"),g=_.querySelector("ha-icon");u!=="none"&&ve(u,_,ke(g)),r({confetti:u})}))}
+          ${vi.map(u=>this._choice(u==="currency"?l`<ha-icon .icon=${d.icon}></ha-icon>${this._t("confetti_currency")}`:this._t(`confetti_${u}`),u===n.confetti,()=>{let f=this.renderRoot.querySelector(".confetti"),w=f.querySelector("ha-icon");u!=="none"&&xe(u,f,Ae(w)),c({confetti:u})}))}
         </div>
+        <label
+          >${this._t("notify")}
+          <select
+            @change=${u=>c({notify:u.target.value||null})}
+          >
+            <option value="" ?selected=${!n.notify}>${this._t("no_notifications")}</option>
+            ${[...new Set([...t?.notify?[t.notify]:[],...r])].map(u=>l`<option value=${u} ?selected=${u===n.notify}>
+                  ${u}
+                </option>`)}
+          </select>
+        </label>
+        ${n.notify?l`<div class="chips" role="group" aria-label=${this._t("notify")}>
+              ${Ot.map(u=>this._choice(this._t(`notice_${u}`),n.notices.includes(u),()=>c({notices:tt(n.notices,u)})))}
+            </div>`:p}
         <button class="solid" ?disabled=${this._uploading}>${this._t("save")}</button>
         ${t?l`<button type="button" class="wide" @click=${()=>this._showLedger(t)}>
                 <ha-icon icon="mdi:format-list-bulleted"></ha-icon>${this._t("ledger")}
               </button>
-              ${this._deleteButton(()=>this._deleteLater(t.name,this._t("delete_child",{name:t.name}),"delete_child",{device_id:t.device_id}))}`:h}`]}_option(e,t){return l`<button type="button" class="chip" @click=${t}>${e}</button>`}_ledger(e){let{child:t,balance:n,entries:s}=e,a=this._view.currency.name;return[this._t("ledger_of",{points:a,name:t.name}),s?l`<div class="total">
+              ${this._deleteButton(()=>this._deleteLater(t.name,this._t("delete_child",{name:t.name}),"delete_child",{device_id:t.device_id}))}`:p}`]}_option(e,t){return l`<button type="button" class="chip" @click=${t}>${e}</button>`}_ledger(e){let{child:t,balance:n,entries:s}=e,a=this._view.currency.name;return[this._t("ledger_of",{points:a,name:t.name}),s?l`<div class="total">
               <span>${this._t("balance_now")}</span>
               <span class="balance ${n<0?"debt":""}"
-                >${this._amount(C(n))}</span
+                >${this._amount(P(n))}</span
               >
             </div>
-            ${s.length?l`<div class="tasks">${s.map(d=>this._booking(d))}</div>`:l`<p>${this._t("nothing_yet")}</p>`}`:l`<p>${this._t("loading")}</p>`]}_booking({points:e,kind:t,created_at:n,title:s,reason:a}){let d=t==="manual"&&e<0?this._t("deduction"):this._t(`booking_${t}`),r=s??a??d,c=[N(this.hass,n),r!==d&&t!=="task"&&d,s&&a];return l`<div class="task">
+            ${s.length?l`<div class="tasks">${s.map(d=>this._booking(d))}</div>`:l`<p>${this._t("nothing_yet")}</p>`}`:l`<p>${this._t("loading")}</p>`]}_booking({points:e,kind:t,created_at:n,title:s,reason:a}){let d=t==="manual"&&e<0?this._t("deduction"):this._t(`booking_${t}`),r=s??a??d,c=[O(this.hass,n),r!==d&&t!=="task"&&d,s&&a];return l`<div class="task">
       <span class="what"
         ><span>${r}</span><small>${c.filter(Boolean).join(" · ")}</small></span
       >
-      <span class=${e<0?"minus":""}>${this._amount(P(e))}</span>
+      <span class=${e<0?"minus":""}>${this._amount(z(e))}</span>
     </div>`}_templateForm(e){let{template:t,draft:n}=e,s=r=>{this._sheet={...e,draft:{...n,...r}}},a=this._view.templates.filter(({key:r})=>r!==t?.key),d=r=>r?String(r/60):"";return[t?.title??this._t("add_template"),l`<label
           >${this._t("title")}
           <input
@@ -923,63 +988,22 @@ var ae=globalThis,re=ae.ShadowRoot&&(ae.ShadyCSS===void 0||ae.ShadyCSS.nativeSha
             value=${t?.title??""}
           />
         </label>
-        <div class="icons" role="group" aria-label=${this._t("icon")}>
-          ${V.map(r=>l`<button
-              type="button"
-              aria-label=${r.slice(4).replaceAll("-"," ")}
-              aria-pressed=${r===n.icon}
-              @click=${()=>s({icon:r})}
-            >
-              <ha-icon .icon=${r}></ha-icon>
-            </button>`)}
-        </div>
-        <label
-          >${this._t("own_icon")}
-          <span class="own-icon"
-            ><ha-icon .icon=${n.icon??Qe}></ha-icon
-            ><input
-              placeholder="mdi:rocket"
-              pattern="[a-z0-9\\-]+:[a-z0-9\\-]+"
-              autocapitalize="none"
-              autocomplete="off"
-              spellcheck="false"
-              .value=${n.icon&&!V.includes(n.icon)?n.icon:""}
-              @change=${r=>{let c=r.target;c.validity.valid&&s({icon:c.value||null})}}
-          /></span>
-        </label>
+        ${this._iconPicker(n.icon,r=>s({icon:r}))}
         <h4>${this._t("who_decides")}</h4>
         <div class="chips two">
           ${["fixed","proposal"].map(r=>this._choice(this._t(r),r===n.points_mode,()=>s({points_mode:r})))}
         </div>
         ${n.points_mode==="fixed"?this._stepper(n.points,0,r=>s({points:r})):this._number("max_points","max_points",t?.max_points?.toString())}
         <div class="pair">
-          <label
-            >${this._t("from_time")}<input
-              type="time"
-              name="available_from"
-              value=${Te(n.available_from)}
-          /></label>
-          <label
-            >${this._t("until_time")}<input
-              type="time"
-              value=${Te(t?.deadline??null)}
-              @input=${r=>s({deadline:r.target.value||null})}
-          /></label>
+          ${this._time("from","available_from",Pe(t?.available_from??null))}
+          ${this._time("until","deadline",Pe(t?.deadline??null),r=>s({deadline:r}))}
         </div>
-        <label class="check"
-          ><input
-            type="checkbox"
-            .checked=${n.mandatory}
-            @change=${r=>s({mandatory:r.target.checked})}
-          />${this._t("must_be_done")}</label
-        >
+        ${this._explain("from","until")}
+        ${this._check("mandatory",n.mandatory,r=>s({mandatory:r}))}
         ${n.mandatory?l`<h4>${this._t("penalty")}</h4>
-              ${this._stepper(n.penalty,0,r=>s({penalty:r}))}`:h}
-        <h4>${this._t("approval")}</h4>
-        <div class="chips">
-          ${["parent","automatic","none"].map(r=>this._choice(this._t(`approval_${r}`),r===n.approval,()=>s({approval:r})))}
-        </div>
-        ${n.approval==="automatic"?this._number("approval_timeout","approval_timeout",d(t?.approval_timeout),"default_value"):h}
+              ${this._stepper(n.penalty,0,r=>s({penalty:r}))}`:p}
+        ${this._check("approval",n.approval!=="none",r=>s({approval:r?"parent":"none"}))}
+        ${n.approval==="none"?p:this._check("notify_parents",n.approval==="parent",r=>s({approval:r?"parent":"automatic"}))}
         <details>
           <summary>${this._t("more_settings")}</summary>
           <div>
@@ -989,12 +1013,12 @@ var ae=globalThis,re=ae.ShadowRoot&&(ae.ShadyCSS===void 0||ae.ShadyCSS.nativeSha
             </label>
             ${a.length?l`<h4>${this._t("after")}</h4>
                   <div class="chips scroll">
-                    ${a.map(({key:r,title:c})=>this._choice(c,n.depends_on.includes(r),()=>s({depends_on:Dt(n.depends_on,r)})))}
-                  </div>`:h}
+                    ${a.map(({key:r,title:c})=>this._choice(c,n.depends_on.includes(r),()=>s({depends_on:tt(n.depends_on,r)})))}
+                  </div>`:p}
             ${n.deadline?l`<h4>${this._t("on_deadline")}</h4>
                   <div class="chips">
                     ${["miss","submit","approve"].map(r=>this._choice(this._t(`deadline_${r}`),r===n.on_deadline,()=>s({on_deadline:r})))}
-                  </div>`:h}
+                  </div>`:p}
             <label class="check"
               ><input
                 type="checkbox"
@@ -1003,20 +1027,11 @@ var ae=globalThis,re=ae.ShadowRoot&&(ae.ShadyCSS===void 0||ae.ShadyCSS.nativeSha
               />${this._t("repeatable")}</label
             >
             ${this._number("claim_timeout","claim_timeout",d(t?.claim_timeout),"no_limit")}
-            <label
-              >${this._t("image")}
-              <input
-                name="image"
-                placeholder="/local/…"
-                autocapitalize="none"
-                value=${t?.image??""}
-              />
-            </label>
           </div>
         </details>
         <button class="solid">${this._t("save")}</button>
         ${this._keyHint(t?.key)}
-        ${t?this._deleteButton(()=>this._deleteLater(t.title,this._t("delete_template"),"delete_template",{template:t.key})):h}`]}_number(e,t,n="",s){return l`<label
+        ${t?this._deleteButton(()=>this._deleteLater(t.title,this._t("delete_template"),"delete_template",{template:t.key})):p}`]}_number(e,t,n="",s){return l`<label
       >${this._t(t)}
       <input
         class="number"
@@ -1040,11 +1055,11 @@ var ae=globalThis,re=ae.ShadowRoot&&(ae.ShadyCSS===void 0||ae.ShadyCSS.nativeSha
         </label>
         <h4>${this._t("contains")}</h4>
         <div class="chips">
-          ${this._view.templates.map(({key:s,title:a,icon:d})=>this._choice(l`<ha-icon .icon=${d??Qe}></ha-icon>${a}`,n.includes(s),()=>{this._sheet={...e,draft:Dt(n,s)}}))}
+          ${this._view.templates.map(({key:s,title:a,icon:d})=>this._choice(l`<ha-icon .icon=${d??jt}></ha-icon>${a}`,n.includes(s),()=>{this._sheet={...e,draft:tt(n,s)}}))}
         </div>
         <button class="solid">${this._t("save")}</button>
         ${this._keyHint(t?.key)}
-        ${t?this._deleteButton(()=>this._deleteLater(t.name,this._t("delete_group"),"delete_group",{group:t.key})):h}`]}};var v=I(class extends S{constructor(o){if(super(o),o.type!==K.ATTRIBUTE||o.name!=="class"||o.strings?.length>2)throw Error("`classMap()` can only be used in the `class` attribute and must be the only part in the attribute.")}render(o){return" "+Object.keys(o).filter(i=>o[i]).join(" ")+" "}update(o,[i]){if(this.st===void 0){this.st=new Set,o.strings!==void 0&&(this.nt=new Set(o.strings.join(" ").split(/\s/).filter(t=>t!=="")));for(let t in i)i[t]&&!this.nt?.has(t)&&this.st.add(t);return this.render(i)}let e=o.element.classList;for(let t of this.st)t in i||(e.remove(t),this.st.delete(t));for(let t in i){let n=!!i[t];n===this.st.has(t)||this.nt?.has(t)||(n?(e.add(t),this.st.add(t)):(e.remove(t),this.st.delete(t)))}return b}});var Nt=z`
+        ${t?this._deleteButton(()=>this._deleteLater(t.name,this._t("delete_group"),"delete_group",{group:t.key})):p}`]}};var y=F(class extends S{constructor(o){if(super(o),o.type!==q.ATTRIBUTE||o.name!=="class"||o.strings?.length>2)throw Error("`classMap()` can only be used in the `class` attribute and must be the only part in the attribute.")}render(o){return" "+Object.keys(o).filter(i=>o[i]).join(" ")+" "}update(o,[i]){if(this.st===void 0){this.st=new Set,o.strings!==void 0&&(this.nt=new Set(o.strings.join(" ").split(/\s/).filter(t=>t!=="")));for(let t in i)i[t]&&!this.nt?.has(t)&&this.st.add(t);return this.render(i)}let e=o.element.classList;for(let t of this.st)t in i||(e.remove(t),this.st.delete(t));for(let t in i){let n=!!i[t];n===this.st.has(t)||this.nt?.has(t)||(n?(e.add(t),this.st.add(t)):(e.remove(t),this.st.delete(t)))}return v}});var Vt=M`
   :host {
     --ink: light-dark(#1d2b3f, #f3efe4);
     --paper: light-dark(#fffdf6, #2c394c);
@@ -1287,13 +1302,6 @@ var ae=globalThis,re=ae.ShadowRoot&&(ae.ShadyCSS===void 0||ae.ShadyCSS.nativeSha
     color: #fff;
     font-size: 32px;
   }
-  .ticket .icon img {
-    width: 58px;
-    height: 100%;
-    max-height: 90px;
-    border-radius: 10px 0 0 10px;
-    object-fit: cover;
-  }
   .text {
     flex: 1;
     align-self: center;
@@ -1396,9 +1404,6 @@ var ae=globalThis,re=ae.ShadowRoot&&(ae.ShadyCSS===void 0||ae.ShadyCSS.nativeSha
     background: none;
     color: inherit;
   }
-  .off img {
-    opacity: 0.5;
-  }
   .ticket.off:not(.missed) {
     padding-bottom: 7px;
   }
@@ -1458,11 +1463,6 @@ var ae=globalThis,re=ae.ShadowRoot&&(ae.ShadyCSS===void 0||ae.ShadyCSS.nativeSha
   }
   .note > ha-icon {
     font-size: 36px;
-  }
-  .note > img {
-    width: 100%;
-    height: 72px;
-    object-fit: cover;
   }
   .note small {
     color: #46505f;
@@ -1576,11 +1576,6 @@ var ae=globalThis,re=ae.ShadowRoot&&(ae.ShadyCSS===void 0||ae.ShadyCSS.nativeSha
     background: var(--task);
     color: #fff;
     font-size: 124px;
-  }
-  .picture > img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
   }
   .picture > ha-icon {
     animation: sway 2.4s infinite;
@@ -1697,12 +1692,6 @@ var ae=globalThis,re=ae.ShadowRoot&&(ae.ShadyCSS===void 0||ae.ShadyCSS.nativeSha
   .grid button > ha-icon {
     color: light-dark(var(--task), #fff);
     font-size: 44px;
-  }
-  .grid img {
-    width: 56px;
-    height: 48px;
-    border-radius: 6px;
-    object-fit: cover;
   }
   .grid .amount {
     font-size: 19px;
@@ -1929,20 +1918,20 @@ var ae=globalThis,re=ae.ShadowRoot&&(ae.ShadyCSS===void 0||ae.ShadyCSS.nativeSha
       animation: turn 3s linear infinite !important;
     }
   }
-`;var vi=[["Grandstander","800","grandstander-latin-800-normal"],["Rubik","500","rubik-latin-500-normal"],["Rubik","700","rubik-latin-700-normal"]],Ot=!1;function Bt(){if(!Ot){Ot=!0;for(let[o,i,e]of vi){let t=new URL(`fonts/${e}.woff2`,import.meta.url).href;document.fonts.add(new FontFace(`Kinderarbeit ${o}`,`url("${t}")`,{weight:i,display:"swap"}))}}}function Ce(o){let i=[];return o.deadline&&i.push(Date.parse(o.deadline)),o.claimed_at&&o.claim_timeout&&i.push(Date.parse(o.claimed_at)+o.claim_timeout*1e3),i.length?new Date(Math.min(...i)):void 0}function Vt(o,i){return(Ce(o)?.getTime()??1/0)-(Ce(i)?.getTime()??1/0)||0}var xi=["#c8324a","#2f6fd6","#7a4fc0","#2f8f5b","#c9540a","#0f7f8c"],yi=950,Ht=o=>new Promise(i=>setTimeout(i,o)),Pe=class extends ${constructor(){super();this._tab="tasks";this._busy=!1;this._t=B("en");new ge(this)}static{this.styles=Nt}static{this.properties={hass:{attribute:!1},_config:{state:!0},_view:{state:!0},_problem:{state:!0},_tab:{state:!0},_selected:{state:!0},_stamped:{state:!0},_busy:{state:!0},_sheet:{state:!0},_speech:{state:!0}}}static getStubConfig(e){let t=Pt(e);return t?{device_id:t}:{}}static getConfigForm(){let e=B(navigator.language);return{schema:[{name:"device_id",selector:{device:{filter:[{integration:"kinderarbeit"}]}}},{name:"mute",selector:{boolean:{}}}],computeLabel:t=>e(t.name==="mute"?"card_mute":"card_child"),computeHelper:t=>t.name==="device_id"?e("card_child_help"):void 0}}setConfig(e){let t=this._config?.device_id;this._config=e,this._unsubscribe&&t!==e.device_id&&this._subscribe()}getCardSize(){return 10}getGridOptions(){return{columns:12,min_columns:6,rows:"auto"}}connectedCallback(){super.connectedCallback(),Bt(),this.hass&&this._config&&this._subscribe()}disconnectedCallback(){super.disconnectedCallback(),this._unsubscribe?.(),this._unsubscribe=void 0,oe()}_subscribe(){this._unsubscribe?.(),this._problem=void 0;let{device_id:e}=this._config;this._unsubscribe=Ae(this.hass,{type:"kinderarbeit/subscribe_child",...e&&{device_id:e}},t=>this._receive(t),t=>{this._problem=this._t(t)})}_receive(e){if(!e.child){this._view=this._nextView=void 0,this._problem=this._t("child_gone");return}this._problem=void 0,this._stamped?this._nextView=e:this._show(e)}_show(e){let t=this._view;this._view=e,!(t?.child.id!==e.child.id||e.balance<=t.balance)&&this.updateComplete.then(()=>{let n=this.renderRoot.querySelector(".pts");n&&(F()||n.animate([{scale:1.3},{scale:1}],{duration:400,easing:"ease-out"}),this._throwConfetti(n),this._config?.mute||Je(e.child.sound))})}_throwConfetti(e){let t=this.renderRoot.querySelector(".pts ha-icon");ve(this._view.child.confetti,e,t?ke(t):void 0)}shouldUpdate(e){if(!e.has("hass"))return!0;let t=e.get("hass");return e.size>1||t?.language!==this.hass?.language||t?.themes?.darkMode!==this.hass?.themes?.darkMode}willUpdate(){this.hass&&(this._t=B(this.hass.language),this.style.colorScheme=this.hass.themes?.darkMode?"dark":"light")}updated(e){if(this.hass&&this._config&&!this._unsubscribe&&this.isConnected&&this._subscribe(),e.has("_sheet")&&this._sheet){let t=this.renderRoot.querySelector("dialog");t&&!t.open&&t.showModal()}}async _call(e,t){try{return await this.hass.callService("kinderarbeit",e,t,void 0,!1),!0}catch(n){return k(this,await $e(this.hass,n)),!1}}async _once(e){if(!this._busy){this._busy=!0;try{await e()}finally{this._busy=!1}}}_finish(e){let t=this._view.child.view==="simple";if(e.points_mode==="proposal"||e.repeatable&&!t){this._sheet={task:e,points:Math.min(e.points||3,e.max_points??9999)};return}this._once(()=>this._stamp(e))}async _stamp(e){this._stamped=e.id,this._config?.mute||Mt();let t=Ht(yi),[n]=await Promise.all([this._call("submit_task",{task_id:e.id,device_id:this._view.child.device_id}),Ht(150)]);if(n){let a=this.renderRoot.querySelector(".go .seal");a&&this._throwConfetti(a),this._config?.mute||ne(this._view.child.sound),await t}this._stamped=void 0;let s=this._nextView;this._nextView=void 0,s&&this._show(s)}_take(e){this._once(async()=>{let t={task_id:e.id,device_id:this._view.child.device_id};await this._call("claim_task",t)&&(this._selected=e.id,this._config?.mute||Je(this._view.child.sound))})}_giveBack(e){this._once(()=>this._call("release_task",{task_id:e.id,device_id:this._view.child.device_id}))}_select(e){this._selected=e.id,this.updateComplete.then(()=>this.renderRoot.querySelector(".big")?.scrollIntoView({block:"nearest",behavior:F()?"auto":"smooth"}))}_handIn(e){e.preventDefault();let{task:t,points:n}=this._sheet,s=new FormData(e.target),a=String(s.get("text")??"").trim();this._once(async()=>{let d=this._view.child.device_id;(t?await this._call("submit_task",{task_id:t.id,device_id:d,...a&&{text:a},...t.points_mode==="proposal"&&{points:n}}):await this._call("request_points",{device_id:d,text:a,points:n}))&&(this._config?.mute||ne(this._view.child.sound),this._closeSheet())})}_closeSheet(){this.renderRoot.querySelector("dialog")?.close()}_keepFocus(e){e.target.closest("button")&&e.preventDefault()}_setPoints(e){let{task:t}=this._sheet,n=t?.max_points??9999;this._sheet={...this._sheet,points:Math.max(1,Math.min(n,Math.round(e)||1))}}async _read(e){let t=this._speech?.id===e.id;t&&this._speech.loading||(oe(),t?this._speech=void 0:await this._say(this._spoken(e),e.id))}async _say(e,t){let n=this._view?.speech;if(!n)return k(this,this._t("no_voice"));oe();let s={id:t,loading:!0};this._speech=s;try{await Lt(this.hass,n,e,()=>this._speech!==s?!1:(this._speech=s={id:t,loading:!1},!0))}catch(a){if(this._speech!==s)return;console.warn("Kinderarbeit:",We(a)),k(this,this._t("voice_failed"))}finally{this._speech===s&&(this._speech=void 0)}}_isLoading(e){return this._speech?.id===e.id&&this._speech.loading}_spoken(e){let t=e.lock_reason?this._why(e):e.description;return[e.title,t].filter(Boolean).join(". ")}_why(e){return e.lock_reason==="missed"?this._t("missed"):e.lock_reason==="dependencies"?this._t("first",{titles:e.waits_for.join(", ")}):this._t("from",{time:this._time(e.available_from)})}_time(e){return N(this.hass,e)}_duration(e){return e>=3600?this._t("hours",{n:Math.round(e/360)/10}):this._t("minutes",{n:Math.round(e/60)})}render(){if(!this.hass)return h;let e=this._view;if(!e||this._problem)return l`<ha-card class="empty">${this._problem??this._t("loading")}</ha-card>`;let{child:t}=e,n=t.view==="simple";return l`<ha-card
-      class=${v({simple:n})}
-      style=${O({"--kid":E(t)})}
+`;var ki=[["Grandstander","800","grandstander-latin-800-normal"],["Rubik","500","rubik-latin-500-normal"],["Rubik","700","rubik-latin-700-normal"]],Bt=!1;function It(){if(!Bt){Bt=!0;for(let[o,i,e]of ki){let t=new URL(`fonts/${e}.woff2`,import.meta.url).href;document.fonts.add(new FontFace(`Kinderarbeit ${o}`,`url("${t}")`,{weight:i,display:"swap"}))}}}function Re(o){let i=[];return o.deadline&&i.push(Date.parse(o.deadline)),o.claimed_at&&o.claim_timeout&&i.push(Date.parse(o.claimed_at)+o.claim_timeout*1e3),i.length?new Date(Math.min(...i)):void 0}function qt(o,i){return(Re(o)?.getTime()??1/0)-(Re(i)?.getTime()??1/0)||0}var wi=["#c8324a","#2f6fd6","#7a4fc0","#2f8f5b","#c9540a","#0f7f8c"],Ai=950,Ft=o=>new Promise(i=>setTimeout(i,o)),Me=class extends x{constructor(){super();this._tab="tasks";this._busy=!1;this._t=R("en");new fe(this)}static{this.styles=Vt}static{this.properties={hass:{attribute:!1},_config:{state:!0},_view:{state:!0},_problem:{state:!0},_tab:{state:!0},_selected:{state:!0},_stamped:{state:!0},_busy:{state:!0},_sheet:{state:!0},_speech:{state:!0}}}static getStubConfig(e){let t=ke(e)[0]?.id;return t?{device_id:t}:{}}static getConfigElement(){return document.createElement("kinderarbeit-child-card-editor")}setConfig(e){let t=this._config?.device_id;this._config=e,this._unsubscribe&&t!==e.device_id&&this._subscribe()}getCardSize(){return 10}getGridOptions(){return{columns:12,min_columns:6,rows:"auto"}}connectedCallback(){super.connectedCallback(),It(),this.hass&&this._config&&this._subscribe()}disconnectedCallback(){super.disconnectedCallback(),this._unsubscribe?.(),this._unsubscribe=void 0,oe()}_subscribe(){this._unsubscribe?.(),this._problem=void 0;let{device_id:e}=this._config;this._unsubscribe=Se(this.hass,{type:"kinderarbeit/subscribe_child",...e&&{device_id:e}},t=>this._receive(t),t=>{this._problem=this._t(t)})}_receive(e){if(!e.child){this._view=this._nextView=void 0,this._problem=this._t("child_gone");return}this._problem=void 0,this._stamped?this._nextView=e:this._show(e)}_show(e){let t=this._view;this._view=e,!(t?.child.id!==e.child.id||e.balance<=t.balance)&&this.updateComplete.then(()=>{let n=this.renderRoot.querySelector(".pts");n&&(K()||n.animate([{scale:1.3},{scale:1}],{duration:400,easing:"ease-out"}),this._throwConfetti(n),this._config?.mute||et(e.child.sound))})}_throwConfetti(e){let t=this.renderRoot.querySelector(".pts ha-icon");xe(this._view.child.confetti,e,t?Ae(t):void 0)}shouldUpdate(e){if(!e.has("hass"))return!0;let t=e.get("hass");return e.size>1||t?.language!==this.hass?.language||t?.themes?.darkMode!==this.hass?.themes?.darkMode}willUpdate(){this.hass&&(this._t=R(this.hass.language),this.style.colorScheme=this.hass.themes?.darkMode?"dark":"light")}updated(e){if(this.hass&&this._config&&!this._unsubscribe&&this.isConnected&&this._subscribe(),e.has("_sheet")&&this._sheet){let t=this.renderRoot.querySelector("dialog");t&&!t.open&&t.showModal()}}async _call(e,t){try{return await this.hass.callService("kinderarbeit",e,t,void 0,!1),!0}catch(n){return k(this,await we(this.hass,n)),!1}}async _once(e){if(!this._busy){this._busy=!0;try{await e()}finally{this._busy=!1}}}_finish(e){let t=this._config?.view==="simple";if(e.points_mode==="proposal"||e.repeatable&&!t){this._sheet={task:e,points:Math.min(e.points||3,e.max_points??9999)};return}this._once(()=>this._stamp(e))}async _stamp(e){this._stamped=e.id,this._config?.mute||Lt();let t=Ft(Ai),[n]=await Promise.all([this._call("submit_task",{task_id:e.id,device_id:this._view.child.device_id}),Ft(150)]);if(n){let a=this.renderRoot.querySelector(".go .seal");a&&this._throwConfetti(a),this._config?.mute||ne(this._view.child.sound),await t}this._stamped=void 0;let s=this._nextView;this._nextView=void 0,s&&this._show(s)}_take(e){this._once(async()=>{let t={task_id:e.id,device_id:this._view.child.device_id};await this._call("claim_task",t)&&(this._selected=e.id,this._config?.mute||et(this._view.child.sound))})}_giveBack(e){this._once(()=>this._call("release_task",{task_id:e.id,device_id:this._view.child.device_id}))}_select(e){this._selected=e.id,this.updateComplete.then(()=>this.renderRoot.querySelector(".big")?.scrollIntoView({block:"nearest",behavior:K()?"auto":"smooth"}))}_handIn(e){e.preventDefault();let{task:t,points:n}=this._sheet,s=new FormData(e.target),a=String(s.get("text")??"").trim();this._once(async()=>{let d=this._view.child.device_id;(t?await this._call("submit_task",{task_id:t.id,device_id:d,...a&&{text:a},...t.points_mode==="proposal"&&{points:n}}):await this._call("request_points",{device_id:d,text:a,points:n}))&&(this._config?.mute||ne(this._view.child.sound),this._closeSheet())})}_closeSheet(){this.renderRoot.querySelector("dialog")?.close()}_keepFocus(e){e.target.closest("button")&&e.preventDefault()}_setPoints(e){let{task:t}=this._sheet,n=t?.max_points??9999;this._sheet={...this._sheet,points:Math.max(1,Math.min(n,Math.round(e)||1))}}async _read(e){let t=this._speech?.id===e.id;t&&this._speech.loading||(oe(),t?this._speech=void 0:await this._say(this._spoken(e),e.id))}async _say(e,t){let n=this._view?.speech;if(!n)return k(this,this._t("no_voice"));oe();let s={id:t,loading:!0};this._speech=s;try{await Nt(this.hass,n,e,()=>this._speech!==s?!1:(this._speech=s={id:t,loading:!1},!0))}catch(a){if(this._speech!==s)return;console.warn("Kinderarbeit:",Ye(a)),k(this,this._t("voice_failed"))}finally{this._speech===s&&(this._speech=void 0)}}_isLoading(e){return this._speech?.id===e.id&&this._speech.loading}_spoken(e){let t=e.lock_reason?this._why(e):e.description;return[e.title,t].filter(Boolean).join(". ")}_why(e){return e.lock_reason==="missed"?this._t("missed"):e.lock_reason==="dependencies"?this._t("first",{titles:e.waits_for.join(", ")}):this._t("from",{time:this._time(e.available_from)})}_time(e){return O(this.hass,e)}_duration(e){return e>=3600?this._t("hours",{n:Math.round(e/360)/10}):this._t("minutes",{n:Math.round(e/60)})}render(){if(!this.hass)return p;let e=this._view;if(!e||this._problem)return l`<ha-card class="empty">${this._problem??this._t("loading")}</ha-card>`;let{child:t}=e,n=this._config?.view==="simple";return l`<ha-card
+      class=${y({simple:n})}
+      style=${V({"--kid":C(t)})}
     >
       <header>
         <span class="badge">
-          ${t.picture?l`<img src=${t.picture} alt="" />`:xe(t.name)}
+          ${t.picture?l`<img src=${t.picture} alt="" />`:t.icon?l`<ha-icon .icon=${t.icon}></ha-icon>`:ye(t.name)}
         </span>
         <div class="who">
           <h2>${t.name}</h2>
           ${this._progress(e.progress)}
         </div>
         <span
-          class=${v({pts:!0,debt:e.balance<0})}
+          class=${y({pts:!0,debt:e.balance<0})}
           aria-label="${e.balance} ${e.currency.name}"
           >${this._amount(e.balance)}</span
         >
@@ -1954,12 +1943,12 @@ var ae=globalThis,re=ae.ShadowRoot&&(ae.ShadyCSS===void 0||ae.ShadyCSS.nativeSha
       <div class="body" role="tabpanel" aria-label=${this._t(this._tab)}>
         ${this._tab==="today"?this._today(e.today):n?this._simpleTasks(e):this._tasks(e)}
       </div>
-      ${this._sheet?this._dialog(this._sheet):h}
+      ${this._sheet?this._dialog(this._sheet):p}
     </ha-card>`}_amount(e){return l`<span class="amount"
-      >${typeof e=="number"?C(e):e}<ha-icon
+      >${typeof e=="number"?P(e):e}<ha-icon
         .icon=${this._view.currency.icon}
       ></ha-icon
-    ></span>`}_progress(e){let t=e.length;if(!t)return h;let n=e.filter(s=>s==="done").length;return l`<div
+    ></span>`}_progress(e){let t=e.length;if(!t)return p;let n=e.filter(s=>s==="done").length;return l`<div
       class="holes"
       role="img"
       aria-label=${this._t("progress",{done:n,total:t})}
@@ -1971,19 +1960,19 @@ var ae=globalThis,re=ae.ShadowRoot&&(ae.ShadyCSS===void 0||ae.ShadyCSS.nativeSha
       @click=${()=>{this._tab=e}}
     >
       <ha-icon .icon=${t}></ha-icon>${this._t(e)}
-    </button>`}_icon(e){return e.image?l`<img src=${e.image} alt="" />`:l`<ha-icon .icon=${e.icon??"mdi:clipboard-check-outline"}></ha-icon>`}_seal(){return l`<span class="seal" aria-hidden="true"
+    </button>`}_icon(e){return l`<ha-icon .icon=${e.icon??"mdi:clipboard-check-outline"}></ha-icon>`}_seal(){return l`<span class="seal" aria-hidden="true"
       ><ha-icon icon="mdi:check-bold"></ha-icon>${this._t("done")}</span
-    >`}_color(e){return O({"--task":Ue(e.icon??e.title,xi)})}_split(e){let t=[...e.tasks].sort(Vt);return{open:t.filter(n=>!n.lock_reason),locked:t.filter(n=>n.lock_reason)}}_allDone(e){return l`<div class="none">
+    >`}_color(e){return V({"--task":Ge(e.icon??e.title,wi)})}_split(e){let t=[...e.tasks].sort(qt);return{open:t.filter(n=>!n.lock_reason),locked:t.filter(n=>n.lock_reason)}}_allDone(e){return l`<div class="none">
       <ha-icon .icon=${e.progress.includes("done")?"mdi:party-popper":"mdi:sofa"}></ha-icon>
       ${this._t("all_done")}
     </div>`}_tasks(e){let{open:t,locked:n}=this._split(e);return l`
-      ${t.length?f(t,s=>s.id,s=>this._ticket(s)):this._allDone(e)}
+      ${t.length?b(t,s=>s.id,s=>this._ticket(s)):this._allDone(e)}
       ${e.pool.length?l`<section class="board">
             <h3>${this._t("board")}</h3>
-            <div>${f(e.pool,s=>s.id,s=>this._note(s))}</div>
-          </section>`:h}
+            <div>${b(e.pool,s=>s.id,s=>this._note(s))}</div>
+          </section>`:p}
       ${n.length?l`<h3>${this._t("locked")}</h3>
-            ${f(n,s=>s.id,s=>this._lockedTicket(s))}`:h}
+            ${b(n,s=>s.id,s=>this._lockedTicket(s))}`:p}
       ${this._addButton()}
     `}_addButton(){return l`<button
       class="add"
@@ -1993,18 +1982,18 @@ var ae=globalThis,re=ae.ShadowRoot&&(ae.ShadyCSS===void 0||ae.ShadyCSS.nativeSha
     </button>`}_tile(e,t){let n=e.points&&!t.includes("off");return l`<button
       class="tile ${t}"
       data-id=${e.id}
-      style=${t?h:this._color(e)}
+      style=${t?p:this._color(e)}
       @click=${()=>this._select(e)}
     >
       ${this._icon(e)}
       <span class="name">${e.title}</span>
-      ${n?this._amount(e.points):h}
+      ${n?this._amount(e.points):p}
       ${t==="off"?l`<span class="why"
             ><ha-icon .icon=${this._lockIcon(e)}></ha-icon>${this._why(e)}</span
-          >`:h}
-    </button>`}_ticket(e){let t=e.points_mode==="proposal",n=Ce(e),s=[n&&this._t("until",{time:this._time(n)}),t&&this._t("you_propose")].filter(Boolean);return l`<div data-id=${e.id}>
+          >`:p}
+    </button>`}_ticket(e){let t=e.points_mode==="proposal",n=Re(e),s=[n&&this._t("until",{time:this._time(n)}),t&&this._t("you_propose")].filter(Boolean);return l`<div data-id=${e.id}>
       <button
-        class=${v({ticket:!0,go:this._stamped===e.id})}
+        class=${y({ticket:!0,go:this._stamped===e.id})}
         style=${this._color(e)}
         @click=${()=>this._finish(e)}
       >
@@ -2013,11 +2002,11 @@ var ae=globalThis,re=ae.ShadowRoot&&(ae.ShadyCSS===void 0||ae.ShadyCSS.nativeSha
           <b>${e.title}</b>
           ${e.rejected?l`<small class="again"
                 >${this._t("again")}${e.rejection_reason?`: ${e.rejection_reason}`:""}</small
-              >`:e.description?l`<small class="how">${e.description}</small>`:h}
+              >`:e.description?l`<small class="how">${e.description}</small>`:p}
           ${e.mandatory||s.length?l`<small
-                >${e.mandatory?l`<em>${this._t("must")}</em>`:h}
+                >${e.mandatory?l`<em>${this._t("must")}</em>`:p}
                 ${s.join(" · ")}</small
-              >`:h}
+              >`:p}
         </span>
         <span class="stub">
           ${t?this._amount("?"):e.points?this._amount(e.points):l`<ha-icon icon="mdi:check-bold"></ha-icon>`}
@@ -2026,9 +2015,9 @@ var ae=globalThis,re=ae.ShadowRoot&&(ae.ShadyCSS===void 0||ae.ShadyCSS.nativeSha
       </button>
       ${e.from_pool?l`<button class="back" @click=${()=>this._giveBack(e)}>
             <ha-icon icon="mdi:undo-variant"></ha-icon>${this._t("give_back")}
-          </button>`:h}
+          </button>`:p}
     </div>`}_lockedTicket(e){let t=e.lock_reason==="missed";return l`<div
-      class=${v({ticket:!0,off:!0,missed:t})}
+      class=${y({ticket:!0,off:!0,missed:t})}
       data-id=${e.id}
     >
       <span class="icon">${this._icon(e)}</span>
@@ -2045,28 +2034,28 @@ var ae=globalThis,re=ae.ShadowRoot&&(ae.ShadyCSS===void 0||ae.ShadyCSS.nativeSha
         >${[e.claim_timeout&&this._t("time_left",{time:this._duration(e.claim_timeout)}),e.deadline&&this._t("until",{time:this._time(e.deadline)})].filter(Boolean).join(" · ")}</small
       >
       <button ?disabled=${!!e.lock_reason} @click=${()=>this._take(e)}>
-        ${e.lock_reason?this._why(e):l`${this._t("take")}${e.points?this._amount(e.points):h}`}
+        ${e.lock_reason?this._why(e):l`${this._t("take")}${e.points?this._amount(e.points):p}`}
       </button>
     </div>`}_simpleTasks(e){let{open:t,locked:n}=this._split(e),s=[...t.map(d=>[d,""]),...e.pool.filter(d=>!d.lock_reason).map(d=>[d,"pin"]),...n.map(d=>[d,"off"])],a=s.find(([d])=>d.id===this._selected)??s.find(([,d])=>d==="");return l`
       ${a?this._bigTicket(...a):this._allDone(e)}
       <div class="grid">
-        ${f(s.filter(d=>d!==a),([d])=>d.id,d=>this._tile(...d))}
+        ${b(s.filter(d=>d!==a),([d])=>d.id,d=>this._tile(...d))}
       </div>
       ${this._addButton()}
     `}_bigTicket(e,t){let n=this._isLoading(e);return l`<div
-      class=${v({big:!0,off:t==="off",go:this._stamped===e.id})}
+      class=${y({big:!0,off:t==="off",go:this._stamped===e.id})}
       style=${this._color(e)}
     >
       <div class="picture">
         ${this._icon(e)}
         <button
-          class=${v({say:!0,speaking:this._speech?.id===e.id&&!n})}
+          class=${y({say:!0,speaking:this._speech?.id===e.id&&!n})}
           aria-busy=${n}
           aria-label=${this._t("read_aloud",{title:e.title})}
           @click=${()=>this._read(e)}
         >
           <ha-icon icon="mdi:volume-high"></ha-icon>
-          ${n?l`<span class="ring"></span>`:h}
+          ${n?l`<span class="ring"></span>`:p}
         </button>
       </div>
       ${t===""&&e.from_pool?l`<button
@@ -2075,9 +2064,9 @@ var ae=globalThis,re=ae.ShadowRoot&&(ae.ShadyCSS===void 0||ae.ShadyCSS.nativeSha
             @click=${()=>this._giveBack(e)}
           >
             <ha-icon icon="mdi:undo-variant"></ha-icon>
-          </button>`:h}
+          </button>`:p}
       <h3>${e.title}</h3>
-      ${e.points&&e.points_mode==="fixed"?this._amount(e.points):h}
+      ${e.points&&e.points_mode==="fixed"?this._amount(e.points):p}
       <hr />
       ${t==="off"?l`<p class="locked">
             <ha-icon .icon=${this._lockIcon(e)}></ha-icon>${this._why(e)}
@@ -2089,21 +2078,21 @@ var ae=globalThis,re=ae.ShadowRoot&&(ae.ShadyCSS===void 0||ae.ShadyCSS.nativeSha
       ${this._seal()}
     </div>`}_today({total:e,entries:t}){return t.length?l`<div class="receipt">
       <h3>${this._t("today")}</h3>
-      ${f(t,n=>n.id,n=>this._line(n))}
-      <div class="sum"><span>${this._t("total")}</span>${this._amount(P(e))}</div>
+      ${b(t,n=>n.id,n=>this._line(n))}
+      <div class="sum"><span>${this._t("total")}</span>${this._amount(z(e))}</div>
     </div>`:l`<div class="none">
         <ha-icon icon="mdi:weather-sunset-up"></ha-icon>${this._t("nothing_yet")}
       </div>`}_line(e){let t=e.points<0?"deduction":"bonus",n={task:"mdi:check-bold",request:"mdi:hand-heart",manual:e.points<0?"mdi:minus-thick":"mdi:gift",penalty:"mdi:close-thick",missed:"mdi:close-thick",reversal:"mdi:undo-variant",waiting:"mdi:timer-sand",rejected:"mdi:thumb-down"}[e.type],s={task:void 0,request:void 0,manual:e.title?this._t(t):void 0,penalty:this._t("missed"),missed:this._t("missed"),reversal:this._t("taken_back"),waiting:this._t("waiting"),rejected:this._t("rejected")}[e.type],a=e.type==="waiting"||!e.points;return l`<div
-      class=${v({line:!0,quiet:e.type==="waiting",minus:e.points<0})}
+      class=${y({line:!0,quiet:e.type==="waiting",minus:e.points<0})}
     >
       <time>${this._time(e.at)}</time>
       <ha-icon .icon=${e.icon??n}></ha-icon>
       <span>
         ${e.title??this._t(t)}
-        ${s||e.note?l`<small>${[s,e.note].filter(Boolean).join(": ")}</small>`:h}
+        ${s||e.note?l`<small>${[s,e.note].filter(Boolean).join(": ")}</small>`:p}
       </span>
       <b
-        >${e.points?a?`(${e.points})`:P(e.points):l`<ha-icon
+        >${e.points?a?`(${e.points})`:z(e.points):l`<ha-icon
               .icon=${e.type==="task"?"mdi:check-bold":n}
             ></ha-icon>`}</b
       >
@@ -2139,7 +2128,7 @@ var ae=globalThis,re=ae.ShadowRoot&&(ae.ShadyCSS===void 0||ae.ShadyCSS.nativeSha
                   type="number"
                   inputmode="numeric"
                   min="1"
-                  max=${e?.max_points??h}
+                  max=${e?.max_points??p}
                   aria-label=${this._view.currency.name}
                   .value=${String(t)}
                   @change=${a=>this._setPoints(Number(a.target.value))}
@@ -2152,43 +2141,56 @@ var ae=globalThis,re=ae.ShadowRoot&&(ae.ShadyCSS===void 0||ae.ShadyCSS.nativeSha
               >
                 <ha-icon icon="mdi:plus-thick"></ha-icon>
               </button>
-            </div>`:h}
+            </div>`:p}
         <button class="press" ?disabled=${this._busy}>
           ${this._t("hand_in")}
         </button>
       </form>
-    </dialog>`}};var H="pool",qt=8,ze=class extends G{constructor(){super(...arguments);this._command="kinderarbeit/subscribe_parent";this._shown=qt;this._changed={}}static{this.properties={_open:{state:!0},_shown:{state:!0},_changed:{state:!0}}}_approve(e){this._once(async()=>{for(let{id:t,points:n}of e){let s=this._changed[t];if(s===void 0&&n===null){k(this,this._t("points_missing"));continue}await this._call("approve_submission",{submission_id:t,...s!==void 0&&{points:s}})}})}_reject(e,t,{work:n,deadline:s,canRepeat:a,revoke:d}){let r=!!s&&Date.parse(s)<=Date.now();this._sheet={kind:"reject",id:e,title:t,work:n,revoke:d,canRepeat:a,late:r,final:!1}}_tickOff(e){this._once(async()=>{let t=await this._call("submit_task",{task_id:e.id,...e.points_mode==="proposal"&&{points:e.points}},!0);t?.response&&(t.response.status==="pending"&&await this._call("approve_submission",{submission_id:t.response.id}),this._close())})}_delete(e){this._once(async()=>{await this._call("delete_task",{task_id:e.id})&&(this._close(),k(this,this._t("deleted",{title:e.title})))})}_create(e,t){let{targets:n}=this._sheet,s=n.includes(H),a=this._view;this._once(async()=>{let d=await this._call(e,{...t,...s?{pool:s}:{device_id:n}},!0);if(!d?.response)return;let{created:r,skipped:c}=d.response,m=u=>[...new Set(u)],p=m(c.map(({template:u,reason:_})=>this._t(_==="exists"?"exists":"too_late",{title:a.templates.find(({key:g})=>g===u)?.title??u})));r.length&&p.unshift(this._t("created",{titles:m(r.map(({title:u})=>u)).join(", ")})),this._close(),k(this,p.join(" "))})}_submitSheet(e){e.preventDefault();let t=this._sheet,n=new FormData(e.target),s=d=>String(n.get(d)??"").trim(),a=(d,r=d)=>s(d)&&{[r]:s(d)};t.kind==="points"?this._finish("add_points",{device_id:t.kid.device_id,points:t.take?-t.points:t.points,...a("reason")}):t.kind==="reject"?this._finish("reject_submission",{submission_id:t.id,...a("reason"),...a("deadline","new_deadline"),...t.final&&{final:!0}}):t.kind==="new"?this._create("create_task",{title:s("title"),icon:t.icon,points:t.points,mandatory:n.has("mandatory"),...a("deadline")}):this._finish("update_task",{task_id:t.task.id,deadline:s("deadline")})}_content(e){let t=e.approvals.length;return l`<header>
+    </dialog>`}};var De=class extends x{static{this.properties={hass:{attribute:!1},_config:{state:!0}}}setConfig(i){this._config=i}render(){if(!this.hass||!this._config)return p;let i=R(this.hass.language),e=[{name:"device_id",selector:{select:{mode:"dropdown",options:ke(this.hass).map(n=>({value:n.id,label:n.name_by_user??n.name??"?"}))}}},{name:"view",selector:{select:{mode:"list",options:["normal","simple"].map(n=>({value:n,label:i(`view_${n}`)}))}}},{name:"mute",selector:{boolean:{}}}],t={device_id:i("card_child"),view:i("card_view"),mute:i("card_mute")};return l`<ha-form
+      .hass=${this.hass}
+      .data=${{view:"normal",...this._config}}
+      .schema=${e}
+      .computeLabel=${n=>t[n.name]}
+      .computeHelper=${n=>n.name==="device_id"?i("card_child_help"):void 0}
+      @value-changed=${n=>{n.stopPropagation(),this.dispatchEvent(new CustomEvent("config-changed",{detail:{config:n.detail.value},bubbles:!0,composed:!0}))}}
+    ></ha-form>`}};var B="pool",Ut=8,Le=class extends G{constructor(){super(...arguments);this._command="kinderarbeit/subscribe_parent";this._shown=Ut;this._changed={}}static{this.properties={_open:{state:!0},_shown:{state:!0},_changed:{state:!0}}}_approve(e){this._once(async()=>{for(let{id:t,points:n}of e){let s=this._changed[t];if(s===void 0&&n===null){k(this,this._t("points_missing"));continue}await this._call("approve_submission",{submission_id:t,...s!==void 0&&{points:s}})}})}_reject(e,t,{work:n,deadline:s,canRepeat:a,revoke:d}){let r=!!s&&Date.parse(s)<=Date.now();this._sheet={kind:"reject",id:e,title:t,work:n,revoke:d,canRepeat:a,late:r,final:!1}}_tickOff(e){this._once(async()=>{let t=await this._call("submit_task",{task_id:e.id,...e.points_mode==="proposal"&&{points:e.points}},!0);t?.response&&(t.response.status==="pending"&&await this._call("approve_submission",{submission_id:t.response.id}),this._close())})}_delete(e){this._once(async()=>{await this._call("delete_task",{task_id:e.id})&&(this._close(),k(this,this._t("deleted",{title:e.title})))})}_create(e,t){let{targets:n}=this._sheet,s=n.includes(B),a=this._view;this._once(async()=>{let d=await this._call(e,{...t,...s?{pool:s}:{device_id:n}},!0);if(!d?.response)return;let{created:r,skipped:c}=d.response,m=g=>[...new Set(g)],h=m(c.map(({template:g,reason:_})=>this._t(_==="exists"?"exists":"too_late",{title:a.templates.find(({key:u})=>u===g)?.title??g})));r.length&&h.unshift(this._t("created",{titles:m(r.map(({title:g})=>g)).join(", ")})),this._close(),k(this,h.join(" "))})}_submitSheet(e){e.preventDefault();let t=this._sheet,n=new FormData(e.target),s=d=>String(n.get(d)??"").trim(),a=(d,r=d)=>s(d)&&{[r]:s(d)};t.kind==="points"?this._finish("add_points",{device_id:t.kid.device_id,points:t.take?-t.points:t.points,...a("reason")}):t.kind==="reject"?this._finish("reject_submission",{submission_id:t.id,...a("reason"),...a("deadline","new_deadline"),...t.final&&{final:!0}}):t.kind==="new"?this._create("create_task",{title:s("title"),...t.icon&&{icon:t.icon},points:t.points,mandatory:t.mandatory,...a("deadline")}):this._finish("update_task",{task_id:t.task.id,deadline:s("deadline")})}_content(e){let t=e.approvals.filter(s=>s.asked),n=t.length;return l`<header>
         <ha-icon icon="mdi:shield-account"></ha-icon>
         <h2>${this._t("parents")}</h2>
-        ${t?l`<span class="count">${t}</span>`:h}
+        ${n?l`<span class="count">${n}</span>`:p}
       </header>
       <section class="urgent">
-        ${t?h:l`<p class="calm">
+        ${n?p:l`<p class="calm">
               <ha-icon icon="mdi:check-circle"></ha-icon>${this._t("nothing_to_do")}
             </p>`}
-        ${f(e.approvals,({id:n})=>n,n=>this._approval(n))}
-        ${e.approvals.length>1?l`<button class="wide" @click=${()=>this._approve(e.approvals)}>
-              <ha-icon icon="mdi:check-all"></ha-icon>${this._t("approve_all",{n:e.approvals.length})}
-            </button>`:h}
+        ${b(t,({id:s})=>s,s=>this._approval(s))}
+        ${n>1?l`<button class="wide" @click=${()=>this._approve(t)}>
+              <ha-icon icon="mdi:check-all"></ha-icon>${this._t("approve_all",{n})}
+            </button>`:p}
+        ${b(e.approvals.filter(s=>!s.asked),({id:s})=>s,s=>this._approval(s))}
       </section>
       <section>
         <h3>${this._t("children")}</h3>
-        ${e.children.length?f(e.children,({id:n})=>n,n=>this._kid(n)):l`<p>${this._t("no_children")}</p>`}
-        ${e.children.length?this._board(e.pool):h}
+        ${e.children.length?b(e.children,({id:s})=>s,s=>this._kid(s)):l`<p>${this._t("no_children")}</p>`}
+        ${e.children.length?this._board(e.pool):p}
       </section>
       <section>
         <h3>${this._t("log")}</h3>
         ${e.log.length?this._log(e.log):l`<p>${this._t("nothing_yet")}</p>`}
       </section>
-`}_kidOf(e){return this._view.children.find(t=>t.id===e)}_approval(e){let{id:t,title:n,text:s,points:a,proposed:d,automatic:r,at:c}=e,m=this._kidOf(e.child_id),p=this._changed[t]??a,u=[m?.name,N(this.hass,c),r&&this._t("by_deadline"),a!==null&&(d?this._t("suggested",{n:a}):p!==a&&this._t("original_points",{n:a}))].filter(Boolean);return l`<article>
+`}_kidOf(e){return this._view.children.find(t=>t.id===e)}_approval(e){let{id:t,title:n,text:s,points:a,proposed:d,automatic:r,at:c}=e,m=this._kidOf(e.child_id),h=this._changed[t]??a,g=[m?.name,O(this.hass,c),r&&this._t("by_deadline"),a!==null&&(d?this._t("suggested",{n:a}):h!==a&&this._t("original_points",{n:a}))].filter(Boolean);return l`<article>
       ${this._face(m)}
       <div class="what">
         <b>${n}</b>
-        <small>${this._tag(e.kind)}${u.join(" · ")}</small>
-        ${s?l`<q>${s}</q>`:h}
+        <small>${this._tag(e.kind)}${g.join(" · ")}</small>
+        ${e.asked?p:l`<small
+              ><span class="tag robot"
+                ><ha-icon icon="mdi:timer-sand"></ha-icon>${this._t("waits_automation")}</span
+              ></small
+            >`}
+        ${s?l`<q>${s}</q>`:p}
       </div>
       <div class="decide">
-        ${this._stepper(p??0,0,_=>{this._changed={...this._changed,[t]:_}})}
+        ${this._stepper(h??0,0,_=>{this._changed={...this._changed,[t]:_}})}
         <button
           class="no"
           aria-label="${this._t("reject")}: ${n}"
@@ -2204,7 +2206,7 @@ var ae=globalThis,re=ae.ShadowRoot&&(ae.ShadyCSS===void 0||ae.ShadyCSS.nativeSha
           <ha-icon icon="mdi:check-bold"></ha-icon>${this._t("approve")}
         </button>
       </div>
-    </article>`}_toggle(e){this._open=this._open===e?void 0:e}_kid(e){let t=e.progress.filter(a=>a==="done").length,n=e.progress.length,s=this._open===e.id;return l`<div class="kid" style=${O({"--kid":E(e)})}>
+    </article>`}_toggle(e){this._open=this._open===e?void 0:e}_kid(e){let t=e.progress.filter(a=>a==="done").length,n=e.progress.length,s=this._open===e.id;return l`<div class="kid" style=${V({"--kid":C(e)})}>
       <button class="row" aria-expanded=${s} @click=${()=>this._toggle(e.id)}>
         ${this._face(e)}
         <span class="what">
@@ -2212,14 +2214,14 @@ var ae=globalThis,re=ae.ShadowRoot&&(ae.ShadyCSS===void 0||ae.ShadyCSS.nativeSha
           <small>${n?this._t("counts",{done:t,total:n}):this._t("no_tasks")}</small>
           ${n?l`<span class="bar"
                 >${[...e.progress].sort((a,d)=>Kt[a]-Kt[d]).map(a=>l`<i class=${a}></i>`)}</span
-              >`:h}
+              >`:p}
         </span>
-        <span class=${v({balance:!0,debt:e.balance<0})}
-          >${this._amount(C(e.balance))}</span
+        <span class=${y({balance:!0,debt:e.balance<0})}
+          >${this._amount(P(e.balance))}</span
         >
         <ha-icon class="chevron" icon="mdi:chevron-down"></ha-icon>
       </button>
-      ${s?this._tasks(e.tasks,e):h}
+      ${s?this._tasks(e.tasks,e):p}
       <div class="controls">
         <button
           @click=${()=>{this._sheet={kind:"points",kid:e,points:1,take:!1}}}
@@ -2230,27 +2232,27 @@ var ae=globalThis,re=ae.ShadowRoot&&(ae.ShadyCSS===void 0||ae.ShadyCSS.nativeSha
           <ha-icon icon="mdi:playlist-plus"></ha-icon>${this._t("new_task")}
         </button>
       </div>
-    </div>`}_newTask(e){this._sheet={kind:"new",targets:[e],points:1,icon:V[0]}}_board(e){let t=this._open===H;return l`<div class="kid board">
+    </div>`}_newTask(e){this._sheet={kind:"new",targets:[e],points:1,icon:Ee,mandatory:!1}}_board(e){let t=this._open===B;return l`<div class="kid board">
       <button
         class="row"
         aria-expanded=${t}
         ?disabled=${!e.length}
-        @click=${()=>this._toggle(H)}
+        @click=${()=>this._toggle(B)}
       >
         ${this._face()}
         <span class="what"><b>${this._t("board")}</b></span>
         <span class="balance">${e.length}</span>
         <ha-icon class="chevron" icon="mdi:chevron-down"></ha-icon>
       </button>
-      ${t?this._tasks(e):h}
+      ${t?this._tasks(e):p}
       <div class="controls">
-        <button @click=${()=>this._newTask(H)}>
+        <button @click=${()=>this._newTask(B)}>
           <ha-icon icon="mdi:playlist-plus"></ha-icon>${this._t("new_task")}
         </button>
       </div>
     </div>`}_tasks(e,t){return e.length?l`<div class="tasks">
-      ${f(e,({id:n})=>n,n=>l`<button
-          class=${v({task:!0,off:!!n.lock_reason})}
+      ${b(e,({id:n})=>n,n=>l`<button
+          class=${y({task:!0,off:!!n.lock_reason})}
           @click=${()=>{this._sheet={kind:"task",task:n,kid:t}}}
         >
           <ha-icon .icon=${n.icon??"mdi:clipboard-check-outline"}></ha-icon>
@@ -2258,15 +2260,15 @@ var ae=globalThis,re=ae.ShadowRoot&&(ae.ShadyCSS===void 0||ae.ShadyCSS.nativeSha
             <span>${n.title}</span>
             ${this._facts(n,t)}
           </span>
-          ${n.points?this._amount(n.points):h}
+          ${n.points?this._amount(n.points):p}
         </button>`)}
-    </div>`:l`<p class="tasks">${this._t("all_done")}</p>`}_facts(e,t){let n=d=>N(this.hass,d),s=[e.lock_reason==="missed"&&this._t("missed"),e.lock_reason==="dependencies"&&this._t("first",{titles:e.waits_for.join(", ")}),e.lock_reason==="not_yet_available"&&this._t("from",{time:n(e.available_from)}),e.deadline&&e.lock_reason!=="missed"&&this._t("until",{time:n(e.deadline)})].filter(Boolean),a=e.kind==="pool"&&!t?h:this._tag(e.kind);return s.length||a!==h?l`<small>${a}${s.join(" · ")}</small>`:h}_log(e){let t=this.hass,n=e.slice(0,this._shown);return l`${f(n,({id:s})=>s,(s,a)=>l`${a&&te(t,s.at,n[a-1].at)?h:l`<h4>${this._day(s.at)}</h4>`}${this._line(s)}`)}
+    </div>`:l`<p class="tasks">${this._t("all_done")}</p>`}_facts(e,t){let n=d=>O(this.hass,d),s=[e.lock_reason==="missed"&&this._t("missed"),e.lock_reason==="dependencies"&&this._t("first",{titles:e.waits_for.join(", ")}),e.lock_reason==="not_yet_available"&&this._t("from",{time:n(e.available_from)}),e.deadline&&e.lock_reason!=="missed"&&this._t("until",{time:n(e.deadline)})].filter(Boolean),a=e.kind==="pool"&&!t?p:this._tag(e.kind);return s.length||a!==p?l`<small>${a}${s.join(" · ")}</small>`:p}_log(e){let t=this.hass,n=e.slice(0,this._shown);return l`${b(n,({id:s})=>s,(s,a)=>l`${a&&te(t,s.at,n[a-1].at)?p:l`<h4>${this._day(s.at)}</h4>`}${this._line(s)}`)}
     ${e.length>n.length?l`<button
           class="wide"
-          @click=${()=>{this._shown+=3*qt}}
+          @click=${()=>{this._shown+=3*Ut}}
         >
           ${this._t("show_more")}
-        </button>`:h}`}_day(e){let t=this.hass,n=Date.now();return te(t,e,new Date(n))?this._t("today"):te(t,e,new Date(n-864e5))?this._t("yesterday"):W(t,e,{weekday:"long",day:"numeric",month:"long"})}_line(e){let t=this._kidOf(e.child_id),n=this._t(e.points<0?"deduction":"bonus"),s={task:void 0,request:void 0,manual:e.title?n:void 0,penalty:this._t("missed"),missed:this._t("missed"),reversal:this._t("taken_back"),waiting:this._t("waits_automation"),rejected:this._t("rejected")}[e.type],a={task:"mdi:check-bold",request:"mdi:check-bold",manual:e.points<0?"mdi:minus-thick":"mdi:gift",penalty:"mdi:clock-alert",missed:"mdi:clock-alert",reversal:"mdi:undo-variant",waiting:"mdi:timer-sand",rejected:"mdi:close-thick"}[e.type],d=["task","request","manual"].includes(e.type)&&e.points>=0,r=e.type==="waiting"?"":d?"good":"bad",c=[s,e.note].filter(Boolean).join(": "),m=e.points&&e.type!=="waiting";return l`<div class="line">
+        </button>`:p}`}_day(e){let t=this.hass,n=Date.now();return te(t,e,new Date(n))?this._t("today"):te(t,e,new Date(n-864e5))?this._t("yesterday"):W(t,e,{weekday:"long",day:"numeric",month:"long"})}_line(e){let t=this._kidOf(e.child_id),n=this._t(e.points<0?"deduction":"bonus"),s={task:void 0,request:void 0,manual:e.title?n:void 0,penalty:this._t("missed"),missed:this._t("missed"),reversal:this._t("taken_back"),rejected:this._t("rejected")}[e.type],a={task:"mdi:check-bold",request:"mdi:check-bold",manual:e.points<0?"mdi:minus-thick":"mdi:gift",penalty:"mdi:clock-alert",missed:"mdi:clock-alert",reversal:"mdi:undo-variant",rejected:"mdi:close-thick"}[e.type],r=["task","request","manual"].includes(e.type)&&e.points>=0?"good":"bad",c=[s,e.note].filter(Boolean).join(": ");return l`<div class="line">
       <span class="type ${r}"
         ><ha-icon .icon=${a}></ha-icon
       ></span>
@@ -2274,14 +2276,14 @@ var ae=globalThis,re=ae.ShadowRoot&&(ae.ShadyCSS===void 0||ae.ShadyCSS.nativeSha
         <span>${e.title??n}</span>
         <small class="facts"
           >${this._tag(e.kind)}<span
-            >${[t?.name,Fe(this.hass,e.at)].filter(Boolean).join(" · ")}</span
-          >${e.actor?this._actor(e.actor,t):h}</small
+            >${[t?.name,Ze(this.hass,e.at)].filter(Boolean).join(" · ")}</span
+          >${e.actor?this._actor(e.actor,t):p}</small
         >
-        ${c?l`<small>${c}</small>`:h}
+        ${c?l`<small>${c}</small>`:p}
       </span>
-      ${m?l`<span class=${v({minus:e.points<0})}
-            >${this._amount(P(e.points))}</span
-          >`:h}
+      ${e.points?l`<span class=${y({minus:e.points<0})}
+            >${this._amount(z(e.points))}</span
+          >`:p}
       ${e.submission_id?l`<button
             class="undo"
             aria-label="${this._t("revoke")}: ${e.title}"
@@ -2289,11 +2291,11 @@ var ae=globalThis,re=ae.ShadowRoot&&(ae.ShadyCSS===void 0||ae.ShadyCSS.nativeSha
             @click=${()=>this._reject(e.submission_id,e.title??"",{work:e.kind,deadline:e.deadline,canRepeat:e.can_repeat,revoke:!0})}
           >
             <ha-icon icon="mdi:undo-variant"></ha-icon>
-          </button>`:h}
+          </button>`:p}
     </div>`}_actor(e,t){let n=e.type==="user",s=e.name??this._t(n?"someone":e.type),a=n?this._face({...e,name:s}):l`<ha-icon
           .icon=${e.type==="time"?"mdi:clock-outline":"mdi:robot"}
         ></ha-icon>`,d=n&&e.id===t?.id;return l`<span class="actor" role="img" aria-label=${this._t("by",{name:s})}
-      >${a}${d?h:s}</span
+      >${a}${d?p:s}</span
     >`}_form(e){switch(e.kind){case"points":return this._pointsForm(e);case"new":return this._newForm(e);case"task":return this._taskForm(e);default:return this._rejectForm(e)}}_pointsForm(e){let t=n=>{this._sheet={...e,...n}};return[this._t("points_for",{points:this._view.currency.name,name:e.kid.name}),l`<div class="chips two">
           ${this._choice(this._t("give"),!e.take,()=>t({take:!1}))}
           ${this._choice(this._t("take_away"),e.take,()=>t({take:!0}))}
@@ -2308,10 +2310,10 @@ var ae=globalThis,re=ae.ShadowRoot&&(ae.ShadyCSS===void 0||ae.ShadyCSS.nativeSha
         </label>
         <button class="solid">
           ${this._t("book")}
-          ${this._amount(P(e.take?-e.points:e.points))}
-        </button>`]}_newForm(e){let{children:t,templates:n,groups:s}=this._view,a=r=>{this._sheet={...e,...r}},d=r=>{let c=e.targets.filter(p=>p!==H),m=c.filter(p=>p!==r);m.length===c.length&&m.push(r),m.length&&a({targets:m})};return[this._t("task_for"),l`<div class="chips" role="group" aria-label=${this._t("whom")}>
+          ${this._amount(z(e.take?-e.points:e.points))}
+        </button>`]}_newForm(e){let{children:t,templates:n,groups:s}=this._view,a=r=>{this._sheet={...e,...r}},d=r=>{let c=e.targets.filter(h=>h!==B),m=c.filter(h=>h!==r);m.length===c.length&&m.push(r),m.length&&a({targets:m})};return[this._t("task_for"),l`<div class="chips" role="group" aria-label=${this._t("whom")}>
           ${t.map(r=>this._choice(l`${this._face(r)}${r.name}`,e.targets.includes(r.device_id),()=>d(r.device_id)))}
-          ${this._choice(l`${this._face()}${this._t("board")}`,e.targets.includes(H),()=>a({targets:[H]}))}
+          ${this._choice(l`${this._face()}${this._t("board")}`,e.targets.includes(B),()=>a({targets:[B]}))}
         </div>
         ${n.length?l`<h4>${this._t("from_template")}</h4>
               <div class="chips scroll">
@@ -2330,29 +2332,19 @@ var ae=globalThis,re=ae.ShadowRoot&&(ae.ShadyCSS===void 0||ae.ShadyCSS.nativeSha
                     <ha-icon .icon=${m??"mdi:clipboard-check-outline"}></ha-icon>${c}
                   </button>`)}
               </div>
-              <h4>${this._t("own_task")}</h4>`:h}
+              <h4>${this._t("own_task")}</h4>`:p}
         <label
           >${this._t("title")}
           <input name="title" maxlength="100" required pattern=".*\\S.*" />
         </label>
-        <div class="icons" role="group" aria-label=${this._t("icon")}>
-          ${V.map(r=>l`<button
-              type="button"
-              aria-label=${r.slice(4).replaceAll("-"," ")}
-              aria-pressed=${r===e.icon}
-              @click=${()=>a({icon:r})}
-            >
-              <ha-icon .icon=${r}></ha-icon>
-            </button>`)}
-        </div>
+        ${this._iconPicker(e.icon,r=>a({icon:r}))}
         <div class="pair">
           ${this._stepper(e.points,0,r=>a({points:r}))}
-          <label>${this._t("by_time")}<input type="time" name="deadline" /></label>
+          ${this._time("until","deadline")}
         </div>
-        <label class="check"
-          ><input type="checkbox" name="mandatory" />${this._t("must_be_done")}</label
-        >
-        <button class="solid">${this._t("create")}</button>`]}_taskForm({task:e,kid:t}){let n=e.lock_reason==="missed",s=this._view.children.filter(d=>d.id!==t?.id),a=d=>this._finish("assign_task",{task_id:e.id,...d});return[e.title,l`${e.description?l`<p>${e.description}</p>`:h}
+        ${this._explain("until")}
+        ${this._check("mandatory",e.mandatory,r=>a({mandatory:r}))}
+        <button class="solid">${this._t("create")}</button>`]}_taskForm({task:e,kid:t}){let n=e.lock_reason==="missed",s=this._view.children.filter(d=>d.id!==t?.id),a=d=>this._finish("assign_task",{task_id:e.id,...d});return[e.title,l`${e.description?l`<p>${e.description}</p>`:p}
         ${this._facts(e,t)}
         ${n?l`<label
                 >${this._t("again_until")}<input type="time" name="deadline" required
@@ -2363,7 +2355,7 @@ var ae=globalThis,re=ae.ShadowRoot&&(ae.ShadyCSS===void 0||ae.ShadyCSS.nativeSha
                     @click=${()=>this._tickOff(e)}
                   >
                     <ha-icon icon="mdi:check-bold"></ha-icon>${this._t("tick_off")}
-                  </button>`:h}
+                  </button>`:p}
               <h4>${this._t("assign")}</h4>
               <div class="chips">
                 ${s.map(d=>l`<button
@@ -2379,7 +2371,7 @@ var ae=globalThis,re=ae.ShadowRoot&&(ae.ShadyCSS===void 0||ae.ShadyCSS.nativeSha
                       @click=${()=>a({pool:!0})}
                     >
                       ${this._face()}${this._t("board")}
-                    </button>`:h}
+                    </button>`:p}
               </div>`}
         <button type="button" class="wide danger" @click=${()=>this._delete(e)}>
           <ha-icon icon="mdi:delete"></ha-icon>${this._t("delete")}
@@ -2392,7 +2384,7 @@ var ae=globalThis,re=ae.ShadowRoot&&(ae.ShadyCSS===void 0||ae.ShadyCSS.nativeSha
       </button>`,n=e.work==="extra",s=e.canRepeat&&!e.final,a=c=>{this._sheet={...e,final:c}},d=n?s?["say_more","too_many"]:["goes_without_saying","not_agreed"]:s?["not_good","do_again"]:["not_done","too_long"],r=s?"give_back_to_child":e.revoke?"revoke":"reject";return[this._t(s?"reject_title":"reject_final_title",{title:e.title}),l`${e.canRepeat?l`<div class="chips two">
               ${this._choice(this._t(n?"rework":"back_to_child"),s,()=>a(!1))}
               ${this._choice(this._t("no_second_try"),!s,()=>a(!0))}
-            </div>`:h}
+            </div>`:p}
         <label
           >${this._t(s?n?"rework_why":"reject_why":"reason")}<input name="reason" maxlength="200" />
         </label>
@@ -2402,9 +2394,9 @@ var ae=globalThis,re=ae.ShadowRoot&&(ae.ShadyCSS===void 0||ae.ShadyCSS.nativeSha
         ${s&&!n?l`<label
               >${this._t(e.late?"deadline_needed":"again_until")}
               <input type="time" name="deadline" ?required=${e.late} />
-            </label>`:h}
-        ${e.canRepeat&&!s&&!n?l`<small>${this._t("final_hint")}</small>`:h}
-        <button class=${s?"solid":"solid danger"}>${this._t(r)}</button>`]}},Kt={done:0,missed:1,open:2};var se=navigator.language.startsWith("de");ye({type:"kinderarbeit-child-card",name:"Kinderarbeit",description:se?"Die Stempelkarte eines Kindes: Aufgaben, Schwarzes Brett und der Tag.":"A child's punch card: tasks, notice board and the day.",preview:!0,documentationURL:"https://github.com/1cekid/ha-kinderarbeit"},Pe);ye({type:"kinderarbeit-parent-card",name:se?"Kinderarbeit für Eltern":"Kinderarbeit for parents",description:se?"Freigaben, alle Kinder auf einen Blick und was passiert ist.":"Approvals, all children at a glance and what happened.",preview:!0,documentationURL:"https://github.com/1cekid/ha-kinderarbeit"},ze);ye({type:"kinderarbeit-admin-card",name:se?"Kinderarbeit Verwaltung":"Kinderarbeit setup",description:se?"Kinder, Vorlagen und Gruppen einrichten.":"Set up children, templates and groups.",preview:!0,documentationURL:"https://github.com/1cekid/ha-kinderarbeit"},Ee);
+            </label>`:p}
+        ${e.canRepeat&&!s&&!n?l`<small>${this._t("final_hint")}</small>`:p}
+        <button class=${s?"solid":"solid danger"}>${this._t(r)}</button>`]}},Kt={done:0,missed:1,open:2};var se=navigator.language.startsWith("de");customElements.get("kinderarbeit-child-card-editor")||customElements.define("kinderarbeit-child-card-editor",De);$e({type:"kinderarbeit-child-card",name:"Kinderarbeit",description:se?"Die Stempelkarte eines Kindes: Aufgaben, Schwarzes Brett und der Tag.":"A child's punch card: tasks, notice board and the day.",preview:!0,documentationURL:"https://github.com/1cekid/ha-kinderarbeit"},Me);$e({type:"kinderarbeit-parent-card",name:se?"Kinderarbeit für Eltern":"Kinderarbeit for parents",description:se?"Freigaben, alle Kinder auf einen Blick und was passiert ist.":"Approvals, all children at a glance and what happened.",preview:!0,documentationURL:"https://github.com/1cekid/ha-kinderarbeit"},Le);$e({type:"kinderarbeit-admin-card",name:se?"Kinderarbeit Verwaltung":"Kinderarbeit setup",description:se?"Kinder, Vorlagen und Gruppen einrichten.":"Set up children, templates and groups.",preview:!0,documentationURL:"https://github.com/1cekid/ha-kinderarbeit"},ze);
 /*! Bundled license information:
 
 @lit/reactive-element/css-tag.js:

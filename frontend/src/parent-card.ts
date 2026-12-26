@@ -3,14 +3,14 @@ import { classMap } from "lit/directives/class-map.js";
 import { repeat } from "lit/directives/repeat.js";
 import { styleMap } from "lit/directives/style-map.js";
 import { format, isSameDay, kidColor, number, signed, timeOfDay, timeText } from "./format";
-import { GrownUpCard, ICONS } from "./grown-up-card";
+import { FIRST_ICON, GrownUpCard } from "./grown-up-card";
 import { showToast } from "./ha";
 import type { Actor, Approval, Kid, Kind, LogEntry, ParentView, Task } from "./view";
 
 /** What the dialog is about. */
 type Sheet =
   | { kind: "points"; kid: Kid; points: number; take: boolean }
-  | { kind: "new"; targets: string[]; points: number; icon: string }
+  | { kind: "new"; targets: string[]; points: number; icon: string | null; mandatory: boolean }
   | { kind: "task"; task: Task; kid?: Kid }
   | {
       kind: "reject";
@@ -163,9 +163,9 @@ export class ParentCard extends GrownUpCard<ParentView, Sheet> {
     else if (sheet.kind === "new")
       this._create("create_task", {
         title: value("title"),
-        icon: sheet.icon,
+        ...(sheet.icon && { icon: sheet.icon }),
         points: sheet.points,
-        mandatory: form.has("mandatory"),
+        mandatory: sheet.mandatory,
         ...optional("deadline"),
       });
     else
@@ -178,7 +178,9 @@ export class ParentCard extends GrownUpCard<ParentView, Sheet> {
   // Rendering
 
   protected _content(view: ParentView) {
-    const waiting = view.approvals.length;
+    // An automation decides on the others, unless it is stuck.
+    const asked = view.approvals.filter((approval) => approval.asked);
+    const waiting = asked.length;
     return html`<header>
         <ha-icon icon="mdi:shield-account"></ha-icon>
         <h2>${this._t("parents")}</h2>
@@ -190,14 +192,19 @@ export class ParentCard extends GrownUpCard<ParentView, Sheet> {
           : html`<p class="calm">
               <ha-icon icon="mdi:check-circle"></ha-icon>${this._t("nothing_to_do")}
             </p>`}
-        ${repeat(view.approvals, ({ id }) => id, (approval) => this._approval(approval))}
-        ${view.approvals.length > 1
-          ? html`<button class="wide" @click=${() => this._approve(view.approvals)}>
+        ${repeat(asked, ({ id }) => id, (approval) => this._approval(approval))}
+        ${waiting > 1
+          ? html`<button class="wide" @click=${() => this._approve(asked)}>
               <ha-icon icon="mdi:check-all"></ha-icon>${this._t("approve_all", {
-                n: view.approvals.length,
+                n: waiting,
               })}
             </button>`
           : nothing}
+        ${repeat(
+          view.approvals.filter((approval) => !approval.asked),
+          ({ id }) => id,
+          (approval) => this._approval(approval),
+        )}
       </section>
       <section>
         <h3>${this._t("children")}</h3>
@@ -235,6 +242,13 @@ export class ParentCard extends GrownUpCard<ParentView, Sheet> {
       <div class="what">
         <b>${title}</b>
         <small>${this._tag(approval.kind)}${facts.join(" · ")}</small>
+        ${approval.asked
+          ? nothing
+          : html`<small
+              ><span class="tag robot"
+                ><ha-icon icon="mdi:timer-sand"></ha-icon>${this._t("waits_automation")}</span
+              ></small
+            >`}
         ${text ? html`<q>${text}</q>` : nothing}
       </div>
       <div class="decide">
@@ -309,7 +323,7 @@ export class ParentCard extends GrownUpCard<ParentView, Sheet> {
   }
 
   private _newTask(target: string): void {
-    this._sheet = { kind: "new", targets: [target], points: 1, icon: ICONS[0]! };
+    this._sheet = { kind: "new", targets: [target], points: 1, icon: FIRST_ICON, mandatory: false };
   }
 
   private _board(pool: Task[]) {
@@ -417,7 +431,6 @@ export class ParentCard extends GrownUpCard<ParentView, Sheet> {
       penalty: this._t("missed"),
       missed: this._t("missed"),
       reversal: this._t("taken_back"),
-      waiting: this._t("waits_automation"),
       rejected: this._t("rejected"),
     }[entry.type];
     const type = {
@@ -427,13 +440,11 @@ export class ParentCard extends GrownUpCard<ParentView, Sheet> {
       penalty: "mdi:clock-alert",
       missed: "mdi:clock-alert",
       reversal: "mdi:undo-variant",
-      waiting: "mdi:timer-sand",
       rejected: "mdi:close-thick",
     }[entry.type];
     const good = ["task", "request", "manual"].includes(entry.type) && entry.points >= 0;
-    const tone = entry.type === "waiting" ? "" : good ? "good" : "bad";
+    const tone = good ? "good" : "bad";
     const details = [status, entry.note].filter(Boolean).join(": ");
-    const booked = entry.points && entry.type !== "waiting";
     return html`<div class="line">
       <span class="type ${tone}"
         ><ha-icon .icon=${type}></ha-icon
@@ -447,7 +458,7 @@ export class ParentCard extends GrownUpCard<ParentView, Sheet> {
         >
         ${details ? html`<small>${details}</small>` : nothing}
       </span>
-      ${booked
+      ${entry.points
         ? html`<span class=${classMap({ minus: entry.points < 0 })}
             >${this._amount(signed(entry.points))}</span
           >`
@@ -587,25 +598,13 @@ export class ParentCard extends GrownUpCard<ParentView, Sheet> {
           >${this._t("title")}
           <input name="title" maxlength="100" required pattern=".*\\S.*" />
         </label>
-        <div class="icons" role="group" aria-label=${this._t("icon")}>
-          ${ICONS.map(
-            (icon) => html`<button
-              type="button"
-              aria-label=${icon.slice(4).replaceAll("-", " ")}
-              aria-pressed=${icon === sheet.icon}
-              @click=${() => set({ icon })}
-            >
-              <ha-icon .icon=${icon}></ha-icon>
-            </button>`,
-          )}
-        </div>
+        ${this._iconPicker(sheet.icon, (icon) => set({ icon }))}
         <div class="pair">
           ${this._stepper(sheet.points, 0, (points) => set({ points }))}
-          <label>${this._t("by_time")}<input type="time" name="deadline" /></label>
+          ${this._time("until", "deadline")}
         </div>
-        <label class="check"
-          ><input type="checkbox" name="mandatory" />${this._t("must_be_done")}</label
-        >
+        ${this._explain("until")}
+        ${this._check("mandatory", sheet.mandatory, (mandatory) => set({ mandatory }))}
         <button class="solid">${this._t("create")}</button>`,
     ];
   }

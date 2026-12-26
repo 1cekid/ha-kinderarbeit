@@ -289,11 +289,15 @@ async def test_parent_card(
     assert request["can_repeat"]
     assert card.view["log"] == []
 
-    # What an automation decides on is only part of the log.
+    # Parents can decide on what an automation should, but aren't asked.
     bus = await create("Bus", device_id=ben, approval="automatic")
     await act("submit_task", task_id=bus)
-    assert len(card.view["approvals"]) == 2
-    assert [(e["type"], e["title"]) for e in card.view["log"]] == [("waiting", "Bus")]
+    assert [(a["title"], a["asked"]) for a in card.view["approvals"]] == [
+        ("Room", True),
+        ("Cooked", True),
+        ("Bus", False),
+    ]
+    assert card.view["log"] == []
 
     freezer.tick(60)
     await act("approve_submission", submission_id=done["id"])
@@ -302,14 +306,14 @@ async def test_parent_card(
     assert newest["submission_id"] == done["id"]
     freezer.tick(60)
     await act("reject_submission", submission_id=done["id"])
-    assert [e["type"] for e in card.view["log"]] == ["reversal", "task", "waiting"]
+    assert [e["type"] for e in card.view["log"]] == ["reversal", "task"]
     assert not any(e["submission_id"] for e in card.view["log"])
 
     freezer.tick(60)
     again = await act("submit_task", task_id=room)
     await act("reject_submission", submission_id=again["id"], final=True)
     kinds = [e["type"] for e in card.view["log"]]
-    assert kinds == ["rejected", "reversal", "task", "waiting"]
+    assert kinds == ["rejected", "reversal", "task"]
 
     freezer.move_to("2026-12-15 05:00:00+00:00")
     await act("add_points", device_id=ben, points=1)

@@ -76,7 +76,7 @@ class Engine:
         tz: tzinfo,
         new_id: Callable[[], str],
         pool_limit: int,
-        approval_timeout: timedelta,
+        reminder: timedelta,
     ) -> None:
         """Initialize the engine."""
         self.data = data
@@ -85,7 +85,8 @@ class Engine:
         self.actor: str | None = None
         self._new_id = new_id
         self._pool_limit = pool_limit
-        self._approval_timeout = approval_timeout
+        # How long before the deadline a child is reminded; zero means never.
+        self._reminder = reminder
         self._events: list[EngineEvent] = []
 
     def take_events(self) -> list[EngineEvent]:
@@ -189,12 +190,13 @@ class Engine:
         return [t for t in self.data.tasks.values() if t.status is TaskStatus.POOL]
 
     def pending_approvals(self) -> list[Submission]:
-        """Return the submissions that wait for a parent."""
-        return [
+        """Return what can be approved; first what only parents decide on."""
+        pending = (
             s
             for s in self.data.submissions.values()
-            if s.status is SubmissionStatus.PENDING and s.escalated
-        ]
+            if s.status is SubmissionStatus.PENDING
+        )
+        return sorted(pending, key=lambda submission: not submission.escalated)
 
     def _submissions_of(self, task: Task) -> list[Submission]:
         return [s for s in self.data.submissions.values() if s.task_id == task.id]
@@ -293,16 +295,20 @@ class Engine:
         child_id: str | None,
         day: date | None = None,
         changes: dict[str, Any],
+        time_shift: timedelta = timedelta(),
         allow_duplicate: bool = False,
     ) -> CreateResult:
         """Create a task, from a template or from scratch.
 
         ``changes`` holds fields of the task. A plain time for
         ``available_from`` or ``deadline`` means that time on ``day``.
+        ``time_shift`` moves both.
         """
         result = CreateResult()
         explicit = changes.get("depends_on")
-        task = self._new_task(now, template_key, child_id, day, changes)
+        task = self._new_task(
+            now, template_key, child_id, day, changes, shift=time_shift
+        )
         if task.template and not allow_duplicate and self._exists(task):
             result.skipped.append((task.template, "exists"))
             return result
@@ -318,6 +324,7 @@ class Engine:
         group_key: str,
         child_id: str | None,
         day: date | None = None,
+        time_shift: timedelta = timedelta(),
         allow_duplicate: bool = False,
     ) -> CreateResult:
         """Create the tasks of a group that make sense right now."""
@@ -325,7 +332,7 @@ class Engine:
         tasks: list[Task] = []
         for key in self.group(group_key).templates:
             try:
-                task = self._new_task(now, key, child_id, day, {})
+                task = self._new_task(now, key, child_id, day, {}, shift=time_shift)
             except EngineError as err:
                 if err.key != "deadline_passed":
                     raise
@@ -345,6 +352,8 @@ class Engine:
         child_id: str | None,
         day: date | None,
         changes: dict[str, Any],
+        *,
+        shift: timedelta,
     ) -> Task:
         if child_id is not None:
             self.child(child_id)
@@ -368,7 +377,8 @@ class Engine:
                 self.day(now),
             )
         for name in ("available_from", "deadline"):
-            values[name] = self._at(day, values.get(name))
+            at = self._at(day, values.get(name))
+            values[name] = at and at + shift
         task = Task(
             id=self._new_id(),
             status=TaskStatus.POOL if child_id is None else TaskStatus.OPEN,
@@ -451,6 +461,7 @@ class Engine:
                     task.depends_on.append(found.id)
         for task in tasks:
             task.locked = self.lock_reason(task, now) is not None
+            self._plan_reminder(task, now)
             result.created.append(task)
             self._task_event("task_created", task)
             if task.status is TaskStatus.POOL:
@@ -481,6 +492,7 @@ class Engine:
         _check_spec(changed)
         if reopen or "deadline" in values or "available_from" in values:
             _check_task(changed, now)
+            self._plan_reminder(changed, now)
         self.data.tasks[task.id] = changed
         if reopen:
             self._reverse_penalty(changed, now)
@@ -500,7 +512,6 @@ class Engine:
         for submission in self._submissions_of(task):
             if submission.status is SubmissionStatus.PENDING:
                 submission.status = SubmissionStatus.WITHDRAWN
-                submission.escalate_at = None
         del self.data.tasks[task_id]
         for other in self.data.tasks.values():
             if task_id in other.depends_on:
@@ -655,12 +666,6 @@ class Engine:
             )
         elif approval is Approval.PARENT:
             self._escalate(submission)
-        else:
-            submission.escalate_at = now + (
-                self._approval_timeout
-                if task.approval_timeout is None
-                else timedelta(seconds=task.approval_timeout)
-            )
         return submission
 
     # Reviewing
@@ -712,7 +717,7 @@ class Engine:
         submission.reason = reason
         submission.reviewed_at = now
         submission.actor = self.actor
-        self._submission_event("submission_reviewed", submission)
+        self._submission_event("submission_reviewed", submission, instant=False)
         if submission.task_id is None:
             if not final:
                 self._request_to_task(submission, now, new_deadline)
@@ -749,7 +754,7 @@ class Engine:
         return task.repeatable and self.is_fulfilled(task)
 
     def escalate_submission(self, submission_id: str) -> Submission:
-        """Ask the parents right away instead of waiting for an automation."""
+        """Ask the parents, because the automation can't decide."""
         submission = self._pending(submission_id)
         if not submission.escalated:
             self._escalate(submission)
@@ -772,7 +777,6 @@ class Engine:
 
     def _escalate(self, submission: Submission) -> None:
         submission.escalated = True
-        submission.escalate_at = None
         self._submission_event("approval_required", submission)
 
     def _approve(
@@ -789,8 +793,7 @@ class Engine:
         submission.reason = reason
         submission.reviewed_at = now
         submission.actor = self.actor
-        submission.escalate_at = None
-        self._submission_event("submission_reviewed", submission)
+        self._submission_event("submission_reviewed", submission, instant=instant)
         task = self.data.tasks.get(submission.task_id or "")
         self._book(
             submission.child_id,
@@ -819,7 +822,6 @@ class Engine:
                 task_id=submission.task_id,
                 submission_id=submission.id,
             )
-        submission.escalate_at = None
 
     def _undo(
         self,
@@ -988,19 +990,39 @@ class Engine:
                         partial(self._to_pool, task, reason="timeout"),
                     )
                 )
-        items.extend(
-            (
-                submission.escalate_at,
-                0,
-                partial(self._escalate_due, submission),
-            )
-            for submission in self.data.submissions.values()
-            if submission.escalate_at is not None
-        )
+            if not task.reminded and (at := self._reminder_at(task)) is not None:
+                items.append((at, 0, partial(self._remind, task)))
         return items
 
-    def _escalate_due(self, submission: Submission, now: datetime) -> None:
-        self._escalate(submission)
+    def _reminder_at(self, task: Task) -> datetime | None:
+        """Return when to remind a child of something it has to do."""
+        if (
+            not self._reminder
+            or not task.mandatory
+            or task.child_id is None
+            or task.deadline is None
+            # Otherwise it hands itself in.
+            or task.on_deadline is not OnDeadline.MISS
+        ):
+            return None
+        at = task.deadline - self._reminder
+        # Before that the child couldn't do it anyway.
+        return at if task.available_from is None else max(at, task.available_from)
+
+    def _plan_reminder(self, task: Task, now: datetime) -> None:
+        """Remind of a new deadline, unless that is what the child hears about now."""
+        at = self._reminder_at(task)
+        task.reminded = at is not None and at <= now
+
+    def _remind(self, task: Task, now: datetime) -> None:
+        task.reminded = True
+        # The deadline may have passed while Home Assistant was down.
+        if (
+            task.deadline is not None
+            and task.deadline > now
+            and not self.is_fulfilled(task)
+        ):
+            self._task_event("task_due_soon", task)
 
     def _depth(self, task: Task) -> int:
         return max(
@@ -1104,6 +1126,8 @@ class Engine:
             return
         task.status = status
         task.finished_at = now if status in FINISHED else None
+        if status is TaskStatus.OPEN:
+            self._plan_reminder(task, now)
         self._task_event("task_changed", task, old_status=old.value, reason=reason)
 
     def _refresh_locks(self, now: datetime) -> None:
@@ -1125,6 +1149,7 @@ class Engine:
                     "task_id": task.id,
                     "title": task.title,
                     "template": task.template,
+                    "deadline": task.deadline.isoformat() if task.deadline else None,
                     "status": task.status.value,
                     "mandatory": task.mandatory,
                     "points": task.points,
@@ -1133,7 +1158,9 @@ class Engine:
             )
         )
 
-    def _submission_event(self, name: str, submission: Submission) -> None:
+    def _submission_event(
+        self, name: str, submission: Submission, **extra: Any
+    ) -> None:
         task = self.data.tasks.get(submission.task_id or "")
         self._events.append(
             EngineEvent(
@@ -1152,6 +1179,7 @@ class Engine:
                     if submission.points is None
                     else submission.points,
                     "reason": submission.reason,
+                    **extra,
                 },
             )
         )

@@ -2,6 +2,7 @@ import { LitElement, type PropertyValues, html, nothing } from "lit";
 import { classMap } from "lit/directives/class-map.js";
 import { repeat } from "lit/directives/repeat.js";
 import { styleMap } from "lit/directives/style-map.js";
+import type { ChildCardConfig } from "./child-card-editor";
 import { styles } from "./child-card-styles";
 import { confetti } from "./confetti";
 import { loadFonts } from "./fonts";
@@ -10,7 +11,7 @@ import {
   type Hass,
   errorText,
   failureText,
-  firstChildDevice,
+  childDevices,
   iconPath,
   showToast,
 } from "./ha";
@@ -25,12 +26,6 @@ import {
 } from "./sound";
 import { subscribeView } from "./subscription";
 import { type ChildView, type Entry, type Task, byDueTime, dueAt } from "./view";
-
-interface CardConfig {
-  type: string;
-  device_id?: string;
-  mute?: boolean;
-}
 
 /** An open task, one from the pool, or one that can't be done now. */
 type Look = "" | "pin" | "off";
@@ -62,30 +57,17 @@ export class ChildCard extends LitElement {
     _speech: { state: true },
   };
 
-  static getStubConfig(hass: Hass): Partial<CardConfig> {
-    const device_id = firstChildDevice(hass);
+  static getStubConfig(hass: Hass): Partial<ChildCardConfig> {
+    const device_id = childDevices(hass)[0]?.id;
     return device_id ? { device_id } : {};
   }
 
-  static getConfigForm() {
-    const t = translator(navigator.language);
-    return {
-      schema: [
-        {
-          name: "device_id",
-          selector: { device: { filter: [{ integration: "kinderarbeit" }] } },
-        },
-        { name: "mute", selector: { boolean: {} } },
-      ],
-      computeLabel: (field: { name: string }) =>
-        t(field.name === "mute" ? "card_mute" : "card_child"),
-      computeHelper: (field: { name: string }) =>
-        field.name === "device_id" ? t("card_child_help") : undefined,
-    };
+  static getConfigElement(): HTMLElement {
+    return document.createElement("kinderarbeit-child-card-editor");
   }
 
   hass?: Hass;
-  private _config?: CardConfig;
+  private _config?: ChildCardConfig;
   private _view?: ChildView;
   private _problem?: string;
   private _tab: "tasks" | "today" = "tasks";
@@ -108,7 +90,7 @@ export class ChildCard extends LitElement {
     new GlideController(this);
   }
 
-  setConfig(config: CardConfig): void {
+  setConfig(config: ChildCardConfig): void {
     const child = this._config?.device_id;
     this._config = config;
     if (this._unsubscribe && child !== config.device_id) this._subscribe();
@@ -232,7 +214,7 @@ export class ChildCard extends LitElement {
   }
 
   private _finish(task: Task): void {
-    const simple = this._view!.child.view === "simple";
+    const simple = this._config?.view === "simple";
     if (task.points_mode === "proposal" || (task.repeatable && !simple)) {
       this._sheet = { task, points: Math.min(task.points || 3, task.max_points ?? 9999) };
       return;
@@ -399,7 +381,7 @@ export class ChildCard extends LitElement {
     if (!view || this._problem)
       return html`<ha-card class="empty">${this._problem ?? this._t("loading")}</ha-card>`;
     const { child } = view;
-    const simple = child.view === "simple";
+    const simple = this._config?.view === "simple";
     return html`<ha-card
       class=${classMap({ simple })}
       style=${styleMap({ "--kid": kidColor(child) })}
@@ -408,7 +390,9 @@ export class ChildCard extends LitElement {
         <span class="badge">
           ${child.picture
             ? html`<img src=${child.picture} alt="" />`
-            : initial(child.name)}
+            : child.icon
+              ? html`<ha-icon .icon=${child.icon}></ha-icon>`
+              : initial(child.name)}
         </span>
         <div class="who">
           <h2>${child.name}</h2>
@@ -471,9 +455,7 @@ export class ChildCard extends LitElement {
   }
 
   private _icon(task: Task) {
-    return task.image
-      ? html`<img src=${task.image} alt="" />`
-      : html`<ha-icon .icon=${task.icon ?? "mdi:clipboard-check-outline"}></ha-icon>`;
+    return html`<ha-icon .icon=${task.icon ?? "mdi:clipboard-check-outline"}></ha-icon>`;
   }
 
   private _seal() {

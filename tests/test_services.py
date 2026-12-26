@@ -72,14 +72,14 @@ async def test_templates_and_groups(act: Act, anna: str) -> None:
         template="play",
         title="Play",
         depends_on="room",
-        approval_timeout={"minutes": 5},
+        claim_timeout={"minutes": 5},
     )
     await act("save_group", group="noon", name="Noon", templates=["room", "play"])
     result = await act("create_group_tasks", group="noon", device_id=anna)
     room, play = result["created"]
     assert play["lock_reason"] == "dependencies"
     assert play["waits_for"] == [{"task_id": room["id"], "title": "Room"}]
-    assert play["approval_timeout"] == 300
+    assert play["claim_timeout"] == 300
 
     result = await act("create_task", template="play", pool=True)
     assert result["dropped_dependencies"][0]["template"] == "room"

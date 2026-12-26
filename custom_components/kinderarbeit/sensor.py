@@ -55,7 +55,9 @@ HUB_SENSORS = (
         key="pending_approvals",
         translation_key="pending_approvals",
         state_class=SensorStateClass.MEASUREMENT,
-        value=lambda engine, entry, now: len(engine.pending_approvals()),
+        value=lambda engine, entry, now: sum(
+            submission.escalated for submission in engine.pending_approvals()
+        ),
     ),
     KinderarbeitSensorDescription(
         key="pool_tasks",

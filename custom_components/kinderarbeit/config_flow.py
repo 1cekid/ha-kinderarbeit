@@ -15,19 +15,21 @@ from homeassistant.helpers import selector
 import probatio
 
 from .const import (
-    CONF_APPROVAL_TIMEOUT,
     CONF_CURRENCY_ICON,
     CONF_CURRENCY_NAME,
     CONF_PARENTS,
+    CONF_PARENTS_NOTIFY,
     CONF_POOL_LIMIT,
+    CONF_REMINDER,
     CONF_TTS_ENGINE,
-    DEFAULT_APPROVAL_TIMEOUT,
     DEFAULT_CURRENCY_ICON,
     DEFAULT_POOL_LIMIT,
+    DEFAULT_REMINDER,
     DOMAIN,
     NAME,
 )
 from .manager import default_currency_name
+from .messages import async_notify_targets
 
 
 def _currency_schema(hass: HomeAssistant, options: Mapping[str, Any]) -> dict[Any, Any]:
@@ -95,6 +97,17 @@ class KinderarbeitOptionsFlow(OptionsFlowWithReload):
                 ): selector.SelectSelector(
                     selector.SelectSelectorConfig(options=users, multiple=True)
                 ),
+                probatio.Optional(
+                    CONF_PARENTS_NOTIFY, default=options.get(CONF_PARENTS_NOTIFY, [])
+                ): selector.SelectSelector(
+                    selector.SelectSelectorConfig(
+                        options=async_notify_targets(self.hass),
+                        multiple=True,
+                        # One may be missing right now, or named by hand.
+                        custom_value=True,
+                        mode=selector.SelectSelectorMode.DROPDOWN,
+                    )
+                ),
                 probatio.Required(
                     CONF_POOL_LIMIT,
                     default=options.get(CONF_POOL_LIMIT, DEFAULT_POOL_LIMIT),
@@ -104,13 +117,11 @@ class KinderarbeitOptionsFlow(OptionsFlowWithReload):
                     )
                 ),
                 probatio.Required(
-                    CONF_APPROVAL_TIMEOUT,
-                    default=options.get(
-                        CONF_APPROVAL_TIMEOUT, DEFAULT_APPROVAL_TIMEOUT
-                    ),
+                    CONF_REMINDER,
+                    default=options.get(CONF_REMINDER, DEFAULT_REMINDER),
                 ): selector.NumberSelector(
                     selector.NumberSelectorConfig(
-                        min=1,
+                        min=0,
                         max=1440,
                         mode=selector.NumberSelectorMode.BOX,
                         unit_of_measurement="min",
