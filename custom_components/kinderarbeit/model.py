@@ -38,6 +38,16 @@ class Confetti(StrEnum):
     NONE = "none"
 
 
+class Kind(StrEnum):
+    """What sort of work something is, as a parent would put it."""
+
+    TASK = "task"
+    MANDATORY = "mandatory"
+    POOL = "pool"
+    # Done without being asked: a request for points.
+    EXTRA = "extra"
+
+
 class TaskStatus(StrEnum):
     """The life cycle of a task."""
 
@@ -219,8 +229,19 @@ class Task(TaskSpec):
     depends_on: list[str] = field(default_factory=list)
     claimed_at: datetime | None = None
     finished_at: datetime | None = None
+    # Began as a request for points that was given back to the child.
+    extra: bool = False
     # Remembered to notice when a task becomes doable.
     locked: bool = False
+
+    @property
+    def kind(self) -> Kind:
+        """Return what sort of task it is."""
+        if self.extra:
+            return Kind.EXTRA
+        if self.from_pool:
+            return Kind.POOL
+        return Kind.MANDATORY if self.mandatory else Kind.TASK
 
 
 @dataclass(kw_only=True, slots=True)
@@ -243,6 +264,8 @@ class Submission(Record):
     points: int | None = None
     reason: str | None = None
     reviewed_at: datetime | None = None
+    # Who changed it last; see Engine.actor.
+    actor: str | None = None
 
 
 @dataclass(kw_only=True, slots=True)
@@ -257,6 +280,7 @@ class LedgerEntry(Record):
     reason: str | None = None
     task_id: str | None = None
     submission_id: str | None = None
+    actor: str | None = None
 
 
 @dataclass(kw_only=True, slots=True)

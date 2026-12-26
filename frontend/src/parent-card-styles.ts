@@ -346,10 +346,71 @@ export const styles = css`
     gap: 10px;
     min-height: 44px;
   }
-  .line .face {
-    width: 30px;
-    height: 30px;
-    font-size: 15px;
+  .type {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--fill);
+    color: var(--soft);
+  }
+  .type ha-icon {
+    font-size: 18px;
+  }
+  .type.good {
+    background: color-mix(in srgb, var(--good) 16%, var(--back));
+    color: var(--good);
+  }
+  .type.bad {
+    background: color-mix(in srgb, var(--bad) 13%, var(--back));
+    color: var(--bad);
+  }
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 8px;
+  }
+  .facts .tag {
+    margin: 0;
+  }
+  .actor {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .actor .face {
+    width: 20px;
+    height: 20px;
+    font-size: 11px;
+  }
+  .actor ha-icon {
+    font-size: 18px;
+  }
+  .tag {
+    --tag: light-dark(#8a5300, #f2c077);
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    margin-inline-end: 7px;
+    padding: 1px 8px 1px 5px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--tag) 14%, var(--back));
+    color: var(--tag);
+    font-size: 13px;
+    font-weight: 600;
+    vertical-align: middle;
+  }
+  .tag ha-icon {
+    font-size: 14px;
+  }
+  .tag.mandatory {
+    --tag: var(--bad);
+  }
+  .tag.extra {
+    --tag: light-dark(#6a3d9a, #cfaef0);
   }
   .undo {
     display: grid;

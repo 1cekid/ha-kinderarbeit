@@ -15,8 +15,8 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.util import dt as dt_util, language as language_util
 import probatio
 
-from .activity import activity, family_log, progress
-from .const import DOMAIN, SIGNAL_CHANGED
+from .activity import activity, family_log, progress, submission_kind
+from .const import ACTOR_AUTOMATION, ACTOR_TIME, DOMAIN, SIGNAL_CHANGED
 from .manager import KinderarbeitConfigEntry, Manager
 from .model import Submission, SubmissionStatus, Task
 
@@ -67,7 +67,7 @@ def ws_subscribe_parent(
     def view(manager: Manager) -> dict[str, Any]:
         if not manager.is_parent(connection.user):
             raise Unauthorized
-        return _parent_view(manager)
+        return _parent_view(hass, manager)
 
     _subscribe(hass, connection, msg["id"], view, {"children": None})
 
@@ -147,7 +147,7 @@ def _child_view(hass: HomeAssistant, manager: Manager, child_id: str) -> dict[st
     }
 
 
-def _parent_view(manager: Manager) -> dict[str, Any]:
+def _parent_view(hass: HomeAssistant, manager: Manager) -> dict[str, Any]:
     engine = manager.engine
     now = dt_util.utcnow()
     return {
@@ -170,7 +170,10 @@ def _parent_view(manager: Manager) -> dict[str, Any]:
             for child in engine.data.children.values()
         ],
         "pool": [_task_view(manager, task, now) for task in engine.pool_tasks()],
-        "log": family_log(engine, now),
+        "log": [
+            {**entry, "actor": _actor_view(hass, manager, entry["actor"])}
+            for entry in family_log(engine, now)
+        ],
         "templates": [
             {
                 "key": template.key,
@@ -187,6 +190,43 @@ def _parent_view(manager: Manager) -> dict[str, Any]:
     }
 
 
+def _actor_view(
+    hass: HomeAssistant, manager: Manager, actor: str | None
+) -> dict[str, Any] | None:
+    """Return who did something; None if that wasn't recorded."""
+    if actor is None:
+        return None
+    if actor == ACTOR_TIME:
+        return {"type": "time", "name": None}
+    if actor == ACTOR_AUTOMATION or actor.startswith("automation."):
+        state = hass.states.get(actor) if actor != ACTOR_AUTOMATION else None
+        return {"type": "automation", "name": state.name if state else None}
+    if (child_id := manager.child_of_user(actor)) is not None:
+        child = manager.engine.child(child_id)
+        return {
+            "type": "user",
+            "id": child.id,
+            "name": child.name,
+            "color": child.color,
+            "picture": child.picture,
+        }
+    person = next(
+        (
+            state
+            for state in hass.states.async_all("person")
+            if state.attributes.get("user_id") == actor
+        ),
+        None,
+    )
+    return {
+        "type": "user",
+        "id": actor,
+        "name": person.name if person else manager.user_names.get(actor),
+        "color": None,
+        "picture": person.attributes.get("entity_picture") if person else None,
+    }
+
+
 def _approval_view(manager: Manager, submission: Submission) -> dict[str, Any]:
     engine = manager.engine
     task = engine.data.tasks.get(submission.task_id or "")
@@ -199,6 +239,7 @@ def _approval_view(manager: Manager, submission: Submission) -> dict[str, Any]:
         "icon": task.icon if task else None,
         "at": submission.created_at.isoformat(),
         "automatic": submission.automatic,
+        "kind": submission_kind(engine, submission),
         "points": engine.default_points(submission),
         "proposed": submission.proposed_points is not None,
         "can_repeat": task is not None or submission.task_id is None,
@@ -250,6 +291,7 @@ def _task_view(manager: Manager, task: Task, now: datetime) -> dict[str, Any]:
             "claim_timeout",
         )
     } | {
+        "kind": task.kind,
         "lock_reason": engine.lock_reason(task, now),
         "waits_for": [other.title for other in engine.missing_dependencies(task)],
         "rejected": rejected,

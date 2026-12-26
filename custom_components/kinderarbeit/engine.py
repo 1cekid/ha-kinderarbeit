@@ -81,6 +81,8 @@ class Engine:
         """Initialize the engine."""
         self.data = data
         self.tz = tz
+        # Who makes the next changes: a user, an automation, or the time.
+        self.actor: str | None = None
         self._new_id = new_id
         self._pool_limit = pool_limit
         self._approval_timeout = approval_timeout
@@ -597,6 +599,7 @@ class Engine:
             text=text,
             proposed_points=points,
             created_at=now,
+            actor=self.actor,
         )
         self.data.submissions[submission.id] = submission
         self._submission_event("submission_created", submission)
@@ -632,6 +635,7 @@ class Engine:
             text=text,
             proposed_points=points,
             automatic=automatic,
+            actor=self.actor,
         )
         self.data.submissions[submission.id] = submission
         if not task.repeatable:
@@ -702,6 +706,7 @@ class Engine:
         submission.status = SubmissionStatus.REJECTED
         submission.reason = reason
         submission.reviewed_at = now
+        submission.actor = self.actor
         self._submission_event("submission_reviewed", submission)
         if submission.task_id is None:
             if not final:
@@ -729,6 +734,7 @@ class Engine:
             created_at=now,
             child_id=submission.child_id,
             deadline=deadline,
+            extra=True,
         )
         submission.task_id = task.id
         self._add_tasks(now, [task], CreateResult(), resolve=False)
@@ -775,6 +781,7 @@ class Engine:
         submission.points = points
         submission.reason = reason
         submission.reviewed_at = now
+        submission.actor = self.actor
         submission.escalate_at = None
         self._submission_event("submission_reviewed", submission)
         task = self.data.tasks.get(submission.task_id or "")
@@ -873,6 +880,7 @@ class Engine:
                 reason=reason,
                 task_id=task_id,
                 submission_id=submission_id,
+                actor=self.actor,
             )
         )
         self._events.append(

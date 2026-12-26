@@ -21,6 +21,8 @@ from homeassistant.util import dt as dt_util
 from homeassistant.util.ulid import ulid_now
 
 from .const import (
+    ACTOR_AUTOMATION,
+    ACTOR_TIME,
     ATTR_CHILD_ID,
     ATTR_CHILD_NAME,
     CONF_APPROVAL_TIMEOUT,
@@ -70,6 +72,7 @@ class Manager:
         self._listeners: set[CALLBACK_TYPE] = set()
         self._cancel_timer: CALLBACK_TYPE | None = None
         self._started = False
+        self.user_names: dict[str, str | None] = {}
 
     def _create_engine(self, data: Data) -> Engine:
         options = self.entry.options
@@ -128,6 +131,9 @@ class Manager:
         """Load the data and start to keep track of time."""
         if (stored := await self._store.async_load()) is not None:
             self.engine = self._create_engine(Data.from_dict(stored))
+        self.user_names = {
+            user.id: user.name for user in await self.hass.auth.async_get_users()
+        }
         self._async_register_hub()
         for child in self.engine.data.children.values():
             self.async_register_child(child)
@@ -193,6 +199,19 @@ class Manager:
     # Changes
 
     @callback
+    def _async_actor(self, context: Context | None) -> str:
+        """Return who is behind a change."""
+        if context is None:
+            return ACTOR_TIME
+        if context.user_id is not None:
+            return context.user_id
+        # While an automation runs, its state has the context of its actions.
+        for state in self.hass.states.async_all("automation"):
+            if state.context.id == context.id:
+                return state.entity_id
+        return ACTOR_AUTOMATION
+
+    @callback
     def async_run[T](
         self,
         action: Callable[[Engine, datetime], T],
@@ -200,6 +219,7 @@ class Manager:
     ) -> T:
         """Change something and let everyone know."""
         self.engine.tz = dt_util.get_default_time_zone()
+        self.engine.actor = self._async_actor(context)
         try:
             result = action(self.engine, dt_util.utcnow())
         except EngineError as err:

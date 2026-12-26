@@ -171,7 +171,9 @@ Die Karte **Kinderarbeit für Eltern** (YAML: `type: custom:kinderarbeit-parent-
 
 - **Oben:** Was auf eine Entscheidung wartet. Punkte lassen sich vor dem Genehmigen ändern, beim Ablehnen wählst du „Nochmal machen“ oder „Endgültig ablehnen“. Auch ein abgelehntes „Ich hab noch was gemacht“ kommt als Aufgabe zum Kind zurück.
 - **Kinder:** Fortschritt und Punktestand, Punkte buchen, Aufgaben anlegen (frei oder aus Vorlagen). Antippen zeigt die Aufgaben zum Abhaken, Weitergeben oder Löschen.
-- **Aktivität:** Die letzten sieben Tage aller Kinder. Genehmigungen lassen sich hier zurücknehmen.
+- **Aktivität:** Die letzten sieben Tage aller Kinder, mit Auslöser (Benutzer, Automation oder Zeitablauf). Genehmigungen lassen sich hier zurücknehmen.
+
+Was keine gewöhnliche Aufgabe ist, trägt eine Marke: **Pflicht**, **Brett** (vom Schwarzen Brett) oder **Extra** (vom Kind über „Ich hab noch was gemacht“ eingereicht).
 
 ## Entfernen
 

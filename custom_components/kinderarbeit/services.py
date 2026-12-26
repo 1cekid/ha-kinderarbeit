@@ -171,7 +171,10 @@ async def _async_get_caller(call: ServiceCall, *, children: bool) -> Caller:
         return Caller(call, manager, Role.PARENT, None)
     if children and (child_id := manager.child_of_user(user_id)) is not None:
         return Caller(call, manager, Role.CHILD, child_id)
-    if not manager.is_parent(await call.hass.auth.async_get_user(user_id)):
+    user = await call.hass.auth.async_get_user(user_id)
+    if user is not None:
+        manager.user_names[user_id] = user.name
+    if not manager.is_parent(user):
         raise Unauthorized(context=call.context)
     return Caller(call, manager, Role.PARENT, None)
 

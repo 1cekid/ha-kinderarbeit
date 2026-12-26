@@ -27,6 +27,9 @@ export interface ChildView {
   today: { total: number; entries: Entry[] };
 }
 
+/** What sort of work it is; an extra was done without being asked. */
+export type Kind = "task" | "mandatory" | "pool" | "extra";
+
 export interface Task {
   id: string;
   title: string;
@@ -43,6 +46,7 @@ export interface Task {
   deadline: string | null;
   claimed_at: string | null;
   claim_timeout: number | null;
+  kind: Kind;
   lock_reason: "missed" | "not_yet_available" | "dependencies" | null;
   waits_for: string[];
   rejected: boolean;
@@ -92,6 +96,7 @@ export interface Approval {
   icon: string | null;
   at: string;
   automatic: boolean;
+  kind: Kind | null;
   /** What an approval brings unless a parent changes it; null means they have to. */
   points: number | null;
   proposed: boolean;
@@ -99,8 +104,22 @@ export interface Approval {
   deadline: string | null;
 }
 
+/** Who did something. */
+export type Actor =
+  | { type: "time" | "automation"; name: string | null }
+  | {
+      type: "user";
+      id: string;
+      name: string | null;
+      color: string | null;
+      picture: string | null;
+    };
+
 export interface LogEntry extends Entry {
   child_id: string;
+  kind: Kind | null;
+  /** Null for what happened before this was recorded. */
+  actor: Actor | null;
   can_repeat: boolean;
   deadline: string | null;
 }

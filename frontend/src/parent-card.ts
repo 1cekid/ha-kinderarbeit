@@ -16,7 +16,7 @@ import { type Hass, errorText, showToast } from "./ha";
 import { type Translate, translator } from "./i18n";
 import { styles } from "./parent-card-styles";
 import { subscribeView } from "./subscription";
-import type { Approval, Kid, LogEntry, ParentView, Task } from "./view";
+import type { Actor, Approval, Kid, Kind, LogEntry, ParentView, Task } from "./view";
 
 /** What the dialog is about. */
 type Sheet =
@@ -27,6 +27,7 @@ type Sheet =
       kind: "reject";
       id: string;
       title: string;
+      work: Kind | null;
       /** An approval is taken back, instead of never given. */
       revoke: boolean;
       /** A deleted task can't be done again. */
@@ -37,6 +38,12 @@ type Sheet =
       final: boolean;
     };
 
+/** What stands out from ordinary tasks. */
+const KIND_ICONS: Partial<Record<Kind, string>> = {
+  mandatory: "mdi:exclamation-thick",
+  pool: "mdi:pin",
+  extra: "mdi:hand-heart",
+};
 const POOL = "pool";
 const LOG_STEP = 8;
 /** Things move up when something is done; don't let a second tap hit the next. */
@@ -224,10 +231,26 @@ export class ParentCard extends LitElement {
   private _reject(
     id: string,
     title: string,
-    { deadline, canRepeat, revoke }: { deadline: string | null; canRepeat: boolean; revoke: boolean },
+    {
+      work,
+      deadline,
+      canRepeat,
+      revoke,
+    }: Pick<Sheet & { kind: "reject" }, "work" | "canRepeat" | "revoke"> & {
+      deadline: string | null;
+    },
   ): void {
     const late = !!deadline && Date.parse(deadline) <= Date.now();
-    this._sheet = { kind: "reject", id, title, revoke, canRepeat, late, final: false };
+    this._sheet = {
+      kind: "reject",
+      id,
+      title,
+      work,
+      revoke,
+      canRepeat,
+      late,
+      final: false,
+    };
   }
 
   private _tickOff(task: Task): void {
@@ -369,7 +392,16 @@ export class ParentCard extends LitElement {
     ></span>`;
   }
 
-  private _face(kid?: Kid) {
+  /** Says what sort of work it is, unless it's an ordinary task. */
+  private _tag(kind: Kind | null) {
+    const icon = kind && KIND_ICONS[kind];
+    if (!icon) return nothing;
+    return html`<span class="tag ${kind}"
+      ><ha-icon .icon=${icon}></ha-icon>${this._t(`kind_${kind as "extra"}`)}</span
+    >`;
+  }
+
+  private _face(kid?: Pick<Kid, "id" | "color" | "picture" | "name">) {
     if (!kid)
       return html`<span class="face"><ha-icon icon="mdi:bulletin-board"></ha-icon></span>`;
     return html`<span class="face" style=${styleMap({ "--kid": kidColor(kid) })}
@@ -398,7 +430,7 @@ export class ParentCard extends LitElement {
       ${this._face(kid)}
       <div class="what">
         <b>${title}</b>
-        <small>${facts.join(" · ")}</small>
+        <small>${this._tag(approval.kind)}${facts.join(" · ")}</small>
         ${text ? html`<q>${text}</q>` : nothing}
       </div>
       <div class="decide">
@@ -410,6 +442,7 @@ export class ParentCard extends LitElement {
           aria-label="${this._t("reject")}: ${title}"
           @click=${() =>
             this._reject(id, title, {
+              work: approval.kind,
               deadline: approval.deadline,
               canRepeat: approval.can_repeat,
               revoke: false,
@@ -549,7 +582,7 @@ export class ParentCard extends LitElement {
           <ha-icon .icon=${task.icon ?? "mdi:clipboard-check-outline"}></ha-icon>
           <span class="what">
             <span>${task.title}</span>
-            ${this._facts(task)}
+            ${this._facts(task, kid)}
           </span>
           ${task.points ? this._amount(task.points) : nothing}
         </button>`,
@@ -557,10 +590,9 @@ export class ParentCard extends LitElement {
     </div>`;
   }
 
-  private _facts(task: Task) {
+  private _facts(task: Task, kid?: Kid) {
     const time = (value: string) => timeText(this.hass!, value);
     const facts = [
-      task.mandatory && this._t("must"),
       task.lock_reason === "missed" && this._t("missed"),
       task.lock_reason === "dependencies" &&
         this._t("first", { titles: task.waits_for.join(", ") }),
@@ -570,7 +602,11 @@ export class ParentCard extends LitElement {
         task.lock_reason !== "missed" &&
         this._t("until", { time: time(task.deadline) }),
     ].filter(Boolean);
-    return facts.length ? html`<small>${facts.join(" · ")}</small>` : nothing;
+    // On the notice board itself everything is from there.
+    const tag = task.kind === "pool" && !kid ? nothing : this._tag(task.kind);
+    return facts.length || tag !== nothing
+      ? html`<small>${tag}${facts.join(" · ")}</small>`
+      : nothing;
   }
 
   private _log(log: LogEntry[]) {
@@ -616,16 +652,32 @@ export class ParentCard extends LitElement {
       waiting: this._t("waits_automation"),
       rejected: this._t("rejected"),
     }[entry.type];
-    const details = [
-      [kid?.name, timeOfDay(this.hass!, entry.at)].filter(Boolean).join(" · "),
-      [status, entry.note].filter(Boolean).join(": "),
-    ].filter(Boolean);
+    const type = {
+      task: "mdi:check-bold",
+      request: "mdi:check-bold",
+      manual: entry.points < 0 ? "mdi:minus-thick" : "mdi:gift",
+      penalty: "mdi:clock-alert",
+      missed: "mdi:clock-alert",
+      reversal: "mdi:undo-variant",
+      waiting: "mdi:timer-sand",
+      rejected: "mdi:close-thick",
+    }[entry.type];
+    const good = ["task", "request", "manual"].includes(entry.type) && entry.points >= 0;
+    const tone = entry.type === "waiting" ? "" : good ? "good" : "bad";
+    const details = [status, entry.note].filter(Boolean).join(": ");
     const booked = entry.points && entry.type !== "waiting";
     return html`<div class="line">
-      ${this._face(kid)}
+      <span class="type ${tone}"
+        ><ha-icon .icon=${type}></ha-icon
+      ></span>
       <span class="what">
         <span>${entry.title ?? bonus}</span>
-        <small>${details.join(" · ")}</small>
+        <small class="facts"
+          >${this._tag(entry.kind)}<span
+            >${[kid?.name, timeOfDay(this.hass!, entry.at)].filter(Boolean).join(" · ")}</span
+          >${entry.actor ? this._actor(entry.actor, kid) : nothing}</small
+        >
+        ${details ? html`<small>${details}</small>` : nothing}
       </span>
       ${booked
         ? html`<span class=${classMap({ minus: entry.points < 0 })}
@@ -639,6 +691,7 @@ export class ParentCard extends LitElement {
             title=${this._t("revoke")}
             @click=${() =>
               this._reject(entry.submission_id!, entry.title ?? "", {
+                work: entry.kind,
                 deadline: entry.deadline,
                 canRepeat: entry.can_repeat,
                 revoke: true,
@@ -648,6 +701,21 @@ export class ParentCard extends LitElement {
           </button>`
         : nothing}
     </div>`;
+  }
+
+  /** Who was behind it. The child's own name is there already. */
+  private _actor(actor: Actor, kid?: Kid) {
+    const user = actor.type === "user";
+    const name = actor.name ?? this._t(user ? "someone" : actor.type);
+    const face = user
+      ? this._face({ ...actor, name })
+      : html`<ha-icon
+          .icon=${actor.type === "time" ? "mdi:clock-outline" : "mdi:robot"}
+        ></ha-icon>`;
+    const own = user && actor.id === kid?.id;
+    return html`<span class="actor" role="img" aria-label=${this._t("by", { name })}
+      >${face}${own ? nothing : name}</span
+    >`;
   }
 
   // Dialogs
@@ -800,7 +868,7 @@ export class ParentCard extends LitElement {
     return [
       task.title,
       html`${task.description ? html`<p>${task.description}</p>` : nothing}
-        ${this._facts(task)}
+        ${this._facts(task, kid)}
         ${missed
           ? html`<label
                 >${this._t("again_until")}<input type="time" name="deadline" required
@@ -853,33 +921,42 @@ export class ParentCard extends LitElement {
       >
         ${text}
       </button>`;
+    const extra = sheet.work === "extra";
     const again = sheet.canRepeat && !sheet.final;
     const set = (final: boolean) => {
       this._sheet = { ...sheet, final };
     };
+    const reasons = extra
+      ? again
+        ? (["say_more", "too_many"] as const)
+        : (["goes_without_saying", "not_agreed"] as const)
+      : again
+        ? (["not_good", "do_again"] as const)
+        : (["not_done", "too_long"] as const);
     const action = again ? "give_back_to_child" : sheet.revoke ? "revoke" : "reject";
     return [
       this._t(again ? "reject_title" : "reject_final_title", { title: sheet.title }),
       html`${sheet.canRepeat
           ? html`<div class="chips two">
-              ${this._choice(this._t("back_to_child"), again, () => set(false))}
+              ${this._choice(this._t(extra ? "rework" : "back_to_child"), again, () => set(false))}
               ${this._choice(this._t("no_second_try"), !again, () => set(true))}
             </div>`
           : nothing}
         <label
-          >${this._t(again ? "reject_why" : "reason")}<input name="reason" maxlength="200" />
+          >${this._t(again ? (extra ? "rework_why" : "reject_why") : "reason")}<input name="reason" maxlength="200" />
         </label>
-        ${again
-          ? html`<div class="chips">
-                ${suggest(this._t("not_good"))} ${suggest(this._t("do_again"))}
-              </div>
-              <label
-                >${this._t(sheet.late ? "deadline_needed" : "again_until")}
-                <input type="time" name="deadline" ?required=${sheet.late} />
-              </label>`
-          : sheet.canRepeat
-            ? html`<small>${this._t("final_hint")}</small>`
-            : nothing}
+        <div class="chips">
+          ${reasons.map((reason) => suggest(this._t(reason)))}
+        </div>
+        ${again && !extra
+          ? html`<label
+              >${this._t(sheet.late ? "deadline_needed" : "again_until")}
+              <input type="time" name="deadline" ?required=${sheet.late} />
+            </label>`
+          : nothing}
+        ${sheet.canRepeat && !again && !extra
+          ? html`<small>${this._t("final_hint")}</small>`
+          : nothing}
         <button class=${again ? "solid" : "solid danger"}>${this._t(action)}</button>`,
     ];
   }
