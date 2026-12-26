@@ -280,6 +280,13 @@ export const styles = css`
   .row:disabled .chevron {
     visibility: hidden;
   }
+  .fold {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 44px;
+  }
   .chevron {
     color: var(--soft);
     transition: rotate 0.15s;
@@ -426,6 +433,7 @@ export const styles = css`
   }
 
   dialog {
+    overscroll-behavior: contain;
     width: min(100%, 480px);
     max-width: none;
     max-height: 92dvh;
@@ -499,6 +507,7 @@ export const styles = css`
     display: grid;
     gap: 5px;
   }
+  form label > input.number,
   .field > input {
     width: 100%;
     height: 48px;

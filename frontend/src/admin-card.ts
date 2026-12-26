@@ -3,12 +3,12 @@ import { repeat } from "lit/directives/repeat.js";
 import { adminStyles } from "./admin-card-styles";
 import { confetti } from "./confetti";
 import { KID_COLORS, kidColor, number, signed, timeText } from "./format";
-import { FIRST_ICON, GrownUpCard } from "./grown-up-card";
 import { iconPath } from "./ha";
 import { styles } from "./parent-card-styles";
 import { uploadFace } from "./photo";
 import { playDone } from "./sound";
-import type { AdminView, Booking, Child, Group, Template } from "./view";
+import { NEW_TASK, TaskFormCard, toggled } from "./task-form";
+import type { AdminView, Booking, Child, Group, TaskDraft, Template } from "./view";
 
 type Draft = Pick<
   Child,
@@ -26,7 +26,7 @@ type Draft = Pick<
 /** What the dialog is about. Drafts hold what isn't typed into a field. */
 type Sheet =
   | { kind: "child"; child?: Child; draft: Draft }
-  | { kind: "template"; template?: Template; draft: Template }
+  | { kind: "template"; template?: Template; draft: TaskDraft }
   | { kind: "group"; group?: Group; draft: string[] }
   | { kind: "ledger"; child: Child; balance?: number; entries?: Booking[] }
   | {
@@ -62,24 +62,6 @@ const NEW_CHILD: Draft = {
   notify: null,
   notices: [...NOTICES],
 };
-const NEW_TEMPLATE: Template = {
-  key: "",
-  title: "",
-  description: null,
-  icon: FIRST_ICON,
-  mandatory: false,
-  points: 1,
-  points_mode: "fixed",
-  max_points: null,
-  penalty: 0,
-  on_deadline: "miss",
-  repeatable: false,
-  approval: "parent",
-  claim_timeout: null,
-  available_from: null,
-  deadline: null,
-  depends_on: [],
-};
 const LETTERS: Record<string, string> = { ä: "ae", ö: "oe", ü: "ue", ß: "ss" };
 
 /** A key for automations that nothing else has yet, like `zaehne_putzen`. */
@@ -98,12 +80,9 @@ function newKey(name: string, others: { key: string }[]): string {
   return key;
 }
 
-const toggled = <T>(list: T[], item: T) =>
-  list.includes(item) ? list.filter((other) => other !== item) : [...list, item];
-
 const shortTime = (time: string | null) => time?.slice(0, 5) ?? "";
 
-export class AdminCard extends GrownUpCard<AdminView, Sheet> {
+export class AdminCard extends TaskFormCard<AdminView, Sheet> {
   static override styles = [styles, adminStyles];
 
   static override properties = {
@@ -184,30 +163,9 @@ export class AdminCard extends GrownUpCard<AdminView, Sheet> {
       });
     } else if (sheet.kind === "template") {
       const { template, draft } = sheet;
-      const title = value("title");
-      const seconds = (name: string) => Number(value(name)) * 60 || null;
-      const proposal = draft.points_mode === "proposal";
-      const saved: Partial<Template> = {
-        title,
-        icon: draft.icon,
-        description: value("description") || null,
-        mandatory: draft.mandatory,
-        points: draft.points,
-        points_mode: draft.points_mode,
-        max_points: (proposal && Number(value("max_points"))) || null,
-        penalty: draft.mandatory ? draft.penalty : 0,
-        approval: draft.approval,
-        claim_timeout: seconds("claim_timeout"),
-        repeatable: form.has("repeatable"),
-        available_from: value("available_from") || null,
-        deadline: draft.deadline,
-        on_deadline: draft.deadline ? draft.on_deadline : "miss",
-        depends_on: draft.depends_on,
-      };
       this._finish("save_template", {
-        template: template?.key ?? newKey(title, templates),
-        // An action replaces the template, so what is missing is empty.
-        ...Object.fromEntries(Object.entries(saved).filter(([, item]) => item !== null)),
+        template: template?.key ?? newKey(draft.title, templates),
+        ...this._taskData(draft),
       });
     } else if (sheet.kind === "group") {
       if (!sheet.draft.length) {
@@ -326,7 +284,7 @@ export class AdminCard extends GrownUpCard<AdminView, Sheet> {
         </div>`
       : html`<p>${this._t("no_templates")}</p>`}
     ${this._add(this._t("add_template"), () => {
-      this._sheet = { kind: "template", draft: NEW_TEMPLATE };
+      this._sheet = { kind: "template", draft: NEW_TASK };
     })}`;
   }
 
@@ -589,97 +547,18 @@ export class AdminCard extends GrownUpCard<AdminView, Sheet> {
 
   private _templateForm(sheet: Sheet & { kind: "template" }): [string, unknown] {
     const { template, draft } = sheet;
-    const set = (change: Partial<Template>) => {
+    const set = (change: Partial<TaskDraft>) => {
       this._sheet = { ...sheet, draft: { ...draft, ...change } };
     };
     const others = this._view!.templates.filter(({ key }) => key !== template?.key);
-    const minutes = (seconds?: number | null) => (seconds ? String(seconds / 60) : "");
     return [
       template?.title ?? this._t("add_template"),
-      html`<label
-          >${this._t("title")}
-          <input
-            name="title"
-            maxlength="100"
-            required
-            pattern=".*\\S.*"
-            value=${template?.title ?? ""}
-          />
-        </label>
-        ${this._iconPicker(draft.icon, (icon) => set({ icon }))}
-        <h4>${this._t("who_decides")}</h4>
-        <div class="chips two">
-          ${(["fixed", "proposal"] as const).map((mode) =>
-            this._choice(this._t(mode), mode === draft.points_mode, () =>
-              set({ points_mode: mode }),
-            ),
-          )}
-        </div>
-        ${draft.points_mode === "fixed"
-          ? this._stepper(draft.points, 0, (points) => set({ points }))
-          : this._number("max_points", "max_points", template?.max_points?.toString())}
-        <div class="pair">
-          ${this._time("from", "available_from", shortTime(template?.available_from ?? null))}
-          ${this._time("until", "deadline", shortTime(template?.deadline ?? null), (deadline) =>
-            set({ deadline }),
-          )}
-        </div>
-        ${this._explain("from", "until")}
-        ${this._check("mandatory", draft.mandatory, (mandatory) => set({ mandatory }))}
-        ${draft.mandatory
-          ? html`<h4>${this._t("penalty")}</h4>
-              ${this._stepper(draft.penalty, 0, (penalty) => set({ penalty }))}`
-          : nothing}
-        ${this._check("approval", draft.approval !== "none", (on) =>
-          set({ approval: on ? "parent" : "none" }),
-        )}
-        ${draft.approval === "none"
-          ? nothing
-          : this._check("notify_parents", draft.approval === "parent", (on) =>
-              set({ approval: on ? "parent" : "automatic" }),
-            )}
-        <details>
-          <summary>${this._t("more_settings")}</summary>
-          <div>
-            <label
-              >${this._t("description")}
-              <input name="description" value=${template?.description ?? ""} />
-            </label>
-            ${others.length
-              ? html`<h4>${this._t("after")}</h4>
-                  <div class="chips scroll">
-                    ${others.map(({ key, title }) =>
-                      this._choice(title, draft.depends_on.includes(key), () =>
-                        set({ depends_on: toggled(draft.depends_on, key) }),
-                      ),
-                    )}
-                  </div>`
-              : nothing}
-            ${draft.deadline
-              ? html`<h4>${this._t("on_deadline")}</h4>
-                  <div class="chips">
-                    ${(["miss", "submit", "approve"] as const).map((end) =>
-                      this._choice(this._t(`deadline_${end}`), end === draft.on_deadline, () =>
-                        set({ on_deadline: end }),
-                      ),
-                    )}
-                  </div>`
-              : nothing}
-            <label class="check"
-              ><input
-                type="checkbox"
-                name="repeatable"
-                ?checked=${template?.repeatable ?? false}
-              />${this._t("repeatable")}</label
-            >
-            ${this._number(
-              "claim_timeout",
-              "claim_timeout",
-              minutes(template?.claim_timeout),
-              "no_limit",
-            )}
-          </div>
-        </details>
+      html`${this._taskFields(draft, set, {
+          after: others,
+          pool: false,
+          // Only the notice board needs it, but what an automation saved isn't hidden.
+          timeout: !!template?.claim_timeout,
+        })}
         <button class="solid">${this._t("save")}</button>
         ${this._keyHint(template?.key)}
         ${template
@@ -690,27 +569,6 @@ export class AdminCard extends GrownUpCard<AdminView, Sheet> {
             )
           : nothing}`,
     ];
-  }
-
-  private _number(
-    name: string,
-    label: "max_points" | "claim_timeout",
-    value = "",
-    empty?: "no_limit",
-  ) {
-    return html`<label
-      >${this._t(label)}
-      <input
-        class="number"
-        type="number"
-        inputmode="numeric"
-        min="1"
-        step="any"
-        name=${name}
-        placeholder=${empty ? this._t(empty) : ""}
-        value=${value}
-      />
-    </label>`;
   }
 
   private _groupForm(sheet: Sheet & { kind: "group" }): [string, unknown] {

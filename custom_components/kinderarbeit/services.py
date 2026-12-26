@@ -75,17 +75,18 @@ _SECONDS = probatio.All(
 _MOMENT = probatio.Any(cv.time, cv.datetime)
 
 _SPEC_SCHEMA: dict[Any, Any] = {
-    probatio.Optional("description"): cv.string,
-    probatio.Optional("icon"): cv.icon,
+    # None empties what a template would fill in.
+    probatio.Optional("description"): probatio.Any(None, cv.string),
+    probatio.Optional("icon"): probatio.Any(None, cv.icon),
     probatio.Optional("mandatory"): cv.boolean,
     probatio.Optional(ATTR_POINTS): _POINTS,
     probatio.Optional("points_mode"): probatio.Coerce(PointsMode),
-    probatio.Optional("max_points"): _POINTS,
+    probatio.Optional("max_points"): probatio.Any(None, _POINTS),
     probatio.Optional("penalty"): _POINTS,
     probatio.Optional("on_deadline"): probatio.Coerce(OnDeadline),
     probatio.Optional("repeatable"): cv.boolean,
     probatio.Optional("approval"): probatio.Coerce(Approval),
-    probatio.Optional("claim_timeout"): _SECONDS,
+    probatio.Optional("claim_timeout"): probatio.Any(None, _SECONDS),
 }
 _TASK_SCHEMA: dict[Any, Any] = {
     probatio.Optional(ATTR_TITLE): _TEXT,
@@ -405,7 +406,7 @@ async def _add_points(caller: Caller) -> ServiceResponse:
         caller.manager.engine.add_points,
         child_id,
         caller.data[ATTR_POINTS],
-        caller.data.get(ATTR_REASON),
+        caller.data[ATTR_REASON],
     )
     return {"balance": caller.manager.engine.balance(child_id)}
 
@@ -574,8 +575,8 @@ _PARENT_ACTIONS: list[tuple[str, _Handler, dict[Any, Any], SupportsResponse]] = 
             probatio.Optional(ATTR_TIME_SHIFT, default=timedelta): cv.time_period,
             probatio.Optional(ATTR_ALLOW_DUPLICATE, default=False): cv.boolean,
             **_TASK_SCHEMA,
-            probatio.Optional(ATTR_AVAILABLE_FROM): _MOMENT,
-            probatio.Optional(ATTR_DEADLINE): _MOMENT,
+            probatio.Optional(ATTR_AVAILABLE_FROM): probatio.Any(None, _MOMENT),
+            probatio.Optional(ATTR_DEADLINE): probatio.Any(None, _MOMENT),
         },
         SupportsResponse.OPTIONAL,
     ),
@@ -647,7 +648,7 @@ _PARENT_ACTIONS: list[tuple[str, _Handler, dict[Any, Any], SupportsResponse]] = 
         {
             probatio.Required(ATTR_DEVICE_ID): cv.string,
             probatio.Required(ATTR_POINTS): probatio.Coerce(int),
-            probatio.Optional(ATTR_REASON): cv.string,
+            probatio.Required(ATTR_REASON): _TEXT,
         },
         SupportsResponse.OPTIONAL,
     ),
@@ -685,8 +686,8 @@ _PARENT_ACTIONS: list[tuple[str, _Handler, dict[Any, Any], SupportsResponse]] = 
             probatio.Required(ATTR_TEMPLATE): cv.slug,
             probatio.Required(ATTR_TITLE): _TEXT,
             **_SPEC_SCHEMA,
-            probatio.Optional(ATTR_AVAILABLE_FROM): cv.time,
-            probatio.Optional(ATTR_DEADLINE): cv.time,
+            probatio.Optional(ATTR_AVAILABLE_FROM): probatio.Any(None, cv.time),
+            probatio.Optional(ATTR_DEADLINE): probatio.Any(None, cv.time),
             probatio.Optional(ATTR_DEPENDS_ON): probatio.All(cv.ensure_list, [cv.slug]),
         },
         SupportsResponse.NONE,

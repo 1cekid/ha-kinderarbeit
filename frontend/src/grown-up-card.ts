@@ -7,9 +7,10 @@ import {
   html,
   nothing,
 } from "lit";
+import { live } from "lit/directives/live.js";
 import { styleMap } from "lit/directives/style-map.js";
 import { initial, kidColor } from "./format";
-import { type Hass, failureText, loadIconPicker, showToast } from "./ha";
+import { type Hass, failureText, holdPage, loadIconPicker, showToast } from "./ha";
 import { type Translate, translator } from "./i18n";
 import { styles } from "./parent-card-styles";
 import { subscribeView } from "./subscription";
@@ -67,6 +68,7 @@ export abstract class GrownUpCard<
   protected _t: Translate = translator("en");
   private _busy = false;
   private _unsubscribe?: () => void;
+  private _releasePage?: () => void;
 
   /** What sends the view. */
   protected abstract readonly _command: string;
@@ -98,6 +100,7 @@ export abstract class GrownUpCard<
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
+    this._releasePage?.();
     this._unsubscribe?.();
     this._unsubscribe = undefined;
   }
@@ -139,7 +142,10 @@ export abstract class GrownUpCard<
     if (this.hass && !this._unsubscribe && this.isConnected) this._subscribe();
     if (changed.has("_sheet") && this._sheet) {
       const dialog = this.renderRoot.querySelector("dialog")!;
-      if (!dialog.open) dialog.showModal();
+      if (!dialog.open) {
+        dialog.showModal();
+        this._releasePage = holdPage();
+      }
       // Another form in the same dialog starts at its top.
       const before = changed.get("_sheet") as S | undefined;
       if (before && before.kind !== this._sheet.kind) dialog.scrollTop = 0;
@@ -312,22 +318,20 @@ export abstract class GrownUpCard<
   /** A time to choose, with an explanation. */
   protected _time(
     topic: "from" | "until",
-    name: string,
-    value = "",
-    changed?: (value: string | null) => void,
+    value: string | null,
+    set: (value: string | null) => void,
   ) {
     const label = this._t(`${topic}_time`);
     return html`<div class="field">
       <span class="head"
-        ><label for=${name}>${label}</label>${this._helpFor(topic, label)}</span
+        ><label for=${topic}>${label}</label>${this._helpFor(topic, label)}</span
       >
       <input
         type="time"
-        id=${name}
-        name=${name}
-        value=${value}
+        id=${topic}
+        .value=${live(value?.slice(0, 5) ?? "")}
         @input=${(event: Event) =>
-          changed?.((event.target as HTMLInputElement).value || null)}
+          set((event.target as HTMLInputElement).value || null)}
       />
     </div>`;
   }
@@ -356,6 +360,7 @@ export abstract class GrownUpCard<
     return html`<dialog
       aria-label=${title}
       @close=${() => {
+        this._releasePage?.();
         this._sheet = undefined;
         this._failure = undefined;
         this._help = undefined;

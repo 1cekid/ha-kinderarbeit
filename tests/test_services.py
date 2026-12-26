@@ -6,6 +6,7 @@ from freezegun.api import FrozenDateTimeFactory
 from homeassistant.core import Event, HomeAssistant
 from homeassistant.exceptions import ServiceValidationError, Unauthorized
 from homeassistant.helpers import device_registry as dr, entity_registry as er
+from probatio import Invalid
 import pytest
 from pytest_homeassistant.common import MockConfigEntry, MockUser
 
@@ -64,6 +65,38 @@ async def test_several_children_and_pool(
     assert (await act("get_tasks", date="2026-12-08"))["tasks"] == []
 
 
+async def test_template_with_empty_fields(act: Act, anna: str) -> None:
+    """A task can do without what its template says."""
+    await act(
+        "save_template",
+        template="read",
+        title="Read",
+        description="Aloud",
+        deadline="18:00",
+        claim_timeout={"minutes": 5},
+    )
+    result = await act(
+        "create_task",
+        device_id=anna,
+        template="read",
+        description=None,
+        icon=None,
+        max_points=None,
+        deadline=None,
+        claim_timeout=None,
+    )
+    [task] = result["created"]
+    assert task["template"] == "read"
+    assert {task[k] for k in ("description", "deadline", "claim_timeout")} == {None}
+
+
+async def test_points_need_a_reason(act: Act, anna: str) -> None:
+    """Nobody gets or loses points without knowing why."""
+    for reason in ({}, {"reason": " "}):
+        with pytest.raises(Invalid):
+            await act("add_points", device_id=anna, points=1, **reason)
+
+
 async def test_templates_and_groups(act: Act, anna: str) -> None:
     """Templates are linked when a group is created."""
     await act("save_template", template="room", title="Room", deadline="18:00")
@@ -98,7 +131,9 @@ async def test_templates_and_groups(act: Act, anna: str) -> None:
 
 async def test_points(act: Act, anna: str) -> None:
     """Points can be booked and requested."""
-    assert await act("add_points", device_id=anna, points=-3) == {"balance": -3}
+    assert await act("add_points", device_id=anna, points=-3, reason="Gift") == {
+        "balance": -3
+    }
     request = await act("request_points", device_id=anna, text="An A", points=9)
     await act("approve_submission", submission_id=request["id"])
     ledger = await act("get_ledger", device_id=anna)
@@ -174,7 +209,7 @@ async def test_children(
     assert entity_registry.async_get("sensor.anna_balance") is None
     assert hass.states.get("sensor.anna_balance") is None
     with pytest.raises(ServiceValidationError, match="child"):
-        await act("add_points", device_id=anna, points=1)
+        await act("add_points", device_id=anna, points=1, reason="Gift")
     await act("save_child", name="Anna")
     assert hass.states.get("sensor.anna_balance").state == "0"
 
@@ -240,7 +275,7 @@ async def test_children_act_for_themselves(
         ("get_tasks", {"device_id": ben}),
         ("get_ledger", {"device_id": ben}),
         ("approve_submission", {"submission_id": submission["id"]}),
-        ("add_points", {"device_id": anna, "points": 100}),
+        ("add_points", {"device_id": anna, "points": 100, "reason": "Me"}),
         ("get_config", {}),
     ):
         with pytest.raises(Unauthorized):

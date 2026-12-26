@@ -114,6 +114,16 @@ export async function failureText(hass: Hass, err: unknown): Promise<string> {
   return errorText(err);
 }
 
+/** Keep the page behind a dialog where it is; returns how to let it go. */
+export function holdPage(): () => void {
+  const { style } = document.documentElement;
+  const before = style.overflow;
+  style.overflow = "hidden";
+  return () => {
+    style.overflow = before;
+  };
+}
+
 /** Show a message at the bottom of the screen, like Home Assistant does. */
 export function showToast(element: HTMLElement, message: string): void {
   element.dispatchEvent(

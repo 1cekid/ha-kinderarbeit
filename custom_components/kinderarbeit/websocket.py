@@ -196,19 +196,7 @@ def _parent_view(hass: HomeAssistant, manager: Manager) -> dict[str, Any]:
             {**entry, "actor": _actor_view(hass, manager, entry["actor"])}
             for entry in family_log(engine, now)
         ],
-        "templates": [
-            {
-                "key": template.key,
-                "title": template.title,
-                "icon": template.icon,
-                "points": template.points,
-            }
-            for template in engine.data.templates.values()
-        ],
-        "groups": [
-            {"key": group.key, "name": group.name}
-            for group in engine.data.groups.values()
-        ],
+        "templates": [item.as_dict() for item in engine.data.templates.values()],
     }
 
 
@@ -335,6 +323,7 @@ def _task_view(manager: Manager, task: Task, now: datetime) -> dict[str, Any]:
         key: shown[key]
         for key in (
             "id",
+            "template",
             "title",
             "description",
             "icon",

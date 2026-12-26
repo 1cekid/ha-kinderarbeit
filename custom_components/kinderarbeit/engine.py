@@ -861,7 +861,7 @@ class Engine:
     # Points
 
     def add_points(
-        self, now: datetime, child_id: str, points: int, reason: str | None
+        self, now: datetime, child_id: str, points: int, reason: str
     ) -> None:
         """Book points by hand; a negative number takes points away."""
         self.child(child_id)

@@ -189,8 +189,9 @@ Vorlesen braucht eine Sprachausgabe (TTS) in Home Assistant. Welche, steht unter
 Die Karte **Kinderarbeit für Eltern** (YAML: `type: custom:kinderarbeit-parent-card`) sehen nur Admins und eingetragene Eltern. Sie hat keine Einstellungen.
 
 - **Oben:** Was auf eine Entscheidung wartet. Punkte lassen sich vor dem Genehmigen ändern, beim Ablehnen wählst du „Nochmal machen“ oder „Endgültig ablehnen“. Auch ein abgelehntes „Ich hab noch was gemacht“ kommt als Aufgabe zum Kind zurück.
-- **Kinder:** Fortschritt und Punktestand, Punkte buchen, Aufgaben anlegen (frei oder aus Vorlagen). Antippen zeigt die Aufgaben zum Abhaken, Weitergeben oder Löschen.
-- **Aktivität:** Die letzten sieben Tage aller Kinder, mit Auslöser (Benutzer, Automation oder Zeitablauf). Genehmigungen lassen sich hier zurücknehmen.
+- **Kinder:** Fortschritt und Punktestand, Punkte mit Grund buchen. Antippen zeigt die Aufgaben zum Abhaken, Weitergeben oder Löschen.
+- **Neue Aufgabe:** für ein oder mehrere Kinder oder das Schwarze Brett. Eine Vorlage füllt nur das Formular aus, alles lässt sich noch ändern.
+- **Aktivität** (eingeklappt): Die letzten sieben Tage aller Kinder, mit Auslöser (Benutzer, Automation oder Zeitablauf). Genehmigungen lassen sich hier zurücknehmen.
 
 Was keine gewöhnliche Aufgabe ist, trägt eine Marke: **Pflicht**, **Brett** (vom Schwarzen Brett) oder **Extra** (vom Kind über „Ich hab noch was gemacht“ eingereicht).
 

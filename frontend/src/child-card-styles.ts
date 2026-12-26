@@ -732,6 +732,7 @@ export const styles = css`
   }
 
   dialog {
+    overscroll-behavior: contain;
     width: min(100%, 480px);
     max-width: none;
     max-height: 92dvh;

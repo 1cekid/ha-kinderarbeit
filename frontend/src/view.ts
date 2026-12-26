@@ -33,6 +33,8 @@ export type Kind = "task" | "mandatory" | "pool" | "extra";
 
 export interface Task {
   id: string;
+  /** The key of the template it was created from. */
+  template: string | null;
   title: string;
   description: string | null;
   icon: string | null;
@@ -80,8 +82,7 @@ export interface ParentView {
   children: Kid[];
   pool: Task[];
   log: LogEntry[];
-  templates: { key: string; title: string; icon: string | null; points: number }[];
-  groups: { key: string; name: string }[];
+  templates: Template[];
 }
 
 export interface Kid
@@ -157,8 +158,8 @@ export interface Person {
   picture: string | null;
 }
 
-export interface Template {
-  key: string;
+/** What can be said about a task before somebody gets it. */
+export interface TaskDraft {
   title: string;
   description: string | null;
   icon: string | null;
@@ -175,6 +176,10 @@ export interface Template {
   available_from: string | null;
   deadline: string | null;
   depends_on: string[];
+}
+
+export interface Template extends TaskDraft {
+  key: string;
 }
 
 export interface Group {

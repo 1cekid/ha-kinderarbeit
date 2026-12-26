@@ -177,7 +177,7 @@ async def test_feedback(
         "create_task", device_id=anna, title="Bed", points=1, approval="none"
     )
     await act("submit_task", task_id=quick["created"][0]["id"])
-    await act("add_points", device_id=ben, points=1)
+    await act("add_points", device_id=ben, points=1, reason="Gift")
     assert phones.take() == []
 
     await act("add_points", device_id=anna, points=5, reason="Cooked")
@@ -186,7 +186,7 @@ async def test_feedback(
         "+5 Points",
         "Cooked · Du hast jetzt 6.",
     )
-    await act("add_points", device_id=anna, points=-2)
+    await act("add_points", device_id=anna, points=-2, reason="Gift")
     titles = [data["title"] for _, data in phones.take()]
     assert titles == (["\N{MINUS SIGN}2 Points"] if deductions else [])
 

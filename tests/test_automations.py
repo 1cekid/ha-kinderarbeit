@@ -143,7 +143,7 @@ async def test_restart(
     events: list[Event],
 ) -> None:
     """What was due during a restart happens afterwards, in order."""
-    await act("add_points", device_id=anna, points=5)
+    await act("add_points", device_id=anna, points=5, reason="Gift")
     await act(
         "create_task",
         device_id=anna,
@@ -237,7 +237,7 @@ async def test_trigger_for_one_child(
             "actions": {"action": "test.it"},
         },
     )
-    await act("add_points", device_id=anna, points=1)
+    await act("add_points", device_id=anna, points=1, reason="Gift")
     assert ran == []
-    await act("add_points", device_id=ben, points=1)
+    await act("add_points", device_id=ben, points=1, reason="Gift")
     assert len(ran) == 1

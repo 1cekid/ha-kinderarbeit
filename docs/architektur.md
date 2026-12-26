@@ -139,7 +139,7 @@ Eltern können genehmigen, mit anderer Punktzahl genehmigen oder mit Begründung
 ## Punkte und Shop
 
 - Name und Symbol der Punkte legt die Familie fest (z. B. Sterne oder Münzen). Karten zeigen immer Zahl und Symbol.
-- Der Punktestand ist die Summe aller Buchungen. Korrekturen sind Gegenbuchungen. Alte Buchungen werden zu einem Übertrag zusammengefasst.
+- Der Punktestand ist die Summe aller Buchungen. Korrekturen sind Gegenbuchungen. Von Hand gebucht wird nur mit Grund. Alte Buchungen werden zu einem Übertrag zusammengefasst.
 - Der Punktestand darf durch Abzüge und Stornos negativ werden. Die Kinderkarte zeigt das dezent an. Kaufen geht nur mit genug Punkten.
 - Beim Kauf werden Berechtigung, Punktestand und Skript geprüft, dann wird gebucht und das Skript mit `child`, `reward` und `purchase_id` gestartet.
 - Scheitert das Skript später, kann es mit `refund_purchase` erstatten.
@@ -206,7 +206,7 @@ Kinder nutzen eigene Geräte mit eigenem HA-Benutzer. Geprüft wird im Backend, 
 |---|---|---|
 | Kinderkarte | Kinder | Tab „Aufgaben“: offen, Pool, gesperrt (mit Grund), verpasst, Punkte beantragen. Tab „Heute“: Erledigtes, Strafen, Boni, Käufe. Mit `view: simple` eine große Aufgabe mit Vorlesen |
 | Shop | Kinder | Öffnet sich in der Kinderkarte über den Punktestand: Belohnungen, Preis, fehlende Punkte |
-| Elternkarte | Eltern | Oben wartende Freigaben, dann je Kind Stand, Fortschritt und Schnellaktionen, zuletzt die Aktivität aller Kinder. Schlicht, in den Farben des Dashboards |
+| Elternkarte | Eltern | Oben wartende Freigaben, dann je Kind Stand, Fortschritt und Punkte buchen, dann „Neue Aufgabe“, zuletzt eingeklappt die Aktivität aller Kinder. Schlicht, in den Farben des Dashboards |
 | Verwaltungskarte | Eltern | Kinder, Vorlagen, Gruppen, Belohnungen, Punktebuch. Selten gebraucht, deshalb getrennt |
 
 - **Stil:** rund, bunt, verspielt. Dezente Bewegung überall, Konfetti und Sound beim Abschließen. „Bewegung reduzieren“ des Geräts wird beachtet, Sound ist abschaltbar.

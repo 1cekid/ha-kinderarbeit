@@ -12,6 +12,7 @@ import {
   errorText,
   failureText,
   childDevices,
+  holdPage,
   iconPath,
   showToast,
 } from "./ha";
@@ -84,6 +85,7 @@ export class ChildCard extends LitElement {
   private _nextView?: ChildView;
   /** Ends the current subscription, and with it everything that is still on its way. */
   private _unsubscribe?: () => void;
+  private _releasePage?: () => void;
 
   constructor() {
     super();
@@ -114,6 +116,7 @@ export class ChildCard extends LitElement {
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
+    this._releasePage?.();
     this._unsubscribe?.();
     this._unsubscribe = undefined;
     stopSpeaking();
@@ -186,7 +189,10 @@ export class ChildCard extends LitElement {
       this._subscribe();
     if (changed.has("_sheet") && this._sheet) {
       const dialog = this.renderRoot.querySelector("dialog");
-      if (dialog && !dialog.open) dialog.showModal();
+      if (dialog && !dialog.open) {
+        dialog.showModal();
+        this._releasePage = holdPage();
+      }
     }
   }
 
@@ -776,6 +782,7 @@ export class ChildCard extends LitElement {
     return html`<dialog
       aria-label=${title}
       @close=${() => {
+        this._releasePage?.();
         this._sheet = undefined;
       }}
     >

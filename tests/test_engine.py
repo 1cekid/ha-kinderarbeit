@@ -673,7 +673,7 @@ def test_cleanup(engine: Engine) -> None:
     needed = add(engine, "Needed", approval=Approval.NONE)
     engine.submit_task(NOW, needed.id, "anna")
     add(engine, "Open", depends_on=[needed.id])
-    engine.add_points(NOW, "anna", -2, None)
+    engine.add_points(NOW, "anna", -2, "Broken")
 
     engine.cleanup(at(6, days=29))
     assert done.id in engine.data.tasks
