@@ -10,7 +10,8 @@ Home-Assistant-Integration mit Karten: Aufgaben an Kinder verteilen, Tagesroutin
 2. Jede Zustandsänderung löst ein Event aus.
 3. Der Setup-Flow legt nur die Integration an. Alles andere passiert im Panel oder per Aktion.
 4. *Wann* und *für wen* eine Aufgabe entsteht, entscheiden HA-Automationen (z. B. „morgen ist Schule“). Die Integration kennt keine Schultage.
-5. Die Integration verschickt keine Benachrichtigungen. Sie liefert Events, dazu gibt es Blueprints.
+5. Die Integration verschickt keine Benachrichtigungen. Sie liefert Trigger, dazu gibt es Blueprints.
+6. Es gelten die Regeln der [HA Integration Quality Scale](https://contributors.home-assistant.io/core/quality-scale/).
 
 ## Objekte
 
@@ -111,7 +112,7 @@ Läuft eine Automation zweimal, entsteht nichts doppelt: Gibt es heute schon ein
 | `automatic` | Eine Automation entscheidet. Bleibt das bis `approval_timeout` aus, werden die Eltern gefragt |
 | `none` | Sofort genehmigt |
 
-`kinderarbeit_approval_required` wird **nur** ausgelöst, wenn wirklich Eltern gebraucht werden. Eine Eltern-Benachrichtigung braucht also nur diesen einen Trigger. Eine Automation, die unsicher ist, gibt mit `escalate_submission` sofort an die Eltern ab.
+Der Trigger `kinderarbeit.approval_required` feuert **nur**, wenn wirklich Eltern gebraucht werden. Eine Eltern-Benachrichtigung braucht also nur diesen einen Trigger. Eine Automation, die unsicher ist, gibt mit `escalate_submission` sofort an die Eltern ab.
 
 Eltern können genehmigen, mit anderer Punktzahl genehmigen oder mit Begründung ablehnen. Punkteanträge ohne Aufgabe laufen immer über die Eltern.
 
@@ -120,7 +121,7 @@ Eltern können genehmigen, mit anderer Punktzahl genehmigen oder mit Begründung
 ## Punkte und Shop
 
 - Der Punktestand ist die Summe aller Buchungen. Korrekturen sind Gegenbuchungen. Alte Buchungen werden zu einem Übertrag zusammengefasst.
-- Ein Abzug fürs Verpassen drückt den Stand nicht unter 0. Stornos dürfen das.
+- Der Punktestand darf durch Abzüge und Stornos negativ werden. Die Kinderkarte zeigt das dezent an. Kaufen geht nur mit genug Punkten.
 - Beim Kauf werden Berechtigung, Punktestand und Skript geprüft, dann wird gebucht und das Skript mit `child`, `reward` und `purchase_id` gestartet.
 - Scheitert das Skript später, kann es mit `refund_purchase` erstatten.
 
@@ -137,9 +138,11 @@ Eltern können genehmigen, mit anderer Punktzahl genehmigen oder mit Begründung
 | Stammdaten | `save_` und `delete_` für `child`, `template`, `group`, `reward` |
 | Abfragen | `get_tasks`, `get_submissions`, `get_ledger`, `get_config` |
 
-Anlegende Aktionen und Abfragen liefern Daten über `response_variable`.
+In Aktionen und Triggern wird das Kind über sein HA-Gerät ausgewählt. Anlegende Aktionen und Abfragen liefern Daten über `response_variable`.
 
-### Events
+### Trigger und Events
+
+Für Automationen gibt es eigene Trigger, die im Automations-Editor auswählbar und nach Kind filterbar sind, z. B. `kinderarbeit.approval_required`. Darunter liegen gleichnamige Events:
 
 | Event | Zusatz |
 |---|---|
@@ -170,7 +173,7 @@ Kinder nutzen eigene Geräte mit eigenem HA-Benutzer. Geprüft wird im Backend, 
 
 ## Fotos
 
-- Der Browser verkleinert das Bild vor dem Hochladen.
+- Der Browser verkleinert das Bild vor dem Hochladen. Hochgeladen wird über HAs eingebauten `file_upload`.
 - Es liegt im HA-Konfigurationsordner, nicht unter `www`, und ist nur angemeldet abrufbar.
 - Gelöscht wird 14 Tage nach der Entscheidung, einstellbar.
 - Für spätere KI-Bewertung werden Fotos als HA-Medienquelle bereitgestellt, damit `ai_task` sie lesen kann.
@@ -190,6 +193,9 @@ Kinder nutzen eigene Geräte mit eigenem HA-Benutzer. Geprüft wird im Backend, 
 
 ## Technik
 
+- **Mindestversion:** Home Assistant 2026.12
+- **Geräte:** Die Karten nutzen nur Web-Standards und hängen von keinem Betriebssystem ab.
 - **Backend:** Python, Speicherung über den HA-`Store`. Die Aufgabenlogik ist von HA getrennt und dadurch einzeln testbar.
 - **Frontend:** TypeScript und Lit, gebündelt in eine Datei, von der Integration ausgeliefert und registriert.
 - **Sprachen:** Code Englisch, UI Deutsch und Englisch.
+- **Qualität:** `quality_scale.yaml` hält den Stand jeder Regel fest. Ziel ist, alle zutreffenden Regeln bis Platin zu erfüllen. Offizielle Stufen gibt es für Custom Integrations nicht.

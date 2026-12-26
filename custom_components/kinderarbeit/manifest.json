@@ -1,0 +1,15 @@
+{
+  "domain": "kinderarbeit",
+  "name": "Kinderarbeit",
+  "categories": ["productivity_information.calendars_todos"],
+  "codeowners": ["@1cekid"],
+  "config_flow": true,
+  "dependencies": ["file_upload", "frontend", "http"],
+  "documentation": "https://github.com/1cekid/ha-kinderarbeit",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/1cekid/ha-kinderarbeit/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.1.0"
+}

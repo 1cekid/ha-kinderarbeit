@@ -13,12 +13,13 @@ Jede Phase endet mit etwas Benutzbarem. Grundlage ist die [Architektur](architek
 
 - Kinder, Vorlagen, Gruppen, Aufgaben, Einreichungen, Punktebuch
 - Statuslogik mit Fristen, Abhängigkeiten, Pool und Freigabe
-- Aktionen, Events, Entities, Rechteprüfung
+- Aktionen, Trigger, Events, Entities, Rechteprüfung, Diagnose
 
 **Fertig, wenn** „Schulmorgen“ und „Bus erwischt“ komplett per Automation laufen, auch über einen HA-Neustart hinweg.
 
 ## Phase 2 – Kinderkarte und Freigabe
 
+- Gerätetest-Karte aus Phase 0 entfernen
 - Kinderkarte mit Pool, Sperrgründen, Animation, Konfetti und Sound
 - Freigabekarte
 - Blueprints: neue oder zurückgegebene Pool-Aufgabe, Freigabe nötig, Punkte erhalten
@@ -55,5 +56,4 @@ Jede Phase endet mit etwas Benutzbarem. Grundlage ist die [Architektur](architek
 
 - KI-Bewertung von Fotos (Blueprint mit `ai_task`)
 - Einfache Wochenzuweisung
-- Timer für einzelne Aufgaben
 - Veröffentlichung

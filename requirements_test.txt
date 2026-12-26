@@ -1,0 +1,6 @@
+# The version of pytest-homeassistant is the Home Assistant version tested against.
+pytest-homeassistant[bluetooth]==2026.12.3
+home-assistant-frontend==20261125.7
+mypy==2.5.0
+pytest-cov
+ruff==0.17.8

@@ -1,0 +1,10 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Kinderarbeit einrichten",
+        "description": "Möchtest du Kinderarbeit hinzufügen? Hier muss nichts konfiguriert werden."
+      }
+    }
+  }
+}
