@@ -549,7 +549,7 @@
     },
     "reject_submission": {
       "name": "Einreichung ablehnen",
-      "description": "Lehnt eine Einreichung ab oder nimmt eine Genehmigung zurück.",
+      "description": "Lehnt eine Einreichung ab oder nimmt eine Genehmigung zurück. Das Kind kann es nochmal versuchen; aus einem Punkteantrag wird eine Aufgabe.",
       "fields": {
         "submission_id": {
           "name": "Einreichungs-ID",
@@ -565,7 +565,7 @@
         },
         "final": {
           "name": "Endgültig",
-          "description": "Die Aufgabe geht nicht ans Kind zurück, sondern gilt als verpasst."
+          "description": "Das Kind bekommt keinen zweiten Versuch. Eine Aufgabe gilt als verpasst."
         }
       }
     },

@@ -688,6 +688,8 @@ class Engine:
         The task is open again, or missed if its deadline has passed and there
         is no new one. The same goes for everything that depends on it.
         With ``final`` the child gets no second try: the task is missed.
+
+        A request for points becomes a task, so the child can try again, too.
         """
         submission = self.submission(submission_id)
         if submission.status not in _COUNTS:
@@ -701,13 +703,35 @@ class Engine:
         submission.reason = reason
         submission.reviewed_at = now
         self._submission_event("submission_reviewed", submission)
-        task = self.data.tasks.get(submission.task_id or "")
+        if submission.task_id is None:
+            if not final:
+                self._request_to_task(submission, now, new_deadline)
+            return submission
+        task = self.data.tasks.get(submission.task_id)
         if task is not None and not self._still_fulfilled(task):
             if new_deadline is not None and not final:
                 task.deadline = new_deadline
             self._undo(task, now, new_deadline, "rejected", final=final)
         self._refresh_locks(now)
         return submission
+
+    def _request_to_task(
+        self, submission: Submission, now: datetime, deadline: datetime | None
+    ) -> None:
+        task = Task(
+            id=self._new_id(),
+            title=submission.title,
+            icon="mdi:hand-heart",
+            points=submission.proposed_points or 0,
+            points_mode=PointsMode.PROPOSAL,
+            status=TaskStatus.OPEN,
+            day=self.day(now),
+            created_at=now,
+            child_id=submission.child_id,
+            deadline=deadline,
+        )
+        submission.task_id = task.id
+        self._add_tasks(now, [task], CreateResult(), resolve=False)
 
     def _still_fulfilled(self, task: Task) -> bool:
         # Without repeats, the rejected submission was the only one that counted.

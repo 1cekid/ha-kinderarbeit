@@ -95,12 +95,13 @@ export interface Approval {
   /** What an approval brings unless a parent changes it; null means they have to. */
   points: number | null;
   proposed: boolean;
-  has_task: boolean;
+  can_repeat: boolean;
   deadline: string | null;
 }
 
 export interface LogEntry extends Entry {
   child_id: string;
+  can_repeat: boolean;
   deadline: string | null;
 }
 

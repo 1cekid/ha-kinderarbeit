@@ -281,7 +281,7 @@ async def test_parent_card(
     assert task["deadline"]
     assert (request["title"], request["points"], request["text"]) == ("Cooked", 3, None)
     assert request["proposed"]
-    assert not request["has_task"]
+    assert request["can_repeat"]
     assert card.view["log"] == []
 
     # What an automation decides on is only part of the log.

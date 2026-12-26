@@ -549,7 +549,7 @@
     },
     "reject_submission": {
       "name": "Reject submission",
-      "description": "Rejects a submission or takes back an approval.",
+      "description": "Rejects a submission or takes back an approval. The child can try again; a request for points becomes a task.",
       "fields": {
         "submission_id": {
           "name": "Submission ID",
@@ -565,7 +565,7 @@
         },
         "final": {
           "name": "No second try",
-          "description": "The task doesn't go back to the child, but counts as missed."
+          "description": "The child gets no second try. A task counts as missed."
         }
       }
     },

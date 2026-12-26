@@ -201,7 +201,7 @@ def _approval_view(manager: Manager, submission: Submission) -> dict[str, Any]:
         "automatic": submission.automatic,
         "points": engine.default_points(submission),
         "proposed": submission.proposed_points is not None,
-        "has_task": task is not None,
+        "can_repeat": task is not None or submission.task_id is None,
         "deadline": task.deadline.isoformat() if task and task.deadline else None,
     }
 

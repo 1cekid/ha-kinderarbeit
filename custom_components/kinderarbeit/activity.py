@@ -91,6 +91,9 @@ def _entries(engine: Engine, child_id: str) -> Iterator[dict[str, Any]]:
             and submission.status is SubmissionStatus.APPROVED
             and type_ in ("task", "request")
             else None,
+            # A request can be done again, a deleted task can't.
+            "can_repeat": task is not None
+            or (submission is not None and submission.task_id is None),
             "deadline": task.deadline.isoformat() if task and task.deadline else None,
         }
 

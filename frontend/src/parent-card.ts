@@ -29,8 +29,8 @@ type Sheet =
       title: string;
       /** An approval is taken back, instead of never given. */
       revoke: boolean;
-      /** Without a task there is nothing to do again. */
-      hasTask: boolean;
+      /** A deleted task can't be done again. */
+      canRepeat: boolean;
       /** The deadline has passed, so doing it again needs a new one. */
       late: boolean;
       /** The child gets no second try. */
@@ -224,10 +224,10 @@ export class ParentCard extends LitElement {
   private _reject(
     id: string,
     title: string,
-    { deadline, hasTask, revoke }: { deadline: string | null; hasTask: boolean; revoke: boolean },
+    { deadline, canRepeat, revoke }: { deadline: string | null; canRepeat: boolean; revoke: boolean },
   ): void {
     const late = !!deadline && Date.parse(deadline) <= Date.now();
-    this._sheet = { kind: "reject", id, title, revoke, hasTask, late, final: false };
+    this._sheet = { kind: "reject", id, title, revoke, canRepeat, late, final: false };
   }
 
   private _tickOff(task: Task): void {
@@ -411,7 +411,7 @@ export class ParentCard extends LitElement {
           @click=${() =>
             this._reject(id, title, {
               deadline: approval.deadline,
-              hasTask: approval.has_task,
+              canRepeat: approval.can_repeat,
               revoke: false,
             })}
         >
@@ -640,7 +640,7 @@ export class ParentCard extends LitElement {
             @click=${() =>
               this._reject(entry.submission_id!, entry.title ?? "", {
                 deadline: entry.deadline,
-                hasTask: entry.type === "task",
+                canRepeat: entry.can_repeat,
                 revoke: true,
               })}
           >
@@ -853,14 +853,14 @@ export class ParentCard extends LitElement {
       >
         ${text}
       </button>`;
-    const again = sheet.hasTask && !sheet.final;
+    const again = sheet.canRepeat && !sheet.final;
     const set = (final: boolean) => {
       this._sheet = { ...sheet, final };
     };
     const action = again ? "give_back_to_child" : sheet.revoke ? "revoke" : "reject";
     return [
       this._t(again ? "reject_title" : "reject_final_title", { title: sheet.title }),
-      html`${sheet.hasTask
+      html`${sheet.canRepeat
           ? html`<div class="chips two">
               ${this._choice(this._t("back_to_child"), again, () => set(false))}
               ${this._choice(this._t("no_second_try"), !again, () => set(true))}
@@ -877,7 +877,7 @@ export class ParentCard extends LitElement {
                 >${this._t(sheet.late ? "deadline_needed" : "again_until")}
                 <input type="time" name="deadline" ?required=${sheet.late} />
               </label>`
-          : sheet.hasTask
+          : sheet.canRepeat
             ? html`<small>${this._t("final_hint")}</small>`
             : nothing}
         <button class=${again ? "solid" : "solid danger"}>${this._t(action)}</button>`,

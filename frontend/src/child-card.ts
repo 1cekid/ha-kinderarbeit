@@ -233,7 +233,7 @@ export class ChildCard extends LitElement {
   private _finish(task: Task): void {
     const simple = this._view!.child.view === "simple";
     if (task.points_mode === "proposal" || (task.repeatable && !simple)) {
-      this._sheet = { task, points: Math.min(3, task.max_points ?? 3) };
+      this._sheet = { task, points: Math.min(task.points || 3, task.max_points ?? 9999) };
       return;
     }
     void this._once(() => this._stamp(task));
