@@ -31,7 +31,6 @@ from .const import (
     CONF_PARENTS_NOTIFY,
     CONF_POOL_LIMIT,
     CONF_REMINDER,
-    CONF_TTS_ENGINE,
     DEFAULT_CURRENCY_ICON,
     DEFAULT_CURRENCY_NAMES,
     DEFAULT_POOL_LIMIT,
@@ -98,12 +97,6 @@ class Manager:
         """Return the notify actions and entities that reach the parents."""
         targets: list[str] = self.entry.options.get(CONF_PARENTS_NOTIFY, [])
         return targets
-
-    @property
-    def tts_engine(self) -> str | None:
-        """Return the voice that reads aloud; None means the default one."""
-        engine: str | None = self.entry.options.get(CONF_TTS_ENGINE)
-        return engine
 
     def child_of_user(self, user_id: str) -> str | None:
         """Return the child that logs in as this user."""

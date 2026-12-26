@@ -204,13 +204,13 @@ Kinder nutzen eigene Geräte mit eigenem HA-Benutzer. Geprüft wird im Backend, 
 
 | Teil | Für | Inhalt |
 |---|---|---|
-| Kinderkarte | Kinder | Tab „Aufgaben“: offen, Pool, gesperrt (mit Grund), verpasst, Punkte beantragen. Tab „Heute“: Erledigtes, Strafen, Boni, Käufe. Mit `view: simple` eine große Aufgabe mit Vorlesen |
+| Kinderkarte | Kinder | Tab „Aufgaben“: offen, Pool, gesperrt (mit Grund), verpasst, Punkte beantragen. Tab „Heute“: Erledigtes, Strafen, Boni, Käufe. Einstellungen der Karte: große Symbole, Stimme |
 | Shop | Kinder | Öffnet sich in der Kinderkarte über den Punktestand: Belohnungen, Preis, fehlende Punkte |
 | Elternkarte | Eltern | Oben wartende Freigaben, dann je Kind Stand, Fortschritt und Punkte buchen, dann „Neue Aufgabe“, zuletzt eingeklappt die Aktivität aller Kinder. Schlicht, in den Farben des Dashboards |
 | Verwaltungskarte | Eltern | Kinder, Vorlagen, Gruppen, Belohnungen, Punktebuch. Selten gebraucht, deshalb getrennt |
 
 - **Stil:** rund, bunt, verspielt. Dezente Bewegung überall, Konfetti und Sound beim Abschließen. „Bewegung reduzieren“ des Geräts wird beachtet, Sound ist abschaltbar.
-- **Ansicht `simple`** für Kinder, die noch nicht lesen: große Bilder, wenig Text, Vorlese-Knopf an jeder Aufgabe.
+- **Große Symbole** (`big_icons`) ändert nur die Anordnung der Aufgaben, Inhalt und Verhalten sind gleich. Mit einer Stimme (`tts_engine`) gibt es überall Vorlese-Knöpfe, unabhängig davon.
 - **Vorlesen** läuft über die Sprachausgabe (TTS) von Home Assistant, weil die im Browser eingebaute nicht in jeder App-Umgebung verfügbar ist.
 
 ## Technik

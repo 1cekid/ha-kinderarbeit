@@ -8,7 +8,6 @@ CONF_CURRENCY_NAME = "currency_name"
 CONF_PARENTS = "parents"
 CONF_PARENTS_NOTIFY = "parents_notify"
 CONF_POOL_LIMIT = "pool_limit"
-CONF_TTS_ENGINE = "tts_engine"
 CONF_REMINDER = "reminder"
 
 DEFAULT_CURRENCY_ICON = "mdi:star"

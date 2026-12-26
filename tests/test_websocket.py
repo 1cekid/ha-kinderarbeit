@@ -239,15 +239,17 @@ async def test_speech(
             return self.found
 
     hass.data["tts"] = voices = Voices()
+    card = {"device_id": anna, "tts_engine": "tts.voice"}
     with patch(f"{path}.async_resolve_engine", return_value="tts.voice"):
-        assert Card(hass, parent, device_id=anna).view["speech"] == {
+        assert Card(hass, parent, device_id=anna).view["speech"] is None
+        assert Card(hass, parent, **card).view["speech"] == {
             "engine_id": "tts.voice",
             "language": "de-DE",
         }
         voices.found = None
-        assert Card(hass, parent, device_id=anna).view["speech"]["language"] is None
+        assert Card(hass, parent, **card).view["speech"]["language"] is None
     with patch(f"{path}.async_resolve_engine", return_value=None):
-        assert Card(hass, parent, device_id=anna).view["speech"] is None
+        assert Card(hass, parent, **card).view["speech"] is None
 
 
 async def test_parent_card(

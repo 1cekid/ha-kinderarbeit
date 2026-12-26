@@ -6,9 +6,10 @@ import { translator } from "./i18n";
 export interface ChildCardConfig {
   type: string;
   device_id?: string;
-  /** Pictures instead of texts, for children who can't read yet. */
-  view?: "normal" | "simple";
-  mute?: boolean;
+  /** One big task and the others as pictures, instead of a list. */
+  big_icons?: boolean;
+  /** The voice that reads aloud; without one there are no buttons for it. */
+  tts_engine?: string;
 }
 
 /** Offers the children by name, instead of devices. */
@@ -41,32 +42,25 @@ export class ChildCardEditor extends LitElement {
           },
         },
       },
-      {
-        name: "view",
-        selector: {
-          select: {
-            mode: "list",
-            options: (["normal", "simple"] as const).map((view) => ({
-              value: view,
-              label: t(`view_${view}`),
-            })),
-          },
-        },
-      },
-      { name: "mute", selector: { boolean: {} } },
+      { name: "big_icons", selector: { boolean: {} } },
+      { name: "tts_engine", selector: { entity: { domain: "tts" } } },
     ];
     const labels: Record<string, string> = {
       device_id: t("card_child"),
-      view: t("card_view"),
-      mute: t("card_mute"),
+      big_icons: t("card_big_icons"),
+      tts_engine: t("card_tts"),
+    };
+    const helpers: Record<string, string> = {
+      device_id: t("card_child_help"),
+      tts_engine: t("card_tts_help"),
     };
     return html`<ha-form
       .hass=${this.hass}
-      .data=${{ view: "normal", ...this._config }}
+      .data=${this._config}
       .schema=${schema}
       .computeLabel=${(field: { name: string }) => labels[field.name]}
       .computeHelper=${(field: { name: string }) =>
-        field.name === "device_id" ? t("card_child_help") : undefined}
+        helpers[field.name]}
       @value-changed=${(event: CustomEvent<{ value: ChildCardConfig }>) => {
         event.stopPropagation();
         this.dispatchEvent(

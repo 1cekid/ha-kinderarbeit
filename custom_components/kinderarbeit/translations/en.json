@@ -25,8 +25,7 @@
           "parents": "Parents without admin rights",
           "parents_notify": "Notify parents through",
           "pool_limit": "Tasks from the pool at a time",
-          "reminder": "Reminder before the deadline",
-          "tts_engine": "Voice"
+          "reminder": "Reminder before the deadline"
         },
         "data_description": {
           "currency_name": "For example stars, coins or cookies.",
@@ -34,8 +33,7 @@
           "parents": "These users may manage and approve everything here. Administrators always can.",
           "parents_notify": "Gets every approval that waits for you. Any notify actions, also several.",
           "pool_limit": "How many tasks from the pool a child can hold at the same time.",
-          "reminder": "How many minutes before the deadline a child is reminded of an open mandatory task. 0 turns that off.",
-          "tts_engine": "Reads tasks aloud to children who can't read yet. If left out, the first voice of Home Assistant is used."
+          "reminder": "How many minutes before the deadline a child is reminded of an open mandatory task. 0 turns that off."
         }
       }
     }

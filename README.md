@@ -24,7 +24,7 @@ Füge einem Dashboard für Eltern die Karte **Kinderarbeit Verwaltung** hinzu (Y
 - **Vorlagen:** Aufgaben, die immer wieder vorkommen. Ihr Schlüssel für Automationen steht unten im Formular.
 - **Gruppen:** Mehrere Vorlagen, die auf einmal angelegt werden, z. B. für den Schulmorgen.
 
-Ob eine Kinderkarte normal oder ohne Lesen auskommt, stellst du beim Platzieren der Karte ein (YAML: `view: simple`).
+Große Symbole und Vorlesen stellst du beim Platzieren der Kinderkarte ein.
 
 Dasselbe geht über Aktionen:
 
@@ -175,14 +175,15 @@ Auf einem Dashboard die Karte **Kinderarbeit** hinzufügen (YAML: `type: custom:
 | Einstellung | Bedeutung |
 |---|---|
 | `device_id` | Das Kind. Auf dem Gerät des Kindes nicht nötig: Ist sein Benutzer über `person` verknüpft, sieht es sich selbst. |
-| `mute` | Keine Töne |
+| `big_icons` | Große Symbole: eine große Aufgabe, der Rest als Bilder. Ein Tipp auf ein Bild macht diese Aufgabe groß. Sonst eine Liste |
+| `tts_engine` | Stimme (TTS), z. B. `tts.home_assistant_cloud`. Damit bekommen Aufgaben, Schwarzes Brett und „Heute“ einen Knopf zum Vorlesen |
 
 - **Aufgaben:** Antippen stempelt eine Aufgabe ab. Darunter hängen die Pool-Aufgaben am Schwarzen Brett, zuletzt kommen gesperrte und verpasste Aufgaben mit Begründung.
+- **Punkte unter dem Namen:** je Aufgabe von heute einer. Gelb ist erledigt, leer noch offen, gepunktet verpasst. Aufgaben, die mehrmals gehen, zählen nicht mit. Ab 13 Aufgaben steht dort eine Zahl.
 - **Heute:** Alles, was am Tag passiert ist, mit Tagessumme.
 - **Klang und Konfetti** stellen Eltern je Kind in der Verwaltungskarte ein.
-- **Einfache Ansicht** für Kinder, die noch nicht lesen: beim Platzieren der Karte „Ohne Lesen“ wählen. Zeigt eine große Aufgabe und den Rest als Bilder mit kurzem Text. Ein Tipp auf ein Bild macht diese Aufgabe groß, der Lautsprecher liest sie vor.
 
-Vorlesen braucht eine Sprachausgabe (TTS) in Home Assistant. Welche, steht unter **Konfigurieren → Stimme**. Die Karte wechselt mit dem Dashboard zwischen hellem und dunklem Design.
+Die Karte wechselt mit dem Dashboard zwischen hellem und dunklem Design.
 
 ## Elternkarte
 

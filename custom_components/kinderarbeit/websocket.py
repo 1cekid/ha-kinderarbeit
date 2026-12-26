@@ -38,6 +38,7 @@ def async_setup_websocket(hass: HomeAssistant) -> None:
     {
         probatio.Required("type"): f"{DOMAIN}/subscribe_child",
         probatio.Optional(ATTR_DEVICE_ID): cv.string,
+        probatio.Optional("tts_engine"): cv.string,
     }
 )
 def ws_subscribe_child(
@@ -49,7 +50,10 @@ def ws_subscribe_child(
 
     def view(manager: Manager) -> dict[str, Any]:
         child_id = _child_to_show(manager, connection.user, msg.get(ATTR_DEVICE_ID))
-        return _child_view(hass, manager, child_id)
+        return {
+            **_child_view(manager, child_id),
+            "speech": _speech(hass, msg.get("tts_engine")),
+        }
 
     # Without a child: it was deleted, or the user lost access.
     _subscribe(hass, connection, msg["id"], view, {"child": None})
@@ -143,7 +147,7 @@ def _child_to_show(manager: Manager, user: User, device_id: str | None) -> str:
     return child_id
 
 
-def _child_view(hass: HomeAssistant, manager: Manager, child_id: str) -> dict[str, Any]:
+def _child_view(manager: Manager, child_id: str) -> dict[str, Any]:
     engine = manager.engine
     now = dt_util.utcnow()
     child = engine.child(child_id)
@@ -160,7 +164,6 @@ def _child_view(hass: HomeAssistant, manager: Manager, child_id: str) -> dict[st
         },
         "currency": _currency_view(manager),
         "balance": engine.balance(child_id),
-        "speech": _speech(hass, manager),
         "progress": progress(engine, child_id, now),
         "tasks": _tasks_view(manager, child_id, now),
         "pool": [_task_view(manager, task, now) for task in engine.pool_tasks()],
@@ -347,9 +350,9 @@ def _task_view(manager: Manager, task: Task, now: datetime) -> dict[str, Any]:
     }
 
 
-def _speech(hass: HomeAssistant, manager: Manager) -> dict[str, str | None] | None:
+def _speech(hass: HomeAssistant, engine: str | None) -> dict[str, str | None] | None:
     """Return what reads aloud; the language has to be one the engine knows."""
-    if "tts" not in hass.config.components:
+    if engine is None or "tts" not in hass.config.components:
         return None
     # Its requirements are only installed when it's used, so not at the top.
     from homeassistant.components.tts import async_resolve_engine  # noqa: PLC0415
@@ -357,7 +360,7 @@ def _speech(hass: HomeAssistant, manager: Manager) -> dict[str, str | None] | No
         DATA_COMPONENT as TTS_ENTITIES,
     )
 
-    engine_id = async_resolve_engine(hass, manager.tts_engine)
+    engine_id = async_resolve_engine(hass, engine)
     if engine_id is None:
         return None
     language = None

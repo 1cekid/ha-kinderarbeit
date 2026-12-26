@@ -21,7 +21,6 @@ from .const import (
     CONF_PARENTS_NOTIFY,
     CONF_POOL_LIMIT,
     CONF_REMINDER,
-    CONF_TTS_ENGINE,
     DEFAULT_CURRENCY_ICON,
     DEFAULT_POOL_LIMIT,
     DEFAULT_REMINDER,
@@ -127,10 +126,6 @@ class KinderarbeitOptionsFlow(OptionsFlowWithReload):
                         unit_of_measurement="min",
                     )
                 ),
-                probatio.Optional(
-                    CONF_TTS_ENGINE,
-                    description={"suggested_value": options.get(CONF_TTS_ENGINE)},
-                ): selector.EntitySelector(selector.EntitySelectorConfig(domain="tts")),
             }
         )
         return self.async_show_form(step_id="init", data_schema=schema)

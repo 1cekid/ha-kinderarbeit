@@ -227,11 +227,25 @@ export const styles = css`
     mask: var(--punched);
     transition: transform 0.15s;
   }
-  button.ticket:active {
+  .ticket:has(.all:active) {
     transform: scale(0.97) rotate(-0.6deg);
   }
-  button.ticket:focus-visible {
+  /* The whole ticket can be tapped, except for the button to read it aloud. */
+  .all {
+    position: absolute;
+    inset: 0;
+    border-radius: 10px;
+  }
+  .all:focus-visible {
     outline-offset: -4px;
+  }
+  .ticket .say {
+    order: 1;
+    align-self: center;
+    margin-inline-end: 8px;
+  }
+  .ticket .stub {
+    order: 2;
   }
   .ticket .icon {
     display: grid;
@@ -408,8 +422,7 @@ export const styles = css`
   .note small {
     color: #46505f;
   }
-  .note::before,
-  .pin::before {
+  .note::before {
     position: absolute;
     top: -6px;
     left: calc(50% - 8px);
@@ -419,7 +432,12 @@ export const styles = css`
     background: radial-gradient(circle at 35% 30%, #ff9d92, #c4261c 60%);
     content: "";
   }
-  .note button {
+  .note .say {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+  }
+  .take {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -435,15 +453,15 @@ export const styles = css`
     font-size: 15px;
     font-weight: 700;
   }
-  .note button .amount {
+  .take .amount {
     color: var(--yellow);
   }
-  .note button:disabled {
+  .take:disabled {
     background: none;
     color: #46505f;
     cursor: default;
   }
-  .note button:active:enabled {
+  .take:active:enabled {
     transform: scale(0.94);
   }
 
@@ -497,6 +515,17 @@ export const styles = css`
     text-align: center;
     overflow-wrap: anywhere;
   }
+  .big .text {
+    padding: 0;
+    text-align: center;
+  }
+  .big .text small {
+    justify-content: center;
+    font-size: 16px;
+  }
+  .big .text:not(:has(small)) {
+    display: none;
+  }
   .big > .amount {
     font-size: 26px;
   }
@@ -521,32 +550,34 @@ export const styles = css`
   .picture > ha-icon {
     animation: sway 2.4s infinite;
   }
-  .say,
-  .undo {
-    position: absolute;
+  .say {
+    position: relative;
     display: grid;
+    flex: none;
     place-items: center;
-    width: 52px;
-    height: 52px;
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
     background: #fff;
+    box-shadow: 0 0 0 2px #1d2b3f33;
     color: var(--dark);
-    font-size: 30px;
+    font-size: 26px;
   }
-  .say {
+  .picture .say {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
     width: 64px;
     height: 64px;
     font-size: 38px;
-    right: 10px;
-    bottom: 10px;
   }
   .say.speaking {
     animation: sway 0.5s infinite;
   }
   .ring {
     position: absolute;
-    inset: -6px;
-    border: 6px solid #fff6;
+    inset: -4px;
+    border: 5px solid #8886;
     border-top-color: var(--yellow);
     border-radius: 50%;
     animation: turn 0.8s linear infinite;
@@ -568,10 +599,6 @@ export const styles = css`
   }
   .locked ha-icon {
     font-size: 40px;
-  }
-  .undo {
-    top: 28px;
-    left: 26px;
   }
   .press {
     display: flex;
@@ -662,16 +689,6 @@ export const styles = css`
     line-height: 1.15;
     text-align: start;
   }
-  .grid .pin {
-    border: 0;
-    border-radius: 2px;
-    background: #fff3b0;
-    color: var(--dark);
-    rotate: -2deg;
-  }
-  .grid .pin > ha-icon {
-    color: #a94305;
-  }
 
   .receipt {
     --torn: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% /
@@ -697,12 +714,15 @@ export const styles = css`
     padding: 8px 0;
     overflow-wrap: anywhere;
   }
+  .line:has(.say) {
+    grid-template-columns: auto 24px minmax(0, 1fr) auto auto;
+  }
   .line time {
     min-width: 40px;
     color: var(--muted);
     font-size: 14px;
   }
-  .line ha-icon {
+  .line > ha-icon {
     font-size: 22px;
   }
   .line small {

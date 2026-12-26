@@ -25,8 +25,7 @@
           "parents": "Eltern ohne Adminrechte",
           "parents_notify": "Eltern benachrichtigen über",
           "pool_limit": "Pool-Aufgaben gleichzeitig",
-          "reminder": "Erinnerung vor Fristende",
-          "tts_engine": "Stimme"
+          "reminder": "Erinnerung vor Fristende"
         },
         "data_description": {
           "currency_name": "Zum Beispiel Sterne, Münzen oder Kekse.",
@@ -34,8 +33,7 @@
           "parents": "Diese Benutzer dürfen hier alles verwalten und freigeben. Administratoren dürfen das immer.",
           "parents_notify": "Hierhin geht jede Freigabe, die auf euch wartet. Beliebige Notify-Aktionen, auch mehrere.",
           "pool_limit": "Wie viele Pool-Aufgaben ein Kind gleichzeitig haben kann.",
-          "reminder": "So viele Minuten vor der Frist wird ein Kind an eine offene Pflichtaufgabe erinnert. 0 schaltet das ab.",
-          "tts_engine": "Liest Kindern, die noch nicht lesen, ihre Aufgaben vor. Ohne Angabe die erste Sprachausgabe von Home Assistant."
+          "reminder": "So viele Minuten vor der Frist wird ein Kind an eine offene Pflichtaufgabe erinnert. 0 schaltet das ab."
         }
       }
     }
