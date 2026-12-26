@@ -56,6 +56,7 @@ Unter **Einstellungen → Geräte & Dienste → Kinderarbeit → Konfigurieren**
 
 | Option | Bedeutung |
 |---|---|
+| Name und Symbol der Punkte | Wie eure Währung heißt und aussieht, z. B. Sterne, Münzen oder Kekse. Wird schon beim Einrichten abgefragt. |
 | Eltern ohne Adminrechte | Benutzer, die verwalten und freigeben dürfen. Admins dürfen das immer. |
 | Pool-Aufgaben gleichzeitig | Wie viele Pool-Aufgaben ein Kind gleichzeitig haben kann (Standard 2) |
 | Auf Automation warten | Zeit bis zur Elternfrage bei `approval: automatic` (Standard 15 Minuten) |
@@ -134,7 +135,7 @@ Bis auf `pool_task_available` lassen sich alle mit `options: {device_id: …}` a
 
 ## Entities
 
-- **Je Kind:** Punkte, offene Aufgaben, heute verpasste Pflichtaufgaben, „Pflicht geschafft“
+- **Je Kind:** Kontostand (in eurer Währung), offene Aufgaben, heute verpasste Pflichtaufgaben, „Pflicht geschafft“
 - **Gesamt:** wartende Freigaben, Aufgaben im Pool
 
 Alles wird lokal gespeichert und sofort aktualisiert, es gibt keine Abfragen im Hintergrund.

@@ -7,9 +7,11 @@ from pytest_homeassistant.common import MockConfigEntry, MockUser
 
 from custom_components.kinderarbeit.const import DOMAIN
 
+from .conftest import Act
+
 
 async def test_user_flow(hass: HomeAssistant) -> None:
-    """The user only confirms."""
+    """The user names the currency, or keeps the default."""
     result = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": SOURCE_USER}
     )
@@ -21,6 +23,10 @@ async def test_user_flow(hass: HomeAssistant) -> None:
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["title"] == "Kinderarbeit"
     assert result["data"] == {}
+    assert result["options"] == {
+        "currency_name": "Points",
+        "currency_icon": "mdi:star",
+    }
 
 
 async def test_only_one_entry(hass: HomeAssistant) -> None:
@@ -33,21 +39,36 @@ async def test_only_one_entry(hass: HomeAssistant) -> None:
     assert result["reason"] == "single_instance_allowed"
 
 
-async def test_options(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+async def test_options(
+    hass: HomeAssistant, act: Act, anna: str, entry: MockConfigEntry
+) -> None:
     """The options change the rules right away."""
     parent = MockUser(name="Parent", groups=[]).add_to_hass(hass)
     MockUser(name="Admin", is_owner=True).add_to_hass(hass)
     result = await hass.config_entries.options.async_init(entry.entry_id)
     assert result["type"] is FlowResultType.FORM
-    users = next(iter(result["data_schema"].schema.values())).config["options"]
+    users = result["data_schema"].schema["parents"].config["options"]
     assert users == [{"value": parent.id, "label": "Parent"}]
 
     result = await hass.config_entries.options.async_configure(
         result["flow_id"],
-        {"parents": [parent.id], "pool_limit": 1, "approval_timeout": 5},
+        {
+            "currency_name": "Cookies",
+            "currency_icon": "mdi:cookie",
+            "parents": [parent.id],
+            "pool_limit": 1,
+            "approval_timeout": 5,
+        },
     )
     await hass.async_block_till_done()
     assert result["type"] is FlowResultType.CREATE_ENTRY
     manager = entry.runtime_data
     assert manager.parents == [parent.id]
     assert manager.engine._pool_limit == 1
+    assert (await act("get_config"))["currency"] == {
+        "name": "Cookies",
+        "icon": "mdi:cookie",
+    }
+    balance = hass.states.get("sensor.anna_balance")
+    assert balance.attributes["unit_of_measurement"] == "Cookies"
+    assert balance.attributes["icon"] == "mdi:cookie"

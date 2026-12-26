@@ -22,9 +22,13 @@ from .const import (
     ATTR_CHILD_ID,
     ATTR_CHILD_NAME,
     CONF_APPROVAL_TIMEOUT,
+    CONF_CURRENCY_ICON,
+    CONF_CURRENCY_NAME,
     CONF_PARENTS,
     CONF_POOL_LIMIT,
     DEFAULT_APPROVAL_TIMEOUT,
+    DEFAULT_CURRENCY_ICON,
+    DEFAULT_CURRENCY_NAMES,
     DEFAULT_POOL_LIMIT,
     DOMAIN,
     NAME,
@@ -41,6 +45,13 @@ type KinderarbeitConfigEntry = ConfigEntry[Manager]
 def create_store(hass: HomeAssistant) -> Store[dict[str, Any]]:
     """Return the store with the family's data."""
     return Store(hass, STORAGE_VERSION, DOMAIN, private=True)
+
+
+def default_currency_name(hass: HomeAssistant) -> str:
+    """Return what points are called unless the family chooses a name."""
+    return DEFAULT_CURRENCY_NAMES.get(
+        hass.config.language[:2], DEFAULT_CURRENCY_NAMES["en"]
+    )
 
 
 class Manager:
@@ -73,6 +84,20 @@ class Manager:
         """Return the ids of the users that are parents without being admins."""
         parents: list[str] = self.entry.options.get(CONF_PARENTS, [])
         return parents
+
+    @property
+    def currency_name(self) -> str:
+        """Return what the family calls its points."""
+        name: str = self.entry.options.get(
+            CONF_CURRENCY_NAME, default_currency_name(self.hass)
+        )
+        return name
+
+    @property
+    def currency_icon(self) -> str:
+        """Return the icon for points."""
+        icon: str = self.entry.options.get(CONF_CURRENCY_ICON, DEFAULT_CURRENCY_ICON)
+        return icon
 
     async def async_load(self) -> None:
         """Load the data and start to keep track of time."""

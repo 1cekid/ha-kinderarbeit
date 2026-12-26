@@ -1,5 +1,6 @@
 """Config flow for the Kinderarbeit integration."""
 
+from collections.abc import Mapping
 from typing import Any, override
 
 from homeassistant.config_entries import (
@@ -9,19 +10,37 @@ from homeassistant.config_entries import (
     OptionsFlow,
     OptionsFlowWithReload,
 )
-from homeassistant.core import callback
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import selector
 import probatio
 
 from .const import (
     CONF_APPROVAL_TIMEOUT,
+    CONF_CURRENCY_ICON,
+    CONF_CURRENCY_NAME,
     CONF_PARENTS,
     CONF_POOL_LIMIT,
     DEFAULT_APPROVAL_TIMEOUT,
+    DEFAULT_CURRENCY_ICON,
     DEFAULT_POOL_LIMIT,
     DOMAIN,
     NAME,
 )
+from .manager import default_currency_name
+
+
+def _currency_schema(hass: HomeAssistant, options: Mapping[str, Any]) -> dict[Any, Any]:
+    """Return the fields for what points are called and look like."""
+    return {
+        probatio.Required(
+            CONF_CURRENCY_NAME,
+            default=options.get(CONF_CURRENCY_NAME, default_currency_name(hass)),
+        ): selector.TextSelector(),
+        probatio.Required(
+            CONF_CURRENCY_ICON,
+            default=options.get(CONF_CURRENCY_ICON, DEFAULT_CURRENCY_ICON),
+        ): selector.IconSelector(),
+    }
 
 
 class KinderarbeitConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -40,10 +59,13 @@ class KinderarbeitConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Ask for confirmation, there is nothing to fill in."""
+        """Ask what the points are called."""
         if user_input is not None:
-            return self.async_create_entry(title=NAME, data={})
-        return self.async_show_form(step_id="user")
+            return self.async_create_entry(title=NAME, data={}, options=user_input)
+        return self.async_show_form(
+            step_id="user",
+            data_schema=probatio.Schema(_currency_schema(self.hass, {})),
+        )
 
 
 class KinderarbeitOptionsFlow(OptionsFlowWithReload):
@@ -65,6 +87,7 @@ class KinderarbeitOptionsFlow(OptionsFlowWithReload):
         known = {user["value"] for user in users}
         schema = probatio.Schema(
             {
+                **_currency_schema(self.hass, options),
                 probatio.Optional(
                     CONF_PARENTS,
                     default=[u for u in options.get(CONF_PARENTS, []) if u in known],

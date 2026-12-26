@@ -3,7 +3,15 @@
     "step": {
       "user": {
         "title": "Kinderarbeit einrichten",
-        "description": "Möchtest du Kinderarbeit hinzufügen? Hier muss nichts konfiguriert werden."
+        "description": "Kinder erledigen Aufgaben und verdienen Punkte. Wie sollen die Punkte heißen?",
+        "data": {
+          "currency_name": "Name der Punkte",
+          "currency_icon": "Symbol der Punkte"
+        },
+        "data_description": {
+          "currency_name": "Zum Beispiel Sterne, Münzen oder Kekse.",
+          "currency_icon": "Steht neben jedem Betrag."
+        }
       }
     }
   },
@@ -12,11 +20,15 @@
       "init": {
         "title": "Einstellungen",
         "data": {
+          "currency_name": "Name der Punkte",
+          "currency_icon": "Symbol der Punkte",
           "parents": "Eltern ohne Adminrechte",
           "pool_limit": "Pool-Aufgaben gleichzeitig",
           "approval_timeout": "Auf Automation warten"
         },
         "data_description": {
+          "currency_name": "Zum Beispiel Sterne, Münzen oder Kekse.",
+          "currency_icon": "Steht neben jedem Betrag.",
           "parents": "Diese Benutzer dürfen hier alles verwalten und freigeben. Administratoren dürfen das immer.",
           "pool_limit": "Wie viele Pool-Aufgaben ein Kind gleichzeitig haben kann.",
           "approval_timeout": "Wie lange eine Automation Zeit hat, bevor die Eltern gefragt werden. Eine Aufgabe kann eine eigene Zeit haben."
@@ -32,8 +44,7 @@
     },
     "sensor": {
       "points": {
-        "name": "Punkte",
-        "unit_of_measurement": "Punkte"
+        "name": "Kontostand"
       },
       "open_tasks": {
         "name": "Offene Aufgaben",

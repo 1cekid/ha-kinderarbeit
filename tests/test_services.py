@@ -29,7 +29,7 @@ async def test_task_life(
     submission = await act("submit_task", task_id=task["id"], device_id=anna)
     await act("escalate_submission", submission_id=submission["id"])
     await act("approve_submission", submission_id=submission["id"], points=2)
-    assert hass.states.get("sensor.anna_points").state == "2"
+    assert hass.states.get("sensor.anna_balance").state == "2"
     assert events[-2].event_type == "kinderarbeit_points_changed"
     assert events[-2].data["balance"] == 2
     assert events[-2].data["child_name"] == "Anna"
@@ -136,12 +136,12 @@ async def test_children(
 
     await act("delete_child", device_id=anna)
     assert device_registry.async_get(anna) is None
-    assert entity_registry.async_get("sensor.anna_points") is None
-    assert hass.states.get("sensor.anna_points") is None
+    assert entity_registry.async_get("sensor.anna_balance") is None
+    assert hass.states.get("sensor.anna_balance") is None
     with pytest.raises(ServiceValidationError, match="child"):
         await act("add_points", device_id=anna, points=1)
     await act("save_child", name="Anna")
-    assert hass.states.get("sensor.anna_points").state == "0"
+    assert hass.states.get("sensor.anna_balance").state == "0"
 
 
 async def test_missing_details(act: Act, anna: str) -> None:

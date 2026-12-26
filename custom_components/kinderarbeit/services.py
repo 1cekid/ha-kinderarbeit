@@ -515,6 +515,10 @@ async def _get_ledger(caller: Caller) -> ServiceResponse:
 async def _get_config(caller: Caller) -> ServiceResponse:
     data = caller.manager.engine.data
     return {
+        "currency": {
+            "name": caller.manager.currency_name,
+            "icon": caller.manager.currency_icon,
+        },
         "children": [
             {**child.as_dict(), "device_id": caller.manager.async_device_id(child.id)}
             for child in data.children.values()
