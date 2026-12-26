@@ -9,6 +9,7 @@ import { colorOf, initial, kidColor, number, signed, timeText } from "./format";
 import {
   type Hass,
   errorText,
+  failureText,
   firstChildDevice,
   iconPath,
   showToast,
@@ -30,6 +31,9 @@ interface CardConfig {
   device_id?: string;
   mute?: boolean;
 }
+
+/** An open task, one from the pool, or one that can't be done now. */
+type Look = "" | "pin" | "off";
 
 /** A form to hand something in; without a task it is a request for points. */
 interface Sheet {
@@ -211,10 +215,7 @@ export class ChildCard extends LitElement {
       await this.hass!.callService("kinderarbeit", service, data, undefined, false);
       return true;
     } catch (err) {
-      const text = errorText(err);
-      showToast(this, text);
-      // Who can't read has to hear why it didn't work.
-      if (this._view?.child.view === "simple") void this._say(text);
+      showToast(this, await failureText(this.hass!, err));
       return false;
     }
   }
@@ -233,7 +234,7 @@ export class ChildCard extends LitElement {
   private _finish(task: Task): void {
     const simple = this._view!.child.view === "simple";
     if (task.points_mode === "proposal" || (task.repeatable && !simple)) {
-      this._sheet = { task, points: Math.min(3, task.max_points ?? 3) };
+      this._sheet = { task, points: Math.min(task.points || 3, task.max_points ?? 9999) };
       return;
     }
     void this._once(() => this._stamp(task));
@@ -282,7 +283,6 @@ export class ChildCard extends LitElement {
 
   private _select(task: Task): void {
     this._selected = task.id;
-    void this._read(task);
     void this.updateComplete.then(() =>
       this.renderRoot
         .querySelector(".big")
@@ -533,13 +533,13 @@ export class ChildCard extends LitElement {
   }
 
   /** A task as a tile: mostly a picture, with a short text below. */
-  private _tile(task: Task, type: "pin" | "off" | "", tap: () => void) {
+  private _tile(task: Task, type: Look) {
     const points = task.points && !type.includes("off");
     return html`<button
       class="tile ${type}"
       data-id=${task.id}
       style=${type ? nothing : this._color(task)}
-      @click=${tap}
+      @click=${() => this._select(task)}
     >
       ${this._icon(task)}
       <span class="name">${task.title}</span>
@@ -549,7 +549,6 @@ export class ChildCard extends LitElement {
             ><ha-icon .icon=${this._lockIcon(task)}></ha-icon>${this._why(task)}</span
           >`
         : nothing}
-      ${this._isLoading(task) ? html`<span class="ring"></span>` : nothing}
     </button>`;
   }
 
@@ -646,56 +645,51 @@ export class ChildCard extends LitElement {
 
   private _simpleTasks(view: ChildView) {
     const { open, locked } = this._split(view);
-    const main = open.find((task) => task.id === this._selected) ?? open[0];
+    const all: [Task, Look][] = [
+      ...open.map((task): [Task, Look] => [task, ""]),
+      ...view.pool
+        .filter((task) => !task.lock_reason)
+        .map((task): [Task, Look] => [task, "pin"]),
+      ...locked.map((task): [Task, Look] => [task, "off"]),
+    ];
+    const main =
+      all.find(([task]) => task.id === this._selected) ??
+      all.find(([, look]) => look === "");
     return html`
-      ${main ? this._bigTicket(main) : this._allDone(view)}
+      ${main ? this._bigTicket(...main) : this._allDone(view)}
       <div class="grid">
         ${repeat(
-          open.filter((task) => task !== main),
-          (task) => task.id,
-          (task) => this._tile(task, "", () => this._select(task)),
-        )}
-        ${repeat(
-          view.pool.filter((task) => !task.lock_reason),
-          (task) => task.id,
-          (task) =>
-            this._tile(task, "pin", () => {
-              void this._read(task);
-              this._take(task);
-            }),
-        )}
-        ${repeat(
-          locked,
-          (task) => task.id,
-          (task) => this._tile(task, "off", () => void this._read(task)),
+          all.filter((item) => item !== main),
+          ([task]) => task.id,
+          (item) => this._tile(...item),
         )}
       </div>
       ${this._addButton()}
     `;
   }
 
-  private _bigTicket(task: Task) {
+  private _bigTicket(task: Task, look: Look) {
+    const loading = this._isLoading(task);
     return html`<div
-      class=${classMap({ big: true, go: this._stamped === task.id })}
+      class=${classMap({ big: true, off: look === "off", go: this._stamped === task.id })}
       style=${this._color(task)}
     >
-      <button
-        class=${classMap({
-          picture: true,
-          speaking: this._speech?.id === task.id && !this._speech.loading,
-        })}
-        aria-busy=${this._isLoading(task)}
-        aria-label=${this._t("read_aloud", { title: task.title })}
-        @click=${() => this._read(task)}
-      >
+      <div class="picture">
         ${this._icon(task)}
-        <span class="say"
-          ><ha-icon icon="mdi:volume-high"></ha-icon>${this._isLoading(task)
-            ? html`<span class="ring"></span>`
-            : nothing}</span
+        <button
+          class=${classMap({
+            say: true,
+            speaking: this._speech?.id === task.id && !loading,
+          })}
+          aria-busy=${loading}
+          aria-label=${this._t("read_aloud", { title: task.title })}
+          @click=${() => this._read(task)}
         >
-      </button>
-      ${task.from_pool
+          <ha-icon icon="mdi:volume-high"></ha-icon>
+          ${loading ? html`<span class="ring"></span>` : nothing}
+        </button>
+      </div>
+      ${look === "" && task.from_pool
         ? html`<button
             class="undo"
             aria-label=${this._t("give_back")}
@@ -707,9 +701,17 @@ export class ChildCard extends LitElement {
       <h3>${task.title}</h3>
       ${task.points && task.points_mode === "fixed" ? this._amount(task.points) : nothing}
       <hr />
-      <button class="press" @click=${() => this._finish(task)}>
-        <ha-icon icon="mdi:stamper"></ha-icon>${this._t("done")}
-      </button>
+      ${look === "off"
+        ? html`<p class="locked">
+            <ha-icon .icon=${this._lockIcon(task)}></ha-icon>${this._why(task)}
+          </p>`
+        : look === "pin"
+          ? html`<button class="press" @click=${() => this._take(task)}>
+              <ha-icon icon="mdi:hand-back-right"></ha-icon>${this._t("take")}
+            </button>`
+          : html`<button class="press" @click=${() => this._finish(task)}>
+              <ha-icon icon="mdi:stamper"></ha-icon>${this._t("done")}
+            </button>`}
       ${this._seal()}
     </div>`;
   }

@@ -549,7 +549,7 @@
     },
     "reject_submission": {
       "name": "Reject submission",
-      "description": "Rejects a submission or takes back an approval.",
+      "description": "Rejects a submission or takes back an approval. The child can try again; a request for points becomes a task.",
       "fields": {
         "submission_id": {
           "name": "Submission ID",
@@ -562,6 +562,14 @@
         "new_deadline": {
           "name": "New deadline",
           "description": "Gives the child another chance after the deadline."
+        },
+        "extend_deadline": {
+          "name": "Extend deadline",
+          "description": "If the deadline has passed, the child has until the end of the day. A new deadline takes precedence."
+        },
+        "final": {
+          "name": "No second try",
+          "description": "The child gets no second try. A task counts as missed."
         }
       }
     },

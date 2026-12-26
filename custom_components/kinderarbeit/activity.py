@@ -7,8 +7,17 @@ from collections.abc import Iterator
 from datetime import datetime, timedelta
 from typing import Any
 
+from .const import ACTOR_TIME
 from .engine import Engine
-from .model import LedgerKind, Submission, SubmissionStatus, Task, TaskStatus
+from .model import (
+    Kind,
+    LedgerEntry,
+    LedgerKind,
+    Submission,
+    SubmissionStatus,
+    Task,
+    TaskStatus,
+)
 
 LOG_DAYS = 7
 LOG_LENGTH = 100
@@ -42,7 +51,14 @@ def activity(engine: Engine, child_id: str, now: datetime) -> dict[str, Any]:
     entries.sort(key=lambda entry: entry["at"], reverse=True)
     return {
         "total": sum(e["points"] for e in entries if e["type"] != "waiting"),
-        "entries": [{**entry, "at": entry["at"].isoformat()} for entry in entries],
+        "entries": [
+            {
+                # Who did it is only for the parents.
+                **{key: value for key, value in entry.items() if key != "actor"},
+                "at": entry["at"].isoformat(),
+            }
+            for entry in entries
+        ],
     }
 
 
@@ -63,6 +79,23 @@ def family_log(engine: Engine, now: datetime) -> list[dict[str, Any]]:
     return [{**entry, "at": entry["at"].isoformat()} for entry in entries[:LOG_LENGTH]]
 
 
+def booking_title(engine: Engine, booking: LedgerEntry) -> str | None:
+    """Return what the points were for; None if that is gone or was never known."""
+    data = engine.data
+    if submission := data.submissions.get(booking.submission_id or ""):
+        return submission.title
+    task = data.tasks.get(booking.task_id or "")
+    return task.title if task else None
+
+
+def submission_kind(engine: Engine, submission: Submission) -> Kind | None:
+    """Return what sort of work was handed in; None if the task is gone."""
+    if submission.task_id is None:
+        return Kind.EXTRA
+    task = engine.data.tasks.get(submission.task_id)
+    return task.kind if task else None
+
+
 def _entries(engine: Engine, child_id: str) -> Iterator[dict[str, Any]]:
     data = engine.data
 
@@ -76,7 +109,10 @@ def _entries(engine: Engine, child_id: str) -> Iterator[dict[str, Any]]:
         points: int = 0,
         note: str | None = None,
         submission: Submission | None = None,
+        actor: str | None = None,
     ) -> dict[str, Any]:
+        if submission is not None:
+            task = data.tasks.get(submission.task_id or "")
         return {
             "id": id_,
             "type": type_,
@@ -84,6 +120,12 @@ def _entries(engine: Engine, child_id: str) -> Iterator[dict[str, Any]]:
             "title": title,
             "icon": task.icon if task else None,
             "points": points,
+            "kind": submission_kind(engine, submission)
+            if submission is not None
+            else task.kind
+            if task is not None
+            else None,
+            "actor": actor,
             "note": note if note != title else None,
             # Only what was approved can be taken back.
             "submission_id": submission.id
@@ -91,6 +133,10 @@ def _entries(engine: Engine, child_id: str) -> Iterator[dict[str, Any]]:
             and submission.status is SubmissionStatus.APPROVED
             and type_ in ("task", "request")
             else None,
+            # A request can be done again, a deleted task can't.
+            "can_repeat": task is not None
+            or (submission is not None and submission.task_id is None),
+            "deadline": task.deadline.isoformat() if task and task.deadline else None,
         }
 
     booked: set[str | None] = set()
@@ -102,16 +148,16 @@ def _entries(engine: Engine, child_id: str) -> Iterator[dict[str, Any]]:
             booked |= {booking.task_id}
         task = data.tasks.get(booking.task_id or "")
         submission = data.submissions.get(booking.submission_id or "")
-        title = submission.title if submission else task.title if task else None
         yield entry(
             booking.id,
             booking.kind.value,
             booking.created_at,
             task,
-            title=title or booking.reason,
+            title=booking_title(engine, booking) or booking.reason,
             points=booking.points,
             note=booking.reason,
             submission=submission,
+            actor=booking.actor,
         )
 
     for submission in data.submissions.values():
@@ -130,6 +176,8 @@ def _entries(engine: Engine, child_id: str) -> Iterator[dict[str, Any]]:
                 title=submission.title,
                 points=points,
                 note=submission.text,
+                submission=submission,
+                actor=submission.actor,
             )
         elif submission.status is not SubmissionStatus.WITHDRAWN:
             approved = submission.status is SubmissionStatus.APPROVED
@@ -141,13 +189,28 @@ def _entries(engine: Engine, child_id: str) -> Iterator[dict[str, Any]]:
                 title=submission.title,
                 note=submission.reason,
                 submission=submission,
+                actor=submission.actor,
             )
 
+    # A rejection that ended the task already tells everything.
+    rejected = {
+        (submission.task_id, submission.reviewed_at)
+        for submission in data.submissions.values()
+        if submission.status is SubmissionStatus.REJECTED
+    }
     for task in data.tasks.values():
         if (
             task.child_id == child_id
             and task.status is TaskStatus.MISSED
             and task.finished_at is not None
             and task.id not in booked
+            and (task.id, task.finished_at) not in rejected
         ):
-            yield entry(task.id, "missed", task.finished_at, task, title=task.title)
+            yield entry(
+                task.id,
+                "missed",
+                task.finished_at,
+                task,
+                title=task.title,
+                actor=ACTOR_TIME,
+            )

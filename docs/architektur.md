@@ -205,6 +205,8 @@ Kinder nutzen eigene Geräte mit eigenem HA-Benutzer. Geprüft wird im Backend, 
 
 - **Mindestversion:** Home Assistant 2026.12
 - **Aussehen je Kind:** Farbe, Bild, Ansicht, Klang (`sound`) und Konfetti (`confetti`) gehören zum Kind und kommen über das WebSocket-Abo. Klänge (`sound.ts`) und Konfetti (`confetti.ts`) sind unabhängig vom Stempelkarten-Stil (`child-card-styles.ts`, Stempelgeräusch), damit spätere Themen nur den Stil ersetzen.
+- **Benachrichtigungen:** Verschicken tun Blueprints. Auf die Knöpfe (`KINDERARBEIT_APPROVE_…`, `KINDERARBEIT_REJECT_…`) reagiert die Integration selbst, weil nur so der Benutzer des Handys geprüft und gespeichert wird.
+- **Auslöser:** Buchungen und Einreichungen merken sich, wer sie zuletzt geändert hat: Benutzer-ID, Entity-ID der Automation oder `time` bei Fristen. Aufgelöst wird das erst für die Elternkarte, Kinder bekommen es nicht.
 - **Geräte:** Die Karten nutzen nur Web-Standards und hängen von keinem Betriebssystem ab.
 - **Backend:** Python, Speicherung über den HA-`Store`. Die Aufgabenlogik ist von HA getrennt und dadurch einzeln testbar.
 - **Frontend:** TypeScript und Lit, gebündelt in eine Datei, von der Integration ausgeliefert und registriert.

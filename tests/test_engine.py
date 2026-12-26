@@ -648,3 +648,47 @@ def test_data_survives_storage(engine: Engine) -> None:
     engine.request_points(NOW, "anna", "Please", 1)
     engine.add_points(NOW, "anna", 5, "Gift")
     assert Data.from_dict(engine.data.as_dict()) == engine.data
+
+
+def test_final_rejection(engine: Engine) -> None:
+    """Without a second try the task is missed, even before its deadline."""
+    task = add(engine, mandatory=True, penalty=2, points=5, deadline=at(18))
+    submission = engine.submit_task(NOW, task.id, "anna")
+    engine.approve_submission(NOW, submission.id)
+    engine.reject_submission(NOW, submission.id, final=True)
+    assert task.status is TaskStatus.MISSED
+    assert engine.balance("anna") == -2
+
+    # Only this one attempt is lost.
+    task = add(engine, repeatable=True)
+    submission = engine.submit_task(NOW, task.id, "anna")
+    engine.reject_submission(NOW, submission.id, final=True)
+    assert task.status is TaskStatus.OPEN
+
+
+def test_rejected_request_can_be_done_again(engine: Engine) -> None:
+    """A request comes back as a task, unless it's rejected for good."""
+    request = engine.request_points(NOW, "anna", "Cooked", 4)
+    engine.reject_submission(NOW, request.id, reason="And the dishes?")
+    [task] = engine.open_tasks("anna", NOW)
+    assert (task.title, task.points, task.points_mode) == (
+        "Cooked",
+        4,
+        PointsMode.PROPOSAL,
+    )
+    again = engine.submit_task(NOW, task.id, "anna", points=3)
+    engine.approve_submission(NOW, again.id)
+    assert engine.balance("anna") == 3
+
+    # The same goes for one that was approved by mistake.
+    request = engine.request_points(NOW, "anna", "Sang", 2)
+    engine.approve_submission(NOW, request.id)
+    engine.reject_submission(NOW, request.id, new_deadline=at(18))
+    [task] = engine.open_tasks("anna", NOW)
+    assert task.deadline == at(18)
+    assert engine.balance("anna") == 3
+
+    engine.delete_task(NOW, task.id)
+    request = engine.request_points(NOW, "anna", "Slept", 9)
+    engine.reject_submission(NOW, request.id, final=True)
+    assert engine.open_tasks("anna", NOW) == []

@@ -23,6 +23,7 @@ from homeassistant.util import dt as dt_util
 from homeassistant.util.json import JsonValueType
 import probatio
 
+from .activity import booking_title
 from .const import ATTR_CHILD_ID, DOMAIN
 from .engine import CreateResult
 from .manager import KinderarbeitConfigEntry, Manager
@@ -47,9 +48,11 @@ ATTR_AVAILABLE_FROM = "available_from"
 ATTR_DATE = "date"
 ATTR_DEADLINE = "deadline"
 ATTR_DEPENDS_ON = "depends_on"
+ATTR_EXTEND_DEADLINE = "extend_deadline"
 ATTR_GROUP = "group"
 ATTR_LIMIT = "limit"
 ATTR_NAME = "name"
+ATTR_NEW_DEADLINE = "new_deadline"
 ATTR_PERSON = "person"
 ATTR_POINTS = "points"
 ATTR_POOL = "pool"
@@ -171,7 +174,10 @@ async def _async_get_caller(call: ServiceCall, *, children: bool) -> Caller:
         return Caller(call, manager, Role.PARENT, None)
     if children and (child_id := manager.child_of_user(user_id)) is not None:
         return Caller(call, manager, Role.CHILD, child_id)
-    if not manager.is_parent(await call.hass.auth.async_get_user(user_id)):
+    user = await call.hass.auth.async_get_user(user_id)
+    if user is not None:
+        manager.user_names[user_id] = user.name
+    if not manager.is_parent(user):
         raise Unauthorized(context=call.context)
     return Caller(call, manager, Role.PARENT, None)
 
@@ -356,13 +362,28 @@ async def _approve_submission(caller: Caller) -> ServiceResponse:
 
 
 async def _reject_submission(caller: Caller) -> ServiceResponse:
+    submission_id = caller.data[ATTR_SUBMISSION_ID]
+    new_deadline = _moment(caller.data.get(ATTR_NEW_DEADLINE))
+    if new_deadline is None and caller.data[ATTR_EXTEND_DEADLINE]:
+        new_deadline = _end_of_day_if_late(caller.manager, submission_id)
     submission = caller.run(
         caller.manager.engine.reject_submission,
-        caller.data[ATTR_SUBMISSION_ID],
+        submission_id,
         reason=caller.data.get(ATTR_REASON),
-        new_deadline=_moment(caller.data.get("new_deadline")),
+        new_deadline=new_deadline,
+        final=caller.data["final"],
     )
     return _submission_response(caller, submission)
+
+
+def _end_of_day_if_late(manager: Manager, submission_id: str) -> datetime | None:
+    """Return the end of the day if the child has no time left to try again."""
+    data = manager.engine.data
+    submission = data.submissions.get(submission_id)
+    task = data.tasks.get(submission.task_id or "") if submission else None
+    if task is None or task.deadline is None or task.deadline > dt_util.utcnow():
+        return None
+    return datetime.combine(dt_util.now().date(), time(23, 59, 59))
 
 
 def _moment(value: datetime | time | None) -> datetime | None:
@@ -510,7 +531,9 @@ async def _get_ledger(caller: Caller) -> ServiceResponse:
     child_id = caller.acting_child()
     engine = caller.manager.engine
     entries: list[JsonValueType] = [
-        e.as_dict() for e in engine.data.ledger if e.child_id == child_id
+        {**entry.as_dict(), "title": booking_title(engine, entry)}
+        for entry in engine.data.ledger
+        if entry.child_id == child_id
     ]
     return {
         "balance": engine.balance(child_id),
@@ -605,7 +628,9 @@ _PARENT_ACTIONS: list[tuple[str, _Handler, dict[Any, Any], SupportsResponse]] = 
         {
             **_SUBMISSION_ID,
             probatio.Optional(ATTR_REASON): cv.string,
-            probatio.Optional("new_deadline"): _MOMENT,
+            probatio.Optional(ATTR_NEW_DEADLINE): _MOMENT,
+            probatio.Optional(ATTR_EXTEND_DEADLINE, default=False): cv.boolean,
+            probatio.Optional("final", default=False): cv.boolean,
         },
         SupportsResponse.OPTIONAL,
     ),

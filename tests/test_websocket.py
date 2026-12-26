@@ -8,6 +8,7 @@ from freezegun.api import FrozenDateTimeFactory
 from homeassistant.components.websocket_api.connection import ActiveConnection
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, Unauthorized
+from homeassistant.setup import async_setup_component
 import pytest
 from pytest_homeassistant.common import (
     MockConfigEntry,
@@ -16,6 +17,7 @@ from pytest_homeassistant.common import (
 )
 
 from custom_components.kinderarbeit.websocket import (
+    ws_subscribe_admin,
     ws_subscribe_child,
     ws_subscribe_parent,
 )
@@ -39,8 +41,11 @@ class Card:
             refresh_token=None,
             remote=None,
         )
-        subscribe = ws_subscribe_child if kind == "child" else ws_subscribe_parent
-        subscribe(
+        {
+            "child": ws_subscribe_child,
+            "parent": ws_subscribe_parent,
+            "admin": ws_subscribe_admin,
+        }[kind](
             hass,
             self.connection,
             {"id": 1, "type": f"kinderarbeit/subscribe_{kind}", **options},
@@ -281,7 +286,7 @@ async def test_parent_card(
     assert task["deadline"]
     assert (request["title"], request["points"], request["text"]) == ("Cooked", 3, None)
     assert request["proposed"]
-    assert not request["has_task"]
+    assert request["can_repeat"]
     assert card.view["log"] == []
 
     # What an automation decides on is only part of the log.
@@ -300,6 +305,12 @@ async def test_parent_card(
     assert [e["type"] for e in card.view["log"]] == ["reversal", "task", "waiting"]
     assert not any(e["submission_id"] for e in card.view["log"])
 
+    freezer.tick(60)
+    again = await act("submit_task", task_id=room)
+    await act("reject_submission", submission_id=again["id"], final=True)
+    kinds = [e["type"] for e in card.view["log"]]
+    assert kinds == ["rejected", "reversal", "task", "waiting"]
+
     freezer.move_to("2026-12-15 05:00:00+00:00")
     await act("add_points", device_id=ben, points=1)
     assert [e["type"] for e in card.view["log"]] == ["manual"]
@@ -317,3 +328,119 @@ async def test_parent_card_is_for_parents(
     hass.states.async_set("person.anna", "home", {"user_id": user.id})
     await act("save_child", device_id=anna, person="person.anna")
     assert card.view == {"children": None}
+
+
+async def test_log_tells_who_and_what(
+    hass: HomeAssistant,
+    act: Act,
+    anna: str,
+    parent: MockUser,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """The log says who was behind something, and what sort of work it was."""
+    child = MockUser(groups=[]).add_to_hass(hass)
+    hass.states.async_set("person.anna", "home", {"user_id": child.id})
+    await act("save_child", device_id=anna, person="person.anna")
+    parent.name = "Maria"
+
+    assert await async_setup_component(
+        hass,
+        "automation",
+        {
+            "automation": {
+                "alias": "Quick yes",
+                "triggers": {"trigger": "kinderarbeit.submission_created"},
+                "conditions": "{{ trigger.template == 'bus' }}",
+                "actions": {
+                    "action": "kinderarbeit.approve_submission",
+                    "data": {"submission_id": "{{ trigger.submission_id }}"},
+                },
+            }
+        },
+    )
+    card = Card(hass, parent, "parent")
+
+    async def submit(**data: Any) -> str:
+        freezer.tick(60)
+        task = (await act("create_task", **data))["created"][0]
+        if data.get("pool"):
+            await act("claim_task", child.id, task_id=task["id"])
+        done = await act("submit_task", child.id, task_id=task["id"])
+        submission_id: str = done["id"]
+        return submission_id
+
+    await submit(device_id=anna, title="Quiet", approval="none")
+    await act("save_template", template="bus", title="Bus", approval="automatic")
+    await submit(device_id=anna, template="bus", mandatory=True)
+    car = await submit(pool=True, title="Car")
+    freezer.tick(60)
+    await act("approve_submission", parent.id, submission_id=car)
+    freezer.tick(60)
+    extra = await act("request_points", child.id, text="Cooked", points=1)
+    await act("reject_submission", submission_id=extra["id"])
+    await act("create_task", device_id=anna, title="Late", deadline="06:30")
+    freezer.move_to("2026-12-07 05:30:00+00:00")
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+
+    def told() -> list[tuple[Any, ...]]:
+        return [
+            (e["title"], e["kind"], e["actor"]["type"], e["actor"]["name"])
+            for e in card.view["log"]
+        ]
+
+    assert told() == [
+        ("Late", "task", "time", None),
+        ("Cooked", "extra", "automation", None),
+        ("Car", "pool", "user", "Maria"),
+        ("Bus", "mandatory", "automation", "Quick yes"),
+        ("Quiet", "task", "user", "Anna"),
+    ]
+    [again, *_] = [t for t in card.view["children"][0]["tasks"] if t["kind"] == "extra"]
+    assert again["title"] == "Cooked"
+    # Children don't learn about others.
+    assert "actor" not in Card(hass, child).view["today"]["entries"][0]
+
+    picture = {
+        "user_id": parent.id,
+        "entity_picture": "/me.jpg",
+        "friendly_name": "Mum",
+    }
+    hass.states.async_set("person.maria", "home", picture)
+    await act("add_points", parent.id, device_id=anna, points=1)
+    actor = card.view["log"][0]["actor"]
+    assert (actor["name"], actor["picture"]) == ("Mum", "/me.jpg")
+
+    # What was stored by an older version doesn't know.
+    engine = hass.config_entries.async_entries("kinderarbeit")[0].runtime_data.engine
+    engine.data.ledger[-1].actor = None
+    assert Card(hass, parent, "parent").view["log"][0]["actor"] is None
+
+
+async def test_admin_view(
+    hass: HomeAssistant, act: Act, anna: str, parent: MockUser
+) -> None:
+    """Parents see everything they can set up, children nothing."""
+    child = MockUser(groups=[]).add_to_hass(hass)
+    hass.states.async_set(
+        "person.anna",
+        "home",
+        {"user_id": child.id, "friendly_name": "Anna M.", "entity_picture": "/a.jpg"},
+    )
+    hass.states.async_set("person.gran", "home", {"friendly_name": "Gran"})
+    card = Card(hass, parent, "admin")
+    assert card.view["children"][0]["person"] is None
+    assert card.view["persons"] == [
+        {"entity_id": "person.anna", "name": "Anna M.", "picture": "/a.jpg"}
+    ]
+    await act("save_child", device_id=anna, person="person.anna", sound="magic")
+    await act("save_template", template="bed", title="Bed", deadline="07:00")
+    await act("save_group", group="early", name="Early", templates=["bed"])
+    [shown] = card.view["children"]
+    assert (shown["person"], shown["sound"]) == ("person.anna", "magic")
+    assert "user_id" not in shown
+    assert card.view["templates"][0]["deadline"] == "07:00:00"
+    assert card.view["groups"][0]["templates"] == ["bed"]
+
+    with pytest.raises(Unauthorized):
+        Card(hass, child, "admin")

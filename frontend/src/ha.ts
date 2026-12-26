@@ -1,10 +1,16 @@
 /** The part of Home Assistant's `hass` object the cards use. */
 export interface Hass {
   language: string;
+  user?: { is_admin: boolean };
   config: { time_zone: string };
   themes?: { darkMode?: boolean };
   devices?: Record<string, Device | undefined>;
   connection: Connection;
+  /** Loads texts of an integration; returns what looks them up. */
+  loadBackendTranslation?(
+    category: string,
+    integration: string,
+  ): Promise<(key: string, values?: Record<string, string>) => string>;
   fetchWithAuth(path: string, init?: RequestInit): Promise<Response>;
   callApi<T>(method: string, path: string, data?: unknown): Promise<T>;
   callService(
@@ -71,6 +77,27 @@ export function firstChildDevice(hass: Hass): string | undefined {
 export function errorText(err: unknown): string {
   if (err && typeof err === "object" && "message" in err) return String(err.message);
   return String(err);
+}
+
+/** Return why an action failed, in the language of the user. */
+export async function failureText(hass: Hass, err: unknown): Promise<string> {
+  const {
+    translation_domain: domain,
+    translation_key: key,
+    translation_placeholders: values,
+  } = (err ?? {}) as {
+    translation_domain?: string;
+    translation_key?: string;
+    translation_placeholders?: Record<string, string>;
+  };
+  if (domain && key && hass.loadBackendTranslation) {
+    const localize = await hass
+      .loadBackendTranslation("exceptions", domain)
+      .catch(() => undefined);
+    const text = localize?.(`component.${domain}.exceptions.${key}.message`, values);
+    if (text) return text;
+  }
+  return errorText(err);
 }
 
 /** Show a message at the bottom of the screen, like Home Assistant does. */

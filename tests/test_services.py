@@ -1,5 +1,7 @@
 """Test the actions."""
 
+from typing import Any
+
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.core import Event, HomeAssistant
 from homeassistant.exceptions import ServiceValidationError, Unauthorized
@@ -102,6 +104,7 @@ async def test_points(act: Act, anna: str) -> None:
     ledger = await act("get_ledger", device_id=anna)
     assert ledger["balance"] == 6
     assert [e["points"] for e in ledger["entries"]] == [9, -3]
+    assert [e["title"] for e in ledger["entries"]] == ["An A", None]
     ledger = await act("get_ledger", device_id=anna, limit=1)
     assert [e["points"] for e in ledger["entries"]] == [9]
 
@@ -119,6 +122,38 @@ async def test_new_deadline_as_time(
     [task] = (await act("get_tasks"))["tasks"]
     assert task["status"] == "open"
     assert task["deadline"] == "2026-12-07T09:00:00+00:00"
+
+
+@pytest.mark.parametrize(
+    ("hour", "options", "status", "deadline"),
+    [
+        (5, {}, "open", "2026-12-07T06:00:00+00:00"),
+        (8, {}, "open", "2026-12-07T22:59:59+00:00"),
+        (8, {"new_deadline": "10:00"}, "open", "2026-12-07T09:00:00+00:00"),
+        (8, {"final": True}, "missed", "2026-12-07T06:00:00+00:00"),
+    ],
+)
+async def test_extend_deadline(
+    act: Act,
+    anna: str,
+    freezer: FrozenDateTimeFactory,
+    hour: int,
+    options: dict[str, Any],
+    status: str,
+    deadline: str,
+) -> None:
+    """A child gets the rest of the day, but only if it has no time left."""
+    result = await act("create_task", device_id=anna, title="Bed", deadline="07:00")
+    submission = await act("submit_task", task_id=result["created"][0]["id"])
+    freezer.move_to(f"2026-12-07 {hour:02}:30:00+00:00")
+    await act(
+        "reject_submission",
+        submission_id=submission["id"],
+        extend_deadline=True,
+        **options,
+    )
+    [task] = (await act("get_tasks"))["tasks"]
+    assert (task["status"], task["deadline"]) == (status, deadline)
 
 
 async def test_children(

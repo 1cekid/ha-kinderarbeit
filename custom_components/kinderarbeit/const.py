@@ -19,3 +19,7 @@ SIGNAL_CHANGED = f"{DOMAIN}_changed"
 
 ATTR_CHILD_ID = "child_id"
 ATTR_CHILD_NAME = "child_name"
+
+# Who did something, if it wasn't a user. A known automation has its entity id.
+ACTOR_AUTOMATION = "automation"
+ACTOR_TIME = "time"

@@ -81,6 +81,8 @@ class Engine:
         """Initialize the engine."""
         self.data = data
         self.tz = tz
+        # Who makes the next changes: a user, an automation, or the time.
+        self.actor: str | None = None
         self._new_id = new_id
         self._pool_limit = pool_limit
         self._approval_timeout = approval_timeout
@@ -597,6 +599,7 @@ class Engine:
             text=text,
             proposed_points=points,
             created_at=now,
+            actor=self.actor,
         )
         self.data.submissions[submission.id] = submission
         self._submission_event("submission_created", submission)
@@ -632,6 +635,7 @@ class Engine:
             text=text,
             proposed_points=points,
             automatic=automatic,
+            actor=self.actor,
         )
         self.data.submissions[submission.id] = submission
         if not task.repeatable:
@@ -643,7 +647,12 @@ class Engine:
             )
         self._submission_event("submission_created", submission)
         if approval is Approval.NONE:
-            self._approve(submission, now, self.default_points(submission) or 0)
+            self._approve(
+                submission,
+                now,
+                self.default_points(submission) or 0,
+                instant=not automatic,
+            )
         elif approval is Approval.PARENT:
             self._escalate(submission)
         else:
@@ -681,11 +690,15 @@ class Engine:
         *,
         reason: str | None = None,
         new_deadline: datetime | None = None,
+        final: bool = False,
     ) -> Submission:
         """Reject a submission, or take back an approval.
 
         The task is open again, or missed if its deadline has passed and there
         is no new one. The same goes for everything that depends on it.
+        With ``final`` the child gets no second try: the task is missed.
+
+        A request for points becomes a task, so the child can try again, too.
         """
         submission = self.submission(submission_id)
         if submission.status not in _COUNTS:
@@ -698,14 +711,38 @@ class Engine:
         submission.status = SubmissionStatus.REJECTED
         submission.reason = reason
         submission.reviewed_at = now
+        submission.actor = self.actor
         self._submission_event("submission_reviewed", submission)
-        task = self.data.tasks.get(submission.task_id or "")
+        if submission.task_id is None:
+            if not final:
+                self._request_to_task(submission, now, new_deadline)
+            return submission
+        task = self.data.tasks.get(submission.task_id)
         if task is not None and not self._still_fulfilled(task):
-            if new_deadline is not None:
+            if new_deadline is not None and not final:
                 task.deadline = new_deadline
-            self._undo(task, now, new_deadline, "rejected")
+            self._undo(task, now, new_deadline, "rejected", final=final)
         self._refresh_locks(now)
         return submission
+
+    def _request_to_task(
+        self, submission: Submission, now: datetime, deadline: datetime | None
+    ) -> None:
+        task = Task(
+            id=self._new_id(),
+            title=submission.title,
+            icon="mdi:hand-heart",
+            points=submission.proposed_points or 0,
+            points_mode=PointsMode.PROPOSAL,
+            status=TaskStatus.OPEN,
+            day=self.day(now),
+            created_at=now,
+            child_id=submission.child_id,
+            deadline=deadline,
+            extra=True,
+        )
+        submission.task_id = task.id
+        self._add_tasks(now, [task], CreateResult(), resolve=False)
 
     def _still_fulfilled(self, task: Task) -> bool:
         # Without repeats, the rejected submission was the only one that counted.
@@ -744,11 +781,14 @@ class Engine:
         now: datetime,
         points: int,
         reason: str | None = None,
+        *,
+        instant: bool = False,
     ) -> None:
         submission.status = SubmissionStatus.APPROVED
         submission.points = points
         submission.reason = reason
         submission.reviewed_at = now
+        submission.actor = self.actor
         submission.escalate_at = None
         self._submission_event("submission_reviewed", submission)
         task = self.data.tasks.get(submission.task_id or "")
@@ -760,6 +800,7 @@ class Engine:
             reason=submission.title,
             task_id=submission.task_id,
             submission_id=submission.id,
+            instant=instant,
         )
         if task is not None and not task.repeatable:
             self._set_status(task, TaskStatus.APPROVED, now)
@@ -781,17 +822,29 @@ class Engine:
         submission.escalate_at = None
 
     def _undo(
-        self, task: Task, now: datetime, new_deadline: datetime | None, reason: str
+        self,
+        task: Task,
+        now: datetime,
+        new_deadline: datetime | None,
+        reason: str,
+        *,
+        final: bool = False,
     ) -> None:
         """Open a task that no longer counts as done, and all that depend on it."""
-        if task.deadline is not None and task.deadline <= now:
+        if final:
+            # A repeatable task that is still open can be done again anyway.
+            if task.status not in (TaskStatus.OPEN, TaskStatus.MISSED):
+                self._miss(task, now, reason)
+        elif task.deadline is not None and task.deadline <= now:
             if new_deadline is not None:
                 task.deadline = new_deadline
             elif task.status is not TaskStatus.MISSED:
                 self._miss(task, now, reason)
         if (
-            task.deadline is None or task.deadline > now
-        ) and task.status is not TaskStatus.OPEN:
+            not final
+            and (task.deadline is None or task.deadline > now)
+            and task.status is not TaskStatus.OPEN
+        ):
             task.claimed_at = now if task.from_pool else None
             self._set_status(task, TaskStatus.OPEN, now, reason=reason)
         for other in list(self.data.tasks.values()):
@@ -822,6 +875,7 @@ class Engine:
         reason: str | None = None,
         task_id: str | None = None,
         submission_id: str | None = None,
+        instant: bool = False,
     ) -> None:
         if points == 0:
             return
@@ -835,6 +889,7 @@ class Engine:
                 reason=reason,
                 task_id=task_id,
                 submission_id=submission_id,
+                actor=self.actor,
             )
         )
         self._events.append(
@@ -848,6 +903,8 @@ class Engine:
                     "reason": reason,
                     "task_id": task_id,
                     "submission_id": submission_id,
+                    # Booked the moment the child handed it in.
+                    "instant": instant,
                 },
             )
         )

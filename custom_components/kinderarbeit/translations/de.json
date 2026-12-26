@@ -549,7 +549,7 @@
     },
     "reject_submission": {
       "name": "Einreichung ablehnen",
-      "description": "Lehnt eine Einreichung ab oder nimmt eine Genehmigung zurück.",
+      "description": "Lehnt eine Einreichung ab oder nimmt eine Genehmigung zurück. Das Kind kann es nochmal versuchen; aus einem Punkteantrag wird eine Aufgabe.",
       "fields": {
         "submission_id": {
           "name": "Einreichungs-ID",
@@ -562,6 +562,14 @@
         "new_deadline": {
           "name": "Neue Frist",
           "description": "Gibt dem Kind nach Fristende eine neue Chance."
+        },
+        "extend_deadline": {
+          "name": "Frist verlängern",
+          "description": "Ist die Frist schon vorbei, hat das Kind bis zum Ende des Tages Zeit. Eine neue Frist geht vor."
+        },
+        "final": {
+          "name": "Endgültig",
+          "description": "Das Kind bekommt keinen zweiten Versuch. Eine Aufgabe gilt als verpasst."
         }
       }
     },

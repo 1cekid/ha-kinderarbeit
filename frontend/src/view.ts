@@ -27,6 +27,9 @@ export interface ChildView {
   today: { total: number; entries: Entry[] };
 }
 
+/** What sort of work it is; an extra was done without being asked. */
+export type Kind = "task" | "mandatory" | "pool" | "extra";
+
 export interface Task {
   id: string;
   title: string;
@@ -43,6 +46,7 @@ export interface Task {
   deadline: string | null;
   claimed_at: string | null;
   claim_timeout: number | null;
+  kind: Kind;
   lock_reason: "missed" | "not_yet_available" | "dependencies" | null;
   waits_for: string[];
   rejected: boolean;
@@ -92,15 +96,91 @@ export interface Approval {
   icon: string | null;
   at: string;
   automatic: boolean;
+  kind: Kind | null;
   /** What an approval brings unless a parent changes it; null means they have to. */
   points: number | null;
   proposed: boolean;
-  has_task: boolean;
+  can_repeat: boolean;
   deadline: string | null;
 }
 
+/** Who did something. */
+export type Actor =
+  | { type: "time" | "automation"; name: string | null }
+  | {
+      type: "user";
+      id: string;
+      name: string | null;
+      color: string | null;
+      picture: string | null;
+    };
+
 export interface LogEntry extends Entry {
   child_id: string;
+  kind: Kind | null;
+  /** Null for what happened before this was recorded. */
+  actor: Actor | null;
+  can_repeat: boolean;
+  deadline: string | null;
+}
+
+/** What `kinderarbeit/subscribe_admin` sends. */
+export interface AdminView {
+  currency: ChildView["currency"];
+  children: Child[];
+  persons: Person[];
+  templates: Template[];
+  groups: Group[];
+}
+
+export type Child = ChildView["child"] & {
+  balance: number;
+  /** The entity of the person whose user is the child. */
+  person: string | null;
+};
+
+export interface Person {
+  entity_id: string;
+  name: string;
+  picture: string | null;
+}
+
+export interface Template {
+  key: string;
+  title: string;
+  description: string | null;
+  icon: string | null;
+  image: string | null;
+  mandatory: boolean;
+  points: number;
+  points_mode: "fixed" | "proposal";
+  max_points: number | null;
+  penalty: number;
+  on_deadline: "miss" | "submit" | "approve";
+  repeatable: boolean;
+  approval: "parent" | "automatic" | "none";
+  /** Seconds. */
+  approval_timeout: number | null;
+  claim_timeout: number | null;
+  available_from: string | null;
+  deadline: string | null;
+  depends_on: string[];
+}
+
+export interface Group {
+  key: string;
+  name: string;
+  templates: string[];
+}
+
+/** A line of what `kinderarbeit.get_ledger` returns. */
+export interface Booking {
+  id: string;
+  points: number;
+  kind: "task" | "request" | "penalty" | "reversal" | "manual" | "carry_over";
+  created_at: string;
+  title: string | null;
+  reason: string | null;
 }
 
 /** When a task has to be done: by its deadline, or before it goes back. */

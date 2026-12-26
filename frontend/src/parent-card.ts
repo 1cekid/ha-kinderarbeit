@@ -1,22 +1,11 @@
-import { LitElement, type PropertyValues, html, nothing } from "lit";
+import { html, nothing } from "lit";
 import { classMap } from "lit/directives/class-map.js";
 import { repeat } from "lit/directives/repeat.js";
 import { styleMap } from "lit/directives/style-map.js";
-import {
-  format,
-  initial,
-  isSameDay,
-  kidColor,
-  number,
-  signed,
-  timeOfDay,
-  timeText,
-} from "./format";
-import { type Hass, errorText, showToast } from "./ha";
-import { type Translate, translator } from "./i18n";
-import { styles } from "./parent-card-styles";
-import { subscribeView } from "./subscription";
-import type { Approval, Kid, LogEntry, ParentView, Task } from "./view";
+import { format, isSameDay, kidColor, number, signed, timeOfDay, timeText } from "./format";
+import { GrownUpCard, ICONS } from "./grown-up-card";
+import { showToast } from "./ha";
+import type { Actor, Approval, Kid, Kind, LogEntry, ParentView, Task } from "./view";
 
 /** What the dialog is about. */
 type Sheet =
@@ -27,179 +16,34 @@ type Sheet =
       kind: "reject";
       id: string;
       title: string;
+      work: Kind | null;
       /** An approval is taken back, instead of never given. */
       revoke: boolean;
-      /** If the task may need more time: it does, it might, or there is none. */
-      late: "yes" | "maybe" | "no";
+      /** A deleted task can't be done again. */
+      canRepeat: boolean;
+      /** The deadline has passed, so doing it again needs a new one. */
+      late: boolean;
+      /** The child gets no second try. */
+      final: boolean;
     };
 
 const POOL = "pool";
 const LOG_STEP = 8;
-/** Things move up when something is done; don't let a second tap hit the next. */
-const PAUSE = 350;
-const ICONS = [
-  "mdi:broom",
-  "mdi:bed",
-  "mdi:silverware-fork-knife",
-  "mdi:dishwasher",
-  "mdi:trash-can",
-  "mdi:washing-machine",
-  "mdi:toothbrush",
-  "mdi:tshirt-crew",
-  "mdi:bag-personal",
-  "mdi:book-open-variant",
-  "mdi:cart",
-  "mdi:dog",
-  "mdi:watering-can",
-  "mdi:music",
-];
-
-export class ParentCard extends LitElement {
-  static override styles = styles;
-
+export class ParentCard extends GrownUpCard<ParentView, Sheet> {
   static override properties = {
-    hass: { attribute: false },
-    _view: { state: true },
-    _problem: { state: true },
     _open: { state: true },
     _shown: { state: true },
     _changed: { state: true },
-    _sheet: { state: true },
   };
 
-  static getStubConfig() {
-    return {};
-  }
-
-  static getConfigForm() {
-    return { schema: [] };
-  }
-
-  hass?: Hass;
-  private _view?: ParentView;
-  private _problem?: string;
+  protected readonly _command = "kinderarbeit/subscribe_parent";
   /** The child, or the notice board, whose tasks are shown. */
   private _open?: string;
   private _shown = LOG_STEP;
   /** Points a parent chose instead of the usual ones, by submission. */
   private _changed: Record<string, number> = {};
-  private _sheet?: Sheet;
-
-  private _t: Translate = translator("en");
-  private _busy = false;
-  private _unsubscribe?: () => void;
-
-  setConfig(): void {
-    // There is nothing to choose.
-  }
-
-  getCardSize(): number {
-    return 10;
-  }
-
-  getGridOptions() {
-    return { columns: 12, min_columns: 6, rows: "auto" };
-  }
-
-  // Data
-
-  override connectedCallback(): void {
-    super.connectedCallback();
-    if (this.hass) this._subscribe();
-  }
-
-  override disconnectedCallback(): void {
-    super.disconnectedCallback();
-    this._unsubscribe?.();
-    this._unsubscribe = undefined;
-  }
-
-  private _subscribe(): void {
-    this._unsubscribe?.();
-    this._problem = undefined;
-    this._unsubscribe = subscribeView<ParentView | { children: null }>(
-      this.hass!,
-      { type: "kinderarbeit/subscribe_parent" },
-      (view) => {
-        this._view = view.children ? view : undefined;
-        this._problem = view.children ? undefined : this._t("not_allowed");
-      },
-      (problem) => {
-        this._problem = this._t(problem);
-      },
-    );
-  }
-
-  protected override shouldUpdate(changed: PropertyValues): boolean {
-    if (!changed.has("hass")) return true;
-    // `hass` is replaced with every state change in the house.
-    const old = changed.get("hass") as Hass | undefined;
-    return (
-      changed.size > 1 ||
-      old?.language !== this.hass?.language ||
-      old?.themes?.darkMode !== this.hass?.themes?.darkMode
-    );
-  }
-
-  protected override willUpdate(): void {
-    if (!this.hass) return;
-    this._t = translator(this.hass.language);
-    this.style.colorScheme = this.hass.themes?.darkMode ? "dark" : "light";
-  }
-
-  protected override updated(changed: PropertyValues): void {
-    if (this.hass && !this._unsubscribe && this.isConnected) this._subscribe();
-    if (changed.has("_sheet") && this._sheet) {
-      const dialog = this.renderRoot.querySelector("dialog");
-      if (dialog && !dialog.open) dialog.showModal();
-    }
-  }
 
   // Actions
-
-  /** Call an action; returns its response, or undefined if it failed. */
-  private async _call<T = unknown>(
-    action: string,
-    data: Record<string, unknown>,
-    respond = false,
-  ): Promise<{ response?: T } | undefined> {
-    try {
-      const result = await this.hass!.callService(
-        "kinderarbeit",
-        action,
-        data,
-        undefined,
-        false,
-        respond,
-      );
-      return (result ?? {}) as { response?: T };
-    } catch (err) {
-      showToast(this, errorText(err));
-      return undefined;
-    }
-  }
-
-  private async _once(action: () => Promise<unknown>): Promise<void> {
-    if (this._busy) return;
-    this._busy = true;
-    try {
-      await action();
-      await new Promise((resolve) => setTimeout(resolve, PAUSE));
-    } finally {
-      this._busy = false;
-    }
-  }
-
-  /** Run an action that ends the dialog when it worked. */
-  private _finish(action: string, data: Record<string, unknown>): void {
-    void this._once(async () => {
-      if (await this._call(action, data)) this._close();
-    });
-  }
-
-  private _close(): void {
-    this.renderRoot.querySelector("dialog")?.close();
-  }
 
   private _approve(approvals: Approval[]): void {
     void this._once(async () => {
@@ -217,10 +61,29 @@ export class ParentCard extends LitElement {
     });
   }
 
-  private _reject(approval: Approval): void {
-    const { id, title, deadline } = approval;
-    const late = deadline && Date.parse(deadline) <= Date.now() ? "yes" : "no";
-    this._sheet = { kind: "reject", id, title, revoke: false, late };
+  private _reject(
+    id: string,
+    title: string,
+    {
+      work,
+      deadline,
+      canRepeat,
+      revoke,
+    }: Pick<Sheet & { kind: "reject" }, "work" | "canRepeat" | "revoke"> & {
+      deadline: string | null;
+    },
+  ): void {
+    const late = !!deadline && Date.parse(deadline) <= Date.now();
+    this._sheet = {
+      kind: "reject",
+      id,
+      title,
+      work,
+      revoke,
+      canRepeat,
+      late,
+      final: false,
+    };
   }
 
   private _tickOff(task: Task): void {
@@ -278,7 +141,7 @@ export class ParentCard extends LitElement {
     });
   }
 
-  private _submitSheet(event: SubmitEvent): void {
+  protected _submitSheet(event: SubmitEvent): void {
     event.preventDefault();
     const sheet = this._sheet!;
     const form = new FormData(event.target as HTMLFormElement);
@@ -295,6 +158,7 @@ export class ParentCard extends LitElement {
         submission_id: sheet.id,
         ...optional("reason"),
         ...optional("deadline", "new_deadline"),
+        ...(sheet.final && { final: true }),
       });
     else if (sheet.kind === "new")
       this._create("create_task", {
@@ -313,14 +177,9 @@ export class ParentCard extends LitElement {
 
   // Rendering
 
-  protected override render() {
-    if (!this.hass) return nothing;
-    const view = this._view;
-    if (!view || this._problem)
-      return html`<ha-card class="empty">${this._problem ?? this._t("loading")}</ha-card>`;
+  protected _content(view: ParentView) {
     const waiting = view.approvals.length;
-    return html`<ha-card>
-      <header>
+    return html`<header>
         <ha-icon icon="mdi:shield-account"></ha-icon>
         <h2>${this._t("parents")}</h2>
         ${waiting ? html`<span class="count">${waiting}</span>` : nothing}
@@ -351,22 +210,7 @@ export class ParentCard extends LitElement {
         <h3>${this._t("log")}</h3>
         ${view.log.length ? this._log(view.log) : html`<p>${this._t("nothing_yet")}</p>`}
       </section>
-      ${this._sheet ? this._dialog(this._sheet) : nothing}
-    </ha-card>`;
-  }
-
-  private _amount(text: string | number) {
-    return html`<span class="amount"
-      >${text}<ha-icon .icon=${this._view!.currency.icon}></ha-icon
-    ></span>`;
-  }
-
-  private _face(kid?: Kid) {
-    if (!kid)
-      return html`<span class="face"><ha-icon icon="mdi:bulletin-board"></ha-icon></span>`;
-    return html`<span class="face" style=${styleMap({ "--kid": kidColor(kid) })}
-      >${kid.picture ? html`<img src=${kid.picture} alt="" />` : initial(kid.name)}</span
-    >`;
+`;
   }
 
   private _kidOf(id: string): Kid | undefined {
@@ -390,7 +234,7 @@ export class ParentCard extends LitElement {
       ${this._face(kid)}
       <div class="what">
         <b>${title}</b>
-        <small>${facts.join(" · ")}</small>
+        <small>${this._tag(approval.kind)}${facts.join(" · ")}</small>
         ${text ? html`<q>${text}</q>` : nothing}
       </div>
       <div class="decide">
@@ -400,7 +244,13 @@ export class ParentCard extends LitElement {
         <button
           class="no"
           aria-label="${this._t("reject")}: ${title}"
-          @click=${() => this._reject(approval)}
+          @click=${() =>
+            this._reject(id, title, {
+              work: approval.kind,
+              deadline: approval.deadline,
+              canRepeat: approval.can_repeat,
+              revoke: false,
+            })}
         >
           <ha-icon icon="mdi:close-thick"></ha-icon>
         </button>
@@ -413,42 +263,6 @@ export class ParentCard extends LitElement {
         </button>
       </div>
     </article>`;
-  }
-
-  private _stepper(points: number, min: number, set: (points: number) => void) {
-    const change = (value: number) => {
-      const next = Math.max(min, Math.min(9999, Math.round(value) || 0));
-      set(next);
-      return next;
-    };
-    // Keep the keyboard open, so the dialog doesn't move under the finger.
-    return html`<div
-      class="stepper"
-      @mousedown=${(event: Event) => {
-        if ((event.target as Element).closest("button")) event.preventDefault();
-      }}
-    >
-      <button type="button" aria-label=${this._t("less")} @click=${() => change(points - 1)}>
-        <ha-icon icon="mdi:minus"></ha-icon>
-      </button>
-      <label class="amount">
-        <input
-          type="number"
-          inputmode="numeric"
-          min=${min}
-          aria-label=${this._view!.currency.name}
-          .value=${String(points)}
-          @change=${(event: Event) => {
-            const input = event.target as HTMLInputElement;
-            // Also when the points stay the same, but not what was typed.
-            input.value = String(change(Number(input.value)));
-          }}
-        /><ha-icon .icon=${this._view!.currency.icon}></ha-icon>
-      </label>
-      <button type="button" aria-label=${this._t("more")} @click=${() => change(points + 1)}>
-        <ha-icon icon="mdi:plus"></ha-icon>
-      </button>
-    </div>`;
   }
 
   private _toggle(id: string): void {
@@ -536,7 +350,7 @@ export class ParentCard extends LitElement {
           <ha-icon .icon=${task.icon ?? "mdi:clipboard-check-outline"}></ha-icon>
           <span class="what">
             <span>${task.title}</span>
-            ${this._facts(task)}
+            ${this._facts(task, kid)}
           </span>
           ${task.points ? this._amount(task.points) : nothing}
         </button>`,
@@ -544,10 +358,9 @@ export class ParentCard extends LitElement {
     </div>`;
   }
 
-  private _facts(task: Task) {
+  private _facts(task: Task, kid?: Kid) {
     const time = (value: string) => timeText(this.hass!, value);
     const facts = [
-      task.mandatory && this._t("must"),
       task.lock_reason === "missed" && this._t("missed"),
       task.lock_reason === "dependencies" &&
         this._t("first", { titles: task.waits_for.join(", ") }),
@@ -557,7 +370,11 @@ export class ParentCard extends LitElement {
         task.lock_reason !== "missed" &&
         this._t("until", { time: time(task.deadline) }),
     ].filter(Boolean);
-    return facts.length ? html`<small>${facts.join(" · ")}</small>` : nothing;
+    // On the notice board itself everything is from there.
+    const tag = task.kind === "pool" && !kid ? nothing : this._tag(task.kind);
+    return facts.length || tag !== nothing
+      ? html`<small>${tag}${facts.join(" · ")}</small>`
+      : nothing;
   }
 
   private _log(log: LogEntry[]) {
@@ -603,16 +420,32 @@ export class ParentCard extends LitElement {
       waiting: this._t("waits_automation"),
       rejected: this._t("rejected"),
     }[entry.type];
-    const details = [
-      [kid?.name, timeOfDay(this.hass!, entry.at)].filter(Boolean).join(" · "),
-      [status, entry.note].filter(Boolean).join(": "),
-    ].filter(Boolean);
+    const type = {
+      task: "mdi:check-bold",
+      request: "mdi:check-bold",
+      manual: entry.points < 0 ? "mdi:minus-thick" : "mdi:gift",
+      penalty: "mdi:clock-alert",
+      missed: "mdi:clock-alert",
+      reversal: "mdi:undo-variant",
+      waiting: "mdi:timer-sand",
+      rejected: "mdi:close-thick",
+    }[entry.type];
+    const good = ["task", "request", "manual"].includes(entry.type) && entry.points >= 0;
+    const tone = entry.type === "waiting" ? "" : good ? "good" : "bad";
+    const details = [status, entry.note].filter(Boolean).join(": ");
     const booked = entry.points && entry.type !== "waiting";
     return html`<div class="line">
-      ${this._face(kid)}
+      <span class="type ${tone}"
+        ><ha-icon .icon=${type}></ha-icon
+      ></span>
       <span class="what">
         <span>${entry.title ?? bonus}</span>
-        <small>${details.join(" · ")}</small>
+        <small class="facts"
+          >${this._tag(entry.kind)}<span
+            >${[kid?.name, timeOfDay(this.hass!, entry.at)].filter(Boolean).join(" · ")}</span
+          >${entry.actor ? this._actor(entry.actor, kid) : nothing}</small
+        >
+        ${details ? html`<small>${details}</small>` : nothing}
       </span>
       ${booked
         ? html`<span class=${classMap({ minus: entry.points < 0 })}
@@ -624,15 +457,13 @@ export class ParentCard extends LitElement {
             class="undo"
             aria-label="${this._t("revoke")}: ${entry.title}"
             title=${this._t("revoke")}
-            @click=${() => {
-              this._sheet = {
-                kind: "reject",
-                id: entry.submission_id!,
-                title: entry.title ?? "",
+            @click=${() =>
+              this._reject(entry.submission_id!, entry.title ?? "", {
+                work: entry.kind,
+                deadline: entry.deadline,
+                canRepeat: entry.can_repeat,
                 revoke: true,
-                late: entry.type === "task" ? "maybe" : "no",
-              };
-            }}
+              })}
           >
             <ha-icon icon="mdi:undo-variant"></ha-icon>
           </button>`
@@ -640,37 +471,34 @@ export class ParentCard extends LitElement {
     </div>`;
   }
 
-  // Dialogs
-
-  private _dialog(sheet: Sheet) {
-    const [title, content] = {
-      points: () => this._pointsForm(sheet as Sheet & { kind: "points" }),
-      new: () => this._newForm(sheet as Sheet & { kind: "new" }),
-      task: () => this._taskForm(sheet as Sheet & { kind: "task" }),
-      reject: () => this._rejectForm(sheet as Sheet & { kind: "reject" }),
-    }[sheet.kind]();
-    return html`<dialog
-      aria-label=${title}
-      @close=${() => {
-        this._sheet = undefined;
-      }}
-    >
-      <form @submit=${this._submitSheet}>
-        <div class="top">
-          <h3>${title}</h3>
-          <button type="button" aria-label=${this._t("close")} @click=${this._close}>
-            <ha-icon icon="mdi:close"></ha-icon>
-          </button>
-        </div>
-        ${content}
-      </form>
-    </dialog>`;
+  /** Who was behind it. The child's own name is there already. */
+  private _actor(actor: Actor, kid?: Kid) {
+    const user = actor.type === "user";
+    const name = actor.name ?? this._t(user ? "someone" : actor.type);
+    const face = user
+      ? this._face({ ...actor, name })
+      : html`<ha-icon
+          .icon=${actor.type === "time" ? "mdi:clock-outline" : "mdi:robot"}
+        ></ha-icon>`;
+    const own = user && actor.id === kid?.id;
+    return html`<span class="actor" role="img" aria-label=${this._t("by", { name })}
+      >${face}${own ? nothing : name}</span
+    >`;
   }
 
-  private _choice(label: unknown, on: boolean, tap: () => void) {
-    return html`<button type="button" class="chip" aria-pressed=${on} @click=${tap}>
-      ${label}
-    </button>`;
+  // Dialogs
+
+  protected _form(sheet: Sheet): [string, unknown] {
+    switch (sheet.kind) {
+      case "points":
+        return this._pointsForm(sheet);
+      case "new":
+        return this._newForm(sheet);
+      case "task":
+        return this._taskForm(sheet);
+      default:
+        return this._rejectForm(sheet);
+    }
   }
 
   private _pointsForm(sheet: Sheet & { kind: "points" }): [string, unknown] {
@@ -790,7 +618,7 @@ export class ParentCard extends LitElement {
     return [
       task.title,
       html`${task.description ? html`<p>${task.description}</p>` : nothing}
-        ${this._facts(task)}
+        ${this._facts(task, kid)}
         ${missed
           ? html`<label
                 >${this._t("again_until")}<input type="time" name="deadline" required
@@ -843,25 +671,43 @@ export class ParentCard extends LitElement {
       >
         ${text}
       </button>`;
+    const extra = sheet.work === "extra";
+    const again = sheet.canRepeat && !sheet.final;
+    const set = (final: boolean) => {
+      this._sheet = { ...sheet, final };
+    };
+    const reasons = extra
+      ? again
+        ? (["say_more", "too_many"] as const)
+        : (["goes_without_saying", "not_agreed"] as const)
+      : again
+        ? (["not_good", "do_again"] as const)
+        : (["not_done", "too_long"] as const);
+    const action = again ? "give_back_to_child" : sheet.revoke ? "revoke" : "reject";
     return [
-      this._t("reject_title", { title: sheet.title }),
-      html`<label
-          >${this._t("reject_why")}<input name="reason" maxlength="200" />
+      this._t(again ? "reject_title" : "reject_final_title", { title: sheet.title }),
+      html`${sheet.canRepeat
+          ? html`<div class="chips two">
+              ${this._choice(this._t(extra ? "rework" : "back_to_child"), again, () => set(false))}
+              ${this._choice(this._t("no_second_try"), !again, () => set(true))}
+            </div>`
+          : nothing}
+        <label
+          >${this._t(again ? (extra ? "rework_why" : "reject_why") : "reason")}<input name="reason" maxlength="200" />
         </label>
         <div class="chips">
-          ${suggest(this._t("not_good"))} ${suggest(this._t("do_again"))}
+          ${reasons.map((reason) => suggest(this._t(reason)))}
         </div>
-        ${sheet.late === "no"
-          ? nothing
-          : html`<label
-              >${this._t("again_until")}<input type="time" name="deadline" />
-              <small
-                >${this._t(sheet.late === "yes" ? "deadline_hint" : "deadline_maybe")}</small
-              >
-            </label>`}
-        <button class="solid danger">
-          ${this._t(sheet.revoke ? "revoke" : "reject")}
-        </button>`,
+        ${again && !extra
+          ? html`<label
+              >${this._t(sheet.late ? "deadline_needed" : "again_until")}
+              <input type="time" name="deadline" ?required=${sheet.late} />
+            </label>`
+          : nothing}
+        ${sheet.canRepeat && !again && !extra
+          ? html`<small>${this._t("final_hint")}</small>`
+          : nothing}
+        <button class=${again ? "solid" : "solid danger"}>${this._t(action)}</button>`,
     ];
   }
 }

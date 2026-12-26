@@ -1,0 +1,78 @@
+blueprint:
+  name: "Kinderarbeit: Neues am Schwarzen Brett"
+  description: >
+    Sagt den Kindern Bescheid, wenn eine Aufgabe neu oder wieder am Schwarzen
+    Brett hängt. Hat sie jemand genommen, verschwindet die Benachrichtigung.
+  domain: automation
+  author: 1cekid
+  source_url: https://github.com/1cekid/ha-kinderarbeit/blob/main/blueprints/automation/kinderarbeit/schwarzes_brett.yaml
+  homeassistant:
+    min_version: 2026.12.0
+  input:
+    phones:
+      name: Geräte der Kinder
+      description: Geräte mit der Home-Assistant-App.
+      selector:
+        device:
+          multiple: true
+          filter:
+            - integration: mobile_app
+    path:
+      name: Dashboard
+      description: Öffnet sich beim Antippen, z. B. /lovelace/kinder
+      default: /
+      selector:
+        text:
+
+mode: parallel
+max: 50
+variables:
+  phones: !input phones
+  path: !input path
+
+triggers:
+  - trigger: kinderarbeit.pool_task_available
+    id: new
+  - trigger: kinderarbeit.task_changed
+    id: gone
+
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: new
+        sequence:
+          - action: kinderarbeit.get_config
+            response_variable: config
+          - repeat:
+              for_each: "{{ phones }}"
+              sequence:
+                - action: "notify.mobile_app_{{ device_attr(repeat.item, 'name') | slugify }}"
+                  continue_on_error: true
+                  data:
+                    title: >-
+                      {{ 'Neu am Schwarzen Brett' if trigger.reason == 'new'
+                         else 'Wieder am Schwarzen Brett' }}
+                    message: >-
+                      {{ trigger.title }}{{ ' · ' ~ trigger.points ~ ' ' ~ config.currency.name
+                         if trigger.points }}
+                    data:
+                      tag: "kinderarbeit_{{ trigger.task_id }}"
+                      group: kinderarbeit
+                      channel: Kinderarbeit
+                      clickAction: "{{ path }}"
+                      url: "{{ path }}"
+      - conditions:
+          - condition: trigger
+            id: gone
+          - "{{ trigger.old_status == 'pool' }}"
+        sequence:
+          - repeat:
+              for_each: "{{ phones }}"
+              sequence:
+                - action: "notify.mobile_app_{{ device_attr(repeat.item, 'name') | slugify }}"
+                  continue_on_error: true
+                  data:
+                    message: clear_notification
+                    data:
+                      tag: "kinderarbeit_{{ trigger.task_id }}"
