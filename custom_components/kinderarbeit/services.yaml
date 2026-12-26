@@ -372,6 +372,30 @@ save_child:
           options:
             - normal
             - simple
+    sound:
+      selector:
+        select:
+          translation_key: sound
+          options:
+            - cannon
+            - fanfare
+            - level_up
+            - cash_register
+            - applause
+            - magic
+            - chime
+            - none
+    confetti:
+      selector:
+        select:
+          translation_key: confetti
+          options:
+            - paper
+            - stars
+            - currency
+            - fireworks
+            - balloons
+            - none
 
 delete_child:
   fields:

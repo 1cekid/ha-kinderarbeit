@@ -30,9 +30,11 @@ from .model import (
     SPEC_FIELDS,
     Approval,
     ChildView,
+    Confetti,
     Group,
     OnDeadline,
     PointsMode,
+    Sound,
     Submission,
     SubmissionStatus,
     Task,
@@ -624,6 +626,8 @@ _PARENT_ACTIONS: list[tuple[str, _Handler, dict[Any, Any], SupportsResponse]] = 
             probatio.Optional("color"): probatio.Any(None, cv.string),
             probatio.Optional("picture"): probatio.Any(None, cv.string),
             probatio.Optional("view"): probatio.Coerce(ChildView),
+            probatio.Optional("sound"): probatio.Coerce(Sound),
+            probatio.Optional("confetti"): probatio.Coerce(Confetti),
             probatio.Optional(ATTR_PERSON): probatio.Any(
                 None, cv.entity_domain("person")
             ),

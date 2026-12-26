@@ -82,3 +82,9 @@ export function showToast(element: HTMLElement, message: string): void {
     }),
   );
 }
+
+/** Return the outline of an icon that is shown, to draw it somewhere else. */
+export function iconPath(icon: Element): string | undefined {
+  const svg = icon.shadowRoot?.querySelector("ha-svg-icon");
+  return svg?.shadowRoot?.querySelector("path")?.getAttribute("d") ?? undefined;
+}

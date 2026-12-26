@@ -3,15 +3,21 @@ import { classMap } from "lit/directives/class-map.js";
 import { repeat } from "lit/directives/repeat.js";
 import { styleMap } from "lit/directives/style-map.js";
 import { styles } from "./child-card-styles";
+import { confetti } from "./confetti";
 import { loadFonts } from "./fonts";
-import { type Hass, errorText, firstChildDevice, showToast } from "./ha";
-import { type Translate, translator } from "./i18n";
-import { GlideController, calm, confetti } from "./motion";
 import {
-  playPoints,
+  type Hass,
+  errorText,
+  firstChildDevice,
+  iconPath,
+  showToast,
+} from "./ha";
+import { type Translate, translator } from "./i18n";
+import { GlideController, calm } from "./motion";
+import {
+  playDone,
+  playSmall,
   playStamp,
-  playSuccess,
-  playTake,
   speak,
   stopSpeaking,
 } from "./sound";
@@ -200,9 +206,14 @@ export class ChildCard extends LitElement {
       if (!label) return;
       if (!calm())
         label.animate([{ scale: 1.3 }, { scale: 1 }], { duration: 400, easing: "ease-out" });
-      confetti(label);
-      if (!this._config?.mute) playPoints();
+      this._throwConfetti(label);
+      if (!this._config?.mute) playSmall(view.child.sound);
     });
+  }
+
+  private _throwConfetti(from: Element): void {
+    const icon = this.renderRoot.querySelector(".pts ha-icon");
+    confetti(this._view!.child.confetti, from, icon ? iconPath(icon) : undefined);
   }
 
   protected override shouldUpdate(changed: PropertyValues): boolean {
@@ -279,8 +290,8 @@ export class ChildCard extends LitElement {
     ]);
     if (ok) {
       const seal = this.renderRoot.querySelector(".go .seal");
-      if (seal) confetti(seal);
-      if (!this._config?.mute) playSuccess();
+      if (seal) this._throwConfetti(seal);
+      if (!this._config?.mute) playDone(this._view!.child.sound);
       await enough;
     }
     this._stamped = undefined;
@@ -294,7 +305,7 @@ export class ChildCard extends LitElement {
       const data = { task_id: task.id, device_id: this._view!.child.device_id };
       if (!(await this._call("claim_task", data))) return;
       this._selected = task.id;
-      if (!this._config?.mute) playTake();
+      if (!this._config?.mute) playSmall(this._view!.child.sound);
     });
   }
 
@@ -333,7 +344,7 @@ export class ChildCard extends LitElement {
           })
         : await this._call("request_points", { device_id, text, points });
       if (!ok) return;
-      if (!this._config?.mute) playSuccess();
+      if (!this._config?.mute) playDone(this._view!.child.sound);
       this._closeSheet();
     });
   }

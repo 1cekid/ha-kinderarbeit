@@ -59,4 +59,7 @@ Jede Phase endet mit etwas Benutzbarem. Grundlage ist die [Architektur](architek
 
 - KI-Bewertung von Fotos (Blueprint mit `ai_task`)
 - Einfache Wochenzuweisung
+- Themen je Kind (z. B. Weltraum statt Stempelkarte)
+- Kinder passen ihre Karte selbst an (Klang, Konfetti, Farbe, Bild)
+- „Ich hab noch was gemacht“ ohne Schreiben: Bilder zum Antippen, Foto oder Spracheingabe
 - Veröffentlichung

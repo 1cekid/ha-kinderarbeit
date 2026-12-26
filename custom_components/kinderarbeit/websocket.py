@@ -105,6 +105,8 @@ def _child_view(hass: HomeAssistant, manager: Manager, child_id: str) -> dict[st
             "color": child.color,
             "picture": child.picture,
             "view": child.view.value,
+            "sound": child.sound.value,
+            "confetti": child.confetti.value,
         },
         "currency": {"name": manager.currency_name, "icon": manager.currency_icon},
         "balance": engine.balance(child_id),

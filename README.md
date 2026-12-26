@@ -160,6 +160,7 @@ Auf einem Dashboard die Karte **Kinderarbeit** hinzufügen (YAML: `type: custom:
 
 - **Aufgaben:** Antippen stempelt eine Aufgabe ab. Darunter hängen die Pool-Aufgaben am Schwarzen Brett, zuletzt kommen gesperrte und verpasste Aufgaben mit Begründung.
 - **Heute:** Alles, was am Tag passiert ist, mit Tagessumme.
+- **Klang und Konfetti** stellen Eltern je Kind mit `kinderarbeit.save_child` ein (`sound`, `confetti`).
 - **Einfache Ansicht** für Kinder, die noch nicht lesen: `kinderarbeit.save_child` mit `view: simple`. Zeigt eine große Aufgabe und den Rest als Bilder mit kurzem Text. Ein Tipp auf ein Bild liest vor.
 
 Vorlesen braucht eine Sprachausgabe (TTS) in Home Assistant. Welche, steht unter **Konfigurieren → Stimme**. Die Karte wechselt mit dem Dashboard zwischen hellem und dunklem Design.

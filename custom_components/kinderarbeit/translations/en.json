@@ -210,6 +210,28 @@
         "rejected": "Rejected",
         "withdrawn": "Withdrawn"
       }
+    },
+    "sound": {
+      "options": {
+        "cannon": "Confetti cannon",
+        "fanfare": "Fanfare",
+        "level_up": "Level up",
+        "cash_register": "Cash register",
+        "applause": "Applause",
+        "magic": "Magic wand",
+        "chime": "Chime",
+        "none": "Only the stamp"
+      }
+    },
+    "confetti": {
+      "options": {
+        "paper": "Paper",
+        "stars": "Stars",
+        "currency": "Your currency",
+        "fireworks": "Fireworks",
+        "balloons": "Balloons",
+        "none": "None"
+      }
     }
   },
   "services": {
@@ -598,6 +620,14 @@
         "view": {
           "name": "View",
           "description": "How the cards look. Simple is for children who can't read yet."
+        },
+        "sound": {
+          "name": "Sound",
+          "description": "What the child hears when something is done."
+        },
+        "confetti": {
+          "name": "Confetti",
+          "description": "What flies across the screen when something is done."
         }
       }
     },

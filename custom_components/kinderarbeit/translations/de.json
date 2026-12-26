@@ -210,6 +210,28 @@
         "rejected": "Abgelehnt",
         "withdrawn": "Zurückgezogen"
       }
+    },
+    "sound": {
+      "options": {
+        "cannon": "Konfettikanone",
+        "fanfare": "Fanfare",
+        "level_up": "Level geschafft",
+        "cash_register": "Kasse",
+        "applause": "Applaus",
+        "magic": "Zauberstab",
+        "chime": "Glöckchen",
+        "none": "Nur der Stempel"
+      }
+    },
+    "confetti": {
+      "options": {
+        "paper": "Papierschnipsel",
+        "stars": "Sterne",
+        "currency": "Eure Währung",
+        "fireworks": "Feuerwerk",
+        "balloons": "Luftballons",
+        "none": "Keins"
+      }
     }
   },
   "services": {
@@ -598,6 +620,14 @@
         "view": {
           "name": "Ansicht",
           "description": "Wie die Karten aussehen. Einfach ist für Kinder, die noch nicht lesen."
+        },
+        "sound": {
+          "name": "Klang",
+          "description": "Was das Kind hört, wenn etwas geschafft ist."
+        },
+        "confetti": {
+          "name": "Konfetti",
+          "description": "Was über den Bildschirm fliegt, wenn etwas geschafft ist."
         }
       }
     },

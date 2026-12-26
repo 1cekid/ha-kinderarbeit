@@ -7,6 +7,16 @@ export interface ChildView {
     color: string | null;
     picture: string | null;
     view: "normal" | "simple";
+    sound:
+      | "cannon"
+      | "fanfare"
+      | "level_up"
+      | "cash_register"
+      | "applause"
+      | "magic"
+      | "chime"
+      | "none";
+    confetti: "paper" | "stars" | "currency" | "fireworks" | "balloons" | "none";
   };
   currency: { name: string; icon: string };
   balance: number;

@@ -60,6 +60,10 @@ async def test_tasks(
     card = Card(hass, parent, device_id=anna)
     assert card.view["child"]["name"] == "Anna"
     assert card.view["balance"] == 0
+    assert card.view["child"]["sound"] == "cannon"
+    await act("save_child", device_id=anna, sound="magic", confetti="balloons")
+    assert card.view["child"]["sound"] == "magic"
+    assert card.view["child"]["confetti"] == "balloons"
     assert card.view["currency"] == {"name": "Points", "icon": "mdi:star"}
     assert card.view["speech"] is None
 
