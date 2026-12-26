@@ -695,7 +695,27 @@ def test_data_survives_storage(engine: Engine) -> None:
     engine.process(at(6, 30))
     engine.request_points(NOW, "anna", "Please", 1)
     engine.add_points(NOW, "anna", 5, "Gift")
-    assert Data.from_dict(engine.data.as_dict()) == engine.data
+    reward = engine.save_reward(None, {"title": "Zoo", "price": 2})
+    engine.buy_reward(NOW, reward.id, "anna")
+    stored = engine.data.as_dict()
+    assert Data.from_dict(stored) == engine.data
+
+    # Before there was a shop.
+    del stored["rewards"], stored["purchases"]
+    assert Data.from_dict(stored).rewards == {}
+
+
+def test_forget_purchases(engine: Engine) -> None:
+    """Purchases are kept until they are settled, and some time longer."""
+    engine.add_points(NOW, "anna", 5, "Gift")
+    reward = engine.save_reward(None, {"title": "Zoo", "price": 2})
+    waiting = engine.buy_reward(NOW, reward.id, "anna")
+    done = engine.buy_reward(NOW, reward.id, "anna")
+    engine.redeem_purchase(NOW, done.id)
+    engine.cleanup(at(6, days=29))
+    assert len(engine.data.purchases) == 2
+    engine.cleanup(at(6, days=31))
+    assert list(engine.data.purchases) == [waiting.id]
 
 
 def test_final_rejection(engine: Engine) -> None:

@@ -90,3 +90,43 @@ points_changed:
             - integration: kinderarbeit
               model_id: child
           multiple: true
+
+reward_bought:
+  fields:
+    device_id:
+      selector:
+        device:
+          filter:
+            - integration: kinderarbeit
+              model_id: child
+          multiple: true
+    status:
+      selector:
+        select:
+          translation_key: purchase_status
+          options:
+            - pending
+            - open
+            - done
+            - refunded
+          multiple: true
+
+purchase_changed:
+  fields:
+    device_id:
+      selector:
+        device:
+          filter:
+            - integration: kinderarbeit
+              model_id: child
+          multiple: true
+    status:
+      selector:
+        select:
+          translation_key: purchase_status
+          options:
+            - pending
+            - open
+            - done
+            - refunded
+          multiple: true

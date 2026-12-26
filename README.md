@@ -3,7 +3,7 @@
 Home-Assistant-Integration, mit der Familien Aufgaben im Haushalt an die Kinder verteilen und Tagesroutinen begleiten. Kinder haken Aufgaben auf ihrem eigenen Gerät ab, sammeln Punkte und lösen sie gegen Belohnungen ein.
 
 > [!NOTE]
-> Früher Entwicklungsstand. Aufgaben, Freigaben und Verwaltung sind fertig. Belohnungen und Fotos fehlen noch.
+> Früher Entwicklungsstand. Aufgaben, Freigaben, Verwaltung und Shop sind fertig. Fotos fehlen noch.
 
 - [Architektur](docs/architektur.md)
 - [Umsetzungsplan](docs/umsetzungsplan.md)
@@ -22,6 +22,7 @@ Füge einem Dashboard für Eltern die Karte **Kinderarbeit Verwaltung** hinzu (Y
 
 - **Kinder:** Benutzer, Name, Foto oder Symbol, Farbe, Klang, Konfetti und Benachrichtigungen. Der verknüpfte Benutzer hat danach nur noch Kinderrechte. Hier stehen auch alle Buchungen.
 - **Vorlagen:** Aufgaben, die immer wieder vorkommen. Ihr Schlüssel für Automationen steht unten im Formular.
+- **Shop:** Belohnungen, die Kinder mit ihren Punkten kaufen, siehe [Shop](#shop).
 - **Gruppen:** Mehrere Vorlagen, die auf einmal angelegt werden, z. B. für den Schulmorgen.
 
 Große Symbole und Vorlesen stellst du beim Platzieren der Kinderkarte ein.
@@ -162,7 +163,7 @@ Alles wird lokal gespeichert und sofort aktualisiert, es gibt keine Abfragen im 
 
 ## Grenzen und Probleme
 
-- Fotos, Shop und Verwaltungskarte fehlen noch.
+- Fotos fehlen noch.
 - **Karte fehlt nach der Installation:** Browser oder App neu laden.
 - Abgeschlossene Aufgaben werden nach 30 Tagen gelöscht, einzelne Buchungen nach einem Jahr zusammengefasst.
 - **„Unauthorized“:** Der Benutzer ist mit einem Kind verknüpft oder nicht als Elternteil eingetragen. Das gilt auch für Skripte, die ein Kind selbst startet.
@@ -184,6 +185,34 @@ Auf einem Dashboard die Karte **Kinderarbeit** hinzufügen (YAML: `type: custom:
 - **Klang und Konfetti** stellen Eltern je Kind in der Verwaltungskarte ein.
 
 Die Karte wechselt mit dem Dashboard zwischen hellem und dunklem Design.
+
+## Shop
+
+Belohnungen legst du in der Verwaltungskarte unter **Shop** an: Name, Preis, für wen, auf Wunsch mit Skript und Freigabe. Sobald es eine gibt, öffnet das Kind den Shop mit einem Tipp auf seinen Punktestand.
+
+- **Mit Skript:** Es startet beim Kauf, bei „Erfordert Freigabe“ erst nach eurem Ja. Schlägt es fehl, landet der Kauf in der Elternkarte.
+- **Ohne Skript:** Der Kauf steht oben in der Elternkarte, bis ihr ihn als eingelöst abhakt.
+- **Erstatten** geht jederzeit, auch später über die Aktivität.
+
+Das Skript bekommt `child` (Name), `device_id`, `reward` (Name), `reward_id`, `price` und `purchase_id`:
+
+```yaml
+script:
+  tablet_freischalten:
+    mode: queued # sonst geht ein zweiter Kauf verloren, solange es läuft
+    sequence:
+      - action: switch.turn_on
+        target:
+          entity_id: switch.tablet
+      - delay: "00:30:00"
+      - action: switch.turn_off
+        target:
+          entity_id: switch.tablet
+```
+
+Klappt etwas nicht, kann das Skript die Punkte selbst zurückgeben: `kinderarbeit.refund_purchase` mit `purchase_id`.
+
+Für Automationen gibt es die Auslöser „Etwas wurde gekauft“ und „Kauf geändert“.
 
 ## Elternkarte
 

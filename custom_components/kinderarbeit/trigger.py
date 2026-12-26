@@ -1,5 +1,6 @@
 """Automation triggers of Kinderarbeit."""
 
+from enum import StrEnum
 from typing import Any, ClassVar, override
 
 from homeassistant.const import ATTR_DEVICE_ID, CONF_OPTIONS
@@ -15,7 +16,7 @@ from homeassistant.helpers.typing import ConfigType
 import probatio
 
 from .const import DOMAIN
-from .model import TaskStatus
+from .model import PurchaseStatus, TaskStatus
 
 CONF_STATUS = "status"
 
@@ -24,6 +25,19 @@ _CHILD_OPTIONS = {
         cv.ensure_list, probatio.Length(min=1), [cv.string]
     )
 }
+
+
+def _status_option(statuses: type[StrEnum]) -> dict[Any, Any]:
+    return {
+        probatio.Optional(CONF_STATUS): probatio.All(
+            cv.ensure_list,
+            probatio.Length(min=1),
+            [probatio.All(probatio.Coerce(statuses), lambda status: status.value)],
+        )
+    }
+
+
+_PURCHASE_OPTIONS = {**_CHILD_OPTIONS, **_status_option(PurchaseStatus)}
 
 
 class KinderarbeitTrigger(Trigger):
@@ -77,11 +91,7 @@ class TaskChangedTrigger(KinderarbeitTrigger):
     event = "task_changed"
     options_schema: ClassVar[dict[Any, Any]] = {
         **_CHILD_OPTIONS,
-        probatio.Optional(CONF_STATUS): probatio.All(
-            cv.ensure_list,
-            probatio.Length(min=1),
-            [probatio.All(probatio.Coerce(TaskStatus), lambda status: status.value)],
-        ),
+        **_status_option(TaskStatus),
     }
 
 
@@ -128,6 +138,20 @@ class PointsChangedTrigger(KinderarbeitTrigger):
     event = "points_changed"
 
 
+class RewardBoughtTrigger(KinderarbeitTrigger):
+    """A child bought something."""
+
+    event = "reward_bought"
+    options_schema: ClassVar[dict[Any, Any]] = _PURCHASE_OPTIONS
+
+
+class PurchaseChangedTrigger(KinderarbeitTrigger):
+    """A purchase has a new status."""
+
+    event = "purchase_changed"
+    options_schema: ClassVar[dict[Any, Any]] = _PURCHASE_OPTIONS
+
+
 TRIGGERS: dict[str, type[Trigger]] = {
     trigger.event: trigger
     for trigger in (
@@ -140,6 +164,8 @@ TRIGGERS: dict[str, type[Trigger]] = {
         ApprovalRequiredTrigger,
         SubmissionReviewedTrigger,
         PointsChangedTrigger,
+        RewardBoughtTrigger,
+        PurchaseChangedTrigger,
     )
 }
 

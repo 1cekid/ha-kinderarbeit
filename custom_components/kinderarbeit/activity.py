@@ -13,6 +13,7 @@ from .model import (
     Kind,
     LedgerEntry,
     LedgerKind,
+    Purchase,
     Submission,
     SubmissionStatus,
     Task,
@@ -82,6 +83,8 @@ def family_log(engine: Engine, now: datetime) -> list[dict[str, Any]]:
 def booking_title(engine: Engine, booking: LedgerEntry) -> str | None:
     """Return what the points were for; None if that is gone or was never known."""
     data = engine.data
+    if purchase := data.purchases.get(booking.purchase_id or ""):
+        return purchase.title
     if submission := data.submissions.get(booking.submission_id or ""):
         return submission.title
     task = data.tasks.get(booking.task_id or "")
@@ -110,6 +113,7 @@ def _entries(engine: Engine, child_id: str) -> Iterator[dict[str, Any]]:
         note: str | None = None,
         submission: Submission | None = None,
         actor: str | None = None,
+        purchase: Purchase | None = None,
     ) -> dict[str, Any]:
         if submission is not None:
             task = data.tasks.get(submission.task_id or "")
@@ -118,7 +122,7 @@ def _entries(engine: Engine, child_id: str) -> Iterator[dict[str, Any]]:
             "type": type_,
             "at": at,
             "title": title,
-            "icon": task.icon if task else None,
+            "icon": task.icon if task else purchase.icon if purchase else None,
             "points": points,
             "kind": submission_kind(engine, submission)
             if submission is not None
@@ -137,6 +141,9 @@ def _entries(engine: Engine, child_id: str) -> Iterator[dict[str, Any]]:
             "can_repeat": task is not None
             or (submission is not None and submission.task_id is None),
             "deadline": task.deadline.isoformat() if task and task.deadline else None,
+            # What became of it is only told where it was bought.
+            "purchase_id": purchase.id if purchase and type_ == "purchase" else None,
+            "status": purchase.status if purchase and type_ == "purchase" else None,
         }
 
     booked: set[str | None] = set()
@@ -158,6 +165,7 @@ def _entries(engine: Engine, child_id: str) -> Iterator[dict[str, Any]]:
             note=booking.reason,
             submission=submission,
             actor=booking.actor,
+            purchase=data.purchases.get(booking.purchase_id or ""),
         )
 
     for submission in data.submissions.values():

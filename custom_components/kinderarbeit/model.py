@@ -98,6 +98,17 @@ class SubmissionStatus(StrEnum):
     WITHDRAWN = "withdrawn"
 
 
+class PurchaseStatus(StrEnum):
+    """The life cycle of a purchase."""
+
+    # Paid, but a parent has to agree.
+    PENDING = "pending"
+    # A parent still has to hand it over.
+    OPEN = "open"
+    DONE = "done"
+    REFUNDED = "refunded"
+
+
 class LedgerKind(StrEnum):
     """Why points were booked."""
 
@@ -106,6 +117,8 @@ class LedgerKind(StrEnum):
     PENALTY = "penalty"
     REVERSAL = "reversal"
     MANUAL = "manual"
+    PURCHASE = "purchase"
+    REFUND = "refund"
     CARRY_OVER = "carry_over"
 
 
@@ -128,6 +141,7 @@ _DECODERS: dict[Any, Callable[[Any], Any]] = {
     Approval: Approval,
     SubmissionStatus: SubmissionStatus,
     LedgerKind: LedgerKind,
+    PurchaseStatus: PurchaseStatus,
     date: date.fromisoformat,
     time | None: time.fromisoformat,
     datetime: datetime.fromisoformat,
@@ -287,7 +301,42 @@ class LedgerEntry(Record):
     reason: str | None = None
     task_id: str | None = None
     submission_id: str | None = None
+    purchase_id: str | None = None
     actor: str | None = None
+
+
+@dataclass(kw_only=True, slots=True)
+class Reward(Record):
+    """Something children can buy with their points."""
+
+    id: str
+    title: str
+    price: int
+    description: str | None = None
+    icon: str | None = None
+    # Who can buy it; nobody means it's not in the shop right now.
+    children: list[str] = field(default_factory=list)
+    # The script that hands it over; None means a parent does.
+    script: str | None = None
+    approval: bool = False
+
+
+@dataclass(kw_only=True, slots=True)
+class Purchase(Record):
+    """A reward a child bought, as it was at that time."""
+
+    id: str
+    child_id: str
+    reward_id: str
+    title: str
+    price: int
+    status: PurchaseStatus
+    created_at: datetime
+    icon: str | None = None
+    script: str | None = None
+    # The script couldn't do it, so a parent has to.
+    failed: bool = False
+    finished_at: datetime | None = None
 
 
 @dataclass(kw_only=True, slots=True)
@@ -300,6 +349,8 @@ class Data:
     tasks: dict[str, Task] = field(default_factory=dict)
     submissions: dict[str, Submission] = field(default_factory=dict)
     ledger: list[LedgerEntry] = field(default_factory=list)
+    rewards: dict[str, Reward] = field(default_factory=dict)
+    purchases: dict[str, Purchase] = field(default_factory=dict)
 
     def as_dict(self) -> dict[str, Any]:
         """Return the data as JSON types."""
@@ -310,6 +361,8 @@ class Data:
             "tasks": [item.as_dict() for item in self.tasks.values()],
             "submissions": [item.as_dict() for item in self.submissions.values()],
             "ledger": [item.as_dict() for item in self.ledger],
+            "rewards": [item.as_dict() for item in self.rewards.values()],
+            "purchases": [item.as_dict() for item in self.purchases.values()],
         }
 
     @classmethod
@@ -322,4 +375,9 @@ class Data:
             tasks={d["id"]: Task.from_dict(d) for d in data["tasks"]},
             submissions={d["id"]: Submission.from_dict(d) for d in data["submissions"]},
             ledger=[LedgerEntry.from_dict(d) for d in data["ledger"]],
+            # Missing in what was stored before there was a shop.
+            rewards={d["id"]: Reward.from_dict(d) for d in data.get("rewards", [])},
+            purchases={
+                d["id"]: Purchase.from_dict(d) for d in data.get("purchases", [])
+            },
         )

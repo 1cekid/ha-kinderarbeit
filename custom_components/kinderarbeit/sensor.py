@@ -17,6 +17,7 @@ from homeassistant.util import dt as dt_util
 from .engine import Engine
 from .entity import KinderarbeitEntity
 from .manager import KinderarbeitConfigEntry, Manager
+from .model import PurchaseStatus
 
 PARALLEL_UPDATES = 0
 
@@ -55,8 +56,12 @@ HUB_SENSORS = (
         key="pending_approvals",
         translation_key="pending_approvals",
         state_class=SensorStateClass.MEASUREMENT,
-        value=lambda engine, entry, now: sum(
-            submission.escalated for submission in engine.pending_approvals()
+        value=lambda engine, entry, now: (
+            sum(submission.escalated for submission in engine.pending_approvals())
+            + sum(
+                purchase.status is PurchaseStatus.PENDING
+                for purchase in engine.waiting_purchases()
+            )
         ),
     ),
     KinderarbeitSensorDescription(

@@ -545,6 +545,86 @@ delete_group:
       selector:
         text:
 
+buy_reward:
+  fields:
+    reward_id:
+      required: true
+      selector:
+        text:
+    device_id:
+      selector:
+        device:
+          filter:
+            - integration: kinderarbeit
+              model_id: child
+
+approve_purchase:
+  fields:
+    purchase_id:
+      required: true
+      selector:
+        text:
+
+redeem_purchase:
+  fields:
+    purchase_id:
+      required: true
+      selector:
+        text:
+
+refund_purchase:
+  fields:
+    purchase_id:
+      required: true
+      selector:
+        text:
+    reason:
+      selector:
+        text:
+
+save_reward:
+  fields:
+    reward_id:
+      selector:
+        text:
+    title:
+      selector:
+        text:
+    price:
+      selector:
+        number:
+          min: 1
+          max: 10000
+          mode: box
+    description:
+      selector:
+        text:
+          multiline: true
+    icon:
+      selector:
+        icon:
+    device_id:
+      selector:
+        device:
+          filter:
+            - integration: kinderarbeit
+              model_id: child
+          multiple: true
+    script:
+      selector:
+        entity:
+          domain: script
+    approval:
+      selector:
+        boolean:
+
+delete_reward:
+  fields:
+    reward_id:
+      required: true
+      selector:
+        text:
+
 get_tasks:
   fields:
     device_id:

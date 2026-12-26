@@ -19,7 +19,7 @@ from .activity import activity, family_log, progress, submission_kind
 from .const import ACTOR_AUTOMATION, ACTOR_TIME, DOMAIN, SIGNAL_CHANGED
 from .manager import KinderarbeitConfigEntry, Manager
 from .messages import async_notify_targets
-from .model import Submission, SubmissionStatus, Task
+from .model import Purchase, Submission, SubmissionStatus, Task
 
 # Cards stay open while the entry is reloaded, which ends with an update.
 _USABLE = (ConfigEntryState.LOADED, ConfigEntryState.SETUP_IN_PROGRESS)
@@ -168,6 +168,20 @@ def _child_view(manager: Manager, child_id: str) -> dict[str, Any]:
         "tasks": _tasks_view(manager, child_id, now),
         "pool": [_task_view(manager, task, now) for task in engine.pool_tasks()],
         "today": activity(engine, child_id, now),
+        "rewards": [
+            {
+                "id": reward.id,
+                "title": reward.title,
+                "description": reward.description,
+                "icon": reward.icon,
+                "price": reward.price,
+                "approval": reward.approval,
+            }
+            for reward in engine.rewards_for(child_id)
+        ],
+        "purchases": [
+            _purchase_view(purchase) for purchase in engine.waiting_purchases(child_id)
+        ],
     }
 
 
@@ -179,6 +193,9 @@ def _parent_view(hass: HomeAssistant, manager: Manager) -> dict[str, Any]:
         "approvals": [
             _approval_view(manager, submission)
             for submission in engine.pending_approvals()
+        ],
+        "purchases": [
+            _purchase_view(purchase) for purchase in engine.waiting_purchases()
         ],
         "children": [
             {
@@ -235,6 +252,14 @@ def _admin_view(hass: HomeAssistant, manager: Manager) -> dict[str, Any]:
         "notify_targets": async_notify_targets(hass),
         "templates": [item.as_dict() for item in engine.data.templates.values()],
         "groups": [item.as_dict() for item in engine.data.groups.values()],
+        "rewards": [item.as_dict() for item in engine.data.rewards.values()],
+        "scripts": sorted(
+            (
+                {"entity_id": state.entity_id, "name": state.name}
+                for state in hass.states.async_all("script")
+            ),
+            key=lambda script: script["name"].casefold(),
+        ),
     }
 
 
@@ -295,6 +320,19 @@ def _approval_view(manager: Manager, submission: Submission) -> dict[str, Any]:
         "asked": submission.escalated,
         "can_repeat": task is not None or submission.task_id is None,
         "deadline": task.deadline.isoformat() if task and task.deadline else None,
+    }
+
+
+def _purchase_view(purchase: Purchase) -> dict[str, Any]:
+    return {
+        "id": purchase.id,
+        "child_id": purchase.child_id,
+        "title": purchase.title,
+        "icon": purchase.icon,
+        "price": purchase.price,
+        "status": purchase.status,
+        "failed": purchase.failed,
+        "at": purchase.created_at.isoformat(),
     }
 
 

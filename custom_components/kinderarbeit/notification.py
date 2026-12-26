@@ -12,7 +12,7 @@ from .manager import KinderarbeitConfigEntry
 _LOGGER = logging.getLogger(__name__)
 
 EVENT_NOTIFICATION_ACTION = "mobile_app_notification_action"
-# Followed by the id of the submission.
+# Followed by the id of a submission or a purchase.
 APPROVE = "KINDERARBEIT_APPROVE_"
 REJECT = "KINDERARBEIT_REJECT_"
 
@@ -27,21 +27,22 @@ def async_setup_notifications(
         action = str(event.data.get("action", ""))
         if not action.startswith((APPROVE, REJECT)) or event.context.user_id is None:
             return
-        data: dict[str, Any] = {
-            "submission_id": action.removeprefix(APPROVE).removeprefix(REJECT)
-        }
+        id_ = action.removeprefix(APPROVE).removeprefix(REJECT)
+        approve = action.startswith(APPROVE)
+        purchase = id_ in entry.runtime_data.engine.data.purchases
+        data: dict[str, Any] = {"purchase_id" if purchase else "submission_id": id_}
         if reply := str(event.data.get("reply_text") or "").strip():
             data["reason"] = reply
-        if action.startswith(REJECT):
+        if not approve and not purchase:
             # A notification can't ask for a new one.
             data["extend_deadline"] = True
         try:
             # An action checks if the user of the phone may do this.
             await hass.services.async_call(
                 DOMAIN,
-                "approve_submission"
-                if action.startswith(APPROVE)
-                else "reject_submission",
+                f"{'approve' if approve else 'refund'}_purchase"
+                if purchase
+                else f"{'approve' if approve else 'reject'}_submission",
                 data,
                 blocking=True,
                 context=event.context,

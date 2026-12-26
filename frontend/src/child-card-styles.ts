@@ -163,6 +163,22 @@ export const styles = css`
     font-size: 23px;
     clip-path: polygon(14px 0, 100% 0, 100% 100%, 14px 100%, 0 50%);
   }
+  button.pts {
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    min-height: 58px;
+    line-height: 1;
+  }
+  button.pts:active {
+    transform: scale(0.94);
+  }
+  .to-shop {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    font: 700 13px/1 "Kinderarbeit Rubik", var(--ha-font-family-body, sans-serif);
+  }
   .pts.debt {
     background: #dcd8ce;
     color: #4b5360;
@@ -617,6 +633,9 @@ export const styles = css`
   .press ha-icon {
     font-size: 54px;
   }
+  .press:disabled {
+    opacity: 0.5;
+  }
   .press:active {
     transform: translateY(6px);
     box-shadow: 0 1px 0 #7d1a14;
@@ -769,7 +788,8 @@ export const styles = css`
   dialog::backdrop {
     background: #0c1524a6;
   }
-  form {
+  form,
+  .shop {
     display: flex;
     flex-direction: column;
     gap: 14px;
@@ -779,6 +799,102 @@ export const styles = css`
     display: flex;
     align-items: center;
     gap: 12px;
+  }
+  .top .amount {
+    font-size: 23px;
+  }
+  .shop p {
+    margin: 0;
+    font-size: 18px;
+    text-align: center;
+  }
+  .failure {
+    margin: 0;
+    color: var(--red);
+    font-weight: 700;
+  }
+  .shelf {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr));
+    gap: 12px;
+  }
+  .offer {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 8px;
+    border-radius: 12px;
+    background: var(--paper);
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  .offer .picture {
+    height: 96px;
+    font-size: 60px;
+  }
+  .offer .picture > ha-icon {
+    animation: none;
+  }
+  .offer .say {
+    right: 6px;
+    bottom: 6px;
+    width: 44px;
+    height: 44px;
+    font-size: 26px;
+  }
+  .offer.off .picture {
+    background: color-mix(in srgb, var(--task) 45%, var(--muted));
+  }
+  .offer .take {
+    min-height: 48px;
+    margin-top: auto;
+    font-size: 19px;
+  }
+  .offer .take:disabled .amount {
+    color: var(--muted);
+  }
+  .saved {
+    position: relative;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    min-height: 24px;
+    border-radius: 12px;
+    background: var(--body);
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .saved i {
+    position: absolute;
+    inset: 0 auto 0 0;
+    background: color-mix(in srgb, var(--yellow) 60%, transparent);
+  }
+  .saved span {
+    position: relative;
+  }
+  .bought {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: var(--paper);
+  }
+  .bought > ha-icon {
+    font-size: 30px;
+  }
+  .bought > span {
+    flex: 1;
+  }
+  .bought small {
+    display: block;
+  }
+  .shop .press .amount,
+  .shop .press ha-icon {
+    font-size: 24px;
+  }
+  .shop .back {
+    margin: 0 auto;
   }
   .top h3 {
     flex: 1;

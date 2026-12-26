@@ -35,6 +35,8 @@ from .model import (
     Notice,
     OnDeadline,
     PointsMode,
+    Purchase,
+    PurchaseStatus,
     Sound,
     Submission,
     SubmissionStatus,
@@ -42,6 +44,7 @@ from .model import (
     TaskStatus,
     Template,
 )
+from .shop import async_script_works
 
 ATTR_ALLOW_DUPLICATE = "allow_duplicate"
 ATTR_AVAILABLE_FROM = "available_from"
@@ -56,7 +59,11 @@ ATTR_NEW_DEADLINE = "new_deadline"
 ATTR_PERSON = "person"
 ATTR_POINTS = "points"
 ATTR_POOL = "pool"
+ATTR_PRICE = "price"
+ATTR_PURCHASE_ID = "purchase_id"
 ATTR_REASON = "reason"
+ATTR_REWARD_ID = "reward_id"
+ATTR_SCRIPT = "script"
 ATTR_STATUS = "status"
 ATTR_SUBMISSION_ID = "submission_id"
 ATTR_TASK_ID = "task_id"
@@ -411,6 +418,86 @@ async def _add_points(caller: Caller) -> ServiceResponse:
     return {"balance": caller.manager.engine.balance(child_id)}
 
 
+# Shop
+
+
+def _purchase_response(caller: Caller, purchase: Purchase) -> dict[str, Any]:
+    return {
+        **purchase.as_dict(),
+        "device_id": caller.manager.async_device_id(purchase.child_id),
+    }
+
+
+def _check_script(caller: Caller, script: str | None) -> None:
+    """Refuse before anything is booked."""
+    if script is not None and not async_script_works(caller.call.hass, script):
+        raise ServiceValidationError(
+            translation_domain=DOMAIN,
+            translation_key="script_unavailable",
+            translation_placeholders={"script": script},
+        )
+
+
+async def _buy_reward(caller: Caller) -> ServiceResponse:
+    engine = caller.manager.engine
+    reward_id = caller.data[ATTR_REWARD_ID]
+    child_id = caller.acting_child()
+    if (reward := engine.data.rewards.get(reward_id)) is not None:
+        _check_script(caller, reward.script)
+    purchase = caller.run(engine.buy_reward, reward_id, child_id)
+    return _purchase_response(caller, purchase)
+
+
+async def _approve_purchase(caller: Caller) -> ServiceResponse:
+    engine = caller.manager.engine
+    purchase_id = caller.data[ATTR_PURCHASE_ID]
+    purchase = engine.data.purchases.get(purchase_id)
+    if purchase is not None and purchase.status is PurchaseStatus.PENDING:
+        _check_script(caller, purchase.script)
+    purchase = caller.run(engine.approve_purchase, purchase_id)
+    return _purchase_response(caller, purchase)
+
+
+async def _redeem_purchase(caller: Caller) -> ServiceResponse:
+    purchase = caller.run(
+        caller.manager.engine.redeem_purchase, caller.data[ATTR_PURCHASE_ID]
+    )
+    return _purchase_response(caller, purchase)
+
+
+async def _refund_purchase(caller: Caller) -> ServiceResponse:
+    purchase = caller.run(
+        caller.manager.engine.refund_purchase,
+        caller.data[ATTR_PURCHASE_ID],
+        reason=caller.data.get(ATTR_REASON),
+    )
+    return _purchase_response(caller, purchase)
+
+
+async def _save_reward(caller: Caller) -> ServiceResponse:
+    data = caller.data
+    changes = {
+        k: v for k, v in data.items() if k not in (ATTR_REWARD_ID, ATTR_DEVICE_ID)
+    }
+    if ATTR_DEVICE_ID in data:
+        changes["children"] = [
+            caller.manager.async_child_of_device(device_id)
+            for device_id in dict.fromkeys(data[ATTR_DEVICE_ID])
+        ]
+    reward = caller.manager.async_run(
+        lambda engine, _: engine.save_reward(data.get(ATTR_REWARD_ID), changes),
+        caller.call.context,
+    )
+    return {ATTR_REWARD_ID: reward.id}
+
+
+async def _delete_reward(caller: Caller) -> None:
+    caller.manager.async_run(
+        lambda engine, _: engine.delete_reward(caller.data[ATTR_REWARD_ID]),
+        caller.call.context,
+    )
+
+
 # Children, templates and groups
 
 
@@ -554,11 +641,14 @@ async def _get_config(caller: Caller) -> ServiceResponse:
         ],
         "templates": [template.as_dict() for template in data.templates.values()],
         "groups": [group.as_dict() for group in data.groups.values()],
+        "rewards": [reward.as_dict() for reward in data.rewards.values()],
     }
 
 
 _OPTIONAL_CHILD = {probatio.Optional(ATTR_DEVICE_ID): cv.string}
 _TASK_ID = {probatio.Required(ATTR_TASK_ID): cv.string}
+_PURCHASE_ID = {probatio.Required(ATTR_PURCHASE_ID): cv.string}
+_REWARD_ID = {probatio.Required(ATTR_REWARD_ID): cv.string}
 _SUBMISSION_ID = {probatio.Required(ATTR_SUBMISSION_ID): cv.string}
 
 type _Handler = Callable[[Caller], Awaitable[ServiceResponse]]
@@ -716,6 +806,41 @@ _PARENT_ACTIONS: list[tuple[str, _Handler, dict[Any, Any], SupportsResponse]] = 
         {probatio.Required(ATTR_GROUP): cv.slug},
         SupportsResponse.NONE,
     ),
+    (
+        "approve_purchase",
+        _approve_purchase,
+        _PURCHASE_ID,
+        SupportsResponse.OPTIONAL,
+    ),
+    ("redeem_purchase", _redeem_purchase, _PURCHASE_ID, SupportsResponse.OPTIONAL),
+    (
+        "refund_purchase",
+        _refund_purchase,
+        {**_PURCHASE_ID, probatio.Optional(ATTR_REASON): cv.string},
+        SupportsResponse.OPTIONAL,
+    ),
+    (
+        "save_reward",
+        _save_reward,
+        {
+            probatio.Optional(ATTR_REWARD_ID): cv.string,
+            probatio.Optional(ATTR_TITLE): _TEXT,
+            probatio.Optional(ATTR_PRICE): probatio.All(
+                probatio.Coerce(int), probatio.Range(min=1)
+            ),
+            probatio.Optional("description"): probatio.Any(None, cv.string),
+            probatio.Optional("icon"): probatio.Any(None, cv.icon),
+            probatio.Optional(ATTR_DEVICE_ID): probatio.All(
+                cv.ensure_list, [cv.string]
+            ),
+            probatio.Optional(ATTR_SCRIPT): probatio.Any(
+                None, cv.entity_domain("script")
+            ),
+            probatio.Optional("approval"): cv.boolean,
+        },
+        SupportsResponse.OPTIONAL,
+    ),
+    ("delete_reward", _delete_reward, _REWARD_ID, SupportsResponse.NONE),
     ("get_config", _get_config, {}, SupportsResponse.ONLY),
 ]
 _CHILD_ACTIONS: list[tuple[str, _Handler, dict[Any, Any], SupportsResponse]] = [
@@ -750,6 +875,12 @@ _CHILD_ACTIONS: list[tuple[str, _Handler, dict[Any, Any], SupportsResponse]] = [
             probatio.Required(ATTR_TEXT): _TEXT,
             probatio.Required(ATTR_POINTS): _POINTS,
         },
+        SupportsResponse.OPTIONAL,
+    ),
+    (
+        "buy_reward",
+        _buy_reward,
+        {**_REWARD_ID, **_OPTIONAL_CHILD},
         SupportsResponse.OPTIONAL,
     ),
     (
