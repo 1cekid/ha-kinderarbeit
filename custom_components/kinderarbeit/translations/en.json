@@ -924,6 +924,10 @@
           "name": "Script",
           "description": "Starts with the purchase. Without a script, parents tick off the purchase."
         },
+        "script_data": {
+          "name": "Values for the script",
+          "description": "What the script is started with. Templates can use the data of the purchase, for example child or price."
+        },
         "approval": {
           "name": "Approval",
           "description": "If parents have to agree to every purchase first."

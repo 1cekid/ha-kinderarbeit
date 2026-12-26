@@ -5,6 +5,7 @@ from typing import Any
 from homeassistant.core import Context, Event, HomeAssistant, ServiceCall
 from homeassistant.exceptions import ServiceValidationError, Unauthorized
 from homeassistant.setup import async_setup_component
+import probatio
 import pytest
 from pytest_homeassistant.common import MockConfigEntry, MockUser
 
@@ -31,7 +32,7 @@ async def started(hass: HomeAssistant) -> list[dict[str, Any]]:
     hass.services.async_register("test", "tablet", tablet)
     data = {
         key: f"{{{{ {key} }}}}"
-        for key in ("purchase_id", "reward", "price", "child", "device_id")
+        for key in ("purchase_id", "reward", "price", "child", "device_id", "minutes")
     }
     assert await async_setup_component(
         hass,
@@ -93,9 +94,53 @@ async def test_script(act: Act, rich: str, started: list[dict[str, Any]]) -> Non
             "price": 10,
             "child": "Anna",
             "device_id": rich,
+            "minutes": "",
             "user_id": None,
         }
     ]
+
+
+async def test_script_values(
+    act: Act, rich: str, started: list[dict[str, Any]]
+) -> None:
+    """Parents can set what a script is started with, also with templates."""
+    values = {
+        "minutes": 30,
+        "child": "Hi {{ child }}, {{ price * 2 }}",
+        "device_id": "tv",
+    }
+    reward = await act(
+        "save_reward",
+        title="Tablet",
+        price=10,
+        script="script.tablet",
+        script_data=values,
+        approval=True,
+    )
+    purchase = await act("buy_reward", **reward, device_id=rich)
+    assert "script_data" not in purchase
+    # Another script needs other values, but this is already bought.
+    await act("save_reward", **reward, script="script.broken")
+    assert (await act("get_config"))["rewards"][0]["script_data"] == {}
+    await act("approve_purchase", purchase_id=purchase["id"])
+    assert started[0]["minutes"] == 30
+    assert started[0]["child"] == "Hi Anna, 20"
+    assert started[0]["device_id"] == "tv"
+    assert started[0]["reward"] == "Tablet"
+
+    with pytest.raises(probatio.Invalid):
+        await act("save_reward", **reward, script_data={"minutes": "{{ price"})
+
+    # Templates can't look around in Home Assistant.
+    await act(
+        "save_reward",
+        **reward,
+        script="script.tablet",
+        script_data={"minutes": "{{ states('sun.sun') }}"},
+        approval=False,
+    )
+    purchase = await act("buy_reward", **reward, device_id=rich)
+    assert len(started) == 1
 
 
 async def test_script_after_approval(

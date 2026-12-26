@@ -924,6 +924,10 @@
           "name": "Skript",
           "description": "Startet beim Kauf. Ohne Skript haken Eltern den Kauf ab."
         },
+        "script_data": {
+          "name": "Werte für das Skript",
+          "description": "Womit das Skript startet. Templates können die Daten des Kaufs nutzen, z. B. child oder price."
+        },
         "approval": {
           "name": "Freigabe",
           "description": "Ob Eltern jedem Kauf erst zustimmen müssen."

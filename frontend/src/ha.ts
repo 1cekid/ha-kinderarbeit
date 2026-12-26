@@ -5,6 +5,8 @@ export interface Hass {
   config: { time_zone: string };
   themes?: { darkMode?: boolean };
   devices?: Record<string, Device | undefined>;
+  /** All actions: by domain, then by name. */
+  services?: Record<string, Record<string, { fields?: Record<string, ActionField> }>>;
   connection: Connection;
   /** Loads texts of an integration; returns what looks them up. */
   loadBackendTranslation?(
@@ -21,6 +23,16 @@ export interface Hass {
     notifyOnError?: boolean,
     returnResponse?: boolean,
   ): Promise<{ response?: unknown }>;
+}
+
+/** What an action can be called with. */
+export interface ActionField {
+  name?: string;
+  description?: string;
+  default?: unknown;
+  required?: boolean;
+  /** Says which input fits, by its type. */
+  selector?: Record<string, unknown>;
 }
 
 interface Device {
@@ -80,8 +92,8 @@ export function childDevices(hass: Hass): Device[] {
 }
 
 /** Load the icon picker, which Home Assistant only does when it edits something. */
-export async function loadIconPicker(): Promise<void> {
-  if (customElements.get("ha-icon-picker")) return;
+export async function loadInputs(): Promise<void> {
+  if (customElements.get("ha-icon-picker") && customElements.get("ha-form")) return;
   const helpers = await window.loadCardHelpers?.();
   const card = await helpers?.createCardElement({ type: "button" });
   await (card?.constructor as { getConfigElement?(): unknown })?.getConfigElement?.();

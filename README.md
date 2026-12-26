@@ -194,17 +194,29 @@ Belohnungen legst du in der Verwaltungskarte unter **Shop** an: Name, Preis, fü
 - **Ohne Skript:** Der Kauf steht oben in der Elternkarte, bis ihr ihn als eingelöst abhakt.
 - **Erstatten** geht jederzeit, auch später über die Aktivität.
 
-Das Skript bekommt `child` (Name), `device_id`, `reward` (Name), `reward_id`, `price` und `purchase_id`:
+Das Skript bekommt immer `child` (Name), `device_id`, `reward` (Name), `reward_id`, `price` und `purchase_id`.
+
+Hat das Skript eigene **Felder**, füllst du sie bei der Belohnung aus. So reicht ein Skript für „30 Minuten Tablet“ und „60 Minuten Tablet“. In Texten kannst du die Werte des Kaufs einsetzen, z. B. `Viel Spaß, {{ child }}!`. Heißt ein Feld wie einer dieser Werte, gilt dein Eintrag.
 
 ```yaml
 script:
   tablet_freischalten:
     mode: queued # sonst geht ein zweiter Kauf verloren, solange es läuft
+    fields:
+      minuten:
+        name: Minuten
+        required: true
+        default: 30
+        selector:
+          number:
+            min: 5
+            max: 120
     sequence:
       - action: switch.turn_on
         target:
           entity_id: switch.tablet
-      - delay: "00:30:00"
+      - delay:
+          minutes: "{{ minuten }}"
       - action: switch.turn_off
         target:
           entity_id: switch.tablet

@@ -318,6 +318,8 @@ class Reward(Record):
     children: list[str] = field(default_factory=list)
     # The script that hands it over; None means a parent does.
     script: str | None = None
+    # What the script is started with, besides the purchase; may be templates.
+    script_data: dict[str, Any] = field(default_factory=dict)
     approval: bool = False
 
 
@@ -334,6 +336,7 @@ class Purchase(Record):
     created_at: datetime
     icon: str | None = None
     script: str | None = None
+    script_data: dict[str, Any] = field(default_factory=dict)
     # The script couldn't do it, so a parent has to.
     failed: bool = False
     finished_at: datetime | None = None

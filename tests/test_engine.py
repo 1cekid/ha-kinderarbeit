@@ -695,7 +695,9 @@ def test_data_survives_storage(engine: Engine) -> None:
     engine.process(at(6, 30))
     engine.request_points(NOW, "anna", "Please", 1)
     engine.add_points(NOW, "anna", 5, "Gift")
-    reward = engine.save_reward(None, {"title": "Zoo", "price": 2})
+    reward = engine.save_reward(
+        None, {"title": "Zoo", "price": 2, "script_data": {"a": [1]}}
+    )
     engine.buy_reward(NOW, reward.id, "anna")
     stored = engine.data.as_dict()
     assert Data.from_dict(stored) == engine.data

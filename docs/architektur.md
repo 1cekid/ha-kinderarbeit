@@ -142,7 +142,7 @@ Eltern können genehmigen, mit anderer Punktzahl genehmigen oder mit Begründung
 - Name und Symbol der Punkte legt die Familie fest (z. B. Sterne oder Münzen). Karten zeigen immer Zahl und Symbol.
 - Der Punktestand ist die Summe aller Buchungen. Korrekturen sind Gegenbuchungen. Von Hand gebucht wird nur mit Grund. Alte Buchungen werden zu einem Übertrag zusammengefasst.
 - Der Punktestand darf durch Abzüge und Stornos negativ werden. Die Kinderkarte zeigt das dezent an. Kaufen geht nur mit genug Punkten.
-- Beim Kauf werden Berechtigung, Punktestand und Skript geprüft, dann wird gebucht. Das Skript startet sofort oder nach der Freigabe, ohne die Rechte des Kindes zu erben. Ohne Skript haken Eltern den Kauf ab.
+- Beim Kauf werden Berechtigung, Punktestand und Skript geprüft, dann wird gebucht. Das Skript startet sofort oder nach der Freigabe, ohne die Rechte des Kindes zu erben. Eltern legen je Belohnung die Werte für die Felder des Skripts fest; Templates darin sehen nur die Daten des Kaufs. Ohne Skript haken Eltern den Kauf ab.
 - Scheitert das Skript, wird der Kauf wieder `open` und Eltern entscheiden. Es startet nicht noch einmal. Mit `refund_purchase` kann es auch selbst erstatten.
 
 ## Schnittstellen

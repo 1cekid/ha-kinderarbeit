@@ -614,6 +614,9 @@ save_reward:
       selector:
         entity:
           domain: script
+    script_data:
+      selector:
+        object:
     approval:
       selector:
         boolean:
