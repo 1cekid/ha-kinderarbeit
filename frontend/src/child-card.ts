@@ -56,7 +56,7 @@ export class ChildCard extends LitElement {
     _stamped: { state: true },
     _busy: { state: true },
     _sheet: { state: true },
-    _speaking: { state: true },
+    _speech: { state: true },
   };
 
   static getStubConfig(hass: Hass): Partial<CardConfig> {
@@ -91,7 +91,8 @@ export class ChildCard extends LitElement {
   private _stamped?: string;
   private _busy = false;
   private _sheet?: Sheet;
-  private _speaking = false;
+  /** What is read aloud; it takes a moment until the voice arrives. */
+  private _speech?: { id?: string; loading: boolean };
 
   private _t: Translate = translator("en");
   /** Views wait here until the stamp was admired. */
@@ -308,7 +309,12 @@ export class ChildCard extends LitElement {
 
   private _select(task: Task): void {
     this._selected = task.id;
-    void this._say(this._spoken(task));
+    void this._read(task);
+    void this.updateComplete.then(() =>
+      this.renderRoot
+        .querySelector(".big")
+        ?.scrollIntoView({ block: "nearest", behavior: calm() ? "auto" : "smooth" }),
+    );
   }
 
   private _handIn(event: SubmitEvent): void {
@@ -345,19 +351,39 @@ export class ChildCard extends LitElement {
     };
   }
 
-  private async _say(text: string): Promise<void> {
+  /** Read a task aloud; a second tap stops it. */
+  private async _read(task: Task): Promise<void> {
+    const again = this._speech?.id === task.id;
+    if (again && this._speech!.loading) return;
+    stopSpeaking();
+    if (again) this._speech = undefined;
+    else await this._say(this._spoken(task), task.id);
+  }
+
+  private async _say(text: string, id?: string): Promise<void> {
     const speech = this._view?.speech;
     if (!speech) return showToast(this, this._t("no_voice"));
-    if (this._speaking) return;
-    this._speaking = true;
+    stopSpeaking();
+    // Whatever was asked for last wins.
+    let current: { id?: string; loading: boolean } = { id, loading: true };
+    this._speech = current;
     try {
-      await speak(this.hass!, speech, text);
+      await speak(this.hass!, speech, text, () => {
+        if (this._speech !== current) return false;
+        this._speech = current = { id, loading: false };
+        return true;
+      });
     } catch (err) {
+      if (this._speech !== current) return;
       console.warn("Kinderarbeit:", errorText(err));
       showToast(this, this._t("voice_failed"));
     } finally {
-      this._speaking = false;
+      if (this._speech === current) this._speech = undefined;
     }
+  }
+
+  private _isLoading(task: Task): boolean {
+    return this._speech?.id === task.id && this._speech.loading;
   }
 
   // Texts
@@ -421,8 +447,8 @@ export class ChildCard extends LitElement {
         >
       </header>
       <div class="tabs" role="tablist">
-        ${this._tabButton("tasks", "mdi:format-list-checks", simple)}
-        ${this._tabButton("today", "mdi:receipt-text", simple)}
+        ${this._tabButton("tasks", "mdi:format-list-checks")}
+        ${this._tabButton("today", "mdi:receipt-text")}
       </div>
       <div class="body" role="tabpanel" aria-label=${this._t(this._tab)}>
         ${this._tab === "today"
@@ -431,7 +457,7 @@ export class ChildCard extends LitElement {
             ? this._simpleTasks(view)
             : this._tasks(view)}
       </div>
-      ${this._sheet ? this._dialog(this._sheet, simple) : nothing}
+      ${this._sheet ? this._dialog(this._sheet) : nothing}
     </ha-card>`;
   }
 
@@ -458,16 +484,15 @@ export class ChildCard extends LitElement {
     </div>`;
   }
 
-  private _tabButton(tab: "tasks" | "today", icon: string, simple: boolean) {
+  private _tabButton(tab: "tasks" | "today", icon: string) {
     return html`<button
       role="tab"
       aria-selected=${this._tab === tab}
-      aria-label=${this._t(tab)}
       @click=${() => {
         this._tab = tab;
       }}
     >
-      <ha-icon .icon=${icon}></ha-icon>${simple ? nothing : this._t(tab)}
+      <ha-icon .icon=${icon}></ha-icon>${this._t(tab)}
     </button>`;
   }
 
@@ -518,15 +543,40 @@ export class ChildCard extends LitElement {
         ? html`<h3>${this._t("locked")}</h3>
             ${repeat(locked, (task) => task.id, (task) => this._lockedTicket(task))}`
         : nothing}
-      <button
-        class="add"
-        @click=${() => {
-          this._sheet = { points: 3 };
-        }}
-      >
-        <ha-icon icon="mdi:plus-thick"></ha-icon>${this._t("add")}
-      </button>
+      ${this._addButton()}
     `;
+  }
+
+  private _addButton() {
+    return html`<button
+      class="add"
+      @click=${() => {
+        this._sheet = { points: 3 };
+      }}
+    >
+      <ha-icon icon="mdi:plus-thick"></ha-icon>${this._t("add")}
+    </button>`;
+  }
+
+  /** A task as a tile: mostly a picture, with a short text below. */
+  private _tile(task: Task, type: "pin" | "off" | "", tap: () => void) {
+    const points = task.points && !type.includes("off");
+    return html`<button
+      class="tile ${type}"
+      data-id=${task.id}
+      style=${type ? nothing : this._color(task)}
+      @click=${tap}
+    >
+      ${this._icon(task)}
+      <span class="name">${task.title}</span>
+      ${points ? this._amount(task.points) : nothing}
+      ${type === "off"
+        ? html`<span class="why"
+            ><ha-icon .icon=${this._lockIcon(task)}></ha-icon>${this._why(task)}</span
+          >`
+        : nothing}
+      ${this._isLoading(task) ? html`<span class="ring"></span>` : nothing}
+    </button>`;
   }
 
   private _ticket(task: Task) {
@@ -629,49 +679,24 @@ export class ChildCard extends LitElement {
         ${repeat(
           open.filter((task) => task !== main),
           (task) => task.id,
-          (task) =>
-            html`<button
-              data-id=${task.id}
-              style=${this._color(task)}
-              aria-label=${task.title}
-              @click=${() => this._select(task)}
-            >
-              ${this._icon(task)}${task.points ? this._amount(task.points) : nothing}
-            </button>`,
+          (task) => this._tile(task, "", () => this._select(task)),
         )}
         ${repeat(
           view.pool.filter((task) => !task.lock_reason),
           (task) => task.id,
           (task) =>
-            html`<button
-              class="pin"
-              data-id=${task.id}
-              aria-label="${task.title}: ${this._t("take")}"
-              @click=${() => {
-                void this._say(this._spoken(task));
-                this._take(task);
-              }}
-            >
-              ${this._icon(task)}${task.points ? this._amount(task.points) : nothing}
-            </button>`,
+            this._tile(task, "pin", () => {
+              void this._read(task);
+              this._take(task);
+            }),
         )}
         ${repeat(
           locked,
           (task) => task.id,
-          (task) =>
-            html`<button
-              class="off"
-              data-id=${task.id}
-              aria-label="${task.title}: ${this._why(task)}"
-              @click=${() => this._say(this._spoken(task))}
-            >
-              ${this._icon(task)}<ha-icon
-                class="lock"
-                .icon=${this._lockIcon(task)}
-              ></ha-icon>
-            </button>`,
+          (task) => this._tile(task, "off", () => void this._read(task)),
         )}
       </div>
+      ${this._addButton()}
     `;
   }
 
@@ -681,12 +706,20 @@ export class ChildCard extends LitElement {
       style=${this._color(task)}
     >
       <button
-        class=${classMap({ picture: true, speaking: this._speaking })}
+        class=${classMap({
+          picture: true,
+          speaking: this._speech?.id === task.id && !this._speech.loading,
+        })}
+        aria-busy=${this._isLoading(task)}
         aria-label=${this._t("read_aloud", { title: task.title })}
-        @click=${() => this._say(this._spoken(task))}
+        @click=${() => this._read(task)}
       >
         ${this._icon(task)}
-        <span class="say"><ha-icon icon="mdi:volume-high"></ha-icon></span>
+        <span class="say"
+          ><ha-icon icon="mdi:volume-high"></ha-icon>${this._isLoading(task)
+            ? html`<span class="ring"></span>`
+            : nothing}</span
+        >
       </button>
       ${task.from_pool
         ? html`<button
@@ -700,8 +733,8 @@ export class ChildCard extends LitElement {
       <h3>${task.title}</h3>
       ${task.points && task.points_mode === "fixed" ? this._amount(task.points) : nothing}
       <hr />
-      <button class="press" aria-label=${this._t("done")} @click=${() => this._finish(task)}>
-        <ha-icon icon="mdi:stamper"></ha-icon>
+      <button class="press" @click=${() => this._finish(task)}>
+        <ha-icon icon="mdi:stamper"></ha-icon>${this._t("done")}
       </button>
       ${this._seal()}
     </div>`;
@@ -773,7 +806,7 @@ export class ChildCard extends LitElement {
     </div>`;
   }
 
-  private _dialog({ task, points }: Sheet, simple: boolean) {
+  private _dialog({ task, points }: Sheet) {
     const title = task?.title ?? this._t("what_did_you_do");
     const proposal = !task || task.points_mode === "proposal";
     return html`<dialog
@@ -792,16 +825,14 @@ export class ChildCard extends LitElement {
             <ha-icon icon="mdi:close-thick"></ha-icon>
           </button>
         </div>
-        ${simple
-          ? nothing
-          : html`<textarea
-              name="text"
-              rows="2"
-              maxlength="500"
-              ?required=${!task}
-              aria-label=${this._t("details")}
-              placeholder=${this._t(task ? "example_task" : "example_request")}
-            ></textarea>`}
+        <textarea
+          name="text"
+          rows="2"
+          maxlength="500"
+          ?required=${!task}
+          aria-label=${this._t("details")}
+          placeholder=${this._t(task ? "example_task" : "example_request")}
+        ></textarea>
         ${proposal
           ? html`<div class="steps">
               <button
@@ -832,8 +863,8 @@ export class ChildCard extends LitElement {
               </button>
             </div>`
           : nothing}
-        <button class="press" ?disabled=${this._busy} aria-label=${this._t("hand_in")}>
-          ${simple ? html`<ha-icon icon="mdi:stamper"></ha-icon>` : this._t("hand_in")}
+        <button class="press" ?disabled=${this._busy}>
+          ${this._t("hand_in")}
         </button>
       </form>
     </dialog>`;

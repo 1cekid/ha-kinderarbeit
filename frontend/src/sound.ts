@@ -61,11 +61,15 @@ export function playStamp(): void {
   });
 }
 
-/** Read a text aloud with the voice chosen in Home Assistant. */
+/**
+ * Read a text aloud with the voice chosen in Home Assistant, until its end.
+ * `ready` is called when the voice arrived, and says if it's still wanted.
+ */
 export async function speak(
   hass: Hass,
   speech: NonNullable<ChildView["speech"]>,
   message: string,
+  ready: () => boolean,
 ): Promise<void> {
   // First, while the tap still counts: a new voice can take some seconds.
   const audio = await running();
@@ -77,11 +81,15 @@ export async function speak(
   const response = await fetch(path);
   if (!response.ok) throw new Error(`TTS ${response.status}`);
   const buffer = await audio.decodeAudioData(await response.arrayBuffer());
+  if (!ready()) return;
   stopSpeaking();
-  speaking = audio.createBufferSource();
-  speaking.buffer = buffer;
-  speaking.connect(audio.destination);
-  speaking.start();
+  const voice = (speaking = audio.createBufferSource());
+  voice.buffer = buffer;
+  voice.connect(audio.destination);
+  await new Promise<void>((resolve) => {
+    voice.onended = () => resolve();
+    voice.start();
+  });
 }
 
 export function stopSpeaking(): void {

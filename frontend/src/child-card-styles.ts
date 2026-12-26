@@ -501,6 +501,8 @@ export const styles = css`
     padding: 18px 16px;
     border-radius: 14px;
     background: var(--paper);
+    /* Below the header of the dashboard. */
+    scroll-margin-top: 76px;
     -webkit-mask: var(--punched);
     mask: var(--punched);
   }
@@ -558,13 +560,30 @@ export const styles = css`
   .speaking .say {
     animation: sway 0.5s infinite;
   }
+  .ring {
+    position: absolute;
+    inset: -6px;
+    border: 6px solid #fff6;
+    border-top-color: var(--yellow);
+    border-radius: 50%;
+    animation: turn 0.8s linear infinite;
+  }
+  .tile .ring {
+    inset: 5px 5px auto auto;
+    width: 26px;
+    height: 26px;
+    border-width: 4px;
+    border-color: var(--yellow) var(--rule) var(--rule);
+  }
   .undo {
     top: 28px;
     left: 26px;
   }
   .press {
-    display: grid;
-    place-items: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
     width: 100%;
     min-height: 82px;
     margin-bottom: 7px;
@@ -572,6 +591,9 @@ export const styles = css`
     background: #c4322a;
     box-shadow: 0 7px 0 #7d1a14;
     color: #fff;
+    font-size: 28px;
+  }
+  .press ha-icon {
     font-size: 54px;
   }
   .press:active {
@@ -594,17 +616,17 @@ export const styles = css`
   }
   .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(96px, 30%), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(104px, 30%), 1fr));
     gap: 14px 11px;
     padding-top: 4px;
   }
   .grid button {
     position: relative;
     display: grid;
-    place-content: center;
+    align-content: center;
     justify-items: center;
     gap: 3px;
-    min-height: 92px;
+    min-height: 104px;
     padding: 11px 4px 7px;
     border-bottom: 7px solid var(--task);
     border-radius: 10px;
@@ -634,11 +656,23 @@ export const styles = css`
   .grid .off > ha-icon {
     color: var(--muted);
   }
-  .grid .off > .lock {
-    position: absolute;
-    top: 6px;
-    right: 6px;
-    font-size: 19px;
+  .grid .off {
+    color: var(--muted);
+  }
+  .name {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+  .why {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 14px;
+    line-height: 1.15;
+    text-align: start;
   }
   .grid .pin {
     border: 0;
@@ -793,9 +827,6 @@ export const styles = css`
     min-height: 58px;
     font-size: 24px;
   }
-  .simple dialog .press {
-    font-size: 44px;
-  }
 
   @keyframes slam {
     from {
@@ -820,6 +851,11 @@ export const styles = css`
       transform: rotate(4deg) scale(1.05);
     }
   }
+  @keyframes turn {
+    to {
+      rotate: 1turn;
+    }
+  }
   @keyframes rise {
     from {
       transform: translateY(100%);
@@ -829,6 +865,10 @@ export const styles = css`
     * {
       animation: none !important;
       transition: none !important;
+    }
+    /* Still has to show that something is going on. */
+    .ring {
+      animation: turn 3s linear infinite !important;
     }
   }
 `;
