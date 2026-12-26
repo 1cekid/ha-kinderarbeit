@@ -14,6 +14,30 @@ class ChildView(StrEnum):
     SIMPLE = "simple"
 
 
+class Sound(StrEnum):
+    """What a child hears when something is done."""
+
+    CANNON = "cannon"
+    FANFARE = "fanfare"
+    LEVEL_UP = "level_up"
+    CASH_REGISTER = "cash_register"
+    APPLAUSE = "applause"
+    MAGIC = "magic"
+    CHIME = "chime"
+    NONE = "none"
+
+
+class Confetti(StrEnum):
+    """What a child sees flying when something is done."""
+
+    PAPER = "paper"
+    STARS = "stars"
+    CURRENCY = "currency"
+    FIREWORKS = "fireworks"
+    BALLOONS = "balloons"
+    NONE = "none"
+
+
 class TaskStatus(StrEnum):
     """The life cycle of a task."""
 
@@ -82,6 +106,8 @@ def _encode(value: Any) -> Any:
 
 _DECODERS: dict[Any, Callable[[Any], Any]] = {
     ChildView: ChildView,
+    Sound: Sound,
+    Confetti: Confetti,
     TaskStatus: TaskStatus,
     PointsMode: PointsMode,
     OnDeadline: OnDeadline,
@@ -130,6 +156,8 @@ class Child(Record):
     picture: str | None = None
     user_id: str | None = None
     view: ChildView = ChildView.NORMAL
+    sound: Sound = Sound.CANNON
+    confetti: Confetti = Confetti.PAPER
 
 
 @dataclass(kw_only=True, slots=True)

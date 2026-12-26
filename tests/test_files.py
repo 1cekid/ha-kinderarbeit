@@ -10,6 +10,7 @@ from homeassistant.util.yaml import load_yaml_dict
 import pytest
 
 from custom_components.kinderarbeit.const import DOMAIN
+from custom_components.kinderarbeit.model import ChildView, Confetti, Sound
 from custom_components.kinderarbeit.trigger import TRIGGERS
 
 INTEGRATION = Path(__file__).parent.parent / "custom_components" / DOMAIN
@@ -74,3 +75,14 @@ def test_errors_have_a_text() -> None:
         used |= set(re.findall(r'translation_key="(\w+)"', source))
         used |= set(re.findall(r'"(\w+_not_found)"', source))
     assert used == ENGLISH["exceptions"].keys()
+
+
+async def test_choices_are_complete(hass: HomeAssistant) -> None:
+    """Every choice of a child's card can be selected and has a name."""
+    described = await hass.async_add_executor_job(
+        load_yaml_dict, str(INTEGRATION / "services.yaml")
+    )
+    fields = described["save_child"]["fields"]
+    for key, choices in (("sound", Sound), ("confetti", Confetti), ("view", ChildView)):
+        assert fields[key]["selector"]["select"]["options"] == list(choices)
+        assert list(ENGLISH["selector"][key]["options"]) == list(choices)

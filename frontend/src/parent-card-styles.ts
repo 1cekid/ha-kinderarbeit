@@ -1,0 +1,502 @@
+import { css } from "lit";
+
+/** Calm, and in the colors of the dashboard: this is where the parents work. */
+export const styles = css`
+  :host {
+    --text: var(--primary-text-color, light-dark(#1c1c1c, #e4e4e4));
+    --soft: var(--secondary-text-color, light-dark(#606060, #a8a8a8));
+    --line: var(--divider-color, light-dark(#e0e0e0, #3a3a3a));
+    --back: var(--ha-card-background, var(--card-background-color, light-dark(#fff, #1c1c1c)));
+    --fill: color-mix(in srgb, var(--text) 7%, var(--back));
+    --main: light-dark(#0b6e8f, #7cc7e0);
+    --on-main: light-dark(#fff, #10222a);
+    --good: light-dark(#257a3e, #84d39b);
+    --bad: light-dark(#b3261e, #ff9e94);
+    display: block;
+  }
+  * {
+    box-sizing: border-box;
+    min-width: 0;
+  }
+  ha-card {
+    display: block;
+    overflow: hidden;
+    color: var(--text);
+    font-size: 16px;
+    line-height: 1.3;
+  }
+  ha-card.empty {
+    padding: 24px;
+  }
+  ha-icon {
+    --mdc-icon-size: 1em;
+    display: inline-flex;
+    flex: none;
+    font-size: 22px;
+    line-height: 1;
+  }
+  h2,
+  h3,
+  h4,
+  p {
+    margin: 0;
+  }
+  button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  button:focus-visible,
+  input:focus-visible {
+    outline: 2px solid var(--main);
+    outline-offset: 2px;
+  }
+  small {
+    display: block;
+    color: var(--soft);
+    font-size: 14px;
+  }
+  b {
+    font-weight: 600;
+  }
+  .amount {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .amount ha-icon {
+    color: var(--soft);
+    font-size: 17px;
+  }
+  .what {
+    flex: 1;
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+  .face {
+    display: grid;
+    flex: none;
+    place-items: center;
+    overflow: hidden;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: oklch(from var(--kid, #6b7280) min(l, 0.5) c h);
+    color: #fff;
+    font-size: 19px;
+    font-weight: 600;
+  }
+  .face img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  header ha-icon {
+    color: var(--main);
+    font-size: 26px;
+  }
+  h2 {
+    font-size: 20px;
+    font-weight: 600;
+  }
+  .count {
+    min-width: 28px;
+    margin-inline-start: auto;
+    padding: 3px 8px;
+    border-radius: 14px;
+    background: var(--bad);
+    color: light-dark(#fff, #33100d);
+    font-weight: 600;
+    text-align: center;
+  }
+  section {
+    display: grid;
+    gap: 10px;
+    padding: 14px 16px;
+  }
+  section + section {
+    border-top: 1px solid var(--line);
+  }
+  h3 {
+    font-size: 17px;
+    font-weight: 600;
+  }
+  h4 {
+    margin-top: 4px;
+    color: var(--soft);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  p {
+    color: var(--soft);
+  }
+  .calm {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .calm ha-icon {
+    color: var(--good);
+  }
+
+  article {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    border-radius: 12px;
+    background: var(--fill);
+  }
+  article .what {
+    flex: 1 1 150px;
+  }
+  article b {
+    font-size: 17px;
+  }
+  q {
+    display: block;
+    margin-top: 4px;
+    font-style: italic;
+  }
+  .decide {
+    display: flex;
+    flex: 1 1 260px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .solid,
+  .yes,
+  .no,
+  .wide,
+  .controls button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 0 14px;
+    border-radius: 10px;
+    font-weight: 600;
+  }
+  .solid {
+    background: var(--main);
+    color: var(--on-main);
+  }
+  .solid .amount ha-icon {
+    color: inherit;
+  }
+  .yes {
+    flex: 1 1 124px;
+    padding: 0 10px;
+    background: var(--good);
+    color: light-dark(#fff, #0e2415);
+  }
+  .no {
+    width: 48px;
+    padding: 0;
+    border: 1px solid var(--bad);
+    color: var(--bad);
+  }
+  .wide {
+    border: 1px solid var(--line);
+  }
+  .danger {
+    color: var(--bad);
+  }
+  .solid.danger {
+    background: var(--bad);
+    color: light-dark(#fff, #33100d);
+  }
+  button:active {
+    opacity: 0.7;
+  }
+
+  .stepper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: var(--back);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .stepper button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 40px;
+    height: 48px;
+  }
+  .stepper input {
+    width: 2.1em;
+    height: 48px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: 18px;
+    font-weight: 600;
+    text-align: center;
+    appearance: textfield;
+    -moz-appearance: textfield;
+  }
+  .stepper input::-webkit-inner-spin-button {
+    display: none;
+  }
+
+  .kid {
+    display: grid;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+  }
+  .row b {
+    font-size: 17px;
+  }
+  .row:disabled {
+    cursor: default;
+  }
+  .row:disabled .chevron {
+    visibility: hidden;
+  }
+  .chevron {
+    color: var(--soft);
+    transition: rotate 0.15s;
+  }
+  [aria-expanded="true"] .chevron {
+    rotate: 180deg;
+  }
+  .balance {
+    font-size: 19px;
+    font-weight: 600;
+  }
+  .debt,
+  .minus {
+    color: var(--bad);
+  }
+  .bar {
+    display: flex;
+    gap: 3px;
+    max-width: 260px;
+    margin-top: 6px;
+  }
+  .bar i {
+    flex: 1;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--line);
+  }
+  .bar .done {
+    background: var(--good);
+  }
+  .bar .missed {
+    background: var(--bad);
+  }
+  .controls {
+    display: flex;
+    gap: 8px;
+  }
+  .controls button {
+    flex: 1;
+    min-height: 44px;
+    background: var(--fill);
+  }
+  .tasks {
+    display: grid;
+  }
+  .task {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+    padding: 6px 4px;
+    border-top: 1px solid var(--line);
+  }
+  .task > ha-icon {
+    color: var(--soft);
+  }
+  .off .what > span {
+    color: var(--soft);
+  }
+
+  .line {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+  }
+  .line .face {
+    width: 30px;
+    height: 30px;
+    font-size: 15px;
+  }
+  .undo {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-inline-end: -8px;
+    color: var(--soft);
+  }
+
+  dialog {
+    width: min(100%, 480px);
+    max-width: none;
+    max-height: 92dvh;
+    margin: auto auto 0;
+    padding: 0;
+    border: 0;
+    border-radius: 18px 18px 0 0;
+    background: var(--back);
+    color: var(--text);
+  }
+  dialog::backdrop {
+    background: #0009;
+  }
+  @media (min-width: 600px) {
+    dialog {
+      margin: auto;
+      border-radius: 18px;
+    }
+  }
+  form {
+    display: grid;
+    gap: 14px;
+    padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+  .top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .top h3 {
+    flex: 1;
+    font-size: 20px;
+    overflow-wrap: anywhere;
+  }
+  .top button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    margin: -8px -12px -8px 0;
+  }
+  form label {
+    display: grid;
+    gap: 5px;
+    color: var(--soft);
+    font-size: 14px;
+  }
+  form label.amount {
+    display: inline-flex;
+    color: inherit;
+  }
+  input {
+    color: var(--text);
+    font: inherit;
+  }
+  form label > input:not([type="checkbox"], [type="number"]) {
+    width: 100%;
+    height: 48px;
+    padding: 0 12px;
+    border: 1px solid var(--soft);
+    border-radius: 10px;
+    background: none;
+    font-size: 16px;
+  }
+  form .check {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    color: var(--text);
+    font-size: 16px;
+  }
+  .check input {
+    width: 22px;
+    height: 22px;
+    margin: 0;
+    accent-color: var(--main);
+  }
+  .pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: end;
+    gap: 12px;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .chips.scroll {
+    overflow-y: auto;
+    max-height: 158px;
+  }
+  .two .chip {
+    flex: 1;
+  }
+  .chip {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 48px;
+    min-height: 44px;
+    padding: 5px 14px;
+    border-radius: 22px;
+    background: var(--fill);
+  }
+  .chip .face {
+    width: 30px;
+    height: 30px;
+    margin-inline-start: -8px;
+    font-size: 15px;
+  }
+  [aria-pressed="true"] {
+    background: color-mix(in srgb, var(--main) 18%, var(--back));
+    box-shadow: inset 0 0 0 2px var(--main);
+  }
+  .icons {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+  }
+  .icons button {
+    display: grid;
+    place-items: center;
+    height: 44px;
+    border-radius: 10px;
+  }
+  .icons ha-icon {
+    font-size: 26px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      transition: none !important;
+    }
+  }
+`;

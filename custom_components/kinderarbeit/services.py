@@ -30,9 +30,11 @@ from .model import (
     SPEC_FIELDS,
     Approval,
     ChildView,
+    Confetti,
     Group,
     OnDeadline,
     PointsMode,
+    Sound,
     Submission,
     SubmissionStatus,
     Task,
@@ -304,18 +306,26 @@ async def _release_task(caller: Caller) -> ServiceResponse:
     return _task_response(caller, task)
 
 
+def _child_of_task(caller: Caller) -> str:
+    """Return whose task it is, unless the caller says who acts."""
+    task_id = caller.data[ATTR_TASK_ID]
+    task = caller.manager.async_run(lambda engine, _: engine.task(task_id))
+    # An automation knows the task; whose it is follows from that.
+    if (
+        ATTR_DEVICE_ID not in caller.data
+        and caller.role is Role.PARENT
+        and task.child_id
+    ):
+        return task.child_id
+    return caller.acting_child()
+
+
 async def _submit_task(caller: Caller) -> ServiceResponse:
     data = caller.data
-    task = caller.manager.async_run(lambda engine, _: engine.task(data[ATTR_TASK_ID]))
-    # An automation knows the task; whose it is follows from that.
-    if ATTR_DEVICE_ID not in data and caller.role is Role.PARENT and task.child_id:
-        child_id = task.child_id
-    else:
-        child_id = caller.acting_child()
     submission = caller.run(
         caller.manager.engine.submit_task,
-        task.id,
-        child_id,
+        data[ATTR_TASK_ID],
+        _child_of_task(caller),
         text=data.get(ATTR_TEXT),
         points=data.get(ATTR_POINTS),
     )
@@ -624,6 +634,8 @@ _PARENT_ACTIONS: list[tuple[str, _Handler, dict[Any, Any], SupportsResponse]] = 
             probatio.Optional("color"): probatio.Any(None, cv.string),
             probatio.Optional("picture"): probatio.Any(None, cv.string),
             probatio.Optional("view"): probatio.Coerce(ChildView),
+            probatio.Optional("sound"): probatio.Coerce(Sound),
+            probatio.Optional("confetti"): probatio.Coerce(Confetti),
             probatio.Optional(ATTR_PERSON): probatio.Any(
                 None, cv.entity_domain("person")
             ),

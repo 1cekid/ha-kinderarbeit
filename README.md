@@ -3,7 +3,7 @@
 Home-Assistant-Integration, mit der Familien Aufgaben im Haushalt an die Kinder verteilen und Tagesroutinen begleiten. Kinder haken Aufgaben auf ihrem eigenen Gerät ab, sammeln Punkte und lösen sie gegen Belohnungen ein.
 
 > [!NOTE]
-> Früher Entwicklungsstand. Aufgabenlogik und Kinderkarte sind fertig. Freigabekarte und Elternpanel fehlen noch, das geht bisher nur über Aktionen.
+> Früher Entwicklungsstand. Aufgabenlogik, Kinderkarte und Elternkarte sind fertig. Die Verwaltung von Kindern und Vorlagen geht bisher nur über Aktionen.
 
 - [Architektur](docs/architektur.md)
 - [Umsetzungsplan](docs/umsetzungsplan.md)
@@ -18,7 +18,7 @@ Benötigt Home Assistant 2026.12 oder neuer.
 
 ## Einrichten
 
-Bis das Elternpanel da ist, geht alles über **Entwicklerwerkzeuge → Aktionen**.
+Bis die Verwaltungskarte da ist, geht alles über **Entwicklerwerkzeuge → Aktionen**.
 
 ```yaml
 # 1. Kind anlegen. Es erscheint danach als Gerät.
@@ -143,7 +143,7 @@ Alles wird lokal gespeichert und sofort aktualisiert, es gibt keine Abfragen im 
 
 ## Grenzen und Probleme
 
-- Fotos, Shop, Freigabekarte und Elternpanel fehlen noch.
+- Fotos, Shop und Verwaltungskarte fehlen noch.
 - **Karte fehlt nach der Installation:** Browser oder App neu laden.
 - Abgeschlossene Aufgaben werden nach 30 Tagen gelöscht, einzelne Buchungen nach einem Jahr zusammengefasst.
 - **„Unauthorized“:** Der Benutzer ist mit einem Kind verknüpft oder nicht als Elternteil eingetragen. Das gilt auch für Skripte, die ein Kind selbst startet.
@@ -160,9 +160,18 @@ Auf einem Dashboard die Karte **Kinderarbeit** hinzufügen (YAML: `type: custom:
 
 - **Aufgaben:** Antippen stempelt eine Aufgabe ab. Darunter hängen die Pool-Aufgaben am Schwarzen Brett, zuletzt kommen gesperrte und verpasste Aufgaben mit Begründung.
 - **Heute:** Alles, was am Tag passiert ist, mit Tagessumme.
-- **Einfache Ansicht** für Kinder, die noch nicht lesen: `kinderarbeit.save_child` mit `view: simple`. Zeigt eine große Aufgabe, ein Tipp auf das Bild liest sie vor.
+- **Klang und Konfetti** stellen Eltern je Kind mit `kinderarbeit.save_child` ein (`sound`, `confetti`).
+- **Einfache Ansicht** für Kinder, die noch nicht lesen: `kinderarbeit.save_child` mit `view: simple`. Zeigt eine große Aufgabe und den Rest als Bilder mit kurzem Text. Ein Tipp auf ein Bild liest vor.
 
 Vorlesen braucht eine Sprachausgabe (TTS) in Home Assistant. Welche, steht unter **Konfigurieren → Stimme**. Die Karte wechselt mit dem Dashboard zwischen hellem und dunklem Design.
+
+## Elternkarte
+
+Die Karte **Kinderarbeit für Eltern** (YAML: `type: custom:kinderarbeit-parent-card`) sehen nur Admins und eingetragene Eltern. Sie hat keine Einstellungen.
+
+- **Oben:** Was auf eine Entscheidung wartet. Punkte lassen sich vor dem Genehmigen ändern, beim Ablehnen sind Begründung und neue Frist möglich.
+- **Kinder:** Fortschritt und Punktestand, Punkte buchen, Aufgaben anlegen (frei oder aus Vorlagen). Antippen zeigt die Aufgaben zum Abhaken, Weitergeben oder Löschen.
+- **Aktivität:** Die letzten sieben Tage aller Kinder. Genehmigungen lassen sich hier zurücknehmen.
 
 ## Entfernen
 

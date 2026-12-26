@@ -1,5 +1,6 @@
-"""Keeps the children's cards up to date."""
+"""Keeps the cards up to date."""
 
+from collections.abc import Callable
 from datetime import datetime
 from typing import Any
 
@@ -14,10 +15,10 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.util import dt as dt_util, language as language_util
 import probatio
 
-from .activity import activity, progress
+from .activity import activity, family_log, progress
 from .const import DOMAIN, SIGNAL_CHANGED
 from .manager import KinderarbeitConfigEntry, Manager
-from .model import SubmissionStatus, Task
+from .model import Submission, SubmissionStatus, Task
 
 # Cards stay open while the entry is reloaded, which ends with an update.
 _USABLE = (ConfigEntryState.LOADED, ConfigEntryState.SETUP_IN_PROGRESS)
@@ -25,8 +26,9 @@ _USABLE = (ConfigEntryState.LOADED, ConfigEntryState.SETUP_IN_PROGRESS)
 
 @callback
 def async_setup_websocket(hass: HomeAssistant) -> None:
-    """Register the command."""
+    """Register the commands."""
     websocket_api.async_register_command(hass, ws_subscribe_child)
+    websocket_api.async_register_command(hass, ws_subscribe_parent)
 
 
 @callback
@@ -42,18 +44,46 @@ def ws_subscribe_child(
     msg: dict[str, Any],
 ) -> None:
     """Send everything a child's card shows, now and after every change."""
+
+    def view(manager: Manager) -> dict[str, Any]:
+        child_id = _child_to_show(manager, connection.user, msg.get(ATTR_DEVICE_ID))
+        return _child_view(hass, manager, child_id)
+
+    # Without a child: it was deleted, or the user lost access.
+    _subscribe(hass, connection, msg["id"], view, {"child": None})
+
+
+@callback
+@websocket_api.websocket_command(
+    {probatio.Required("type"): f"{DOMAIN}/subscribe_parent"}
+)
+def ws_subscribe_parent(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Send everything the parents' card shows, now and after every change."""
+
+    def view(manager: Manager) -> dict[str, Any]:
+        if not manager.is_parent(connection.user):
+            raise Unauthorized
+        return _parent_view(manager)
+
+    _subscribe(hass, connection, msg["id"], view, {"children": None})
+
+
+@callback
+def _subscribe(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg_id: int,
+    view: Callable[[Manager], dict[str, Any]],
+    lost: dict[str, Any],
+) -> None:
+    """Send a view, now and whenever it changes; ``lost`` when it can't be seen."""
     # Also explains to the caller when the integration isn't loaded.
     entry: KinderarbeitConfigEntry = service.async_get_config_entry(hass, DOMAIN, None)
-
-    def current() -> dict[str, Any]:
-        manager = entry.runtime_data
-        return _child_view(
-            hass,
-            manager,
-            _child_to_show(manager, connection.user, msg.get(ATTR_DEVICE_ID)),
-        )
-
-    sent = current()
+    sent = view(entry.runtime_data)
 
     @callback
     def update() -> None:
@@ -61,19 +91,18 @@ def ws_subscribe_child(
         if entry.state not in _USABLE:
             return
         try:
-            view = current()
+            current = view(entry.runtime_data)
         except HomeAssistantError:
-            # The child was deleted, or the user lost access.
-            view = {"child": None}
-        if view != sent:
-            sent = view
-            connection.send_event(msg["id"], view)
+            current = lost
+        if current != sent:
+            sent = current
+            connection.send_event(msg_id, current)
 
-    connection.subscriptions[msg["id"]] = async_dispatcher_connect(
+    connection.subscriptions[msg_id] = async_dispatcher_connect(
         hass, SIGNAL_CHANGED, update
     )
-    connection.send_result(msg["id"])
-    connection.send_event(msg["id"], sent)
+    connection.send_result(msg_id)
+    connection.send_event(msg_id, sent)
 
 
 def _child_to_show(manager: Manager, user: User, device_id: str | None) -> str:
@@ -105,21 +134,91 @@ def _child_view(hass: HomeAssistant, manager: Manager, child_id: str) -> dict[st
             "color": child.color,
             "picture": child.picture,
             "view": child.view.value,
+            "sound": child.sound.value,
+            "confetti": child.confetti.value,
         },
-        "currency": {"name": manager.currency_name, "icon": manager.currency_icon},
+        "currency": _currency_view(manager),
         "balance": engine.balance(child_id),
         "speech": _speech(hass, manager),
         "progress": progress(engine, child_id, now),
-        "tasks": [
-            _task_view(manager, task, now)
-            for task in (
-                *engine.open_tasks(child_id, now),
-                *engine.missed_today(child_id, now),
-            )
-        ],
+        "tasks": _tasks_view(manager, child_id, now),
         "pool": [_task_view(manager, task, now) for task in engine.pool_tasks()],
         "today": activity(engine, child_id, now),
     }
+
+
+def _parent_view(manager: Manager) -> dict[str, Any]:
+    engine = manager.engine
+    now = dt_util.utcnow()
+    return {
+        "currency": _currency_view(manager),
+        "approvals": [
+            _approval_view(manager, submission)
+            for submission in engine.pending_approvals()
+        ],
+        "children": [
+            {
+                "id": child.id,
+                "device_id": manager.async_device_id(child.id),
+                "name": child.name,
+                "color": child.color,
+                "picture": child.picture,
+                "balance": engine.balance(child.id),
+                "progress": progress(engine, child.id, now),
+                "tasks": _tasks_view(manager, child.id, now),
+            }
+            for child in engine.data.children.values()
+        ],
+        "pool": [_task_view(manager, task, now) for task in engine.pool_tasks()],
+        "log": family_log(engine, now),
+        "templates": [
+            {
+                "key": template.key,
+                "title": template.title,
+                "icon": template.icon,
+                "points": template.points,
+            }
+            for template in engine.data.templates.values()
+        ],
+        "groups": [
+            {"key": group.key, "name": group.name}
+            for group in engine.data.groups.values()
+        ],
+    }
+
+
+def _approval_view(manager: Manager, submission: Submission) -> dict[str, Any]:
+    engine = manager.engine
+    task = engine.data.tasks.get(submission.task_id or "")
+    text = submission.text
+    return {
+        "id": submission.id,
+        "child_id": submission.child_id,
+        "title": submission.title,
+        "text": text if text != submission.title else None,
+        "icon": task.icon if task else None,
+        "at": submission.created_at.isoformat(),
+        "automatic": submission.automatic,
+        "points": engine.default_points(submission),
+        "proposed": submission.proposed_points is not None,
+        "has_task": task is not None,
+        "deadline": task.deadline.isoformat() if task and task.deadline else None,
+    }
+
+
+def _currency_view(manager: Manager) -> dict[str, str]:
+    return {"name": manager.currency_name, "icon": manager.currency_icon}
+
+
+def _tasks_view(manager: Manager, child_id: str, now: datetime) -> list[dict[str, Any]]:
+    engine = manager.engine
+    return [
+        _task_view(manager, task, now)
+        for task in (
+            *engine.open_tasks(child_id, now),
+            *engine.missed_today(child_id, now),
+        )
+    ]
 
 
 def _task_view(manager: Manager, task: Task, now: datetime) -> dict[str, Any]:
