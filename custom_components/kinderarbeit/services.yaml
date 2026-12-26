@@ -1,0 +1,557 @@
+create_task:
+  fields:
+    device_id:
+      selector:
+        device:
+          filter:
+            - integration: kinderarbeit
+          multiple: true
+    pool:
+      selector:
+        boolean:
+    template:
+      example: tidy_room
+      selector:
+        text:
+    title:
+      selector:
+        text:
+    date:
+      selector:
+        date:
+    available_from:
+      selector:
+        datetime:
+    deadline:
+      selector:
+        datetime:
+    description:
+      selector:
+        text:
+          multiline: true
+    icon:
+      selector:
+        icon:
+    image:
+      selector:
+        text:
+    mandatory:
+      selector:
+        boolean:
+    points:
+      selector:
+        number:
+          min: 0
+          max: 1000
+          mode: box
+    points_mode:
+      selector:
+        select:
+          translation_key: points_mode
+          options:
+            - fixed
+            - proposal
+    max_points:
+      selector:
+        number:
+          min: 0
+          max: 1000
+          mode: box
+    penalty:
+      selector:
+        number:
+          min: 0
+          max: 1000
+          mode: box
+    on_deadline:
+      selector:
+        select:
+          translation_key: on_deadline
+          options:
+            - miss
+            - submit
+            - approve
+    depends_on:
+      selector:
+        text:
+          multiple: true
+    repeatable:
+      selector:
+        boolean:
+    approval:
+      selector:
+        select:
+          translation_key: approval
+          options:
+            - parent
+            - automatic
+            - none
+    approval_timeout:
+      selector:
+        duration:
+    claim_timeout:
+      selector:
+        duration:
+    allow_duplicate:
+      selector:
+        boolean:
+
+create_group_tasks:
+  fields:
+    group:
+      required: true
+      example: school_morning
+      selector:
+        text:
+    device_id:
+      selector:
+        device:
+          filter:
+            - integration: kinderarbeit
+          multiple: true
+    pool:
+      selector:
+        boolean:
+    date:
+      selector:
+        date:
+    allow_duplicate:
+      selector:
+        boolean:
+
+update_task:
+  fields:
+    task_id:
+      required: true
+      selector:
+        text:
+    title:
+      selector:
+        text:
+    available_from:
+      selector:
+        datetime:
+    deadline:
+      selector:
+        datetime:
+    description:
+      selector:
+        text:
+          multiline: true
+    icon:
+      selector:
+        icon:
+    image:
+      selector:
+        text:
+    mandatory:
+      selector:
+        boolean:
+    points:
+      selector:
+        number:
+          min: 0
+          max: 1000
+          mode: box
+    points_mode:
+      selector:
+        select:
+          translation_key: points_mode
+          options:
+            - fixed
+            - proposal
+    max_points:
+      selector:
+        number:
+          min: 0
+          max: 1000
+          mode: box
+    penalty:
+      selector:
+        number:
+          min: 0
+          max: 1000
+          mode: box
+    on_deadline:
+      selector:
+        select:
+          translation_key: on_deadline
+          options:
+            - miss
+            - submit
+            - approve
+    depends_on:
+      selector:
+        text:
+          multiple: true
+    repeatable:
+      selector:
+        boolean:
+    approval:
+      selector:
+        select:
+          translation_key: approval
+          options:
+            - parent
+            - automatic
+            - none
+    approval_timeout:
+      selector:
+        duration:
+    claim_timeout:
+      selector:
+        duration:
+
+delete_task:
+  fields:
+    task_id:
+      required: true
+      selector:
+        text:
+
+assign_task:
+  fields:
+    task_id:
+      required: true
+      selector:
+        text:
+    device_id:
+      selector:
+        device:
+          filter:
+            - integration: kinderarbeit
+    pool:
+      selector:
+        boolean:
+
+claim_task:
+  fields:
+    task_id:
+      required: true
+      selector:
+        text:
+    device_id:
+      selector:
+        device:
+          filter:
+            - integration: kinderarbeit
+
+release_task:
+  fields:
+    task_id:
+      required: true
+      selector:
+        text:
+    device_id:
+      selector:
+        device:
+          filter:
+            - integration: kinderarbeit
+
+submit_task:
+  fields:
+    task_id:
+      required: true
+      selector:
+        text:
+    device_id:
+      selector:
+        device:
+          filter:
+            - integration: kinderarbeit
+    text:
+      selector:
+        text:
+          multiline: true
+    points:
+      selector:
+        number:
+          min: 0
+          max: 1000
+          mode: box
+
+request_points:
+  fields:
+    device_id:
+      selector:
+        device:
+          filter:
+            - integration: kinderarbeit
+    text:
+      required: true
+      selector:
+        text:
+          multiline: true
+    points:
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 1000
+          mode: box
+
+approve_submission:
+  fields:
+    submission_id:
+      required: true
+      selector:
+        text:
+    points:
+      selector:
+        number:
+          min: 0
+          max: 1000
+          mode: box
+    reason:
+      selector:
+        text:
+
+reject_submission:
+  fields:
+    submission_id:
+      required: true
+      selector:
+        text:
+    reason:
+      selector:
+        text:
+    new_deadline:
+      selector:
+        datetime:
+
+escalate_submission:
+  fields:
+    submission_id:
+      required: true
+      selector:
+        text:
+
+add_points:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            - integration: kinderarbeit
+    points:
+      required: true
+      selector:
+        number:
+          min: -1000
+          max: 1000
+          mode: box
+    reason:
+      selector:
+        text:
+
+save_child:
+  fields:
+    device_id:
+      selector:
+        device:
+          filter:
+            - integration: kinderarbeit
+    name:
+      selector:
+        text:
+    person:
+      selector:
+        entity:
+          domain: person
+    color:
+      selector:
+        text:
+    picture:
+      selector:
+        text:
+    view:
+      selector:
+        select:
+          translation_key: view
+          options:
+            - normal
+            - simple
+
+delete_child:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          filter:
+            - integration: kinderarbeit
+
+save_template:
+  fields:
+    template:
+      required: true
+      example: tidy_room
+      selector:
+        text:
+    title:
+      required: true
+      selector:
+        text:
+    available_from:
+      selector:
+        time:
+    deadline:
+      selector:
+        time:
+    description:
+      selector:
+        text:
+          multiline: true
+    icon:
+      selector:
+        icon:
+    image:
+      selector:
+        text:
+    mandatory:
+      selector:
+        boolean:
+    points:
+      selector:
+        number:
+          min: 0
+          max: 1000
+          mode: box
+    points_mode:
+      selector:
+        select:
+          translation_key: points_mode
+          options:
+            - fixed
+            - proposal
+    max_points:
+      selector:
+        number:
+          min: 0
+          max: 1000
+          mode: box
+    penalty:
+      selector:
+        number:
+          min: 0
+          max: 1000
+          mode: box
+    on_deadline:
+      selector:
+        select:
+          translation_key: on_deadline
+          options:
+            - miss
+            - submit
+            - approve
+    depends_on:
+      selector:
+        text:
+          multiple: true
+    repeatable:
+      selector:
+        boolean:
+    approval:
+      selector:
+        select:
+          translation_key: approval
+          options:
+            - parent
+            - automatic
+            - none
+    approval_timeout:
+      selector:
+        duration:
+    claim_timeout:
+      selector:
+        duration:
+
+delete_template:
+  fields:
+    template:
+      required: true
+      example: tidy_room
+      selector:
+        text:
+
+save_group:
+  fields:
+    group:
+      required: true
+      example: school_morning
+      selector:
+        text:
+    name:
+      required: true
+      selector:
+        text:
+    templates:
+      required: true
+      selector:
+        text:
+          multiple: true
+
+delete_group:
+  fields:
+    group:
+      required: true
+      example: school_morning
+      selector:
+        text:
+
+get_tasks:
+  fields:
+    device_id:
+      selector:
+        device:
+          filter:
+            - integration: kinderarbeit
+    date:
+      selector:
+        date:
+    status:
+      selector:
+        select:
+          translation_key: task_status
+          options:
+            - pool
+            - open
+            - submitted
+            - approved
+            - missed
+          multiple: true
+
+get_submissions:
+  fields:
+    device_id:
+      selector:
+        device:
+          filter:
+            - integration: kinderarbeit
+    status:
+      selector:
+        select:
+          translation_key: submission_status
+          options:
+            - pending
+            - approved
+            - rejected
+            - withdrawn
+          multiple: true
+
+get_ledger:
+  fields:
+    device_id:
+      selector:
+        device:
+          filter:
+            - integration: kinderarbeit
+    limit:
+      selector:
+        number:
+          min: 1
+          max: 1000
+          mode: box
+
+get_config:

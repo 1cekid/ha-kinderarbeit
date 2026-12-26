@@ -2,35 +2,29 @@
 # follow every rule that applies.
 rules:
   # Bronze
-  action-setup:
-    status: todo
-    comment: Actions follow in phase 1, registered in async_setup.
+  action-setup: done
   appropriate-polling:
     status: exempt
     comment: The integration does not poll; all data is local.
   brands: done
-  common-modules:
-    status: todo
-    comment: entity.py follows with the first entities in phase 1.
+  common-modules: done
   config-flow: done
   config-flow-test-coverage: done
   dependency-transparency:
     status: exempt
     comment: The integration has no Python requirements.
-  docs-actions: todo
-  docs-triggers: todo
+  docs-actions: done
+  docs-triggers: done
   docs-conditions:
     status: exempt
     comment: The integration does not provide conditions.
   docs-high-level-description: done
   docs-installation-instructions: done
   docs-removal-instructions: done
-  entity-event-setup: todo
-  entity-unique-id: todo
-  has-entity-name: todo
-  runtime-data:
-    status: todo
-    comment: The task manager follows in phase 1.
+  entity-event-setup: done
+  entity-unique-id: done
+  has-entity-name: done
+  runtime-data: done
   test-before-configure:
     status: exempt
     comment: There is no device or service to connect to.
@@ -40,11 +34,9 @@ rules:
   unique-config-entry: done
 
   # Silver
-  action-exceptions: todo
+  action-exceptions: done
   config-entry-unloading: done
-  docs-configuration-parameters:
-    status: todo
-    comment: Options follow in phase 1.
+  docs-configuration-parameters: done
   docs-installation-parameters:
     status: exempt
     comment: The config flow asks for nothing.
@@ -55,42 +47,50 @@ rules:
   log-when-unavailable:
     status: exempt
     comment: All data is local and always available.
-  parallel-updates: todo
+  parallel-updates: done
   reauthentication-flow:
     status: exempt
     comment: The integration has no authentication.
   test-coverage: done
 
   # Gold
-  devices: todo
-  diagnostics: todo
+  devices: done
+  diagnostics: done
   discovery-update-info:
     status: exempt
     comment: There is nothing to discover.
   discovery:
     status: exempt
     comment: There is nothing to discover.
-  docs-data-update: todo
-  docs-examples: todo
-  docs-known-limitations: todo
+  docs-data-update: done
+  docs-examples: done
+  docs-known-limitations: done
   docs-supported-devices:
     status: exempt
     comment: The integration does not support physical devices.
-  docs-supported-functions: todo
-  docs-troubleshooting: todo
-  docs-use-cases: todo
-  dynamic-devices: todo
-  entity-category: todo
-  entity-device-class: todo
-  entity-disabled-by-default: todo
-  entity-translations: todo
-  exception-translations: todo
-  icon-translations: todo
+  docs-supported-functions: done
+  docs-troubleshooting: done
+  docs-use-cases: done
+  dynamic-devices: done
+  entity-category:
+    status: exempt
+    comment: No entity is for configuration or diagnostics.
+  entity-device-class:
+    status: exempt
+    comment: No device class fits points or tasks.
+  entity-disabled-by-default:
+    status: exempt
+    comment: There are few entities and all of them are useful.
+  entity-translations: done
+  exception-translations: done
+  icon-translations: done
   reconfiguration-flow:
     status: exempt
     comment: The config flow asks for nothing, so there is nothing to reconfigure.
-  repair-issues: todo
-  stale-devices: todo
+  repair-issues:
+    status: todo
+    comment: Missing reward scripts will be reported in phase 4.
+  stale-devices: done
 
   # Platinum
   async-dependency:

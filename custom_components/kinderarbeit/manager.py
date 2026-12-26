@@ -1,0 +1,220 @@
+"""Connects the rules in ``engine.py`` to Home Assistant."""
+
+from collections.abc import Callable
+from datetime import datetime, timedelta
+from typing import Any
+
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import ATTR_DEVICE_ID
+from homeassistant.core import CALLBACK_TYPE, Context, HomeAssistant, callback
+from homeassistant.exceptions import ServiceValidationError
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers.event import (
+    async_track_point_in_utc_time,
+    async_track_time_change,
+)
+from homeassistant.helpers.start import async_at_started
+from homeassistant.helpers.storage import Store
+from homeassistant.util import dt as dt_util
+from homeassistant.util.ulid import ulid_now
+
+from .const import (
+    ATTR_CHILD_ID,
+    ATTR_CHILD_NAME,
+    CONF_APPROVAL_TIMEOUT,
+    CONF_PARENTS,
+    CONF_POOL_LIMIT,
+    DEFAULT_APPROVAL_TIMEOUT,
+    DEFAULT_POOL_LIMIT,
+    DOMAIN,
+    NAME,
+)
+from .engine import Engine, EngineError
+from .model import Child, Data
+
+STORAGE_VERSION = 1
+SAVE_DELAY = 1
+
+type KinderarbeitConfigEntry = ConfigEntry[Manager]
+
+
+def create_store(hass: HomeAssistant) -> Store[dict[str, Any]]:
+    """Return the store with the family's data."""
+    return Store(hass, STORAGE_VERSION, DOMAIN, private=True)
+
+
+class Manager:
+    """Stores the data, fires events and keeps track of time."""
+
+    def __init__(self, hass: HomeAssistant, entry: KinderarbeitConfigEntry) -> None:
+        """Initialize the manager."""
+        self.hass = hass
+        self.entry = entry
+        self.engine = self._create_engine(Data())
+        self._store = create_store(hass)
+        self._listeners: set[CALLBACK_TYPE] = set()
+        self._cancel_timer: CALLBACK_TYPE | None = None
+        self._started = False
+
+    def _create_engine(self, data: Data) -> Engine:
+        options = self.entry.options
+        return Engine(
+            data,
+            tz=dt_util.get_default_time_zone(),
+            new_id=ulid_now,
+            pool_limit=int(options.get(CONF_POOL_LIMIT, DEFAULT_POOL_LIMIT)),
+            approval_timeout=timedelta(
+                minutes=options.get(CONF_APPROVAL_TIMEOUT, DEFAULT_APPROVAL_TIMEOUT)
+            ),
+        )
+
+    @property
+    def parents(self) -> list[str]:
+        """Return the ids of the users that are parents without being admins."""
+        parents: list[str] = self.entry.options.get(CONF_PARENTS, [])
+        return parents
+
+    async def async_load(self) -> None:
+        """Load the data and start to keep track of time."""
+        if (stored := await self._store.async_load()) is not None:
+            self.engine = self._create_engine(Data.from_dict(stored))
+        self._async_register_hub()
+        for child in self.engine.data.children.values():
+            self.async_register_child(child)
+        # Deadlines that passed while Home Assistant was down fire triggers, so
+        # wait for the automations.
+        self.entry.async_on_unload(async_at_started(self.hass, self._async_started))
+        self.entry.async_on_unload(
+            async_track_time_change(
+                self.hass, self._async_midnight, hour=0, minute=0, second=0
+            )
+        )
+
+    async def async_unload(self) -> None:
+        """Stop the timer and save right away."""
+        self._started = False
+        self._async_schedule()
+        await self._store.async_save(self.engine.data.as_dict())
+
+    # Devices
+
+    @callback
+    def _async_register_hub(self) -> None:
+        dr.async_get(self.hass).async_get_or_create(
+            config_entry_id=self.entry.entry_id,
+            identifiers={(DOMAIN, self.entry.entry_id)},
+            name=NAME,
+            entry_type=dr.DeviceEntryType.SERVICE,
+        )
+
+    @callback
+    def async_register_child(self, child: Child) -> dr.DeviceEntry:
+        """Create or rename the device of a child."""
+        return dr.async_get(self.hass).async_get_or_create(
+            config_entry_id=self.entry.entry_id,
+            identifiers={(DOMAIN, child.id)},
+            name=child.name,
+            entry_type=dr.DeviceEntryType.SERVICE,
+        )
+
+    @callback
+    def async_device_id(self, child_id: str | None) -> str | None:
+        """Return the device of a child."""
+        if child_id is None:
+            return None
+        device = dr.async_get(self.hass).async_get_device_by_identifier(
+            (DOMAIN, child_id), self.entry.entry_id
+        )
+        return device.id if device else None
+
+    @callback
+    def async_child_of_device(self, device_id: str) -> str:
+        """Return the id of the child a device stands for."""
+        if (device := dr.async_get(self.hass).async_get(device_id)) is not None:
+            for domain, child_id in device.identifiers:
+                if domain == DOMAIN and child_id in self.engine.data.children:
+                    return child_id
+        raise ServiceValidationError(
+            translation_domain=DOMAIN,
+            translation_key="child_not_found",
+            translation_placeholders={"id": device_id},
+        )
+
+    # Changes
+
+    @callback
+    def async_run[T](
+        self,
+        action: Callable[[Engine, datetime], T],
+        context: Context | None = None,
+    ) -> T:
+        """Change something and let everyone know."""
+        self.engine.tz = dt_util.get_default_time_zone()
+        try:
+            result = action(self.engine, dt_util.utcnow())
+        except EngineError as err:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key=err.key,
+                translation_placeholders=err.placeholders,
+            ) from err
+        for event in self.engine.take_events():
+            child = self.engine.data.children.get(event.child_id or "")
+            self.hass.bus.async_fire(
+                f"{DOMAIN}_{event.name}",
+                {
+                    ATTR_CHILD_ID: event.child_id,
+                    ATTR_CHILD_NAME: child.name if child else None,
+                    ATTR_DEVICE_ID: self.async_device_id(event.child_id),
+                    **event.data,
+                },
+                context=context,
+            )
+        self._store.async_delay_save(self.engine.data.as_dict, SAVE_DELAY)
+        self._async_schedule()
+        self._async_update_listeners()
+        return result
+
+    @callback
+    def async_add_listener(self, listener: CALLBACK_TYPE) -> CALLBACK_TYPE:
+        """Call the listener after every change; returns how to stop that."""
+        self._listeners.add(listener)
+
+        @callback
+        def remove() -> None:
+            self._listeners.discard(listener)
+
+        return remove
+
+    @callback
+    def _async_update_listeners(self) -> None:
+        for listener in list(self._listeners):
+            listener()
+
+    # Time
+
+    async def _async_started(self, _hass: HomeAssistant) -> None:
+        self._started = True
+        self._async_process()
+
+    @callback
+    def _async_process(self, _now: datetime | None = None) -> None:
+        self._cancel_timer = None
+        self.async_run(Engine.process)
+
+    @callback
+    def _async_midnight(self, _now: datetime) -> None:
+        self.async_run(Engine.cleanup)
+
+    @callback
+    def _async_schedule(self) -> None:
+        if self._cancel_timer is not None:
+            self._cancel_timer()
+            self._cancel_timer = None
+        if not self._started:
+            return
+        now = dt_util.utcnow()
+        if (due := self.engine.next_due(now)) is not None:
+            self._cancel_timer = async_track_point_in_utc_time(
+                self.hass, self._async_process, max(due, now)
+            )

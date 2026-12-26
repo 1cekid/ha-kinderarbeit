@@ -1,0 +1,266 @@
+"""The data of Kinderarbeit. Nothing in here depends on Home Assistant."""
+
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass, field, fields
+from datetime import date, datetime, time
+from enum import StrEnum
+from typing import Any, Self
+
+
+class ChildView(StrEnum):
+    """How the cards look for a child."""
+
+    NORMAL = "normal"
+    SIMPLE = "simple"
+
+
+class TaskStatus(StrEnum):
+    """The life cycle of a task."""
+
+    POOL = "pool"
+    OPEN = "open"
+    SUBMITTED = "submitted"
+    APPROVED = "approved"
+    MISSED = "missed"
+
+
+FINISHED = frozenset({TaskStatus.APPROVED, TaskStatus.MISSED})
+
+
+class PointsMode(StrEnum):
+    """Who decides on the points of a task."""
+
+    FIXED = "fixed"
+    PROPOSAL = "proposal"
+
+
+class OnDeadline(StrEnum):
+    """What happens to an open task when its deadline passes."""
+
+    MISS = "miss"
+    SUBMIT = "submit"
+    APPROVE = "approve"
+
+
+class Approval(StrEnum):
+    """Who approves a submission."""
+
+    PARENT = "parent"
+    AUTOMATIC = "automatic"
+    NONE = "none"
+
+
+class SubmissionStatus(StrEnum):
+    """The life cycle of a submission."""
+
+    PENDING = "pending"
+    APPROVED = "approved"
+    REJECTED = "rejected"
+    WITHDRAWN = "withdrawn"
+
+
+class LedgerKind(StrEnum):
+    """Why points were booked."""
+
+    TASK = "task"
+    REQUEST = "request"
+    PENALTY = "penalty"
+    REVERSAL = "reversal"
+    MANUAL = "manual"
+    CARRY_OVER = "carry_over"
+
+
+def _encode(value: Any) -> Any:
+    if isinstance(value, StrEnum):
+        return value.value
+    if isinstance(value, date | time):  # A datetime is a date, too.
+        return value.isoformat()
+    if isinstance(value, list):
+        return [_encode(item) for item in value]
+    return value
+
+
+_DECODERS: dict[Any, Callable[[Any], Any]] = {
+    ChildView: ChildView,
+    TaskStatus: TaskStatus,
+    PointsMode: PointsMode,
+    OnDeadline: OnDeadline,
+    Approval: Approval,
+    SubmissionStatus: SubmissionStatus,
+    LedgerKind: LedgerKind,
+    date: date.fromisoformat,
+    time | None: time.fromisoformat,
+    datetime: datetime.fromisoformat,
+    datetime | None: datetime.fromisoformat,
+}
+
+
+class Record:
+    """Conversion between a dataclass and JSON data."""
+
+    def as_dict(self) -> dict[str, Any]:
+        """Return the data as JSON types."""
+        return {
+            item.name: _encode(getattr(self, item.name))
+            for item in fields(self)  # type: ignore[arg-type]
+        }
+
+    @classmethod
+    def from_dict(cls, data: Mapping[str, Any]) -> Self:
+        """Create the record; ignores data it doesn't know."""
+        values: dict[str, Any] = {}
+        for item in fields(cls):  # type: ignore[arg-type]
+            if item.name not in data:
+                continue
+            value = data[item.name]
+            decoder = _DECODERS.get(item.type)
+            values[item.name] = (
+                value if value is None or decoder is None else decoder(value)
+            )
+        return cls(**values)
+
+
+@dataclass(kw_only=True, slots=True)
+class Child(Record):
+    """A child tasks are assigned to."""
+
+    id: str
+    name: str
+    color: str | None = None
+    picture: str | None = None
+    user_id: str | None = None
+    view: ChildView = ChildView.NORMAL
+
+
+@dataclass(kw_only=True, slots=True)
+class TaskSpec(Record):
+    """What a template and a task have in common."""
+
+    title: str
+    description: str | None = None
+    icon: str | None = None
+    image: str | None = None
+    mandatory: bool = False
+    points: int = 0
+    points_mode: PointsMode = PointsMode.FIXED
+    max_points: int | None = None
+    penalty: int = 0
+    on_deadline: OnDeadline = OnDeadline.MISS
+    repeatable: bool = False
+    approval: Approval = Approval.PARENT
+    # Seconds; None means the default from the options, or no timeout.
+    approval_timeout: int | None = None
+    claim_timeout: int | None = None
+
+
+SPEC_FIELDS = frozenset(item.name for item in fields(TaskSpec))
+
+
+@dataclass(kw_only=True, slots=True)
+class Template(TaskSpec):
+    """Default values for tasks, found by its key."""
+
+    key: str
+    available_from: time | None = None
+    deadline: time | None = None
+    depends_on: list[str] = field(default_factory=list)
+
+
+@dataclass(kw_only=True, slots=True)
+class Group(Record):
+    """Templates that are used together."""
+
+    key: str
+    name: str
+    templates: list[str]
+
+
+@dataclass(kw_only=True, slots=True)
+class Task(TaskSpec):
+    """A task for one child, or in the pool."""
+
+    id: str
+    status: TaskStatus
+    day: date
+    created_at: datetime
+    template: str | None = None
+    child_id: str | None = None
+    from_pool: bool = False
+    available_from: datetime | None = None
+    deadline: datetime | None = None
+    depends_on: list[str] = field(default_factory=list)
+    claimed_at: datetime | None = None
+    finished_at: datetime | None = None
+    # Remembered to notice when a task becomes doable.
+    locked: bool = False
+
+
+@dataclass(kw_only=True, slots=True)
+class Submission(Record):
+    """Something a child wants to have approved, with or without a task."""
+
+    id: str
+    child_id: str
+    title: str
+    created_at: datetime
+    task_id: str | None = None
+    text: str | None = None
+    proposed_points: int | None = None
+    status: SubmissionStatus = SubmissionStatus.PENDING
+    # Submitted by the deadline instead of the child.
+    automatic: bool = False
+    # Parents are asked: right away, or when no automation decided in time.
+    escalated: bool = False
+    escalate_at: datetime | None = None
+    points: int | None = None
+    reason: str | None = None
+    reviewed_at: datetime | None = None
+
+
+@dataclass(kw_only=True, slots=True)
+class LedgerEntry(Record):
+    """A booking of points."""
+
+    id: str
+    child_id: str
+    points: int
+    kind: LedgerKind
+    created_at: datetime
+    reason: str | None = None
+    task_id: str | None = None
+    submission_id: str | None = None
+
+
+@dataclass(kw_only=True, slots=True)
+class Data:
+    """Everything that is stored."""
+
+    children: dict[str, Child] = field(default_factory=dict)
+    templates: dict[str, Template] = field(default_factory=dict)
+    groups: dict[str, Group] = field(default_factory=dict)
+    tasks: dict[str, Task] = field(default_factory=dict)
+    submissions: dict[str, Submission] = field(default_factory=dict)
+    ledger: list[LedgerEntry] = field(default_factory=list)
+
+    def as_dict(self) -> dict[str, Any]:
+        """Return the data as JSON types."""
+        return {
+            "children": [item.as_dict() for item in self.children.values()],
+            "templates": [item.as_dict() for item in self.templates.values()],
+            "groups": [item.as_dict() for item in self.groups.values()],
+            "tasks": [item.as_dict() for item in self.tasks.values()],
+            "submissions": [item.as_dict() for item in self.submissions.values()],
+            "ledger": [item.as_dict() for item in self.ledger],
+        }
+
+    @classmethod
+    def from_dict(cls, data: Mapping[str, Any]) -> Self:
+        """Create the data from what was stored."""
+        return cls(
+            children={d["id"]: Child.from_dict(d) for d in data["children"]},
+            templates={d["key"]: Template.from_dict(d) for d in data["templates"]},
+            groups={d["key"]: Group.from_dict(d) for d in data["groups"]},
+            tasks={d["id"]: Task.from_dict(d) for d in data["tasks"]},
+            submissions={d["id"]: Submission.from_dict(d) for d in data["submissions"]},
+            ledger=[LedgerEntry.from_dict(d) for d in data["ledger"]],
+        )

@@ -6,5 +6,843 @@
         "description": "Do you want to add Kinderarbeit? There is nothing to configure here."
       }
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Settings",
+        "data": {
+          "parents": "Parents without admin rights",
+          "pool_limit": "Tasks from the pool at a time",
+          "approval_timeout": "Wait for the automation"
+        },
+        "data_description": {
+          "parents": "These users may manage and approve everything here. Administrators always can.",
+          "pool_limit": "How many tasks from the pool a child can hold at the same time.",
+          "approval_timeout": "How long an automation has to decide before the parents are asked. A task can have its own time."
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "mandatory_done": {
+        "name": "All mandatory tasks done"
+      }
+    },
+    "sensor": {
+      "points": {
+        "name": "Points",
+        "unit_of_measurement": "points"
+      },
+      "open_tasks": {
+        "name": "Open tasks",
+        "unit_of_measurement": "tasks"
+      },
+      "missed_tasks": {
+        "name": "Missed mandatory tasks today",
+        "unit_of_measurement": "tasks"
+      },
+      "pending_approvals": {
+        "name": "Pending approvals",
+        "unit_of_measurement": "submissions"
+      },
+      "pool_tasks": {
+        "name": "Tasks in the pool",
+        "unit_of_measurement": "tasks"
+      }
+    }
+  },
+  "exceptions": {
+    "child_not_found": {
+      "message": "There is no child {id}."
+    },
+    "template_not_found": {
+      "message": "There is no template {id}."
+    },
+    "group_not_found": {
+      "message": "There is no group {id}."
+    },
+    "task_not_found": {
+      "message": "There is no task {id}."
+    },
+    "submission_not_found": {
+      "message": "There is no submission {id}."
+    },
+    "dependency_not_found": {
+      "message": "There is no task or template {id} this child has that day."
+    },
+    "dependency_other_child": {
+      "message": "A task can only depend on tasks of the same child."
+    },
+    "circular_dependency": {
+      "message": "The tasks would wait for each other."
+    },
+    "user_already_linked": {
+      "message": "This person is already linked to another child."
+    },
+    "person_without_user": {
+      "message": "{person} has no user."
+    },
+    "name_required": {
+      "message": "A new child needs a name."
+    },
+    "title_required": {
+      "message": "A task needs a title or a template."
+    },
+    "target_required": {
+      "message": "Choose children or the pool."
+    },
+    "child_required": {
+      "message": "Choose a child."
+    },
+    "template_in_use": {
+      "message": "The template is still used by: {users}."
+    },
+    "task_finished": {
+      "message": "{title} is already finished."
+    },
+    "task_not_open": {
+      "message": "{title} is not open."
+    },
+    "task_not_in_pool": {
+      "message": "Someone was faster: {title} is no longer in the pool."
+    },
+    "task_not_from_pool": {
+      "message": "{title} is not from the pool, so it can't go back there."
+    },
+    "task_of_other_child": {
+      "message": "{title} belongs to someone else."
+    },
+    "task_locked": {
+      "message": "{title} can't be done yet."
+    },
+    "task_has_dependencies": {
+      "message": "{title} is linked to other tasks and can't be moved."
+    },
+    "pool_limit_reached": {
+      "message": "You can only hold {limit} tasks from the pool at a time."
+    },
+    "pool_task_repeatable": {
+      "message": "A task in the pool can't be repeatable."
+    },
+    "deadline_passed": {
+      "message": "The deadline of {title} has passed."
+    },
+    "deadline_before_start": {
+      "message": "The deadline has to be after the start time."
+    },
+    "deadline_required": {
+      "message": "Without a deadline, nothing can happen at the deadline."
+    },
+    "proposal_required": {
+      "message": "Propose how many points this is worth."
+    },
+    "proposal_too_high": {
+      "message": "You can propose at most {max} points."
+    },
+    "proposal_not_allowed": {
+      "message": "The points for this task are fixed."
+    },
+    "proposal_needs_approval": {
+      "message": "Without the child's proposal, someone has to decide on the points."
+    },
+    "submission_already_reviewed": {
+      "message": "This submission was already decided."
+    },
+    "points_required": {
+      "message": "Say how many points to give."
+    }
+  },
+  "selector": {
+    "points_mode": {
+      "options": {
+        "fixed": "Fixed",
+        "proposal": "The child proposes"
+      }
+    },
+    "on_deadline": {
+      "options": {
+        "miss": "Missed",
+        "submit": "Hand in",
+        "approve": "Approve"
+      }
+    },
+    "approval": {
+      "options": {
+        "parent": "Parents",
+        "automatic": "Automation, then parents",
+        "none": "Not needed"
+      }
+    },
+    "view": {
+      "options": {
+        "normal": "Normal",
+        "simple": "Simple"
+      }
+    },
+    "task_status": {
+      "options": {
+        "pool": "In the pool",
+        "open": "Open",
+        "submitted": "Handed in",
+        "approved": "Approved",
+        "missed": "Missed"
+      }
+    },
+    "submission_status": {
+      "options": {
+        "pending": "Pending",
+        "approved": "Approved",
+        "rejected": "Rejected",
+        "withdrawn": "Withdrawn"
+      }
+    }
+  },
+  "services": {
+    "create_task": {
+      "name": "Create task",
+      "description": "Creates a task for one or more children or for the pool.",
+      "fields": {
+        "device_id": {
+          "name": "Children",
+          "description": "The children who get the tasks. Each child gets their own."
+        },
+        "pool": {
+          "name": "Pool",
+          "description": "Put it into the pool, where any child can take it."
+        },
+        "template": {
+          "name": "Template",
+          "description": "The key of the template."
+        },
+        "title": {
+          "name": "Title",
+          "description": "What has to be done."
+        },
+        "date": {
+          "name": "Day",
+          "description": "The day of the task. Today if left out."
+        },
+        "available_from": {
+          "name": "Available from",
+          "description": "The task is locked before this time."
+        },
+        "deadline": {
+          "name": "Deadline",
+          "description": "The task can be done until this time."
+        },
+        "description": {
+          "name": "Description",
+          "description": "How it is done."
+        },
+        "icon": {
+          "name": "Icon",
+          "description": "The icon on the card."
+        },
+        "image": {
+          "name": "Image",
+          "description": "The address of a picture for the card."
+        },
+        "mandatory": {
+          "name": "Mandatory",
+          "description": "The child has to do this task. Only mandatory tasks can cost points."
+        },
+        "points": {
+          "name": "Points",
+          "description": "The points for the task."
+        },
+        "points_mode": {
+          "name": "Who sets the points",
+          "description": "Fixed points, or the child makes a proposal."
+        },
+        "max_points": {
+          "name": "Highest proposal",
+          "description": "The most points a child can propose."
+        },
+        "penalty": {
+          "name": "Penalty",
+          "description": "The points a missed mandatory task costs."
+        },
+        "on_deadline": {
+          "name": "At the deadline",
+          "description": "What happens to an open task when its deadline passes."
+        },
+        "depends_on": {
+          "name": "Depends on",
+          "description": "What has to be done first: keys of templates or IDs of tasks."
+        },
+        "repeatable": {
+          "name": "Repeatable",
+          "description": "The task can be handed in several times until its deadline."
+        },
+        "approval": {
+          "name": "Approval",
+          "description": "Who approves the task."
+        },
+        "approval_timeout": {
+          "name": "Wait for the automation",
+          "description": "How long an automation has to decide before the parents are asked."
+        },
+        "claim_timeout": {
+          "name": "Time after taking",
+          "description": "How long a child has for a task from the pool before it goes back."
+        },
+        "allow_duplicate": {
+          "name": "Allow duplicates",
+          "description": "Create the task even if one from the same template exists for that day."
+        }
+      }
+    },
+    "create_group_tasks": {
+      "name": "Create tasks of a group",
+      "description": "Creates the tasks of a group for one or more children or for the pool.",
+      "fields": {
+        "group": {
+          "name": "Group",
+          "description": "The key of the group."
+        },
+        "device_id": {
+          "name": "Children",
+          "description": "The children who get the tasks. Each child gets their own."
+        },
+        "pool": {
+          "name": "Pool",
+          "description": "Put it into the pool, where any child can take it."
+        },
+        "date": {
+          "name": "Day",
+          "description": "The day of the task. Today if left out."
+        },
+        "allow_duplicate": {
+          "name": "Allow duplicates",
+          "description": "Create the task even if one from the same template exists for that day."
+        }
+      }
+    },
+    "update_task": {
+      "name": "Change task",
+      "description": "Changes a task. A new deadline brings a missed task back.",
+      "fields": {
+        "task_id": {
+          "name": "Task ID",
+          "description": "The ID of the task."
+        },
+        "title": {
+          "name": "Title",
+          "description": "What has to be done."
+        },
+        "available_from": {
+          "name": "Available from",
+          "description": "The task is locked before this time."
+        },
+        "deadline": {
+          "name": "Deadline",
+          "description": "The task can be done until this time."
+        },
+        "description": {
+          "name": "Description",
+          "description": "How it is done."
+        },
+        "icon": {
+          "name": "Icon",
+          "description": "The icon on the card."
+        },
+        "image": {
+          "name": "Image",
+          "description": "The address of a picture for the card."
+        },
+        "mandatory": {
+          "name": "Mandatory",
+          "description": "The child has to do this task. Only mandatory tasks can cost points."
+        },
+        "points": {
+          "name": "Points",
+          "description": "The points for the task."
+        },
+        "points_mode": {
+          "name": "Who sets the points",
+          "description": "Fixed points, or the child makes a proposal."
+        },
+        "max_points": {
+          "name": "Highest proposal",
+          "description": "The most points a child can propose."
+        },
+        "penalty": {
+          "name": "Penalty",
+          "description": "The points a missed mandatory task costs."
+        },
+        "on_deadline": {
+          "name": "At the deadline",
+          "description": "What happens to an open task when its deadline passes."
+        },
+        "depends_on": {
+          "name": "Depends on",
+          "description": "What has to be done first: keys of templates or IDs of tasks."
+        },
+        "repeatable": {
+          "name": "Repeatable",
+          "description": "The task can be handed in several times until its deadline."
+        },
+        "approval": {
+          "name": "Approval",
+          "description": "Who approves the task."
+        },
+        "approval_timeout": {
+          "name": "Wait for the automation",
+          "description": "How long an automation has to decide before the parents are asked."
+        },
+        "claim_timeout": {
+          "name": "Time after taking",
+          "description": "How long a child has for a task from the pool before it goes back."
+        }
+      }
+    },
+    "delete_task": {
+      "name": "Delete task",
+      "description": "Deletes a task. Points that were booked for it stay.",
+      "fields": {
+        "task_id": {
+          "name": "Task ID",
+          "description": "The ID of the task."
+        }
+      }
+    },
+    "assign_task": {
+      "name": "Assign task",
+      "description": "Gives an unfinished task to a child or puts it into the pool.",
+      "fields": {
+        "task_id": {
+          "name": "Task ID",
+          "description": "The ID of the task."
+        },
+        "device_id": {
+          "name": "Child",
+          "description": "The child this is about. Not needed when a child calls the action."
+        },
+        "pool": {
+          "name": "Pool",
+          "description": "Put it into the pool, where any child can take it."
+        }
+      }
+    },
+    "claim_task": {
+      "name": "Take task",
+      "description": "Takes a task from the pool.",
+      "fields": {
+        "task_id": {
+          "name": "Task ID",
+          "description": "The ID of the task."
+        },
+        "device_id": {
+          "name": "Child",
+          "description": "The child this is about. Not needed when a child calls the action."
+        }
+      }
+    },
+    "release_task": {
+      "name": "Give task back",
+      "description": "Puts a task that was taken back into the pool.",
+      "fields": {
+        "task_id": {
+          "name": "Task ID",
+          "description": "The ID of the task."
+        },
+        "device_id": {
+          "name": "Child",
+          "description": "The child this is about. Not needed when a child calls the action."
+        }
+      }
+    },
+    "submit_task": {
+      "name": "Hand in task",
+      "description": "Marks a task as done.",
+      "fields": {
+        "task_id": {
+          "name": "Task ID",
+          "description": "The ID of the task."
+        },
+        "device_id": {
+          "name": "Child",
+          "description": "The child this is about. Not needed when a child calls the action."
+        },
+        "text": {
+          "name": "Text",
+          "description": "What the child wants to say about it."
+        },
+        "points": {
+          "name": "Points",
+          "description": "The points for the task."
+        }
+      }
+    },
+    "request_points": {
+      "name": "Request points",
+      "description": "Asks for points without a task.",
+      "fields": {
+        "device_id": {
+          "name": "Child",
+          "description": "The child this is about. Not needed when a child calls the action."
+        },
+        "text": {
+          "name": "Text",
+          "description": "What the child wants to say about it."
+        },
+        "points": {
+          "name": "Points",
+          "description": "The points for the task."
+        }
+      }
+    },
+    "approve_submission": {
+      "name": "Approve submission",
+      "description": "Approves a submission and books the points.",
+      "fields": {
+        "submission_id": {
+          "name": "Submission ID",
+          "description": "The ID of the submission."
+        },
+        "points": {
+          "name": "Points",
+          "description": "The points for the task."
+        },
+        "reason": {
+          "name": "Reason",
+          "description": "Why; the child can read this."
+        }
+      }
+    },
+    "reject_submission": {
+      "name": "Reject submission",
+      "description": "Rejects a submission or takes back an approval.",
+      "fields": {
+        "submission_id": {
+          "name": "Submission ID",
+          "description": "The ID of the submission."
+        },
+        "reason": {
+          "name": "Reason",
+          "description": "Why; the child can read this."
+        },
+        "new_deadline": {
+          "name": "New deadline",
+          "description": "Gives the child another chance after the deadline."
+        }
+      }
+    },
+    "escalate_submission": {
+      "name": "Ask the parents",
+      "description": "Asks the parents right away instead of waiting for an automation.",
+      "fields": {
+        "submission_id": {
+          "name": "Submission ID",
+          "description": "The ID of the submission."
+        }
+      }
+    },
+    "add_points": {
+      "name": "Book points",
+      "description": "Gives points to a child, or takes them away with a negative number.",
+      "fields": {
+        "device_id": {
+          "name": "Child",
+          "description": "The child this is about. Not needed when a child calls the action."
+        },
+        "points": {
+          "name": "Points",
+          "description": "The points for the task."
+        },
+        "reason": {
+          "name": "Reason",
+          "description": "Why; the child can read this."
+        }
+      }
+    },
+    "save_child": {
+      "name": "Save child",
+      "description": "Adds a child, or changes the given fields of one.",
+      "fields": {
+        "device_id": {
+          "name": "Child",
+          "description": "The child this is about. Not needed when a child calls the action."
+        },
+        "name": {
+          "name": "Name",
+          "description": "The name to show."
+        },
+        "person": {
+          "name": "Person",
+          "description": "The person whose user the child logs in with. This user can then only do what children may do."
+        },
+        "color": {
+          "name": "Color",
+          "description": "The color of the child, like #ff6f61."
+        },
+        "picture": {
+          "name": "Picture",
+          "description": "The address of a picture of the child."
+        },
+        "view": {
+          "name": "View",
+          "description": "How the cards look. Simple is for children who can't read yet."
+        }
+      }
+    },
+    "delete_child": {
+      "name": "Delete child",
+      "description": "Deletes a child with all tasks and points.",
+      "fields": {
+        "device_id": {
+          "name": "Child",
+          "description": "The child this is about. Not needed when a child calls the action."
+        }
+      }
+    },
+    "save_template": {
+      "name": "Save template",
+      "description": "Adds a template or replaces the one with the same key.",
+      "fields": {
+        "template": {
+          "name": "Template",
+          "description": "The key of the template."
+        },
+        "title": {
+          "name": "Title",
+          "description": "What has to be done."
+        },
+        "available_from": {
+          "name": "Available from",
+          "description": "The task is locked before this time."
+        },
+        "deadline": {
+          "name": "Deadline",
+          "description": "The task can be done until this time."
+        },
+        "description": {
+          "name": "Description",
+          "description": "How it is done."
+        },
+        "icon": {
+          "name": "Icon",
+          "description": "The icon on the card."
+        },
+        "image": {
+          "name": "Image",
+          "description": "The address of a picture for the card."
+        },
+        "mandatory": {
+          "name": "Mandatory",
+          "description": "The child has to do this task. Only mandatory tasks can cost points."
+        },
+        "points": {
+          "name": "Points",
+          "description": "The points for the task."
+        },
+        "points_mode": {
+          "name": "Who sets the points",
+          "description": "Fixed points, or the child makes a proposal."
+        },
+        "max_points": {
+          "name": "Highest proposal",
+          "description": "The most points a child can propose."
+        },
+        "penalty": {
+          "name": "Penalty",
+          "description": "The points a missed mandatory task costs."
+        },
+        "on_deadline": {
+          "name": "At the deadline",
+          "description": "What happens to an open task when its deadline passes."
+        },
+        "depends_on": {
+          "name": "Depends on",
+          "description": "What has to be done first: keys of templates or IDs of tasks."
+        },
+        "repeatable": {
+          "name": "Repeatable",
+          "description": "The task can be handed in several times until its deadline."
+        },
+        "approval": {
+          "name": "Approval",
+          "description": "Who approves the task."
+        },
+        "approval_timeout": {
+          "name": "Wait for the automation",
+          "description": "How long an automation has to decide before the parents are asked."
+        },
+        "claim_timeout": {
+          "name": "Time after taking",
+          "description": "How long a child has for a task from the pool before it goes back."
+        }
+      }
+    },
+    "delete_template": {
+      "name": "Delete template",
+      "description": "Deletes a template nothing refers to.",
+      "fields": {
+        "template": {
+          "name": "Template",
+          "description": "The key of the template."
+        }
+      }
+    },
+    "save_group": {
+      "name": "Save group",
+      "description": "Adds a group or replaces the one with the same key.",
+      "fields": {
+        "group": {
+          "name": "Group",
+          "description": "The key of the group."
+        },
+        "name": {
+          "name": "Name",
+          "description": "The name to show."
+        },
+        "templates": {
+          "name": "Templates",
+          "description": "The keys of the templates, in order."
+        }
+      }
+    },
+    "delete_group": {
+      "name": "Delete group",
+      "description": "Deletes a group. Its templates stay.",
+      "fields": {
+        "group": {
+          "name": "Group",
+          "description": "The key of the group."
+        }
+      }
+    },
+    "get_tasks": {
+      "name": "Get tasks",
+      "description": "Returns tasks and why they are locked.",
+      "fields": {
+        "device_id": {
+          "name": "Child",
+          "description": "The child this is about. Not needed when a child calls the action."
+        },
+        "date": {
+          "name": "Day",
+          "description": "The day of the task. Today if left out."
+        },
+        "status": {
+          "name": "Status",
+          "description": "Only return those with this status."
+        }
+      }
+    },
+    "get_submissions": {
+      "name": "Get submissions",
+      "description": "Returns submissions.",
+      "fields": {
+        "device_id": {
+          "name": "Child",
+          "description": "The child this is about. Not needed when a child calls the action."
+        },
+        "status": {
+          "name": "Status",
+          "description": "Only return those with this status."
+        }
+      }
+    },
+    "get_ledger": {
+      "name": "Get bookings",
+      "description": "Returns the points of a child and how they came about.",
+      "fields": {
+        "device_id": {
+          "name": "Child",
+          "description": "The child this is about. Not needed when a child calls the action."
+        },
+        "limit": {
+          "name": "Limit",
+          "description": "The most entries to return, newest first."
+        }
+      }
+    },
+    "get_config": {
+      "name": "Get children and templates",
+      "description": "Returns the children, templates and groups."
+    }
+  },
+  "triggers": {
+    "task_created": {
+      "name": "Task created",
+      "description": "Triggers when there is a new task.",
+      "fields": {
+        "device_id": {
+          "name": "Children",
+          "description": "Only for these children. All if left out."
+        }
+      }
+    },
+    "task_changed": {
+      "name": "Task status changed",
+      "description": "Triggers when a task has a new status.",
+      "fields": {
+        "device_id": {
+          "name": "Children",
+          "description": "Only for these children. All if left out."
+        },
+        "status": {
+          "name": "New status",
+          "description": "Only for these. All if left out."
+        }
+      }
+    },
+    "task_unlocked": {
+      "name": "Task unlocked",
+      "description": "Triggers when a locked task can be done.",
+      "fields": {
+        "device_id": {
+          "name": "Children",
+          "description": "Only for these children. All if left out."
+        }
+      }
+    },
+    "pool_task_available": {
+      "name": "Task in the pool",
+      "description": "Triggers when a task is new in the pool or back in it."
+    },
+    "submission_created": {
+      "name": "Something was handed in",
+      "description": "Triggers on every submission. Use it to approve automatically.",
+      "fields": {
+        "device_id": {
+          "name": "Children",
+          "description": "Only for these children. All if left out."
+        }
+      }
+    },
+    "approval_required": {
+      "name": "Parents are needed",
+      "description": "Triggers when a parent has to decide on a submission.",
+      "fields": {
+        "device_id": {
+          "name": "Children",
+          "description": "Only for these children. All if left out."
+        }
+      }
+    },
+    "submission_reviewed": {
+      "name": "Submission reviewed",
+      "description": "Triggers when a submission was approved or rejected.",
+      "fields": {
+        "device_id": {
+          "name": "Children",
+          "description": "Only for these children. All if left out."
+        }
+      }
+    },
+    "points_changed": {
+      "name": "Points changed",
+      "description": "Triggers when a child gets or loses points.",
+      "fields": {
+        "device_id": {
+          "name": "Children",
+          "description": "Only for these children. All if left out."
+        }
+      }
+    }
   }
 }

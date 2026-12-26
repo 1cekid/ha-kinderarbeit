@@ -1,8 +1,8 @@
 """The Kinderarbeit integration: chores and daily routines for kids."""
 
-from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers import config_validation as cv, device_registry as dr
 from homeassistant.helpers.typing import ConfigType
 
 from .const import DOMAIN
@@ -11,23 +11,57 @@ from .frontend import (
     async_register_static_path,
     async_unload_cards,
 )
+from .manager import KinderarbeitConfigEntry, Manager, create_store
+from .services import async_setup_services
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+PLATFORMS = [Platform.BINARY_SENSOR, Platform.SENSOR]
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Set up what exists once per run, independent of the config entry."""
+    async_setup_services(hass)
     await async_register_static_path(hass)
     return True
 
 
-async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+async def async_setup_entry(
+    hass: HomeAssistant, entry: KinderarbeitConfigEntry
+) -> bool:
     """Set up Kinderarbeit from a config entry."""
+    manager = Manager(hass, entry)
+    await manager.async_load()
+    entry.runtime_data = manager
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     await async_load_cards(hass)
     return True
 
 
-async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+async def async_unload_entry(
+    hass: HomeAssistant, entry: KinderarbeitConfigEntry
+) -> bool:
     """Unload the config entry."""
+    if not await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
+        return False
+    await entry.runtime_data.async_unload()
     await async_unload_cards(hass)
     return True
+
+
+async def async_remove_entry(
+    hass: HomeAssistant, entry: KinderarbeitConfigEntry
+) -> None:
+    """Delete the family's data together with the integration."""
+    await create_store(hass).async_remove()
+
+
+async def async_remove_config_entry_device(
+    hass: HomeAssistant, entry: KinderarbeitConfigEntry, device: dr.DeviceEntry
+) -> bool:
+    """Only allow to remove devices of children that no longer exist."""
+    known = {entry.entry_id, *entry.runtime_data.engine.data.children}
+    return not any(
+        domain == DOMAIN and identifier in known
+        for domain, identifier in device.identifiers
+    )

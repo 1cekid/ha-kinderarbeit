@@ -20,7 +20,7 @@ jobs:
       - run: ruff check .
       - run: ruff format --check .
       - run: mypy
-      - run: pytest --cov=custom_components.kinderarbeit --cov-report=term-missing --cov-fail-under=95
+      - run: pytest -n auto --cov=custom_components.kinderarbeit --cov-report=term-missing --cov-fail-under=95
 
   frontend:
     runs-on: ubuntu-latest

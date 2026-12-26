@@ -3,7 +3,7 @@
 Home-Assistant-Integration, mit der Familien Aufgaben im Haushalt an die Kinder verteilen und Tagesroutinen begleiten. Kinder haken Aufgaben auf ihrem eigenen Gerät ab, sammeln Punkte und lösen sie gegen Belohnungen ein.
 
 > [!NOTE]
-> Früher Entwicklungsstand (Phase 0). Bisher gibt es nur das Gerüst und eine Karte für den Gerätetest.
+> Früher Entwicklungsstand (Phase 1). Die Aufgabenlogik ist fertig und per Automation nutzbar, eine Oberfläche für Kinder und Eltern fehlt noch.
 
 - [Architektur](docs/architektur.md)
 - [Umsetzungsplan](docs/umsetzungsplan.md)
@@ -16,6 +16,136 @@ Benötigt Home Assistant 2026.12 oder neuer.
 2. Home Assistant neu starten.
 3. **Einstellungen → Geräte & Dienste → Integration hinzufügen → Kinderarbeit**.
 
+## Einrichten
+
+Bis das Elternpanel da ist, geht alles über **Entwicklerwerkzeuge → Aktionen**.
+
+```yaml
+# 1. Kind anlegen. Es erscheint danach als Gerät.
+action: kinderarbeit.save_child
+data:
+  name: Kind A
+  person: person.kind_a   # optional: begrenzt diesen Benutzer auf Kinderrechte
+```
+
+```yaml
+# 2. Vorlagen anlegen (je Vorlage ein Aufruf)
+action: kinderarbeit.save_template
+data:
+  template: bus
+  title: Den Bus kriegen
+  mandatory: true
+  points: 3
+  deadline: "07:30"
+  on_deadline: submit
+  approval: automatic
+```
+
+```yaml
+# 3. Vorlagen zu einer Gruppe zusammenfassen
+action: kinderarbeit.save_group
+data:
+  group: schulmorgen
+  name: Schulmorgen
+  templates: [aufstehen, schulsachen, bus]
+```
+
+`save_template` und `save_group` ersetzen den vorhandenen Eintrag komplett. `save_child` ändert mit `device_id` nur die angegebenen Felder.
+
+Unter **Einstellungen → Geräte & Dienste → Kinderarbeit → Konfigurieren**:
+
+| Option | Bedeutung |
+|---|---|
+| Eltern ohne Adminrechte | Benutzer, die verwalten und freigeben dürfen. Admins dürfen das immer. |
+| Pool-Aufgaben gleichzeitig | Wie viele Pool-Aufgaben ein Kind gleichzeitig haben kann (Standard 2) |
+| Auf Automation warten | Zeit bis zur Elternfrage bei `approval: automatic` (Standard 15 Minuten) |
+
+## Beispiele
+
+Schulmorgen anlegen:
+
+```yaml
+triggers:
+  - trigger: time
+    at: "06:00:00"
+conditions:
+  - condition: state
+    entity_id: binary_sensor.schultag
+    state: "on"
+actions:
+  - action: kinderarbeit.create_group_tasks
+    data:
+      group: schulmorgen
+      device_id: <Gerät des Kindes>
+```
+
+Bus erwischt? Genehmigt nur, wenn das Kind weg ist. Sonst werden nach Ablauf der Wartezeit die Eltern gefragt.
+
+```yaml
+triggers:
+  - trigger: kinderarbeit.submission_created
+conditions:
+  - "{{ trigger.template == 'bus' }}"
+  - "{{ not is_state('person.kind_a', 'home') }}"
+actions:
+  - action: kinderarbeit.approve_submission
+    data:
+      submission_id: "{{ trigger.submission_id }}"
+```
+
+Eltern benachrichtigen:
+
+```yaml
+triggers:
+  - trigger: kinderarbeit.approval_required
+actions:
+  - action: notify.eltern
+    data:
+      message: "{{ trigger.child_name }}: {{ trigger.title }}"
+```
+
+## Aktionen
+
+| Bereich | Aktionen |
+|---|---|
+| Aufgaben | `create_task`, `create_group_tasks`, `update_task`, `delete_task`, `assign_task` |
+| Für Kinder | `claim_task`, `release_task`, `submit_task`, `request_points` |
+| Freigabe | `approve_submission`, `reject_submission`, `escalate_submission` |
+| Punkte | `add_points` |
+| Stammdaten | `save_child`, `delete_child`, `save_template`, `delete_template`, `save_group`, `delete_group` |
+| Abfragen | `get_tasks`, `get_submissions`, `get_ledger`, `get_config` |
+
+Alle Felder sind in Home Assistant beschrieben. Zeiten wie `"18:00"` gelten für den Tag der Aufgabe.
+
+## Trigger
+
+| Trigger | Wann |
+|---|---|
+| `kinderarbeit.task_created` | Aufgabe angelegt |
+| `kinderarbeit.task_changed` | neuer Status, filterbar mit `status` |
+| `kinderarbeit.task_unlocked` | gesperrte Aufgabe ist machbar |
+| `kinderarbeit.pool_task_available` | Aufgabe neu oder wieder im Pool (`trigger.reason`: `new`, `released`, `timeout`) |
+| `kinderarbeit.submission_created` | etwas wurde eingereicht |
+| `kinderarbeit.approval_required` | Eltern müssen entscheiden |
+| `kinderarbeit.submission_reviewed` | genehmigt oder abgelehnt |
+| `kinderarbeit.points_changed` | Punkte gebucht (`trigger.points`, `trigger.balance`) |
+
+Bis auf `pool_task_available` lassen sich alle mit `options: {device_id: …}` auf Kinder einschränken. In `trigger` stehen je nach Art unter anderem `child_name`, `device_id`, `title`, `template`, `task_id` und `submission_id`.
+
+## Entities
+
+- **Je Kind:** Punkte, offene Aufgaben, heute verpasste Pflichtaufgaben, „Pflicht geschafft“
+- **Gesamt:** wartende Freigaben, Aufgaben im Pool
+
+Alles wird lokal gespeichert und sofort aktualisiert, es gibt keine Abfragen im Hintergrund.
+
+## Grenzen und Probleme
+
+- Fotos, Shop, Kinderkarte und Elternpanel fehlen noch.
+- Abgeschlossene Aufgaben werden nach 30 Tagen gelöscht, einzelne Buchungen nach einem Jahr zusammengefasst.
+- **„Unauthorized“:** Der Benutzer ist mit einem Kind verknüpft oder nicht als Elternteil eingetragen. Das gilt auch für Skripte, die ein Kind selbst startet.
+- **Aufgabe wird nicht angelegt:** Für den Tag gibt es schon eine aus derselben Vorlage. `allow_duplicate: true` erlaubt eine zweite. Die Antwort der Aktion nennt den Grund unter `skipped`.
+
 ## Gerätetest
 
 1. Browser oder App neu laden und auf einem Dashboard die Karte **Kinderarbeit Gerätetest** hinzufügen (YAML: `type: custom:kinderarbeit-device-test-card`).
@@ -25,7 +155,7 @@ Das Testfoto wird nach dem Hochladen sofort wieder gelöscht. Das Vorlesen brauc
 
 ## Entfernen
 
-1. Unter **Einstellungen → Geräte & Dienste → Kinderarbeit** die Integration löschen.
+1. Unter **Einstellungen → Geräte & Dienste → Kinderarbeit** die Integration löschen. Dabei werden auch alle Kinder, Aufgaben und Punkte gelöscht.
 2. Den Ordner `custom_components/kinderarbeit` löschen und Home Assistant neu starten.
 3. Karten der Integration aus den Dashboards entfernen.
 
@@ -34,7 +164,7 @@ Das Testfoto wird nach dem Hochladen sofort wieder gelöscht. Das Vorlesen brauc
 ```shell
 uv venv --python 3.14 .venv && source .venv/bin/activate
 uv pip install -r requirements_test.txt
-ruff check . && ruff format --check . && mypy && pytest
+ruff check . && ruff format --check . && mypy && pytest -n 4
 
 cd frontend && npm ci && npm run check && npm run build
 ```

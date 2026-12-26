@@ -1,0 +1,75 @@
+task_created:
+  fields:
+    device_id:
+      selector:
+        device:
+          filter:
+            - integration: kinderarbeit
+          multiple: true
+
+task_changed:
+  fields:
+    device_id:
+      selector:
+        device:
+          filter:
+            - integration: kinderarbeit
+          multiple: true
+    status:
+      selector:
+        select:
+          translation_key: task_status
+          options:
+            - pool
+            - open
+            - submitted
+            - approved
+            - missed
+          multiple: true
+
+task_unlocked:
+  fields:
+    device_id:
+      selector:
+        device:
+          filter:
+            - integration: kinderarbeit
+          multiple: true
+
+pool_task_available: {}
+
+submission_created:
+  fields:
+    device_id:
+      selector:
+        device:
+          filter:
+            - integration: kinderarbeit
+          multiple: true
+
+approval_required:
+  fields:
+    device_id:
+      selector:
+        device:
+          filter:
+            - integration: kinderarbeit
+          multiple: true
+
+submission_reviewed:
+  fields:
+    device_id:
+      selector:
+        device:
+          filter:
+            - integration: kinderarbeit
+          multiple: true
+
+points_changed:
+  fields:
+    device_id:
+      selector:
+        device:
+          filter:
+            - integration: kinderarbeit
+          multiple: true

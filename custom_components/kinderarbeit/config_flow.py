@@ -2,15 +2,39 @@
 
 from typing import Any, override
 
-from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
+from homeassistant.config_entries import (
+    ConfigEntry,
+    ConfigFlow,
+    ConfigFlowResult,
+    OptionsFlow,
+    OptionsFlowWithReload,
+)
+from homeassistant.core import callback
+from homeassistant.helpers import selector
+import probatio
 
-from .const import DOMAIN, NAME
+from .const import (
+    CONF_APPROVAL_TIMEOUT,
+    CONF_PARENTS,
+    CONF_POOL_LIMIT,
+    DEFAULT_APPROVAL_TIMEOUT,
+    DEFAULT_POOL_LIMIT,
+    DOMAIN,
+    NAME,
+)
 
 
 class KinderarbeitConfigFlow(ConfigFlow, domain=DOMAIN):
     """Add the integration; children and tasks are managed elsewhere."""
 
     VERSION = 1
+
+    @staticmethod
+    @callback
+    @override
+    def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:
+        """Return the options flow."""
+        return KinderarbeitOptionsFlow()
 
     @override
     async def async_step_user(
@@ -20,3 +44,54 @@ class KinderarbeitConfigFlow(ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             return self.async_create_entry(title=NAME, data={})
         return self.async_show_form(step_id="user")
+
+
+class KinderarbeitOptionsFlow(OptionsFlowWithReload):
+    """Change the settings that apply to the whole family."""
+
+    async def async_step_init(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Show the settings."""
+        if user_input is not None:
+            return self.async_create_entry(data=user_input)
+
+        users = [
+            selector.SelectOptionDict(value=user.id, label=user.name or user.id)
+            for user in await self.hass.auth.async_get_users()
+            if user.is_active and not user.system_generated and not user.is_admin
+        ]
+        options = self.config_entry.options
+        known = {user["value"] for user in users}
+        schema = probatio.Schema(
+            {
+                probatio.Optional(
+                    CONF_PARENTS,
+                    default=[u for u in options.get(CONF_PARENTS, []) if u in known],
+                ): selector.SelectSelector(
+                    selector.SelectSelectorConfig(options=users, multiple=True)
+                ),
+                probatio.Required(
+                    CONF_POOL_LIMIT,
+                    default=options.get(CONF_POOL_LIMIT, DEFAULT_POOL_LIMIT),
+                ): selector.NumberSelector(
+                    selector.NumberSelectorConfig(
+                        min=1, max=20, mode=selector.NumberSelectorMode.BOX
+                    )
+                ),
+                probatio.Required(
+                    CONF_APPROVAL_TIMEOUT,
+                    default=options.get(
+                        CONF_APPROVAL_TIMEOUT, DEFAULT_APPROVAL_TIMEOUT
+                    ),
+                ): selector.NumberSelector(
+                    selector.NumberSelectorConfig(
+                        min=1,
+                        max=1440,
+                        mode=selector.NumberSelectorMode.BOX,
+                        unit_of_measurement="min",
+                    )
+                ),
+            }
+        )
+        return self.async_show_form(step_id="init", data_schema=schema)

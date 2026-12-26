@@ -6,5 +6,843 @@
         "description": "Möchtest du Kinderarbeit hinzufügen? Hier muss nichts konfiguriert werden."
       }
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Einstellungen",
+        "data": {
+          "parents": "Eltern ohne Adminrechte",
+          "pool_limit": "Pool-Aufgaben gleichzeitig",
+          "approval_timeout": "Auf Automation warten"
+        },
+        "data_description": {
+          "parents": "Diese Benutzer dürfen hier alles verwalten und freigeben. Administratoren dürfen das immer.",
+          "pool_limit": "Wie viele Pool-Aufgaben ein Kind gleichzeitig haben kann.",
+          "approval_timeout": "Wie lange eine Automation Zeit hat, bevor die Eltern gefragt werden. Eine Aufgabe kann eine eigene Zeit haben."
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "mandatory_done": {
+        "name": "Pflicht geschafft"
+      }
+    },
+    "sensor": {
+      "points": {
+        "name": "Punkte",
+        "unit_of_measurement": "Punkte"
+      },
+      "open_tasks": {
+        "name": "Offene Aufgaben",
+        "unit_of_measurement": "Aufgaben"
+      },
+      "missed_tasks": {
+        "name": "Heute verpasste Pflichtaufgaben",
+        "unit_of_measurement": "Aufgaben"
+      },
+      "pending_approvals": {
+        "name": "Wartende Freigaben",
+        "unit_of_measurement": "Einreichungen"
+      },
+      "pool_tasks": {
+        "name": "Aufgaben im Pool",
+        "unit_of_measurement": "Aufgaben"
+      }
+    }
+  },
+  "exceptions": {
+    "child_not_found": {
+      "message": "Es gibt kein Kind {id}."
+    },
+    "template_not_found": {
+      "message": "Es gibt keine Vorlage {id}."
+    },
+    "group_not_found": {
+      "message": "Es gibt keine Gruppe {id}."
+    },
+    "task_not_found": {
+      "message": "Es gibt keine Aufgabe {id}."
+    },
+    "submission_not_found": {
+      "message": "Es gibt keine Einreichung {id}."
+    },
+    "dependency_not_found": {
+      "message": "Das Kind hat an dem Tag keine Aufgabe {id}."
+    },
+    "dependency_other_child": {
+      "message": "Eine Aufgabe kann nur von Aufgaben desselben Kindes abhängen."
+    },
+    "circular_dependency": {
+      "message": "Die Aufgaben würden gegenseitig aufeinander warten."
+    },
+    "user_already_linked": {
+      "message": "Diese Person ist schon mit einem anderen Kind verknüpft."
+    },
+    "person_without_user": {
+      "message": "{person} hat keinen Benutzer."
+    },
+    "name_required": {
+      "message": "Ein neues Kind braucht einen Namen."
+    },
+    "title_required": {
+      "message": "Eine Aufgabe braucht einen Titel oder eine Vorlage."
+    },
+    "target_required": {
+      "message": "Wähle Kinder oder den Pool aus."
+    },
+    "child_required": {
+      "message": "Wähle ein Kind aus."
+    },
+    "template_in_use": {
+      "message": "Die Vorlage wird noch verwendet von: {users}."
+    },
+    "task_finished": {
+      "message": "{title} ist schon abgeschlossen."
+    },
+    "task_not_open": {
+      "message": "{title} ist nicht offen."
+    },
+    "task_not_in_pool": {
+      "message": "Jemand war schneller: {title} ist nicht mehr im Pool."
+    },
+    "task_not_from_pool": {
+      "message": "{title} kommt nicht aus dem Pool und kann nicht zurückgegeben werden."
+    },
+    "task_of_other_child": {
+      "message": "{title} gehört jemand anderem."
+    },
+    "task_locked": {
+      "message": "{title} geht noch nicht."
+    },
+    "task_has_dependencies": {
+      "message": "{title} hängt mit anderen Aufgaben zusammen und kann nicht verschoben werden."
+    },
+    "pool_limit_reached": {
+      "message": "Du kannst höchstens {limit} Pool-Aufgaben gleichzeitig haben."
+    },
+    "pool_task_repeatable": {
+      "message": "Eine Aufgabe im Pool kann nicht mehrfach eingereicht werden."
+    },
+    "deadline_passed": {
+      "message": "Die Frist von {title} ist abgelaufen."
+    },
+    "deadline_before_start": {
+      "message": "Die Frist muss nach der Startzeit liegen."
+    },
+    "deadline_required": {
+      "message": "Ohne Frist kann bei Fristende nichts passieren."
+    },
+    "proposal_required": {
+      "message": "Schlage vor, wie viele Punkte das wert ist."
+    },
+    "proposal_too_high": {
+      "message": "Du kannst höchstens {max} Punkte vorschlagen."
+    },
+    "proposal_not_allowed": {
+      "message": "Die Punkte für diese Aufgabe stehen fest."
+    },
+    "proposal_needs_approval": {
+      "message": "Ohne Vorschlag des Kindes muss jemand über die Punkte entscheiden."
+    },
+    "submission_already_reviewed": {
+      "message": "Über diese Einreichung wurde schon entschieden."
+    },
+    "points_required": {
+      "message": "Gib an, wie viele Punkte es geben soll."
+    }
+  },
+  "selector": {
+    "points_mode": {
+      "options": {
+        "fixed": "Fest",
+        "proposal": "Kind schlägt vor"
+      }
+    },
+    "on_deadline": {
+      "options": {
+        "miss": "Verpasst",
+        "submit": "Einreichen",
+        "approve": "Bestätigen"
+      }
+    },
+    "approval": {
+      "options": {
+        "parent": "Eltern",
+        "automatic": "Automation, sonst Eltern",
+        "none": "Nicht nötig"
+      }
+    },
+    "view": {
+      "options": {
+        "normal": "Normal",
+        "simple": "Einfach"
+      }
+    },
+    "task_status": {
+      "options": {
+        "pool": "Im Pool",
+        "open": "Offen",
+        "submitted": "Eingereicht",
+        "approved": "Bestätigt",
+        "missed": "Verpasst"
+      }
+    },
+    "submission_status": {
+      "options": {
+        "pending": "Wartet",
+        "approved": "Genehmigt",
+        "rejected": "Abgelehnt",
+        "withdrawn": "Zurückgezogen"
+      }
+    }
+  },
+  "services": {
+    "create_task": {
+      "name": "Aufgabe anlegen",
+      "description": "Legt eine Aufgabe für ein oder mehrere Kinder oder für den Pool an.",
+      "fields": {
+        "device_id": {
+          "name": "Kinder",
+          "description": "Die Kinder, die die Aufgaben bekommen. Jedes Kind bekommt seine eigenen."
+        },
+        "pool": {
+          "name": "Pool",
+          "description": "In den Pool legen, wo jedes Kind zugreifen kann."
+        },
+        "template": {
+          "name": "Vorlage",
+          "description": "Der Schlüssel der Vorlage."
+        },
+        "title": {
+          "name": "Titel",
+          "description": "Was zu tun ist."
+        },
+        "date": {
+          "name": "Tag",
+          "description": "Der Tag der Aufgabe. Ohne Angabe heute."
+        },
+        "available_from": {
+          "name": "Verfügbar ab",
+          "description": "Vorher ist die Aufgabe gesperrt."
+        },
+        "deadline": {
+          "name": "Frist",
+          "description": "Bis dahin kann die Aufgabe erledigt werden."
+        },
+        "description": {
+          "name": "Beschreibung",
+          "description": "Wie es gemacht wird."
+        },
+        "icon": {
+          "name": "Symbol",
+          "description": "Das Symbol auf der Karte."
+        },
+        "image": {
+          "name": "Bild",
+          "description": "Die Adresse eines Bildes für die Karte."
+        },
+        "mandatory": {
+          "name": "Pflicht",
+          "description": "Das Kind muss diese Aufgabe erledigen. Nur Pflichtaufgaben können Punkte kosten."
+        },
+        "points": {
+          "name": "Punkte",
+          "description": "Die Punkte für die Aufgabe."
+        },
+        "points_mode": {
+          "name": "Wer die Punkte festlegt",
+          "description": "Feste Punkte, oder das Kind macht einen Vorschlag."
+        },
+        "max_points": {
+          "name": "Höchster Vorschlag",
+          "description": "Wie viele Punkte ein Kind höchstens vorschlagen kann."
+        },
+        "penalty": {
+          "name": "Abzug",
+          "description": "Die Punkte, die eine verpasste Pflichtaufgabe kostet."
+        },
+        "on_deadline": {
+          "name": "Bei Fristende",
+          "description": "Was mit einer offenen Aufgabe passiert, wenn die Frist abläuft."
+        },
+        "depends_on": {
+          "name": "Hängt ab von",
+          "description": "Was vorher erledigt sein muss: Schlüssel von Vorlagen oder IDs von Aufgaben."
+        },
+        "repeatable": {
+          "name": "Mehrfach",
+          "description": "Die Aufgabe kann bis zur Frist mehrmals eingereicht werden."
+        },
+        "approval": {
+          "name": "Freigabe",
+          "description": "Wer die Aufgabe freigibt."
+        },
+        "approval_timeout": {
+          "name": "Auf Automation warten",
+          "description": "Wie lange eine Automation Zeit hat, bevor die Eltern gefragt werden."
+        },
+        "claim_timeout": {
+          "name": "Zeit nach dem Schnappen",
+          "description": "Wie lange ein Kind für eine Pool-Aufgabe hat, bevor sie zurückgeht."
+        },
+        "allow_duplicate": {
+          "name": "Doppelte erlauben",
+          "description": "Die Aufgabe auch anlegen, wenn es für den Tag schon eine aus derselben Vorlage gibt."
+        }
+      }
+    },
+    "create_group_tasks": {
+      "name": "Aufgaben einer Gruppe anlegen",
+      "description": "Legt die Aufgaben einer Gruppe für ein oder mehrere Kinder oder für den Pool an.",
+      "fields": {
+        "group": {
+          "name": "Gruppe",
+          "description": "Der Schlüssel der Gruppe."
+        },
+        "device_id": {
+          "name": "Kinder",
+          "description": "Die Kinder, die die Aufgaben bekommen. Jedes Kind bekommt seine eigenen."
+        },
+        "pool": {
+          "name": "Pool",
+          "description": "In den Pool legen, wo jedes Kind zugreifen kann."
+        },
+        "date": {
+          "name": "Tag",
+          "description": "Der Tag der Aufgabe. Ohne Angabe heute."
+        },
+        "allow_duplicate": {
+          "name": "Doppelte erlauben",
+          "description": "Die Aufgabe auch anlegen, wenn es für den Tag schon eine aus derselben Vorlage gibt."
+        }
+      }
+    },
+    "update_task": {
+      "name": "Aufgabe ändern",
+      "description": "Ändert eine Aufgabe. Eine neue Frist holt eine verpasste Aufgabe zurück.",
+      "fields": {
+        "task_id": {
+          "name": "Aufgaben-ID",
+          "description": "Die ID der Aufgabe."
+        },
+        "title": {
+          "name": "Titel",
+          "description": "Was zu tun ist."
+        },
+        "available_from": {
+          "name": "Verfügbar ab",
+          "description": "Vorher ist die Aufgabe gesperrt."
+        },
+        "deadline": {
+          "name": "Frist",
+          "description": "Bis dahin kann die Aufgabe erledigt werden."
+        },
+        "description": {
+          "name": "Beschreibung",
+          "description": "Wie es gemacht wird."
+        },
+        "icon": {
+          "name": "Symbol",
+          "description": "Das Symbol auf der Karte."
+        },
+        "image": {
+          "name": "Bild",
+          "description": "Die Adresse eines Bildes für die Karte."
+        },
+        "mandatory": {
+          "name": "Pflicht",
+          "description": "Das Kind muss diese Aufgabe erledigen. Nur Pflichtaufgaben können Punkte kosten."
+        },
+        "points": {
+          "name": "Punkte",
+          "description": "Die Punkte für die Aufgabe."
+        },
+        "points_mode": {
+          "name": "Wer die Punkte festlegt",
+          "description": "Feste Punkte, oder das Kind macht einen Vorschlag."
+        },
+        "max_points": {
+          "name": "Höchster Vorschlag",
+          "description": "Wie viele Punkte ein Kind höchstens vorschlagen kann."
+        },
+        "penalty": {
+          "name": "Abzug",
+          "description": "Die Punkte, die eine verpasste Pflichtaufgabe kostet."
+        },
+        "on_deadline": {
+          "name": "Bei Fristende",
+          "description": "Was mit einer offenen Aufgabe passiert, wenn die Frist abläuft."
+        },
+        "depends_on": {
+          "name": "Hängt ab von",
+          "description": "Was vorher erledigt sein muss: Schlüssel von Vorlagen oder IDs von Aufgaben."
+        },
+        "repeatable": {
+          "name": "Mehrfach",
+          "description": "Die Aufgabe kann bis zur Frist mehrmals eingereicht werden."
+        },
+        "approval": {
+          "name": "Freigabe",
+          "description": "Wer die Aufgabe freigibt."
+        },
+        "approval_timeout": {
+          "name": "Auf Automation warten",
+          "description": "Wie lange eine Automation Zeit hat, bevor die Eltern gefragt werden."
+        },
+        "claim_timeout": {
+          "name": "Zeit nach dem Schnappen",
+          "description": "Wie lange ein Kind für eine Pool-Aufgabe hat, bevor sie zurückgeht."
+        }
+      }
+    },
+    "delete_task": {
+      "name": "Aufgabe löschen",
+      "description": "Löscht eine Aufgabe. Bereits gebuchte Punkte bleiben.",
+      "fields": {
+        "task_id": {
+          "name": "Aufgaben-ID",
+          "description": "Die ID der Aufgabe."
+        }
+      }
+    },
+    "assign_task": {
+      "name": "Aufgabe zuweisen",
+      "description": "Gibt eine offene Aufgabe einem Kind oder legt sie in den Pool.",
+      "fields": {
+        "task_id": {
+          "name": "Aufgaben-ID",
+          "description": "Die ID der Aufgabe."
+        },
+        "device_id": {
+          "name": "Kind",
+          "description": "Um welches Kind es geht. Nicht nötig, wenn ein Kind die Aktion ausführt."
+        },
+        "pool": {
+          "name": "Pool",
+          "description": "In den Pool legen, wo jedes Kind zugreifen kann."
+        }
+      }
+    },
+    "claim_task": {
+      "name": "Aufgabe schnappen",
+      "description": "Nimmt eine Aufgabe aus dem Pool.",
+      "fields": {
+        "task_id": {
+          "name": "Aufgaben-ID",
+          "description": "Die ID der Aufgabe."
+        },
+        "device_id": {
+          "name": "Kind",
+          "description": "Um welches Kind es geht. Nicht nötig, wenn ein Kind die Aktion ausführt."
+        }
+      }
+    },
+    "release_task": {
+      "name": "Aufgabe zurückgeben",
+      "description": "Legt eine geschnappte Aufgabe zurück in den Pool.",
+      "fields": {
+        "task_id": {
+          "name": "Aufgaben-ID",
+          "description": "Die ID der Aufgabe."
+        },
+        "device_id": {
+          "name": "Kind",
+          "description": "Um welches Kind es geht. Nicht nötig, wenn ein Kind die Aktion ausführt."
+        }
+      }
+    },
+    "submit_task": {
+      "name": "Aufgabe einreichen",
+      "description": "Meldet eine Aufgabe als erledigt.",
+      "fields": {
+        "task_id": {
+          "name": "Aufgaben-ID",
+          "description": "Die ID der Aufgabe."
+        },
+        "device_id": {
+          "name": "Kind",
+          "description": "Um welches Kind es geht. Nicht nötig, wenn ein Kind die Aktion ausführt."
+        },
+        "text": {
+          "name": "Text",
+          "description": "Was das Kind dazu sagen möchte."
+        },
+        "points": {
+          "name": "Punkte",
+          "description": "Die Punkte für die Aufgabe."
+        }
+      }
+    },
+    "request_points": {
+      "name": "Punkte beantragen",
+      "description": "Beantragt Punkte ohne Aufgabe.",
+      "fields": {
+        "device_id": {
+          "name": "Kind",
+          "description": "Um welches Kind es geht. Nicht nötig, wenn ein Kind die Aktion ausführt."
+        },
+        "text": {
+          "name": "Text",
+          "description": "Was das Kind dazu sagen möchte."
+        },
+        "points": {
+          "name": "Punkte",
+          "description": "Die Punkte für die Aufgabe."
+        }
+      }
+    },
+    "approve_submission": {
+      "name": "Einreichung genehmigen",
+      "description": "Genehmigt eine Einreichung und bucht die Punkte.",
+      "fields": {
+        "submission_id": {
+          "name": "Einreichungs-ID",
+          "description": "Die ID der Einreichung."
+        },
+        "points": {
+          "name": "Punkte",
+          "description": "Die Punkte für die Aufgabe."
+        },
+        "reason": {
+          "name": "Begründung",
+          "description": "Warum. Das Kind kann das lesen."
+        }
+      }
+    },
+    "reject_submission": {
+      "name": "Einreichung ablehnen",
+      "description": "Lehnt eine Einreichung ab oder nimmt eine Genehmigung zurück.",
+      "fields": {
+        "submission_id": {
+          "name": "Einreichungs-ID",
+          "description": "Die ID der Einreichung."
+        },
+        "reason": {
+          "name": "Begründung",
+          "description": "Warum. Das Kind kann das lesen."
+        },
+        "new_deadline": {
+          "name": "Neue Frist",
+          "description": "Gibt dem Kind nach Fristende eine neue Chance."
+        }
+      }
+    },
+    "escalate_submission": {
+      "name": "Eltern fragen",
+      "description": "Fragt sofort die Eltern, statt auf eine Automation zu warten.",
+      "fields": {
+        "submission_id": {
+          "name": "Einreichungs-ID",
+          "description": "Die ID der Einreichung."
+        }
+      }
+    },
+    "add_points": {
+      "name": "Punkte buchen",
+      "description": "Gibt einem Kind Punkte oder zieht sie mit einer negativen Zahl ab.",
+      "fields": {
+        "device_id": {
+          "name": "Kind",
+          "description": "Um welches Kind es geht. Nicht nötig, wenn ein Kind die Aktion ausführt."
+        },
+        "points": {
+          "name": "Punkte",
+          "description": "Die Punkte für die Aufgabe."
+        },
+        "reason": {
+          "name": "Begründung",
+          "description": "Warum. Das Kind kann das lesen."
+        }
+      }
+    },
+    "save_child": {
+      "name": "Kind speichern",
+      "description": "Fügt ein Kind hinzu oder ändert die angegebenen Felder.",
+      "fields": {
+        "device_id": {
+          "name": "Kind",
+          "description": "Um welches Kind es geht. Nicht nötig, wenn ein Kind die Aktion ausführt."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Der angezeigte Name."
+        },
+        "person": {
+          "name": "Person",
+          "description": "Die Person, mit deren Benutzer sich das Kind anmeldet. Dieser Benutzer darf dann nur noch, was Kinder dürfen."
+        },
+        "color": {
+          "name": "Farbe",
+          "description": "Die Farbe des Kindes, z. B. #ff6f61."
+        },
+        "picture": {
+          "name": "Bild",
+          "description": "Die Adresse eines Bildes des Kindes."
+        },
+        "view": {
+          "name": "Ansicht",
+          "description": "Wie die Karten aussehen. Einfach ist für Kinder, die noch nicht lesen."
+        }
+      }
+    },
+    "delete_child": {
+      "name": "Kind löschen",
+      "description": "Löscht ein Kind mit allen Aufgaben und Punkten.",
+      "fields": {
+        "device_id": {
+          "name": "Kind",
+          "description": "Um welches Kind es geht. Nicht nötig, wenn ein Kind die Aktion ausführt."
+        }
+      }
+    },
+    "save_template": {
+      "name": "Vorlage speichern",
+      "description": "Fügt eine Vorlage hinzu oder ersetzt die mit demselben Schlüssel.",
+      "fields": {
+        "template": {
+          "name": "Vorlage",
+          "description": "Der Schlüssel der Vorlage."
+        },
+        "title": {
+          "name": "Titel",
+          "description": "Was zu tun ist."
+        },
+        "available_from": {
+          "name": "Verfügbar ab",
+          "description": "Vorher ist die Aufgabe gesperrt."
+        },
+        "deadline": {
+          "name": "Frist",
+          "description": "Bis dahin kann die Aufgabe erledigt werden."
+        },
+        "description": {
+          "name": "Beschreibung",
+          "description": "Wie es gemacht wird."
+        },
+        "icon": {
+          "name": "Symbol",
+          "description": "Das Symbol auf der Karte."
+        },
+        "image": {
+          "name": "Bild",
+          "description": "Die Adresse eines Bildes für die Karte."
+        },
+        "mandatory": {
+          "name": "Pflicht",
+          "description": "Das Kind muss diese Aufgabe erledigen. Nur Pflichtaufgaben können Punkte kosten."
+        },
+        "points": {
+          "name": "Punkte",
+          "description": "Die Punkte für die Aufgabe."
+        },
+        "points_mode": {
+          "name": "Wer die Punkte festlegt",
+          "description": "Feste Punkte, oder das Kind macht einen Vorschlag."
+        },
+        "max_points": {
+          "name": "Höchster Vorschlag",
+          "description": "Wie viele Punkte ein Kind höchstens vorschlagen kann."
+        },
+        "penalty": {
+          "name": "Abzug",
+          "description": "Die Punkte, die eine verpasste Pflichtaufgabe kostet."
+        },
+        "on_deadline": {
+          "name": "Bei Fristende",
+          "description": "Was mit einer offenen Aufgabe passiert, wenn die Frist abläuft."
+        },
+        "depends_on": {
+          "name": "Hängt ab von",
+          "description": "Was vorher erledigt sein muss: Schlüssel von Vorlagen oder IDs von Aufgaben."
+        },
+        "repeatable": {
+          "name": "Mehrfach",
+          "description": "Die Aufgabe kann bis zur Frist mehrmals eingereicht werden."
+        },
+        "approval": {
+          "name": "Freigabe",
+          "description": "Wer die Aufgabe freigibt."
+        },
+        "approval_timeout": {
+          "name": "Auf Automation warten",
+          "description": "Wie lange eine Automation Zeit hat, bevor die Eltern gefragt werden."
+        },
+        "claim_timeout": {
+          "name": "Zeit nach dem Schnappen",
+          "description": "Wie lange ein Kind für eine Pool-Aufgabe hat, bevor sie zurückgeht."
+        }
+      }
+    },
+    "delete_template": {
+      "name": "Vorlage löschen",
+      "description": "Löscht eine Vorlage, auf die nichts mehr verweist.",
+      "fields": {
+        "template": {
+          "name": "Vorlage",
+          "description": "Der Schlüssel der Vorlage."
+        }
+      }
+    },
+    "save_group": {
+      "name": "Gruppe speichern",
+      "description": "Fügt eine Gruppe hinzu oder ersetzt die mit demselben Schlüssel.",
+      "fields": {
+        "group": {
+          "name": "Gruppe",
+          "description": "Der Schlüssel der Gruppe."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Der angezeigte Name."
+        },
+        "templates": {
+          "name": "Vorlagen",
+          "description": "Die Schlüssel der Vorlagen, in der gewünschten Reihenfolge."
+        }
+      }
+    },
+    "delete_group": {
+      "name": "Gruppe löschen",
+      "description": "Löscht eine Gruppe. Ihre Vorlagen bleiben.",
+      "fields": {
+        "group": {
+          "name": "Gruppe",
+          "description": "Der Schlüssel der Gruppe."
+        }
+      }
+    },
+    "get_tasks": {
+      "name": "Aufgaben abfragen",
+      "description": "Liefert Aufgaben und warum sie gesperrt sind.",
+      "fields": {
+        "device_id": {
+          "name": "Kind",
+          "description": "Um welches Kind es geht. Nicht nötig, wenn ein Kind die Aktion ausführt."
+        },
+        "date": {
+          "name": "Tag",
+          "description": "Der Tag der Aufgabe. Ohne Angabe heute."
+        },
+        "status": {
+          "name": "Status",
+          "description": "Nur die mit diesem Status liefern."
+        }
+      }
+    },
+    "get_submissions": {
+      "name": "Einreichungen abfragen",
+      "description": "Liefert Einreichungen.",
+      "fields": {
+        "device_id": {
+          "name": "Kind",
+          "description": "Um welches Kind es geht. Nicht nötig, wenn ein Kind die Aktion ausführt."
+        },
+        "status": {
+          "name": "Status",
+          "description": "Nur die mit diesem Status liefern."
+        }
+      }
+    },
+    "get_ledger": {
+      "name": "Punktebuch abfragen",
+      "description": "Liefert den Punktestand eines Kindes und wie er entstanden ist.",
+      "fields": {
+        "device_id": {
+          "name": "Kind",
+          "description": "Um welches Kind es geht. Nicht nötig, wenn ein Kind die Aktion ausführt."
+        },
+        "limit": {
+          "name": "Anzahl",
+          "description": "Wie viele Einträge höchstens geliefert werden, neueste zuerst."
+        }
+      }
+    },
+    "get_config": {
+      "name": "Kinder und Vorlagen abfragen",
+      "description": "Liefert die Kinder, Vorlagen und Gruppen."
+    }
+  },
+  "triggers": {
+    "task_created": {
+      "name": "Aufgabe angelegt",
+      "description": "Löst aus, wenn es eine neue Aufgabe gibt.",
+      "fields": {
+        "device_id": {
+          "name": "Kinder",
+          "description": "Nur für diese Kinder. Ohne Angabe alle."
+        }
+      }
+    },
+    "task_changed": {
+      "name": "Aufgabenstatus geändert",
+      "description": "Löst aus, wenn eine Aufgabe einen neuen Status hat.",
+      "fields": {
+        "device_id": {
+          "name": "Kinder",
+          "description": "Nur für diese Kinder. Ohne Angabe alle."
+        },
+        "status": {
+          "name": "Neuer Status",
+          "description": "Nur für diese. Ohne Angabe alle."
+        }
+      }
+    },
+    "task_unlocked": {
+      "name": "Aufgabe entsperrt",
+      "description": "Löst aus, wenn eine gesperrte Aufgabe machbar wird.",
+      "fields": {
+        "device_id": {
+          "name": "Kinder",
+          "description": "Nur für diese Kinder. Ohne Angabe alle."
+        }
+      }
+    },
+    "pool_task_available": {
+      "name": "Aufgabe im Pool",
+      "description": "Löst aus, wenn eine Aufgabe neu oder wieder im Pool ist."
+    },
+    "submission_created": {
+      "name": "Etwas wurde eingereicht",
+      "description": "Löst bei jeder Einreichung aus. Gedacht für die automatische Freigabe.",
+      "fields": {
+        "device_id": {
+          "name": "Kinder",
+          "description": "Nur für diese Kinder. Ohne Angabe alle."
+        }
+      }
+    },
+    "approval_required": {
+      "name": "Eltern werden gebraucht",
+      "description": "Löst aus, wenn Eltern über eine Einreichung entscheiden müssen.",
+      "fields": {
+        "device_id": {
+          "name": "Kinder",
+          "description": "Nur für diese Kinder. Ohne Angabe alle."
+        }
+      }
+    },
+    "submission_reviewed": {
+      "name": "Einreichung entschieden",
+      "description": "Löst aus, wenn eine Einreichung genehmigt oder abgelehnt wurde.",
+      "fields": {
+        "device_id": {
+          "name": "Kinder",
+          "description": "Nur für diese Kinder. Ohne Angabe alle."
+        }
+      }
+    },
+    "points_changed": {
+      "name": "Punkte geändert",
+      "description": "Löst aus, wenn ein Kind Punkte bekommt oder verliert.",
+      "fields": {
+        "device_id": {
+          "name": "Kinder",
+          "description": "Nur für diese Kinder. Ohne Angabe alle."
+        }
+      }
+    }
   }
 }

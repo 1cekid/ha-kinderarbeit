@@ -1,0 +1,126 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "mandatory_done": {
+        "default": "mdi:clipboard-alert-outline",
+        "state": {
+          "on": "mdi:clipboard-check"
+        }
+      }
+    },
+    "sensor": {
+      "points": {
+        "default": "mdi:star"
+      },
+      "open_tasks": {
+        "default": "mdi:format-list-checks"
+      },
+      "missed_tasks": {
+        "default": "mdi:playlist-remove"
+      },
+      "pending_approvals": {
+        "default": "mdi:inbox"
+      },
+      "pool_tasks": {
+        "default": "mdi:hand-back-right"
+      }
+    }
+  },
+  "services": {
+    "create_task": {
+      "service": "mdi:playlist-plus"
+    },
+    "create_group_tasks": {
+      "service": "mdi:playlist-star"
+    },
+    "update_task": {
+      "service": "mdi:playlist-edit"
+    },
+    "delete_task": {
+      "service": "mdi:playlist-remove"
+    },
+    "assign_task": {
+      "service": "mdi:account-switch"
+    },
+    "claim_task": {
+      "service": "mdi:hand-back-right"
+    },
+    "release_task": {
+      "service": "mdi:hand-wave"
+    },
+    "submit_task": {
+      "service": "mdi:check-circle"
+    },
+    "request_points": {
+      "service": "mdi:star-plus"
+    },
+    "approve_submission": {
+      "service": "mdi:thumb-up"
+    },
+    "reject_submission": {
+      "service": "mdi:thumb-down"
+    },
+    "escalate_submission": {
+      "service": "mdi:account-question"
+    },
+    "add_points": {
+      "service": "mdi:star-circle"
+    },
+    "save_child": {
+      "service": "mdi:account-child"
+    },
+    "delete_child": {
+      "service": "mdi:account-remove"
+    },
+    "save_template": {
+      "service": "mdi:content-save"
+    },
+    "delete_template": {
+      "service": "mdi:delete"
+    },
+    "save_group": {
+      "service": "mdi:content-save-all"
+    },
+    "delete_group": {
+      "service": "mdi:delete-sweep"
+    },
+    "get_tasks": {
+      "service": "mdi:format-list-checks"
+    },
+    "get_submissions": {
+      "service": "mdi:inbox"
+    },
+    "get_ledger": {
+      "service": "mdi:book-open-variant"
+    },
+    "get_config": {
+      "service": "mdi:cog"
+    }
+  },
+  "triggers": {
+    "task_created": {
+      "trigger": "mdi:playlist-plus"
+    },
+    "task_changed": {
+      "trigger": "mdi:playlist-edit"
+    },
+    "task_unlocked": {
+      "trigger": "mdi:lock-open-variant"
+    },
+    "pool_task_available": {
+      "trigger": "mdi:hand-back-right"
+    },
+    "submission_created": {
+      "trigger": "mdi:check-circle"
+    },
+    "approval_required": {
+      "trigger": "mdi:account-question"
+    },
+    "submission_reviewed": {
+      "trigger": "mdi:thumbs-up-down"
+    },
+    "points_changed": {
+      "trigger": "mdi:star-circle"
+    }
+  }
+}
