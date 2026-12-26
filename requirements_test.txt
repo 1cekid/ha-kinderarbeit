@@ -7,3 +7,7 @@ ruff==0.17.8
 # For tts
 ha-ffmpeg==3.2.2
 mutagen==1.48.1
+# For ai_task
+gazetteer-matcher==1.1.0
+hassil==3.13.1
+home-assistant-intents==2026.12.1
