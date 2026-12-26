@@ -23,7 +23,8 @@ Home-Assistant-Integration mit Karten: Aufgaben an Kinder verteilen, Tagesroutin
 | Aufgabe | `task` | konkrete Aufgabe für genau ein Kind oder im Pool |
 | Einreichung | `submission` | Kind, dazu optional Aufgabe, Text, Foto, Punktevorschlag |
 | Buchung | `ledger entry` | Kind, Punkte, Grund, Bezug, Zeitpunkt |
-| Belohnung | `reward` | Name, Bild, Preis, berechtigte Kinder, HA-Skript |
+| Belohnung | `reward` | Name, Symbol, Preis, berechtigte Kinder, optional HA-Skript und Freigabe |
+| Kauf | `purchase` | Belohnung zum damaligen Preis. `pending` (wartet auf Freigabe), `open` (Eltern müssen einlösen), `done`, `refunded` |
 
 ### Felder einer Aufgabe
 
@@ -141,8 +142,8 @@ Eltern können genehmigen, mit anderer Punktzahl genehmigen oder mit Begründung
 - Name und Symbol der Punkte legt die Familie fest (z. B. Sterne oder Münzen). Karten zeigen immer Zahl und Symbol.
 - Der Punktestand ist die Summe aller Buchungen. Korrekturen sind Gegenbuchungen. Von Hand gebucht wird nur mit Grund. Alte Buchungen werden zu einem Übertrag zusammengefasst.
 - Der Punktestand darf durch Abzüge und Stornos negativ werden. Die Kinderkarte zeigt das dezent an. Kaufen geht nur mit genug Punkten.
-- Beim Kauf werden Berechtigung, Punktestand und Skript geprüft, dann wird gebucht und das Skript mit `child`, `reward` und `purchase_id` gestartet.
-- Scheitert das Skript später, kann es mit `refund_purchase` erstatten.
+- Beim Kauf werden Berechtigung, Punktestand und Skript geprüft, dann wird gebucht. Das Skript startet sofort oder nach der Freigabe, ohne die Rechte des Kindes zu erben. Ohne Skript haken Eltern den Kauf ab.
+- Scheitert das Skript, wird der Kauf wieder `open` und Eltern entscheiden. Es startet nicht noch einmal. Mit `refund_purchase` kann es auch selbst erstatten.
 
 ## Schnittstellen
 
@@ -153,7 +154,8 @@ Eltern können genehmigen, mit anderer Punktzahl genehmigen oder mit Begründung
 | Aufgaben | `create_task`, `create_group_tasks`, `update_task`, `delete_task`, `assign_task` |
 | Kind | `claim_task`, `release_task`, `submit_task`, `request_points`, `buy_reward` |
 | Freigabe | `approve_submission`, `reject_submission`, `escalate_submission` |
-| Punkte | `add_points`, `refund_purchase` |
+| Punkte | `add_points` |
+| Käufe | `approve_purchase`, `redeem_purchase`, `refund_purchase` |
 | Stammdaten | `save_` und `delete_` für `child`, `template`, `group`, `reward` |
 | Abfragen | `get_tasks`, `get_submissions`, `get_ledger`, `get_config` |
 
@@ -175,7 +177,8 @@ Für Automationen gibt es eigene Trigger, die im Automations-Editor auswählbar 
 | `kinderarbeit_approval_required` | nur wenn Eltern gebraucht werden |
 | `kinderarbeit_submission_reviewed` | Ergebnis, Punkte, Begründung |
 | `kinderarbeit_points_changed` | Betrag, Stand, Grund, ggf. Aufgabe |
-| `kinderarbeit_reward_bought` | |
+| `kinderarbeit_reward_bought` | Belohnung, Preis, Status |
+| `kinderarbeit_purchase_changed` | alter und neuer Status, `failed` nach einem Skriptfehler |
 
 ### Entities
 

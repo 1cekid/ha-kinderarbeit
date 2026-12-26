@@ -5,7 +5,17 @@ import { styleMap } from "lit/directives/style-map.js";
 import { format, isSameDay, kidColor, number, signed, timeOfDay, timeText } from "./format";
 import { showToast } from "./ha";
 import { NEW_TASK, TaskFormCard, toggled } from "./task-form";
-import type { Actor, Approval, Kid, Kind, LogEntry, ParentView, Task, TaskDraft } from "./view";
+import type {
+  Actor,
+  Approval,
+  Kid,
+  Kind,
+  LogEntry,
+  ParentView,
+  Purchase,
+  Task,
+  TaskDraft,
+} from "./view";
 
 /** What the dialog is about. */
 type Sheet =
@@ -20,6 +30,15 @@ type Sheet =
       again?: boolean;
     }
   | { kind: "task"; task: Task; kid?: Kid }
+  | {
+      kind: "refund";
+      id: string;
+      title: string;
+      price: number;
+      kid?: Kid;
+      /** It wasn't agreed to yet. */
+      pending: boolean;
+    }
   | {
       kind: "reject";
       id: string;
@@ -197,6 +216,8 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
         ...optional("deadline", "new_deadline"),
         ...(sheet.final && { final: true }),
       });
+    else if (sheet.kind === "refund")
+      this._finish("refund_purchase", { purchase_id: sheet.id, ...optional("reason") });
     else if (sheet.kind === "new") this._create(sheet);
     else
       this._finish("update_task", {
@@ -210,7 +231,7 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
   protected _content(view: ParentView) {
     // An automation decides on the others, unless it is stuck.
     const asked = view.approvals.filter((approval) => approval.asked);
-    const waiting = asked.length;
+    const waiting = asked.length + view.purchases.length;
     return html`<header>
         <ha-icon icon="mdi:shield-account"></ha-icon>
         <h2>${this._t("parents")}</h2>
@@ -223,13 +244,14 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
               <ha-icon icon="mdi:check-circle"></ha-icon>${this._t("nothing_to_do")}
             </p>`}
         ${repeat(asked, ({ id }) => id, (approval) => this._approval(approval))}
-        ${waiting > 1
+        ${asked.length > 1
           ? html`<button class="wide" @click=${() => this._approve(asked)}>
               <ha-icon icon="mdi:check-all"></ha-icon>${this._t("approve_all", {
-                n: waiting,
+                n: asked.length,
               })}
             </button>`
           : nothing}
+        ${repeat(view.purchases, ({ id }) => id, (purchase) => this._purchase(purchase))}
         ${repeat(
           view.approvals.filter((approval) => !approval.asked),
           ({ id }) => id,
@@ -323,6 +345,50 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
           @click=${() => this._approve([approval])}
         >
           <ha-icon icon="mdi:check-bold"></ha-icon>${this._t("approve")}
+        </button>
+      </div>
+    </article>`;
+  }
+
+  private _purchase({ id, child_id, title, icon, price, status, failed, at }: Purchase) {
+    const kid = this._kidOf(child_id);
+    const pending = status === "pending";
+    const decide = (action: string) =>
+      void this._once(() => this._call(action, { purchase_id: id }));
+    const refund = this._t(pending ? "reject" : "refund");
+    return html`<article>
+      ${this._face(kid)}
+      <div class="what">
+        <b>${title}</b>
+        <small
+          ><span class="tag"
+            ><ha-icon .icon=${icon ?? "mdi:shopping"}></ha-icon>${this._t("shop")}</span
+          >${[kid?.name, timeText(this.hass!, at)].filter(Boolean).join(" · ")}</small
+        >
+        <small
+          >${this._t(
+            failed ? "script_failed" : pending ? "wants_to_buy" : "bought_this",
+          )}</small
+        >
+      </div>
+      ${this._amount(price)}
+      <div class="decide">
+        <button
+          class="no"
+          title=${refund}
+          aria-label="${refund}: ${title}"
+          @click=${() => {
+            this._sheet = { kind: "refund", id, title, price, kid, pending };
+          }}
+        >
+          <ha-icon .icon=${pending ? "mdi:close-thick" : "mdi:undo-variant"}></ha-icon>
+        </button>
+        <button
+          class="yes"
+          aria-label="${this._t(pending ? "approve" : "redeemed")}: ${title}"
+          @click=${() => decide(pending ? "approve_purchase" : "redeem_purchase")}
+        >
+          <ha-icon icon="mdi:check-bold"></ha-icon>${this._t(pending ? "approve" : "redeemed")}
         </button>
       </div>
     </article>`;
@@ -479,6 +545,8 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
       missed: this._t("missed"),
       reversal: this._t("taken_back"),
       rejected: this._t("rejected"),
+      purchase: this._t("purchase"),
+      refund: this._t("refunded"),
     }[entry.type];
     const type = {
       task: "mdi:check-bold",
@@ -488,8 +556,11 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
       missed: "mdi:clock-alert",
       reversal: "mdi:undo-variant",
       rejected: "mdi:close-thick",
+      purchase: "mdi:shopping",
+      refund: "mdi:undo-variant",
     }[entry.type];
-    const good = ["task", "request", "manual"].includes(entry.type) && entry.points >= 0;
+    const { purchase_id: bought, title } = entry;
+    const good = entry.type === "purchase" || ["task", "request", "manual"].includes(entry.type) && entry.points >= 0;
     const tone = good ? "good" : "bad";
     const details = [status, entry.note].filter(Boolean).join(": ");
     return html`<div class="line">
@@ -526,6 +597,25 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
             <ha-icon icon="mdi:undo-variant"></ha-icon>
           </button>`
         : nothing}
+      ${bought && entry.status !== "refunded"
+        ? html`<button
+            class="undo"
+            aria-label="${this._t("refund")}: ${title}"
+            title=${this._t("refund")}
+            @click=${() => {
+              this._sheet = {
+                kind: "refund",
+                id: bought,
+                title: title ?? "",
+                price: -entry.points,
+                kid,
+                pending: entry.status === "pending",
+              };
+            }}
+          >
+            <ha-icon icon="mdi:undo-variant"></ha-icon>
+          </button>`
+        : nothing}
     </div>`;
   }
 
@@ -554,6 +644,8 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
         return this._newForm(sheet);
       case "task":
         return this._taskForm(sheet);
+      case "refund":
+        return this._refundForm(sheet);
       default:
         return this._rejectForm(sheet);
     }
@@ -693,6 +785,21 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
         <button type="button" class="wide danger" @click=${() => this._delete(task)}>
           <ha-icon icon="mdi:delete"></ha-icon>${this._t("delete")}
         </button>`,
+    ];
+  }
+
+  private _refundForm(sheet: Sheet & { kind: "refund" }): [string, unknown] {
+    const { title, price, kid, pending } = sheet;
+    return [
+      this._t(pending ? "reject_final_title" : "refund_title", { title }),
+      html`<p>
+          ${this._t("refund_hint", {
+            name: kid?.name ?? "",
+            n: `${price} ${this._view!.currency.name}`,
+          })}
+        </p>
+        <label>${this._t("reason")}<input name="reason" maxlength="200" /></label>
+        <button class="solid danger">${this._t(pending ? "reject" : "refund")}</button>`,
     ];
   }
 

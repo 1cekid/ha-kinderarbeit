@@ -165,6 +165,33 @@
     },
     "points_required": {
       "message": "Gib an, wie viele Punkte es geben soll."
+    },
+    "reward_not_found": {
+      "message": "Es gibt keine Belohnung {id}."
+    },
+    "purchase_not_found": {
+      "message": "Es gibt keinen Kauf {id}."
+    },
+    "reward_incomplete": {
+      "message": "Eine neue Belohnung braucht einen Namen und einen Preis."
+    },
+    "reward_not_for_child": {
+      "message": "{title} ist nicht für dieses Kind."
+    },
+    "not_enough_points": {
+      "message": "Für {title} fehlen noch {missing}."
+    },
+    "purchase_already_decided": {
+      "message": "Über den Kauf ist schon entschieden."
+    },
+    "purchase_not_open": {
+      "message": "Der Kauf ist nicht offen."
+    },
+    "purchase_already_refunded": {
+      "message": "Der Kauf ist schon erstattet."
+    },
+    "script_unavailable": {
+      "message": "Das geht gerade nicht: {script} fehlt oder ist fehlerhaft."
     }
   },
   "selector": {
@@ -233,6 +260,14 @@
         "reminder": "Erinnerung vor Fristende",
         "feedback": "Rückmeldung der Eltern",
         "pool": "Schwarzes Brett"
+      }
+    },
+    "purchase_status": {
+      "options": {
+        "pending": "Wartet auf Freigabe",
+        "open": "Noch einzulösen",
+        "done": "Eingelöst",
+        "refunded": "Erstattet"
       }
     }
   },
@@ -808,6 +843,102 @@
     "get_config": {
       "name": "Kinder und Vorlagen abfragen",
       "description": "Liefert die Kinder, Vorlagen und Gruppen."
+    },
+    "buy_reward": {
+      "name": "Belohnung kaufen",
+      "description": "Ein Kind bezahlt eine Belohnung mit seinen Punkten.",
+      "fields": {
+        "reward_id": {
+          "name": "Belohnungs-ID",
+          "description": "Die ID der Belohnung. „Einrichtung abfragen“ liefert sie."
+        },
+        "device_id": {
+          "name": "Kind",
+          "description": "Um welches Kind es geht. Nicht nötig, wenn ein Kind die Aktion ausführt."
+        }
+      }
+    },
+    "approve_purchase": {
+      "name": "Kauf genehmigen",
+      "description": "Stimmt einem Kauf zu, der auf Freigabe wartet. Danach startet das Skript der Belohnung.",
+      "fields": {
+        "purchase_id": {
+          "name": "Kauf-ID",
+          "description": "Die ID des Kaufs, z. B. aus dem Auslöser „Etwas wurde gekauft“ oder aus dem gestarteten Skript."
+        }
+      }
+    },
+    "redeem_purchase": {
+      "name": "Kauf als eingelöst abhaken",
+      "description": "Für Belohnungen ohne Skript, die ein Elternteil selbst erfüllt hat.",
+      "fields": {
+        "purchase_id": {
+          "name": "Kauf-ID",
+          "description": "Die ID des Kaufs, z. B. aus dem Auslöser „Etwas wurde gekauft“ oder aus dem gestarteten Skript."
+        }
+      }
+    },
+    "refund_purchase": {
+      "name": "Kauf erstatten",
+      "description": "Lehnt einen Kauf ab oder macht ihn rückgängig. Das Kind bekommt die Punkte zurück.",
+      "fields": {
+        "purchase_id": {
+          "name": "Kauf-ID",
+          "description": "Die ID des Kaufs, z. B. aus dem Auslöser „Etwas wurde gekauft“ oder aus dem gestarteten Skript."
+        },
+        "reason": {
+          "name": "Begründung",
+          "description": "Warum. Das Kind kann das lesen."
+        }
+      }
+    },
+    "save_reward": {
+      "name": "Belohnung speichern",
+      "description": "Legt eine Belohnung an oder ändert die angegebenen Felder.",
+      "fields": {
+        "reward_id": {
+          "name": "Belohnungs-ID",
+          "description": "Welche Belohnung geändert wird. Ohne Angabe entsteht eine neue."
+        },
+        "title": {
+          "name": "Name",
+          "description": "Was es gibt. Nötig bei einer neuen Belohnung."
+        },
+        "price": {
+          "name": "Preis",
+          "description": "Wie viele Punkte sie kostet. Nötig bei einer neuen Belohnung."
+        },
+        "description": {
+          "name": "Beschreibung",
+          "description": "Mehr dazu, z. B. „30 Minuten“."
+        },
+        "icon": {
+          "name": "Symbol",
+          "description": "Das Symbol im Shop."
+        },
+        "device_id": {
+          "name": "Kinder",
+          "description": "Wer sie kaufen kann. Eine neue Belohnung ist ohne Angabe für alle."
+        },
+        "script": {
+          "name": "Skript",
+          "description": "Startet beim Kauf. Ohne Skript haken Eltern den Kauf ab."
+        },
+        "approval": {
+          "name": "Freigabe",
+          "description": "Ob Eltern jedem Kauf erst zustimmen müssen."
+        }
+      }
+    },
+    "delete_reward": {
+      "name": "Belohnung löschen",
+      "description": "Entfernt eine Belohnung aus dem Shop. Schon gekaufte bleiben.",
+      "fields": {
+        "reward_id": {
+          "name": "Belohnungs-ID",
+          "description": "Die ID der Belohnung. „Einrichtung abfragen“ liefert sie."
+        }
+      }
     }
   },
   "triggers": {
@@ -898,6 +1029,34 @@
           "description": "Nur für diese Kinder. Ohne Angabe alle."
         }
       }
+    },
+    "reward_bought": {
+      "name": "Etwas wurde gekauft",
+      "description": "Löst aus, wenn ein Kind eine Belohnung kauft.",
+      "fields": {
+        "device_id": {
+          "name": "Kinder",
+          "description": "Nur für diese Kinder. Ohne Angabe alle."
+        },
+        "status": {
+          "name": "Status",
+          "description": "Nur bei diesem Status. Ohne Angabe jeder."
+        }
+      }
+    },
+    "purchase_changed": {
+      "name": "Kauf geändert",
+      "description": "Löst aus, wenn ein Kauf genehmigt, eingelöst oder erstattet wird, oder sein Skript fehlschlägt.",
+      "fields": {
+        "device_id": {
+          "name": "Kinder",
+          "description": "Nur für diese Kinder. Ohne Angabe alle."
+        },
+        "status": {
+          "name": "Status",
+          "description": "Nur bei diesem Status. Ohne Angabe jeder."
+        }
+      }
     }
   },
   "common": {
@@ -918,6 +1077,14 @@
     "ask_parents": "Frag deine Eltern, was noch fehlt.",
     "balance": "Du hast jetzt {balance}.",
     "pool": "Neu am Schwarzen Brett",
-    "pool_again": "Wieder am Schwarzen Brett"
+    "pool_again": "Wieder am Schwarzen Brett",
+    "wants_to_buy": "Bitte zustimmen",
+    "hand_over": "Gekauft, bitte einlösen",
+    "script_failed": "Das Skript ist fehlgeschlagen, bitte selbst einlösen oder erstatten",
+    "refuse": "Ablehnen",
+    "why_not": "Warum nicht?",
+    "refunded": "Erstattet: {title}",
+    "points_back": "{points} zurück",
+    "have_fun": "Viel Spaß!"
   }
 }

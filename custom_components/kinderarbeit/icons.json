@@ -92,6 +92,24 @@
     },
     "get_config": {
       "service": "mdi:cog"
+    },
+    "buy_reward": {
+      "service": "mdi:cart"
+    },
+    "approve_purchase": {
+      "service": "mdi:cart-check"
+    },
+    "redeem_purchase": {
+      "service": "mdi:gift-open"
+    },
+    "refund_purchase": {
+      "service": "mdi:cart-remove"
+    },
+    "save_reward": {
+      "service": "mdi:gift"
+    },
+    "delete_reward": {
+      "service": "mdi:gift-off"
     }
   },
   "triggers": {
@@ -121,6 +139,12 @@
     },
     "points_changed": {
       "trigger": "mdi:star-circle"
+    },
+    "reward_bought": {
+      "trigger": "mdi:cart"
+    },
+    "purchase_changed": {
+      "trigger": "mdi:cart-check"
     }
   }
 }

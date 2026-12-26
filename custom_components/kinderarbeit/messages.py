@@ -14,7 +14,7 @@ from homeassistant.util import dt as dt_util
 from .const import DOMAIN, NAME
 from .engine import EngineEvent
 from .manager import KinderarbeitConfigEntry
-from .model import Child, Notice, SubmissionStatus, Task, TaskStatus
+from .model import Child, Notice, PurchaseStatus, SubmissionStatus, Task, TaskStatus
 from .notification import APPROVE, REJECT
 
 _LOGGER = logging.getLogger(__name__)
@@ -62,6 +62,11 @@ class Messenger:
         # Target and tag of what is on a phone, and if it still matters.
         self._shown: dict[tuple[str, str], Callable[[], bool]] = {}
         # What was asked before a restart should disappear, too.
+        for purchase in self._manager.engine.waiting_purchases():
+            for target in self._manager.parents_notify:
+                self._remember(
+                    target, purchase.id, self._waits(purchase.id, purchase.status)
+                )
         for submission in self._manager.engine.pending_approvals():
             if submission.escalated:
                 for target in self._manager.parents_notify:
@@ -85,6 +90,8 @@ class Messenger:
             by_name[event.name].append(event)
         for event in by_name["approval_required"]:
             self._ask_parents(event)
+        for event in (*by_name["reward_bought"], *by_name["purchase_changed"]):
+            self._tell_purchase(event)
         for child in self._manager.engine.data.children.values():
             if child.notify is None:
                 continue
@@ -95,6 +102,7 @@ class Messenger:
             feedback = own.get("submission_reviewed", [])
             if Notice.FEEDBACK in child.notices:
                 self._tell_feedback(child, feedback, own.get("points_changed", []))
+                self._tell_decision(child, own.get("purchase_changed", []))
             # What comes back is no news besides the feedback.
             if Notice.NEW_TASK in child.notices and not feedback:
                 self._tell_new_tasks(child, own)
@@ -104,6 +112,57 @@ class Messenger:
                 self._tell_pool(child, by_name["pool_task_available"])
 
     # Parents
+
+    def _waits(self, purchase_id: str, status: str) -> Callable[[], bool]:
+        def waits() -> bool:
+            purchase = self._manager.engine.data.purchases.get(purchase_id)
+            return purchase is not None and purchase.status == status
+
+        return waits
+
+    def _tell_purchase(self, event: EngineEvent) -> None:
+        """Tell parents what they have to do about a purchase."""
+        data = event.data
+        status = data["status"]
+        if status == PurchaseStatus.PENDING:
+            text = self._text("wants_to_buy")
+        elif status == PurchaseStatus.OPEN and data["failed"]:
+            text = self._text("script_failed")
+        elif status == PurchaseStatus.OPEN and event.name == "reward_bought":
+            text = self._text("hand_over")
+        else:
+            return
+        child = self._manager.engine.child(event.child_id or "")
+        for target in self._manager.parents_notify:
+            self._send(
+                target,
+                f"{child.name}: {data['title']}",
+                f"{data['price']} {self._manager.currency_name} · {text}",
+                data["purchase_id"],
+                self._waits(data["purchase_id"], status),
+                **(
+                    {"actions": self._buttons(data["purchase_id"])}
+                    if status == PurchaseStatus.PENDING
+                    else {}
+                ),
+            )
+
+    def _buttons(self, id_: str) -> list[dict[str, Any]]:
+        return [
+            {
+                "action": f"{APPROVE}{id_}",
+                "title": self._text("approve"),
+                "authenticationRequired": True,
+            },
+            {
+                "action": f"{REJECT}{id_}",
+                "title": self._text("refuse"),
+                "behavior": "textInput",
+                "authenticationRequired": True,
+                "textInputButtonTitle": self._text("refuse"),
+                "textInputPlaceholder": self._text("why_not"),
+            },
+        ]
 
     def _undecided(self, submission_id: str) -> Callable[[], bool]:
         def undecided() -> bool:
@@ -268,6 +327,33 @@ class Messenger:
                 " · ".join(filter(None, (event.data["reason"], balance))),
                 "points",
             )
+
+    def _tell_decision(self, child: Child, events: list[EngineEvent]) -> None:
+        """Tell a child what became of a purchase it was waiting for."""
+        for event in events:
+            data = event.data
+            pending = data["old_status"] == PurchaseStatus.PENDING
+            if data["status"] == PurchaseStatus.REFUNDED:
+                title = self._text(
+                    "rejected" if pending else "refunded", title=data["title"]
+                )
+                parts = [data["reason"], self._points_back(data["price"])]
+            elif pending:
+                title = self._text("approved", title=data["title"])
+                parts = [self._text("have_fun")]
+            else:
+                continue
+            self._send(
+                child.notify,
+                title,
+                " · ".join(filter(None, parts)),
+                data["purchase_id"],
+            )
+
+    def _points_back(self, price: int) -> str:
+        return self._text(
+            "points_back", points=f"{price} {self._manager.currency_name}"
+        )
 
     def _tell_pool(self, child: Child, events: list[EngineEvent]) -> None:
         # Who gave a task back knows about it.

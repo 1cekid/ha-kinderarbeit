@@ -36,7 +36,7 @@ Jede Phase endet mit etwas Benutzbarem. Grundlage ist die [Architektur](architek
 
 ## Phase 4 – Shop
 
-- Belohnungen je Kind, Kauf mit Skript, Erstattung
+- [x] Belohnungen je Kind, Kauf mit Skript oder Abhaken durch Eltern, Freigabe, Erstattung
 
 **Fertig, wenn** ein Kauf ein HA-Skript auslöst.
 

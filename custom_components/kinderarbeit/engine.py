@@ -23,6 +23,9 @@ from .model import (
     LedgerKind,
     OnDeadline,
     PointsMode,
+    Purchase,
+    PurchaseStatus,
+    Reward,
     Submission,
     SubmissionStatus,
     Task,
@@ -116,6 +119,14 @@ class Engine:
         """Return a submission."""
         return self._get(self.data.submissions, submission_id, "submission_not_found")
 
+    def reward(self, reward_id: str) -> Reward:
+        """Return a reward."""
+        return self._get(self.data.rewards, reward_id, "reward_not_found")
+
+    def purchase(self, purchase_id: str) -> Purchase:
+        """Return a purchase."""
+        return self._get(self.data.purchases, purchase_id, "purchase_not_found")
+
     @staticmethod
     def _get[T](items: dict[str, T], key: str, error: str) -> T:
         if (item := items.get(key)) is None:
@@ -198,6 +209,22 @@ class Engine:
         )
         return sorted(pending, key=lambda submission: not submission.escalated)
 
+    def rewards_for(self, child_id: str) -> list[Reward]:
+        """Return what a child can buy, cheapest first."""
+        return sorted(
+            (r for r in self.data.rewards.values() if child_id in r.children),
+            key=lambda reward: reward.price,
+        )
+
+    def waiting_purchases(self, child_id: str | None = None) -> list[Purchase]:
+        """Return the purchases a parent still has to do something about."""
+        return [
+            purchase
+            for purchase in self.data.purchases.values()
+            if purchase.status in (PurchaseStatus.PENDING, PurchaseStatus.OPEN)
+            and child_id in (None, purchase.child_id)
+        ]
+
     def _submissions_of(self, task: Task) -> list[Submission]:
         return [s for s in self.data.submissions.values() if s.task_id == task.id]
 
@@ -229,6 +256,12 @@ class Engine:
             k: s for k, s in data.submissions.items() if s.child_id != child_id
         }
         data.ledger = [e for e in data.ledger if e.child_id != child_id]
+        data.purchases = {
+            k: p for k, p in data.purchases.items() if p.child_id != child_id
+        }
+        for reward in data.rewards.values():
+            if child_id in reward.children:
+                reward.children.remove(child_id)
         del data.children[child_id]
 
     def save_template(self, template: Template) -> None:
@@ -269,6 +302,24 @@ class Engine:
         """Remove a group; its templates stay."""
         self.group(key)
         del self.data.groups[key]
+
+    def save_reward(self, reward_id: str | None, changes: dict[str, Any]) -> Reward:
+        """Add a reward, or change the given fields of one."""
+        if reward_id is None:
+            if "title" not in changes or "price" not in changes:
+                raise EngineError("reward_incomplete")
+            # Without a choice it's for everyone.
+            values = {"children": list(self.data.children), **changes}
+            reward = Reward(id=self._new_id(), **values)
+        else:
+            reward = replace(self.reward(reward_id), **changes)
+        self.data.rewards[reward.id] = reward
+        return reward
+
+    def delete_reward(self, reward_id: str) -> None:
+        """Remove a reward; what was bought stays."""
+        self.reward(reward_id)
+        del self.data.rewards[reward_id]
 
     @staticmethod
     def _check_cycle(
@@ -858,6 +909,137 @@ class Engine:
                     submission.status = SubmissionStatus.WITHDRAWN
             self._undo(other, now, new_deadline, "dependency_rejected")
 
+    # Shop
+
+    def buy_reward(self, now: datetime, reward_id: str, child_id: str) -> Purchase:
+        """Pay for a reward, and get it unless a parent has to agree."""
+        reward = self.reward(reward_id)
+        self.child(child_id)
+        if child_id not in reward.children:
+            raise EngineError("reward_not_for_child", title=reward.title)
+        missing = reward.price - self.balance(child_id)
+        if missing > 0:
+            raise EngineError(
+                "not_enough_points", title=reward.title, missing=str(missing)
+            )
+        purchase = Purchase(
+            id=self._new_id(),
+            child_id=child_id,
+            reward_id=reward.id,
+            title=reward.title,
+            price=reward.price,
+            icon=reward.icon,
+            script=reward.script,
+            status=PurchaseStatus.PENDING,
+            created_at=now,
+        )
+        self.data.purchases[purchase.id] = purchase
+        self._book(
+            child_id,
+            -purchase.price,
+            LedgerKind.PURCHASE,
+            now,
+            reason=purchase.title,
+            purchase_id=purchase.id,
+        )
+        run = not reward.approval and self._hand_over(purchase, now)
+        self._purchase_event("reward_bought", purchase, run_script=run)
+        return purchase
+
+    def approve_purchase(self, now: datetime, purchase_id: str) -> Purchase:
+        """Agree to a purchase."""
+        purchase = self.purchase(purchase_id)
+        if purchase.status is not PurchaseStatus.PENDING:
+            raise EngineError("purchase_already_decided")
+        run = self._hand_over(purchase, now)
+        self._purchase_changed(purchase, PurchaseStatus.PENDING, run_script=run)
+        return purchase
+
+    def redeem_purchase(self, now: datetime, purchase_id: str) -> Purchase:
+        """Note that a parent handed the reward over."""
+        purchase = self.purchase(purchase_id)
+        if purchase.status is not PurchaseStatus.OPEN:
+            raise EngineError("purchase_not_open")
+        purchase.status = PurchaseStatus.DONE
+        purchase.finished_at = now
+        self._purchase_changed(purchase, PurchaseStatus.OPEN)
+        return purchase
+
+    def refund_purchase(
+        self, now: datetime, purchase_id: str, *, reason: str | None = None
+    ) -> Purchase:
+        """Refuse or take back a purchase; the child gets the points back."""
+        purchase = self.purchase(purchase_id)
+        old = purchase.status
+        if old is PurchaseStatus.REFUNDED:
+            raise EngineError("purchase_already_refunded")
+        purchase.status = PurchaseStatus.REFUNDED
+        purchase.finished_at = now
+        self._book(
+            purchase.child_id,
+            purchase.price,
+            LedgerKind.REFUND,
+            now,
+            reason=reason or purchase.title,
+            purchase_id=purchase.id,
+        )
+        self._purchase_changed(purchase, old, reason=reason)
+        return purchase
+
+    def fail_purchase(self, purchase_id: str) -> None:
+        """Leave it to a parent, because the script didn't work."""
+        purchase = self.data.purchases.get(purchase_id)
+        # The script may have refunded it already.
+        if purchase is None or purchase.status is not PurchaseStatus.DONE:
+            return
+        purchase.status = PurchaseStatus.OPEN
+        purchase.finished_at = None
+        purchase.failed = True
+        self._purchase_changed(purchase, PurchaseStatus.DONE)
+
+    @staticmethod
+    def _hand_over(purchase: Purchase, now: datetime) -> bool:
+        """Return if a script has to do it now; otherwise a parent has to."""
+        if purchase.script is None:
+            purchase.status = PurchaseStatus.OPEN
+            return False
+        purchase.status = PurchaseStatus.DONE
+        purchase.finished_at = now
+        return True
+
+    def _purchase_changed(
+        self,
+        purchase: Purchase,
+        old: PurchaseStatus,
+        *,
+        reason: str | None = None,
+        run_script: bool = False,
+    ) -> None:
+        self._purchase_event(
+            "purchase_changed",
+            purchase,
+            old_status=old.value,
+            reason=reason,
+            run_script=run_script,
+        )
+
+    def _purchase_event(self, name: str, purchase: Purchase, **extra: Any) -> None:
+        self._events.append(
+            EngineEvent(
+                name,
+                purchase.child_id,
+                {
+                    "purchase_id": purchase.id,
+                    "reward_id": purchase.reward_id,
+                    "title": purchase.title,
+                    "price": purchase.price,
+                    "status": purchase.status.value,
+                    "failed": purchase.failed,
+                    **extra,
+                },
+            )
+        )
+
     # Points
 
     def add_points(
@@ -877,6 +1059,7 @@ class Engine:
         reason: str | None = None,
         task_id: str | None = None,
         submission_id: str | None = None,
+        purchase_id: str | None = None,
         instant: bool = False,
     ) -> None:
         if points == 0:
@@ -891,6 +1074,7 @@ class Engine:
                 reason=reason,
                 task_id=task_id,
                 submission_id=submission_id,
+                purchase_id=purchase_id,
                 actor=self.actor,
             )
         )
@@ -905,6 +1089,7 @@ class Engine:
                     "reason": reason,
                     "task_id": task_id,
                     "submission_id": submission_id,
+                    "purchase_id": purchase_id,
                     # Booked the moment the child handed it in.
                     "instant": instant,
                 },
@@ -1084,6 +1269,11 @@ class Engine:
             if s.status is SubmissionStatus.PENDING
             or s.created_at > limit
             or s.task_id in data.tasks
+        }
+        data.purchases = {
+            key: p
+            for key, p in data.purchases.items()
+            if p.finished_at is None or p.finished_at > limit
         }
 
         old = [e for e in data.ledger if e.created_at <= now - KEEP_LEDGER]

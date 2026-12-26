@@ -28,7 +28,14 @@ const PAUSE = 350;
 export const FIRST_ICON = "mdi:broom";
 
 /** What a form explains on request. */
-type Topic = "mandatory" | "from" | "until" | "approval" | "notify_parents";
+type Topic =
+  | "mandatory"
+  | "from"
+  | "until"
+  | "approval"
+  | "notify_parents"
+  | "reward_approval"
+  | "script";
 type Face = Pick<ChildView["child"], "id" | "color" | "picture" | "name"> & {
   icon?: string | null;
 };
@@ -338,7 +345,7 @@ export abstract class GrownUpCard<
 
   /** A box to tick, with an explanation. */
   protected _check(
-    topic: Exclude<Topic, "from" | "until">,
+    topic: Exclude<Topic, "from" | "until" | "script">,
     on: boolean,
     set: (on: boolean) => void,
   ) {

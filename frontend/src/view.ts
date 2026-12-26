@@ -26,7 +26,35 @@ export interface ChildView {
   tasks: Task[];
   pool: Task[];
   today: { total: number; entries: Entry[] };
+  /** What the child can buy, cheapest first. */
+  rewards: Offer[];
+  /** What is paid, but not there yet. */
+  purchases: Purchase[];
 }
+
+export interface Offer {
+  id: string;
+  title: string;
+  description: string | null;
+  icon: string | null;
+  price: number;
+  /** A parent has to agree. */
+  approval: boolean;
+}
+
+export interface Purchase {
+  id: string;
+  child_id: string;
+  title: string;
+  icon: string | null;
+  price: number;
+  status: PurchaseStatus;
+  /** The script didn't work. */
+  failed: boolean;
+  at: string;
+}
+
+export type PurchaseStatus = "pending" | "open" | "done" | "refunded";
 
 /** What sort of work it is; an extra was done without being asked. */
 export type Kind = "task" | "mandatory" | "pool" | "extra";
@@ -65,7 +93,9 @@ export interface Entry {
     | "manual"
     | "waiting"
     | "rejected"
-    | "missed";
+    | "missed"
+    | "purchase"
+    | "refund";
   at: string;
   title: string | null;
   icon: string | null;
@@ -73,12 +103,16 @@ export interface Entry {
   note: string | null;
   /** Set when the approval can be taken back. */
   submission_id: string | null;
+  /** Set for a purchase, with what became of it. */
+  purchase_id: string | null;
+  status: PurchaseStatus | null;
 }
 
 /** What `kinderarbeit/subscribe_parent` sends. */
 export interface ParentView {
   currency: ChildView["currency"];
   approvals: Approval[];
+  purchases: Purchase[];
   children: Kid[];
   pool: Task[];
   log: LogEntry[];
@@ -139,6 +173,15 @@ export interface AdminView {
   notify_targets: string[];
   templates: Template[];
   groups: Group[];
+  rewards: Reward[];
+  scripts: { entity_id: string; name: string }[];
+}
+
+export interface Reward extends Offer {
+  /** The ids of those who can buy it. */
+  children: string[];
+  /** What hands it over; otherwise a parent does. */
+  script: string | null;
 }
 
 export type Child = ChildView["child"] & {
@@ -192,7 +235,7 @@ export interface Group {
 export interface Booking {
   id: string;
   points: number;
-  kind: "task" | "request" | "penalty" | "reversal" | "manual" | "carry_over";
+  kind: "task" | "request" | "penalty" | "reversal" | "manual" | "purchase" | "refund" | "carry_over";
   created_at: string;
   title: string | null;
   reason: string | null;

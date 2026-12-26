@@ -165,6 +165,33 @@
     },
     "points_required": {
       "message": "Say how many points to give."
+    },
+    "reward_not_found": {
+      "message": "There is no reward {id}."
+    },
+    "purchase_not_found": {
+      "message": "There is no purchase {id}."
+    },
+    "reward_incomplete": {
+      "message": "A new reward needs a name and a price."
+    },
+    "reward_not_for_child": {
+      "message": "{title} is not for this child."
+    },
+    "not_enough_points": {
+      "message": "{missing} are missing for {title}."
+    },
+    "purchase_already_decided": {
+      "message": "This purchase was already decided on."
+    },
+    "purchase_not_open": {
+      "message": "This purchase is not open."
+    },
+    "purchase_already_refunded": {
+      "message": "This purchase was already refunded."
+    },
+    "script_unavailable": {
+      "message": "This doesn't work right now: {script} is missing or broken."
     }
   },
   "selector": {
@@ -233,6 +260,14 @@
         "reminder": "Reminder before the deadline",
         "feedback": "Feedback from the parents",
         "pool": "Notice board"
+      }
+    },
+    "purchase_status": {
+      "options": {
+        "pending": "Waits for approval",
+        "open": "To be redeemed",
+        "done": "Redeemed",
+        "refunded": "Refunded"
       }
     }
   },
@@ -808,6 +843,102 @@
     "get_config": {
       "name": "Get children and templates",
       "description": "Returns the children, templates and groups."
+    },
+    "buy_reward": {
+      "name": "Buy reward",
+      "description": "A child pays for a reward with its points.",
+      "fields": {
+        "reward_id": {
+          "name": "Reward ID",
+          "description": "The ID of the reward, as returned by the action that gets the setup."
+        },
+        "device_id": {
+          "name": "Child",
+          "description": "The child this is about. Not needed when a child calls the action."
+        }
+      }
+    },
+    "approve_purchase": {
+      "name": "Approve purchase",
+      "description": "Agrees to a purchase that waits for approval. After that, the script of the reward starts.",
+      "fields": {
+        "purchase_id": {
+          "name": "Purchase ID",
+          "description": "The ID of the purchase, for example from the trigger “Something was bought” or from the started script."
+        }
+      }
+    },
+    "redeem_purchase": {
+      "name": "Mark purchase as redeemed",
+      "description": "For rewards without a script that a parent handed over.",
+      "fields": {
+        "purchase_id": {
+          "name": "Purchase ID",
+          "description": "The ID of the purchase, for example from the trigger “Something was bought” or from the started script."
+        }
+      }
+    },
+    "refund_purchase": {
+      "name": "Refund purchase",
+      "description": "Refuses a purchase or takes it back. The child gets the points back.",
+      "fields": {
+        "purchase_id": {
+          "name": "Purchase ID",
+          "description": "The ID of the purchase, for example from the trigger “Something was bought” or from the started script."
+        },
+        "reason": {
+          "name": "Reason",
+          "description": "Why; the child can read this."
+        }
+      }
+    },
+    "save_reward": {
+      "name": "Save reward",
+      "description": "Creates a reward, or changes the given fields of one.",
+      "fields": {
+        "reward_id": {
+          "name": "Reward ID",
+          "description": "Which reward to change. If left out, a new one is created."
+        },
+        "title": {
+          "name": "Name",
+          "description": "What it is. Needed for a new reward."
+        },
+        "price": {
+          "name": "Price",
+          "description": "How many points it costs. Needed for a new reward."
+        },
+        "description": {
+          "name": "Description",
+          "description": "More about it, for example “30 minutes”."
+        },
+        "icon": {
+          "name": "Icon",
+          "description": "The icon in the shop."
+        },
+        "device_id": {
+          "name": "Children",
+          "description": "Who can buy it. If left out, a new reward is for everyone."
+        },
+        "script": {
+          "name": "Script",
+          "description": "Starts with the purchase. Without a script, parents tick off the purchase."
+        },
+        "approval": {
+          "name": "Approval",
+          "description": "If parents have to agree to every purchase first."
+        }
+      }
+    },
+    "delete_reward": {
+      "name": "Delete reward",
+      "description": "Removes a reward from the shop. What was bought stays.",
+      "fields": {
+        "reward_id": {
+          "name": "Reward ID",
+          "description": "The ID of the reward, as returned by the action that gets the setup."
+        }
+      }
     }
   },
   "triggers": {
@@ -898,6 +1029,34 @@
           "description": "Only for these children. All if left out."
         }
       }
+    },
+    "reward_bought": {
+      "name": "Something was bought",
+      "description": "Triggers when a child buys a reward.",
+      "fields": {
+        "device_id": {
+          "name": "Children",
+          "description": "Only for these children. All if left out."
+        },
+        "status": {
+          "name": "Status",
+          "description": "Only with this status. If left out, any."
+        }
+      }
+    },
+    "purchase_changed": {
+      "name": "Purchase changed",
+      "description": "Triggers when a purchase is approved, redeemed or refunded, or when its script fails.",
+      "fields": {
+        "device_id": {
+          "name": "Children",
+          "description": "Only for these children. All if left out."
+        },
+        "status": {
+          "name": "Status",
+          "description": "Only with this status. If left out, any."
+        }
+      }
     }
   },
   "common": {
@@ -918,6 +1077,14 @@
     "ask_parents": "Ask your parents what is missing.",
     "balance": "You have {balance} now.",
     "pool": "New on the notice board",
-    "pool_again": "Back on the notice board"
+    "pool_again": "Back on the notice board",
+    "wants_to_buy": "Please agree",
+    "hand_over": "Bought, please hand it over",
+    "script_failed": "The script failed, please hand it over or refund it",
+    "refuse": "Refuse",
+    "why_not": "Why not?",
+    "refunded": "Refunded: {title}",
+    "points_back": "{points} back",
+    "have_fun": "Have fun!"
   }
 }

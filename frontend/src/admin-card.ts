@@ -8,7 +8,7 @@ import { styles } from "./parent-card-styles";
 import { uploadFace } from "./photo";
 import { playDone } from "./sound";
 import { NEW_TASK, TaskFormCard, toggled } from "./task-form";
-import type { AdminView, Booking, Child, Group, TaskDraft, Template } from "./view";
+import type { AdminView, Booking, Child, Group, Reward, TaskDraft, Template } from "./view";
 
 type Draft = Pick<
   Child,
@@ -28,6 +28,7 @@ type Sheet =
   | { kind: "child"; child?: Child; draft: Draft }
   | { kind: "template"; template?: Template; draft: TaskDraft }
   | { kind: "group"; group?: Group; draft: string[] }
+  | { kind: "reward"; reward?: Reward; draft: Omit<Reward, "id"> }
   | { kind: "ledger"; child: Child; balance?: number; entries?: Booking[] }
   | {
       kind: "delete";
@@ -37,7 +38,7 @@ type Sheet =
       data: Record<string, unknown>;
     };
 
-const TABS = ["children", "templates", "groups"] as const;
+const TABS = ["children", "templates", "groups", "rewards"] as const;
 const SOUNDS = [
   "cannon",
   "fanfare",
@@ -50,6 +51,7 @@ const SOUNDS = [
 ] as const;
 const CONFETTI = ["paper", "stars", "currency", "fireworks", "balloons", "none"] as const;
 const NO_ICON = "mdi:clipboard-check-outline";
+const FIRST_REWARD = "mdi:gift";
 const NOTICES = ["new_task", "reminder", "feedback", "pool"] as const;
 const NEW_CHILD: Draft = {
   name: "",
@@ -178,6 +180,20 @@ export class AdminCard extends TaskFormCard<AdminView, Sheet> {
         name,
         templates: sheet.draft,
       });
+    } else if (sheet.kind === "reward") {
+      const { reward, draft } = sheet;
+      this._finish("save_reward", {
+        ...(reward && { reward_id: reward.id }),
+        title: draft.title.trim(),
+        description: draft.description?.trim() || null,
+        icon: draft.icon,
+        price: draft.price,
+        script: draft.script,
+        approval: draft.approval,
+        device_id: this._view!.children
+          .filter(({ id }) => draft.children.includes(id))
+          .map((child) => child.device_id),
+      });
     } else if (sheet.kind === "delete") this._finish(sheet.action, sheet.data);
   }
 
@@ -206,7 +222,9 @@ export class AdminCard extends TaskFormCard<AdminView, Sheet> {
           ? this._children(view)
           : this._tab === "templates"
             ? this._templates(view)
-            : this._groups(view)}
+            : this._tab === "groups"
+              ? this._groups(view)
+              : this._rewards(view)}
       </section>`;
   }
 
@@ -314,6 +332,41 @@ export class AdminCard extends TaskFormCard<AdminView, Sheet> {
       : nothing}`;
   }
 
+  private _rewards({ rewards, children }: AdminView) {
+    return html`${rewards.length
+      ? html`<div class="tasks">
+          ${repeat(rewards, ({ id }) => id, (reward) => {
+            const names = children
+              .filter(({ id }) => reward.children.includes(id))
+              .map(({ name }) => name);
+            return this._row(
+              html`<ha-icon .icon=${reward.icon ?? FIRST_REWARD}></ha-icon>`,
+              reward.title,
+              html`<small>${names.join(", ") || this._t("paused")}</small>`,
+              this._amount(number(reward.price)),
+              () => {
+                this._sheet = { kind: "reward", reward, draft: reward };
+              },
+            );
+          })}
+        </div>`
+      : html`<p>${this._t("no_rewards")}</p>`}
+    ${this._add(this._t("add_reward"), () => {
+      this._sheet = {
+        kind: "reward",
+        draft: {
+          title: "",
+          description: null,
+          icon: FIRST_REWARD,
+          price: 10,
+          children: children.map(({ id }) => id),
+          script: null,
+          approval: false,
+        },
+      };
+    })}`;
+  }
+
   // Dialogs
 
   protected _form(sheet: Sheet): [string, unknown] {
@@ -324,6 +377,8 @@ export class AdminCard extends TaskFormCard<AdminView, Sheet> {
         return this._templateForm(sheet);
       case "group":
         return this._groupForm(sheet);
+      case "reward":
+        return this._rewardForm(sheet);
       case "ledger":
         return this._ledger(sheet);
       default:
@@ -565,6 +620,79 @@ export class AdminCard extends TaskFormCard<AdminView, Sheet> {
           ? this._deleteButton(() =>
               this._deleteLater(template.title, this._t("delete_template"), "delete_template", {
                 template: template.key,
+              }),
+            )
+          : nothing}`,
+    ];
+  }
+
+  private _rewardForm(sheet: Sheet & { kind: "reward" }): [string, unknown] {
+    const { reward, draft } = sheet;
+    const { children, scripts } = this._view!;
+    const set = (change: Partial<typeof draft>) => {
+      this._sheet = { ...sheet, draft: { ...draft, ...change } };
+    };
+    const typed = (event: Event) => (event.target as HTMLInputElement).value;
+    // One that is gone still has to be seen.
+    const choices =
+      draft.script && !scripts.some(({ entity_id: id }) => id === draft.script)
+        ? [{ entity_id: draft.script, name: draft.script }, ...scripts]
+        : scripts;
+    const script = this._t("script");
+    return [
+      reward?.title ?? this._t("add_reward"),
+      html`<label
+          >${this._t("reward_name")}
+          <input
+            name="title"
+            maxlength="100"
+            required
+            pattern=".*\\S.*"
+            .value=${draft.title}
+            @input=${(event: Event) => set({ title: typed(event) })}
+          />
+        </label>
+        <label
+          >${this._t("description")}
+          <input
+            name="description"
+            .value=${draft.description ?? ""}
+            @input=${(event: Event) => set({ description: typed(event) })}
+          />
+        </label>
+        ${this._iconPicker(draft.icon, (icon) => set({ icon }))}
+        <h4>${this._t("price")}</h4>
+        ${this._stepper(draft.price, 1, (price) => set({ price }))}
+        <h4>${this._t("for_whom")}</h4>
+        <div class="chips">
+          ${children.map((child) =>
+            this._choice(
+              html`${this._face(child)}${child.name}`,
+              draft.children.includes(child.id),
+              () => set({ children: toggled(draft.children, child.id) }),
+            ),
+          )}
+        </div>
+        ${draft.children.length ? nothing : html`<small>${this._t("paused")}</small>`}
+        <div class="field">
+          <span class="head"
+            ><label for="script">${script}</label>${this._helpFor("script", script)}</span
+          >
+          <select id="script" @change=${(event: Event) => set({ script: typed(event) || null })}>
+            <option value="" ?selected=${!draft.script}>${this._t("no_script")}</option>
+            ${choices.map(
+              ({ entity_id: id, name }) =>
+                html`<option value=${id} ?selected=${id === draft.script}>${name}</option>`,
+            )}
+          </select>
+        </div>
+        ${this._explain("script")}
+        ${this._check("reward_approval", draft.approval, (approval) => set({ approval }))}
+        <button class="solid">${this._t("save")}</button>
+        ${reward
+          ? this._deleteButton(() =>
+              this._deleteLater(reward.title, this._t("delete_reward"), "delete_reward", {
+                reward_id: reward.id,
               }),
             )
           : nothing}`,
