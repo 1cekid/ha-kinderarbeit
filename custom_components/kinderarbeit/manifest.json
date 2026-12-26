@@ -1,8 +1,8 @@
 {
   "domain": "kinderarbeit",
   "name": "Kinderarbeit",
-  "categories": ["productivity_information.calendars_todos"],
   "after_dependencies": ["tts"],
+  "categories": ["productivity_information.calendars_todos"],
   "codeowners": ["@1cekid"],
   "config_flow": true,
   "dependencies": ["file_upload", "frontend", "http", "websocket_api"],

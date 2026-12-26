@@ -5,8 +5,6 @@ from typing import Any
 
 from homeassistant.auth.models import User
 from homeassistant.components import websocket_api
-from homeassistant.components.tts import async_resolve_engine
-from homeassistant.components.tts.const import DATA_COMPONENT as TTS_ENTITIES
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import ATTR_DEVICE_ID
 from homeassistant.core import HomeAssistant, callback
@@ -164,6 +162,12 @@ def _speech(hass: HomeAssistant, manager: Manager) -> dict[str, str | None] | No
     """Return what reads aloud; the language has to be one the engine knows."""
     if "tts" not in hass.config.components:
         return None
+    # Its requirements are only installed when it's used, so not at the top.
+    from homeassistant.components.tts import async_resolve_engine  # noqa: PLC0415
+    from homeassistant.components.tts.const import (  # noqa: PLC0415
+        DATA_COMPONENT as TTS_ENTITIES,
+    )
+
     engine_id = async_resolve_engine(hass, manager.tts_engine)
     if engine_id is None:
         return None

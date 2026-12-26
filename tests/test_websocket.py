@@ -211,7 +211,7 @@ async def test_speech(
     hass: HomeAssistant, anna: str, entry: MockConfigEntry, parent: MockUser
 ) -> None:
     """The language fits the voice."""
-    path = "custom_components.kinderarbeit.websocket"
+    path = "homeassistant.components.tts"
     hass.config.components.add("tts")
     hass.config.language = "de"
     voice = MockUser()
