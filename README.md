@@ -197,58 +197,23 @@ Ob eine Aufgabe ein Foto braucht, stellst du an der Vorlage oder Aufgabe ein (�
 
 ### Freigabe durch KI
 
-Der Auslöser „Etwas wurde eingereicht“ liefert das Foto fertig für KI-Aufgaben: `trigger.photo_media` ist die Mediendatei, dazu gibt es `title`, `description` und `text`. Schalte bei der Aufgabe „Eltern benachrichtigen“ aus, dann entscheidet zuerst die KI. Ist sie unsicher, gibt sie an euch ab.
+Mit diesem Blueprint schaut sich eine KI das Foto an. Sie genehmigt oder gibt die Aufgabe mit Begründung zurück. Ist sie unsicher oder nicht erreichbar, entscheidet ihr.
+
+[![Importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2F1cekid%2Fha-kinderarbeit%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fkinderarbeit%2Fki_freigabe.yaml)
+
+- Du brauchst eine KI-Integration mit „KI-Aufgaben“, die Bilder versteht.
+- Schalte bei der Aufgabe „Eltern benachrichtigen“ aus, sonst werdet ihr gleichzeitig gefragt.
+- Beschreib die Aufgabe genau, z. B. „Bett gemacht, Boden frei“. Daran misst die KI das Foto.
+- Schlägt das Kind die Punkte selbst vor, genehmigt ihr. Zurückgeben kann die KI auch dann.
+- Bei einer Cloud-KI geht das Foto an den Anbieter. Mit einer lokalen KI, z. B. Ollama, bleibt es im Haus.
+
+In eigenen Automationen gibst du das Foto so weiter:
 
 ```yaml
-alias: KI schaut sich Fotos an
-triggers:
-  - trigger: kinderarbeit.submission_created
-conditions: "{{ trigger.photo_media is not none and trigger.task_id is not none }}"
-actions:
-  - action: ai_task.generate_data
-    continue_on_error: true
-    response_variable: ki
-    data:
-      task_name: Foto prüfen
-      instructions: >-
-        Ein Kind hat die Aufgabe „{{ trigger.title }}“ erledigt
-        ({{ trigger.description or "keine weiteren Angaben" }}).
-        Zeigt das Foto, dass sie geschafft ist?
-        Begründe kurz und freundlich, so dass ein Kind es versteht.
-      structure:
-        ergebnis:
-          required: true
-          selector:
-            select:
-              options: [geschafft, nicht geschafft, unsicher]
-        begruendung:
-          required: true
-          selector:
-            text:
-      attachments:
-        media_content_id: "{{ trigger.photo_media }}"
-        media_content_type: image/jpeg
-  - choose:
-      - conditions: "{{ ki is defined and ki.data.ergebnis == 'geschafft' }}"
-        sequence:
-          - action: kinderarbeit.approve_submission
-            data:
-              submission_id: "{{ trigger.submission_id }}"
-              reason: "{{ ki.data.begruendung }}"
-      - conditions: "{{ ki is defined and ki.data.ergebnis == 'nicht geschafft' }}"
-        sequence:
-          - action: kinderarbeit.reject_submission
-            data:
-              submission_id: "{{ trigger.submission_id }}"
-              reason: "{{ ki.data.begruendung }}"
-    default:
-      - action: kinderarbeit.escalate_submission
-        data:
-          submission_id: "{{ trigger.submission_id }}"
-mode: queued
+attachments:
+  media_content_id: "{{ trigger.photo_media }}"
+  media_content_type: image/jpeg
 ```
-
-Das Foto geht dabei an den Anbieter deiner KI. Mit einer lokalen KI, z. B. Ollama, bleibt es im Haus.
 
 ## Shop
 

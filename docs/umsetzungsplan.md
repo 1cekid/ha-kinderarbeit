@@ -58,7 +58,7 @@ Jede Phase endet mit etwas Benutzbarem. Grundlage ist die [Architektur](architek
 
 ## Später
 
-- KI-Bewertung von Fotos (Blueprint mit `ai_task`)
+- [x] KI-Bewertung von Fotos (Blueprint mit `ai_task`)
 - Einfache Wochenzuweisung
 - Hilfe holen: Kind ruft bei einer Aufgabe die Eltern
 - Themen je Kind (z. B. Weltraum statt Stempelkarte)

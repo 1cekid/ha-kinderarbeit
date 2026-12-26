@@ -5,6 +5,7 @@ from datetime import timedelta
 from http import HTTPStatus
 import os
 from pathlib import Path
+import shutil
 from typing import Any
 from uuid import uuid4
 
@@ -22,7 +23,6 @@ from pytest_homeassistant.common import (
     async_fire_time_changed,
 )
 from pytest_homeassistant.typing import ClientSessionGenerator
-import yaml
 
 from custom_components.kinderarbeit.activity import progress
 from custom_components.kinderarbeit.const import DOMAIN
@@ -30,6 +30,7 @@ from custom_components.kinderarbeit.const import DOMAIN
 from .conftest import Act
 from .test_messages import Phones, phones  # noqa: F401
 
+BLUEPRINTS = Path(__file__).parent.parent / "blueprints"
 PHOTO = b"\xff\xd8\xff\xe0 a tidy room"
 
 
@@ -248,6 +249,7 @@ class Judge(ai_task.AITaskEntity):
     def __init__(self) -> None:
         """Initialize the AI."""
         self.seen: list[tuple[str, bytes]] = []
+        self.meanwhile: Callable[[], Awaitable[None]] | None = None
 
     async def _async_generate_data(
         self, task: ai_task.GenDataTask, chat_log: conversation.ChatLog
@@ -258,61 +260,127 @@ class Judge(ai_task.AITaskEntity):
         [photo] = task.attachments
         content = await self.hass.async_add_executor_job(photo.path.read_bytes)
         self.seen.append((task.instructions, content))
+        if self.meanwhile:
+            await self.meanwhile()
         return ai_task.GenDataTaskResult(
             conversation_id="1",
-            data={"ergebnis": self.verdict, "begruendung": "Ich sehe es"},
+            data={"verdict": self.verdict, "reason": "Ich sehe es"},
         )
 
 
-async def test_ai_decides(
-    hass: HomeAssistant, act: Act, anna: str, upload: Upload
-) -> None:
-    """The example of the README lets an AI look at the photo."""
+@pytest.fixture
+async def judge(hass: HomeAssistant, folder: Path) -> Judge:
+    """Return an AI, with the blueprints at hand."""
+    await hass.async_add_executor_job(
+        shutil.copytree, BLUEPRINTS, hass.config.path("blueprints")
+    )
     assert await async_setup_component(hass, "homeassistant", {})
     assert await async_setup_component(hass, "ai_task", {})
     judge = Judge()
     await hass.data[ai_task.const.DATA_COMPONENT].async_add_entities([judge])
-    readme = await hass.async_add_executor_job(
-        (Path(__file__).parent.parent / "README.md").read_text, "utf-8"
-    )
-    [example] = [
-        block.split("```")[0]
-        for block in readme.split("```yaml\n")
-        if "ai_task.generate_data" in block
-    ]
-    automation = yaml.safe_load(example)
-    automation["actions"][0]["data"]["entity_id"] = judge.entity_id
-    assert await async_setup_component(hass, "automation", {"automation": automation})
+    return judge
 
-    for verdict, status, escalated in (
-        ("geschafft", "approved", False),
-        ("nicht geschafft", "rejected", False),
-        ("unsicher", "pending", True),
-        ("kaputt", "pending", True),
-    ):
-        judge.verdict = verdict
+
+type HandIn = Callable[..., Awaitable[tuple[str, bool, str | None]]]
+
+
+@pytest.fixture
+def hand_in(hass: HomeAssistant, act: Act, upload: Upload) -> HandIn:
+    """Return what hands in a new task with a photo, and tells what became of it."""
+
+    async def submit(
+        child: str, approval: str = "automatic", points: int | None = None
+    ) -> Any:
         [task] = (
             await act(
                 "create_task",
-                device_id=anna,
+                device_id=child,
                 title="Room",
                 description="Also under the bed",
                 photo=True,
-                approval="automatic",
+                approval=approval,
+                points_mode="proposal" if points else "fixed",
             )
         )["created"]
-        submission = await act("submit_task", task_id=task["id"], photo=await upload())
+        sent = await act(
+            "submit_task",
+            task_id=task["id"],
+            photo=await upload(),
+            **({"points": points} if points else {}),
+        )
         await hass.async_block_till_done(wait_background_tasks=True)
-        [now] = [
-            s
-            for s in (await act("get_submissions"))["submissions"]
-            if s["id"] == submission["id"]
-        ]
-        assert (now["status"], now["escalated"]) == (status, escalated), verdict
-    instructions, content = judge.seen[0]
-    assert "Room" in instructions
-    assert "Also under the bed" in instructions
+        submissions = (await act("get_submissions"))["submissions"]
+        [now] = [s for s in submissions if s["id"] == sent["id"]]
+        return now["status"], now["escalated"], now["reason"]
+
+    return submit
+
+
+async def _use(hass: HomeAssistant, judge: Judge, **inputs: Any) -> None:
+    blueprint = {
+        "path": "kinderarbeit/ki_freigabe.yaml",
+        "input": {"ai": judge.entity_id, **inputs},
+    }
+    config = {"alias": "AI", "use_blueprint": blueprint}
+    assert await async_setup_component(hass, "automation", {"automation": config})
+    assert hass.states.get("automation.ai").state == "on"
+
+
+async def test_ai_decides(
+    hass: HomeAssistant, act: Act, anna: str, judge: Judge, hand_in: HandIn
+) -> None:
+    """An AI looks at the photo, and parents decide when it can't."""
+    await _use(hass, judge, hints="Be strict")
+    assert await hand_in(anna) == ("approved", False, "Ich sehe es")
+    [(instructions, content)] = judge.seen
+    for text in ("Room", "Also under the bed", "Be strict"):
+        assert text in instructions
     assert content == PHOTO
+
+    # It does not agree to any number of points.
+    assert await hand_in(anna, points=500) == ("pending", True, None)
+
+    judge.verdict = "nicht geschafft"
+    assert await hand_in(anna) == ("rejected", False, "Ich sehe es")
+    for verdict in ("unsicher", "kaputt"):
+        judge.verdict = verdict
+        assert await hand_in(anna) == ("pending", True, None), verdict
+
+    # Nobody has to look at what needs no approval.
+    seen = len(judge.seen)
+    judge.verdict = "nicht geschafft"
+    assert (await hand_in(anna, "none"))[0] == "approved"
+    assert len(judge.seen) == seen
+
+
+async def test_ai_limits(
+    hass: HomeAssistant,
+    act: Act,
+    anna: str,
+    ben: str,
+    judge: Judge,
+    hand_in: HandIn,
+) -> None:
+    """The AI only does what parents allow, and never overrules them."""
+    await _use(hass, judge, children=[anna], may_reject=False)
+    judge.verdict = "nicht geschafft"
+    assert await hand_in(anna) == ("pending", True, None)
+    assert await hand_in(ben) == ("pending", False, None)
+    assert len(judge.seen) == 1
+
+    async def parent_is_faster() -> None:
+        # Without ``act``, which would wait for the automation this is part of.
+        [entry] = hass.config_entries.async_loaded_entries(DOMAIN)
+        for submission in entry.runtime_data.engine.pending_approvals():
+            await hass.services.async_call(
+                DOMAIN,
+                "approve_submission",
+                {"submission_id": submission.id},
+                blocking=True,
+            )
+
+    judge.meanwhile = parent_is_faster
+    assert await hand_in(anna) == ("approved", False, None)
 
 
 async def test_media_source(
