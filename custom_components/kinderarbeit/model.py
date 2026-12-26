@@ -299,6 +299,11 @@ class Submission(Record):
         """Return where the photo can be seen, by those who may."""
         return f"{PHOTO_URL}/{self.photo}" if self.photo else None
 
+    @property
+    def photo_media(self) -> str | None:
+        """Return the photo as a media source, for example for an AI task."""
+        return f"media-source://kinderarbeit/{self.photo}" if self.photo else None
+
 
 @dataclass(kw_only=True, slots=True)
 class LedgerEntry(Record):

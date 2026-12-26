@@ -202,7 +202,7 @@ Kinder nutzen eigene Geräte mit eigenem HA-Benutzer. Geprüft wird im Backend, 
 - Es liegt im HA-Konfigurationsordner, nicht unter `www`, und ist nur angemeldet abrufbar.
 - Sehen können es Eltern und das Kind selbst. Events und Antworten enthalten nur den Pfad.
 - Gelöscht wird nachts, 7 Tage nach der Entscheidung, einstellbar bis 30.
-- Für spätere KI-Bewertung sollen Fotos als HA-Medienquelle bereitstehen, damit `ai_task` sie lesen kann.
+- Für die KI-Bewertung sind Fotos eine HA-Medienquelle (`photo_media` in Events und Antworten), die `ai_task` direkt lesen kann. Durchsuchen lässt sie sich nicht, weil das jeder Benutzer dürfte.
 
 ## Oberfläche
 

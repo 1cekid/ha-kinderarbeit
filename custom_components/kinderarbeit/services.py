@@ -216,6 +216,7 @@ def _submission_response(caller: Caller, submission: Submission) -> dict[str, An
     return {
         **submission.as_dict(),
         "photo": submission.photo_path,
+        "photo_media": submission.photo_media,
         "device_id": caller.manager.async_device_id(submission.child_id),
     }
 

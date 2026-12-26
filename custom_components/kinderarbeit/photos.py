@@ -53,6 +53,18 @@ async def async_keep_photo(hass: HomeAssistant, file_id: str) -> str:
     return photo
 
 
+async def async_find_photo(hass: HomeAssistant, photo: str) -> Path | None:
+    """Return the file of a photo that was handed in and is still kept."""
+    for entry in hass.config_entries.async_loaded_entries(DOMAIN):
+        submissions = entry.runtime_data.engine.data.submissions.values()
+        # Also makes sure that this is no way to other files.
+        if photo and any(submission.photo == photo for submission in submissions):
+            path = _path(hass, photo)
+            if await hass.async_add_executor_job(path.is_file):
+                return path
+    return None
+
+
 async def async_drop_photo(hass: HomeAssistant, photo: str) -> None:
     """Delete a photo nobody will ask for."""
     await hass.async_add_executor_job(
@@ -99,8 +111,8 @@ class PhotoView(HomeAssistantView):
                     if own is None
                     else own == submission.child_id
                 )
-                path = _path(hass, photo)
-                if allowed and await hass.async_add_executor_job(path.is_file):
+                path = await async_find_photo(hass, photo)
+                if allowed and path is not None:
                     return web.FileResponse(
                         path,
                         headers={
