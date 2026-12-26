@@ -1,0 +1,774 @@
+"""Actions of Kinderarbeit."""
+
+from collections.abc import Awaitable, Callable
+from datetime import datetime, time
+from enum import Enum, auto
+from typing import Any
+
+from homeassistant.const import ATTR_DEVICE_ID
+from homeassistant.core import (
+    HomeAssistant,
+    ServiceCall,
+    ServiceResponse,
+    SupportsResponse,
+    callback,
+)
+from homeassistant.exceptions import ServiceValidationError, Unauthorized
+from homeassistant.helpers import (
+    config_validation as cv,
+    device_registry as dr,
+    service,
+)
+from homeassistant.util import dt as dt_util
+from homeassistant.util.json import JsonValueType
+import probatio
+
+from .const import ATTR_CHILD_ID, DOMAIN
+from .engine import CreateResult
+from .manager import KinderarbeitConfigEntry, Manager
+from .model import (
+    SPEC_FIELDS,
+    Approval,
+    ChildView,
+    Group,
+    OnDeadline,
+    PointsMode,
+    Submission,
+    SubmissionStatus,
+    Task,
+    TaskStatus,
+    Template,
+)
+
+ATTR_ALLOW_DUPLICATE = "allow_duplicate"
+ATTR_AVAILABLE_FROM = "available_from"
+ATTR_DATE = "date"
+ATTR_DEADLINE = "deadline"
+ATTR_DEPENDS_ON = "depends_on"
+ATTR_GROUP = "group"
+ATTR_LIMIT = "limit"
+ATTR_NAME = "name"
+ATTR_PERSON = "person"
+ATTR_POINTS = "points"
+ATTR_POOL = "pool"
+ATTR_REASON = "reason"
+ATTR_STATUS = "status"
+ATTR_SUBMISSION_ID = "submission_id"
+ATTR_TASK_ID = "task_id"
+ATTR_TEMPLATE = "template"
+ATTR_TEMPLATES = "templates"
+ATTR_TEXT = "text"
+ATTR_TITLE = "title"
+
+_TIMEOUTS = ("approval_timeout", "claim_timeout")
+
+_TEXT = probatio.All(cv.string, probatio.Strip, probatio.Length(min=1))
+_POINTS = probatio.All(probatio.Coerce(int), probatio.Range(min=0))
+_SECONDS = probatio.All(
+    cv.positive_time_period, lambda period: int(period.total_seconds())
+)
+# A time means that time on the day of the task.
+_MOMENT = probatio.Any(cv.time, cv.datetime)
+
+_SPEC_SCHEMA: dict[Any, Any] = {
+    probatio.Optional("description"): cv.string,
+    probatio.Optional("icon"): cv.icon,
+    probatio.Optional("image"): cv.string,
+    probatio.Optional("mandatory"): cv.boolean,
+    probatio.Optional(ATTR_POINTS): _POINTS,
+    probatio.Optional("points_mode"): probatio.Coerce(PointsMode),
+    probatio.Optional("max_points"): _POINTS,
+    probatio.Optional("penalty"): _POINTS,
+    probatio.Optional("on_deadline"): probatio.Coerce(OnDeadline),
+    probatio.Optional("repeatable"): cv.boolean,
+    probatio.Optional("approval"): probatio.Coerce(Approval),
+    probatio.Optional("approval_timeout"): _SECONDS,
+    probatio.Optional("claim_timeout"): _SECONDS,
+}
+_TASK_SCHEMA: dict[Any, Any] = {
+    probatio.Optional(ATTR_TITLE): _TEXT,
+    **_SPEC_SCHEMA,
+    probatio.Optional(ATTR_DEPENDS_ON): probatio.All(cv.ensure_list, [cv.string]),
+}
+# Who gets a task has to be said, so a broken template doesn't fill the pool.
+_TARGET_SCHEMA: dict[Any, Any] = {
+    probatio.Exclusive(ATTR_DEVICE_ID, "target"): probatio.All(
+        cv.ensure_list, probatio.Length(min=1), [cv.string]
+    ),
+    probatio.Exclusive(ATTR_POOL, "target"): cv.boolean,
+}
+
+
+class Role(Enum):
+    """What the caller of an action may do."""
+
+    PARENT = auto()  # Also automations, which have no user.
+    CHILD = auto()
+
+
+class Caller:
+    """The one who called an action, with the data of the family."""
+
+    def __init__(
+        self, call: ServiceCall, manager: Manager, role: Role, child_id: str | None
+    ) -> None:
+        """Initialize the caller."""
+        self.call = call
+        self.data = call.data
+        self.manager = manager
+        self.role = role
+        self.child_id = child_id
+
+    def run[T](self, method: Callable[..., T], *args: Any, **kwargs: Any) -> T:
+        """Run a method of the engine that needs the current time."""
+        return self.manager.async_run(
+            lambda _engine, now: method(now, *args, **kwargs), self.call.context
+        )
+
+    def acting_child(self) -> str:
+        """Return the child this is about; children only act for themselves."""
+        device_id: str | None = self.data.get(ATTR_DEVICE_ID)
+        if device_id is None:
+            if self.child_id is None:
+                raise ServiceValidationError(
+                    translation_domain=DOMAIN, translation_key="child_required"
+                )
+            return self.child_id
+        child_id = self.manager.async_child_of_device(device_id)
+        if self.role is Role.CHILD and child_id != self.child_id:
+            raise Unauthorized(context=self.call.context)
+        return child_id
+
+    def filter_child(self) -> str | None:
+        """Return the only child to show; children only see themselves."""
+        if self.role is Role.CHILD or ATTR_DEVICE_ID in self.data:
+            return self.acting_child()
+        return None
+
+    def targets(self) -> list[str | None]:
+        """Return the children to create something for; None is the pool."""
+        if ATTR_DEVICE_ID in self.data:
+            return [
+                self.manager.async_child_of_device(device_id)
+                for device_id in dict.fromkeys(self.data[ATTR_DEVICE_ID])
+            ]
+        if self.data.get(ATTR_POOL):
+            return [None]
+        raise ServiceValidationError(
+            translation_domain=DOMAIN, translation_key="target_required"
+        )
+
+
+async def _async_get_caller(call: ServiceCall, *, children: bool) -> Caller:
+    """Check who calls. This can't be left to the cards."""
+    entry: KinderarbeitConfigEntry = service.async_get_config_entry(
+        call.hass, DOMAIN, None
+    )
+    manager = entry.runtime_data
+    if (user_id := call.context.user_id) is None:
+        return Caller(call, manager, Role.PARENT, None)
+    for child in manager.engine.data.children.values():
+        if child.user_id == user_id:
+            if children:
+                return Caller(call, manager, Role.CHILD, child.id)
+            raise Unauthorized(context=call.context)
+    user = await call.hass.auth.async_get_user(user_id)
+    if user is None or not (user.is_admin or user_id in manager.parents):
+        raise Unauthorized(context=call.context)
+    return Caller(call, manager, Role.PARENT, None)
+
+
+# What actions return
+
+
+def _task_response(caller: Caller, task: Task) -> dict[str, Any]:
+    engine = caller.manager.engine
+    now = dt_util.utcnow()
+    finished = task.status is TaskStatus.APPROVED
+    return {
+        **task.as_dict(),
+        "device_id": caller.manager.async_device_id(task.child_id),
+        "lock_reason": None if finished else engine.lock_reason(task, now),
+        "waits_for": []
+        if finished
+        else [
+            {"task_id": other.id, "title": other.title}
+            for other in engine.missing_dependencies(task)
+        ],
+    }
+
+
+def _submission_response(caller: Caller, submission: Submission) -> dict[str, Any]:
+    return {
+        **submission.as_dict(),
+        "device_id": caller.manager.async_device_id(submission.child_id),
+    }
+
+
+# Managing tasks
+
+
+def _create_response(caller: Caller, results: list[CreateResult]) -> ServiceResponse:
+    return {
+        "created": [_task_response(caller, t) for r in results for t in r.created],
+        "skipped": [
+            {"template": key, "reason": reason}
+            for r in results
+            for key, reason in r.skipped
+        ],
+        "dropped_dependencies": [
+            {"task_id": task.id, "template": key}
+            for r in results
+            for task, key in r.dropped
+        ],
+    }
+
+
+async def _create_task(caller: Caller) -> ServiceResponse:
+    data = caller.data
+    fields = SPEC_FIELDS | {ATTR_AVAILABLE_FROM, ATTR_DEADLINE, ATTR_DEPENDS_ON}
+    targets = caller.targets()
+    return _create_response(
+        caller,
+        [
+            caller.run(
+                caller.manager.engine.create_task,
+                template_key=data.get(ATTR_TEMPLATE),
+                child_id=child_id,
+                day=data.get(ATTR_DATE),
+                changes={k: v for k, v in data.items() if k in fields},
+                allow_duplicate=data[ATTR_ALLOW_DUPLICATE],
+            )
+            for child_id in targets
+        ],
+    )
+
+
+async def _create_group_tasks(caller: Caller) -> ServiceResponse:
+    data = caller.data
+    return _create_response(
+        caller,
+        [
+            caller.run(
+                caller.manager.engine.create_group,
+                group_key=data[ATTR_GROUP],
+                child_id=child_id,
+                day=data.get(ATTR_DATE),
+                allow_duplicate=data[ATTR_ALLOW_DUPLICATE],
+            )
+            for child_id in caller.targets()
+        ],
+    )
+
+
+async def _update_task(caller: Caller) -> ServiceResponse:
+    changes = {k: v for k, v in caller.data.items() if k != ATTR_TASK_ID}
+    task = caller.run(
+        caller.manager.engine.update_task, caller.data[ATTR_TASK_ID], changes
+    )
+    return _task_response(caller, task)
+
+
+async def _delete_task(caller: Caller) -> None:
+    caller.run(caller.manager.engine.delete_task, caller.data[ATTR_TASK_ID])
+
+
+async def _assign_task(caller: Caller) -> ServiceResponse:
+    child_id = None
+    if ATTR_DEVICE_ID in caller.data:
+        child_id = caller.manager.async_child_of_device(caller.data[ATTR_DEVICE_ID])
+    elif not caller.data.get(ATTR_POOL):
+        raise ServiceValidationError(
+            translation_domain=DOMAIN, translation_key="target_required"
+        )
+    task = caller.run(
+        caller.manager.engine.assign_task, caller.data[ATTR_TASK_ID], child_id
+    )
+    return _task_response(caller, task)
+
+
+# What children do
+
+
+async def _claim_task(caller: Caller) -> ServiceResponse:
+    task = caller.run(
+        caller.manager.engine.claim_task,
+        caller.data[ATTR_TASK_ID],
+        caller.acting_child(),
+    )
+    return _task_response(caller, task)
+
+
+async def _release_task(caller: Caller) -> ServiceResponse:
+    task = caller.run(
+        caller.manager.engine.release_task,
+        caller.data[ATTR_TASK_ID],
+        caller.acting_child(),
+    )
+    return _task_response(caller, task)
+
+
+async def _submit_task(caller: Caller) -> ServiceResponse:
+    data = caller.data
+    task = caller.manager.async_run(lambda engine, _: engine.task(data[ATTR_TASK_ID]))
+    # An automation knows the task; whose it is follows from that.
+    if ATTR_DEVICE_ID not in data and caller.role is Role.PARENT and task.child_id:
+        child_id = task.child_id
+    else:
+        child_id = caller.acting_child()
+    submission = caller.run(
+        caller.manager.engine.submit_task,
+        task.id,
+        child_id,
+        text=data.get(ATTR_TEXT),
+        points=data.get(ATTR_POINTS),
+    )
+    return _submission_response(caller, submission)
+
+
+async def _request_points(caller: Caller) -> ServiceResponse:
+    submission = caller.run(
+        caller.manager.engine.request_points,
+        caller.acting_child(),
+        caller.data[ATTR_TEXT],
+        caller.data[ATTR_POINTS],
+    )
+    return _submission_response(caller, submission)
+
+
+# Reviewing and points
+
+
+async def _approve_submission(caller: Caller) -> ServiceResponse:
+    submission = caller.run(
+        caller.manager.engine.approve_submission,
+        caller.data[ATTR_SUBMISSION_ID],
+        points=caller.data.get(ATTR_POINTS),
+        reason=caller.data.get(ATTR_REASON),
+    )
+    return _submission_response(caller, submission)
+
+
+async def _reject_submission(caller: Caller) -> ServiceResponse:
+    submission = caller.run(
+        caller.manager.engine.reject_submission,
+        caller.data[ATTR_SUBMISSION_ID],
+        reason=caller.data.get(ATTR_REASON),
+        new_deadline=_moment(caller.data.get("new_deadline")),
+    )
+    return _submission_response(caller, submission)
+
+
+def _moment(value: datetime | time | None) -> datetime | None:
+    if isinstance(value, time):
+        return datetime.combine(dt_util.now().date(), value)
+    return value
+
+
+async def _escalate_submission(caller: Caller) -> ServiceResponse:
+    submission = caller.manager.async_run(
+        lambda engine, _: engine.escalate_submission(caller.data[ATTR_SUBMISSION_ID]),
+        caller.call.context,
+    )
+    return _submission_response(caller, submission)
+
+
+async def _add_points(caller: Caller) -> ServiceResponse:
+    child_id = caller.acting_child()
+    caller.run(
+        caller.manager.engine.add_points,
+        child_id,
+        caller.data[ATTR_POINTS],
+        caller.data.get(ATTR_REASON),
+    )
+    return {"balance": caller.manager.engine.balance(child_id)}
+
+
+# Children, templates and groups
+
+
+async def _save_child(caller: Caller) -> ServiceResponse:
+    data = caller.data
+    manager = caller.manager
+    changes = {k: v for k, v in data.items() if k not in (ATTR_DEVICE_ID, ATTR_PERSON)}
+    if ATTR_PERSON in data:
+        changes["user_id"] = _user_of(caller.call.hass, data[ATTR_PERSON])
+    child_id = (
+        manager.async_child_of_device(data[ATTR_DEVICE_ID])
+        if ATTR_DEVICE_ID in data
+        else None
+    )
+
+    def save(engine: Any, _now: datetime) -> tuple[str, str]:
+        child = engine.save_child(child_id, changes)
+        # Before the entities are added, which happens right after.
+        return child.id, manager.async_register_child(child).id
+
+    saved_id, device_id = manager.async_run(save, caller.call.context)
+    return {ATTR_CHILD_ID: saved_id, ATTR_DEVICE_ID: device_id}
+
+
+def _user_of(hass: HomeAssistant, person: str | None) -> str | None:
+    """Return the user that is linked to a person."""
+    if person is None:
+        return None
+    state = hass.states.get(person)
+    if state is None or not (user_id := state.attributes.get("user_id")):
+        raise ServiceValidationError(
+            translation_domain=DOMAIN,
+            translation_key="person_without_user",
+            translation_placeholders={"person": person},
+        )
+    return str(user_id)
+
+
+async def _delete_child(caller: Caller) -> None:
+    device_id = caller.data[ATTR_DEVICE_ID]
+    child_id = caller.manager.async_child_of_device(device_id)
+    # The device goes first: that removes the entities, which need the child.
+    dr.async_get(caller.call.hass).async_remove_device(device_id)
+    caller.manager.async_run(
+        lambda engine, _: engine.delete_child(child_id), caller.call.context
+    )
+
+
+async def _save_template(caller: Caller) -> None:
+    values = dict(caller.data)
+    template = Template(key=values.pop(ATTR_TEMPLATE), **values)
+    caller.manager.async_run(
+        lambda engine, _: engine.save_template(template), caller.call.context
+    )
+
+
+async def _delete_template(caller: Caller) -> None:
+    caller.manager.async_run(
+        lambda engine, _: engine.delete_template(caller.data[ATTR_TEMPLATE]),
+        caller.call.context,
+    )
+
+
+async def _save_group(caller: Caller) -> None:
+    group = Group(
+        key=caller.data[ATTR_GROUP],
+        name=caller.data[ATTR_NAME],
+        templates=list(dict.fromkeys(caller.data[ATTR_TEMPLATES])),
+    )
+    caller.manager.async_run(
+        lambda engine, _: engine.save_group(group), caller.call.context
+    )
+
+
+async def _delete_group(caller: Caller) -> None:
+    caller.manager.async_run(
+        lambda engine, _: engine.delete_group(caller.data[ATTR_GROUP]),
+        caller.call.context,
+    )
+
+
+# Asking
+
+
+async def _get_tasks(caller: Caller) -> ServiceResponse:
+    child_id = caller.filter_child()
+    day = caller.data.get(ATTR_DATE)
+    status = caller.data.get(ATTR_STATUS)
+    return {
+        "tasks": [
+            _task_response(caller, task)
+            for task in caller.manager.engine.data.tasks.values()
+            if (
+                child_id is None
+                or task.child_id == child_id
+                or task.status is TaskStatus.POOL
+            )
+            and (day is None or task.day == day)
+            and (status is None or task.status in status)
+        ]
+    }
+
+
+async def _get_submissions(caller: Caller) -> ServiceResponse:
+    child_id = caller.filter_child()
+    status = caller.data.get(ATTR_STATUS)
+    return {
+        "submissions": [
+            _submission_response(caller, submission)
+            for submission in caller.manager.engine.data.submissions.values()
+            if (child_id is None or submission.child_id == child_id)
+            and (status is None or submission.status in status)
+        ]
+    }
+
+
+async def _get_ledger(caller: Caller) -> ServiceResponse:
+    child_id = caller.acting_child()
+    engine = caller.manager.engine
+    entries: list[JsonValueType] = [
+        e.as_dict() for e in engine.data.ledger if e.child_id == child_id
+    ]
+    return {
+        "balance": engine.balance(child_id),
+        "entries": entries[: -caller.data[ATTR_LIMIT] - 1 : -1],
+    }
+
+
+async def _get_config(caller: Caller) -> ServiceResponse:
+    data = caller.manager.engine.data
+    return {
+        "children": [
+            {**child.as_dict(), "device_id": caller.manager.async_device_id(child.id)}
+            for child in data.children.values()
+        ],
+        "templates": [template.as_dict() for template in data.templates.values()],
+        "groups": [group.as_dict() for group in data.groups.values()],
+    }
+
+
+_OPTIONAL_CHILD = {probatio.Optional(ATTR_DEVICE_ID): cv.string}
+_TASK_ID = {probatio.Required(ATTR_TASK_ID): cv.string}
+_SUBMISSION_ID = {probatio.Required(ATTR_SUBMISSION_ID): cv.string}
+
+type _Handler = Callable[[Caller], Awaitable[ServiceResponse]]
+
+# Name, handler, fields and response of every action.
+_PARENT_ACTIONS: list[tuple[str, _Handler, dict[Any, Any], SupportsResponse]] = [
+    (
+        "create_task",
+        _create_task,
+        {
+            **_TARGET_SCHEMA,
+            probatio.Optional(ATTR_TEMPLATE): cv.slug,
+            probatio.Optional(ATTR_DATE): cv.date,
+            probatio.Optional(ATTR_ALLOW_DUPLICATE, default=False): cv.boolean,
+            **_TASK_SCHEMA,
+            probatio.Optional(ATTR_AVAILABLE_FROM): _MOMENT,
+            probatio.Optional(ATTR_DEADLINE): _MOMENT,
+        },
+        SupportsResponse.OPTIONAL,
+    ),
+    (
+        "create_group_tasks",
+        _create_group_tasks,
+        {
+            **_TARGET_SCHEMA,
+            probatio.Required(ATTR_GROUP): cv.slug,
+            probatio.Optional(ATTR_DATE): cv.date,
+            probatio.Optional(ATTR_ALLOW_DUPLICATE, default=False): cv.boolean,
+        },
+        SupportsResponse.OPTIONAL,
+    ),
+    (
+        "update_task",
+        _update_task,
+        {
+            **_TASK_ID,
+            **_TASK_SCHEMA,
+            probatio.Optional(ATTR_AVAILABLE_FROM): probatio.Any(None, _MOMENT),
+            probatio.Optional(ATTR_DEADLINE): probatio.Any(None, _MOMENT),
+        },
+        SupportsResponse.OPTIONAL,
+    ),
+    ("delete_task", _delete_task, _TASK_ID, SupportsResponse.NONE),
+    (
+        "assign_task",
+        _assign_task,
+        {
+            **_TASK_ID,
+            probatio.Exclusive(ATTR_DEVICE_ID, "target"): cv.string,
+            probatio.Exclusive(ATTR_POOL, "target"): cv.boolean,
+        },
+        SupportsResponse.OPTIONAL,
+    ),
+    (
+        "approve_submission",
+        _approve_submission,
+        {
+            **_SUBMISSION_ID,
+            probatio.Optional(ATTR_POINTS): _POINTS,
+            probatio.Optional(ATTR_REASON): cv.string,
+        },
+        SupportsResponse.OPTIONAL,
+    ),
+    (
+        "reject_submission",
+        _reject_submission,
+        {
+            **_SUBMISSION_ID,
+            probatio.Optional(ATTR_REASON): cv.string,
+            probatio.Optional("new_deadline"): _MOMENT,
+        },
+        SupportsResponse.OPTIONAL,
+    ),
+    (
+        "escalate_submission",
+        _escalate_submission,
+        _SUBMISSION_ID,
+        SupportsResponse.OPTIONAL,
+    ),
+    (
+        "add_points",
+        _add_points,
+        {
+            probatio.Required(ATTR_DEVICE_ID): cv.string,
+            probatio.Required(ATTR_POINTS): probatio.Coerce(int),
+            probatio.Optional(ATTR_REASON): cv.string,
+        },
+        SupportsResponse.OPTIONAL,
+    ),
+    (
+        "save_child",
+        _save_child,
+        {
+            **_OPTIONAL_CHILD,
+            probatio.Optional(ATTR_NAME): _TEXT,
+            probatio.Optional("color"): probatio.Any(None, cv.string),
+            probatio.Optional("picture"): probatio.Any(None, cv.string),
+            probatio.Optional("view"): probatio.Coerce(ChildView),
+            probatio.Optional(ATTR_PERSON): probatio.Any(
+                None, cv.entity_domain("person")
+            ),
+        },
+        SupportsResponse.OPTIONAL,
+    ),
+    (
+        "delete_child",
+        _delete_child,
+        {probatio.Required(ATTR_DEVICE_ID): cv.string},
+        SupportsResponse.NONE,
+    ),
+    (
+        "save_template",
+        _save_template,
+        {
+            probatio.Required(ATTR_TEMPLATE): cv.slug,
+            probatio.Required(ATTR_TITLE): _TEXT,
+            **_SPEC_SCHEMA,
+            probatio.Optional(ATTR_AVAILABLE_FROM): cv.time,
+            probatio.Optional(ATTR_DEADLINE): cv.time,
+            probatio.Optional(ATTR_DEPENDS_ON): probatio.All(cv.ensure_list, [cv.slug]),
+        },
+        SupportsResponse.NONE,
+    ),
+    (
+        "delete_template",
+        _delete_template,
+        {probatio.Required(ATTR_TEMPLATE): cv.slug},
+        SupportsResponse.NONE,
+    ),
+    (
+        "save_group",
+        _save_group,
+        {
+            probatio.Required(ATTR_GROUP): cv.slug,
+            probatio.Required(ATTR_NAME): _TEXT,
+            probatio.Required(ATTR_TEMPLATES): probatio.All(
+                cv.ensure_list, probatio.Length(min=1), [cv.slug]
+            ),
+        },
+        SupportsResponse.NONE,
+    ),
+    (
+        "delete_group",
+        _delete_group,
+        {probatio.Required(ATTR_GROUP): cv.slug},
+        SupportsResponse.NONE,
+    ),
+    ("get_config", _get_config, {}, SupportsResponse.ONLY),
+]
+_CHILD_ACTIONS: list[tuple[str, _Handler, dict[Any, Any], SupportsResponse]] = [
+    (
+        "claim_task",
+        _claim_task,
+        {**_TASK_ID, **_OPTIONAL_CHILD},
+        SupportsResponse.OPTIONAL,
+    ),
+    (
+        "release_task",
+        _release_task,
+        {**_TASK_ID, **_OPTIONAL_CHILD},
+        SupportsResponse.OPTIONAL,
+    ),
+    (
+        "submit_task",
+        _submit_task,
+        {
+            **_TASK_ID,
+            **_OPTIONAL_CHILD,
+            probatio.Optional(ATTR_TEXT): cv.string,
+            probatio.Optional(ATTR_POINTS): _POINTS,
+        },
+        SupportsResponse.OPTIONAL,
+    ),
+    (
+        "request_points",
+        _request_points,
+        {
+            **_OPTIONAL_CHILD,
+            probatio.Required(ATTR_TEXT): _TEXT,
+            probatio.Required(ATTR_POINTS): _POINTS,
+        },
+        SupportsResponse.OPTIONAL,
+    ),
+    (
+        "get_tasks",
+        _get_tasks,
+        {
+            **_OPTIONAL_CHILD,
+            probatio.Optional(ATTR_DATE): cv.date,
+            probatio.Optional(ATTR_STATUS): probatio.All(
+                cv.ensure_list, [probatio.Coerce(TaskStatus)]
+            ),
+        },
+        SupportsResponse.ONLY,
+    ),
+    (
+        "get_submissions",
+        _get_submissions,
+        {
+            **_OPTIONAL_CHILD,
+            probatio.Optional(ATTR_STATUS): probatio.All(
+                cv.ensure_list, [probatio.Coerce(SubmissionStatus)]
+            ),
+        },
+        SupportsResponse.ONLY,
+    ),
+    (
+        "get_ledger",
+        _get_ledger,
+        {
+            **_OPTIONAL_CHILD,
+            probatio.Optional(ATTR_LIMIT, default=50): cv.positive_int,
+        },
+        SupportsResponse.ONLY,
+    ),
+]
+
+
+@callback
+def async_setup_services(hass: HomeAssistant) -> None:
+    """Register the actions."""
+
+    def register(
+        name: str,
+        handler: _Handler,
+        schema: dict[Any, Any],
+        supports_response: SupportsResponse,
+        *,
+        children: bool,
+    ) -> None:
+        async def handle(call: ServiceCall) -> ServiceResponse:
+            response = await handler(await _async_get_caller(call, children=children))
+            return response if call.return_response else None
+
+        hass.services.async_register(
+            DOMAIN,
+            name,
+            handle,
+            schema=probatio.Schema(schema),
+            supports_response=supports_response,
+        )
+
+    for action in _PARENT_ACTIONS:
+        register(*action, children=False)
+    for action in _CHILD_ACTIONS:
+        register(*action, children=True)

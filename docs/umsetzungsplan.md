@@ -2,14 +2,14 @@
 
 Jede Phase endet mit etwas Benutzbarem. Grundlage ist die [Architektur](architektur.md).
 
-## Phase 0 – Gerüst und Risiken
+## Phase 0 – Gerüst und Risiken (Gerätetest offen)
 
 - Integration, Frontend-Build, Tests und CI
 - Wegwerf-Test in der Companion-App auf den echten Geräten: Foto aufnehmen, Sound und Vorlesen abspielen
 
 **Fertig, wenn** die Integration in HA startet und klar ist, was die App kann.
 
-## Phase 1 – Kern ohne UI
+## Phase 1 – Kern ohne UI (fertig)
 
 - Kinder, Vorlagen, Gruppen, Aufgaben, Einreichungen, Punktebuch
 - Statuslogik mit Fristen, Abhängigkeiten, Pool und Freigabe
@@ -41,6 +41,7 @@ Jede Phase endet mit etwas Benutzbarem. Grundlage ist die [Architektur](architek
 
 ## Phase 5 – Erweiterte Einreichungen
 
+- Fotopflicht je Aufgabe, Hochladen und Speichern
 - Oberfläche für Foto, Text und Punktevorschlag, Mehrfach-Einreichung, Punkteantrag ohne Aufgabe
 - Löschfrist für Fotos
 

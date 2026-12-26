@@ -13,6 +13,9 @@ target-version = "py314"
 select = ["ASYNC", "B", "D", "E", "F", "I", "PL", "RUF", "SIM", "UP", "W"]
 ignore = ["D203", "D213", "E501", "PLR0913", "PLR2004"]
 
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["PLR0917"]  # Fixtures
+
 [tool.ruff.lint.isort]
 force-sort-within-sections = true
 combine-as-imports = true

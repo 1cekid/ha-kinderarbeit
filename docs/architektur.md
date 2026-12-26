@@ -32,6 +32,7 @@ Vorlagen geben Standardwerte vor, beim Anlegen lässt sich jedes Feld überschre
 | Feld | Bedeutung |
 |---|---|
 | `title`, `description`, `icon`, `image` | Darstellung |
+| `date` | Tag der Aufgabe, Standard heute (nur beim Anlegen) |
 | `mandatory` | Pflichtaufgabe |
 | `points` | feste Punktzahl |
 | `points_mode` | `fixed` oder `proposal` (Kind schlägt vor) |
@@ -42,7 +43,7 @@ Vorlagen geben Standardwerte vor, beim Anlegen lässt sich jedes Feld überschre
 | `on_deadline` | `miss` (Standard), `submit` oder `approve` |
 | `depends_on` | Voraussetzungen |
 | `repeatable` | mehrfach einreichbar |
-| `photo` | `none`, `optional` oder `required` |
+| `photo` | `none`, `optional` oder `required` (kommt in Phase 5) |
 | `approval` | `parent`, `automatic` oder `none` (siehe Freigabe) |
 | `approval_timeout` | Wartezeit auf den Automatismus |
 | `claim_timeout` | Frist nach dem Schnappen (nur Pool) |
@@ -88,6 +89,8 @@ stateDiagram-v2
 - Verlangt eine Aufgabe ein Foto und es fehlt, gilt sie bei Fristende immer als verpasst.
 - Wird nach Fristende abgelehnt, wird die Aufgabe `missed`, außer die Eltern setzen dabei eine neue Frist.
 - Aufgaben ohne Frist bleiben offen, bis sie erledigt oder gelöscht sind.
+- Eine gesperrte Aufgabe gilt bei Fristende immer als verpasst, egal was `on_deadline` sagt.
+- Eine neue Frist über `update_task` holt eine verpasste Aufgabe zurück, der Abzug wird erstattet.
 - Nach einem HA-Neustart werden versäumte Fristen in zeitlicher Reihenfolge nachgeholt.
 
 ### Mehrfach einreichbare Aufgaben
@@ -96,7 +99,9 @@ Sie bleiben bis zur Frist offen, jede Einreichung wird einzeln entschieden. Als 
 
 ### Pool
 
+- Beim Anlegen muss `pool: true` angegeben werden. So füllt eine fehlerhafte Automation nicht versehentlich den Pool.
 - Wer zuerst schnappt, bekommt die Aufgabe.
+- Pool-Aufgaben können nicht mehrfach eingereicht werden.
 - Limit für gleichzeitig gehaltene, noch nicht eingereichte Pool-Aufgaben: einstellbar, Standard 2.
 - Zurück in den Pool geht es von Hand oder nach `claim_timeout`.
 
@@ -113,6 +118,8 @@ Läuft eine Automation zweimal, entsteht nichts doppelt: Gibt es heute schon ein
 | `none` | Sofort genehmigt |
 
 Der Trigger `kinderarbeit.approval_required` feuert **nur**, wenn wirklich Eltern gebraucht werden. Eine Eltern-Benachrichtigung braucht also nur diesen einen Trigger. Eine Automation, die unsicher ist, gibt mit `escalate_submission` sofort an die Eltern ab.
+
+Auch eine Genehmigung lässt sich mit `reject_submission` zurücknehmen, die Punkte werden dann storniert.
 
 Eltern können genehmigen, mit anderer Punktzahl genehmigen oder mit Begründung ablehnen. Punkteanträge ohne Aufgabe laufen immer über die Eltern.
 
@@ -149,6 +156,7 @@ Für Automationen gibt es eigene Trigger, die im Automations-Editor auswählbar 
 | `kinderarbeit_task_created` | |
 | `kinderarbeit_pool_task_available` | `reason`: `new`, `released`, `timeout` |
 | `kinderarbeit_task_changed` | alter und neuer Status |
+| `kinderarbeit_task_deleted` | nur als Event, ohne eigenen Trigger |
 | `kinderarbeit_task_unlocked` | Aufgabe ist jetzt machbar |
 | `kinderarbeit_submission_created` | Einstieg für Automatismen |
 | `kinderarbeit_approval_required` | nur wenn Eltern gebraucht werden |
@@ -170,6 +178,7 @@ Kinder nutzen eigene Geräte mit eigenem HA-Benutzer. Geprüft wird im Backend, 
 - Mit einem Kind verknüpfte Benutzer dürfen nur die Aktionen aus dem Bereich „Kind“, und nur für sich selbst.
 - Alles andere dürfen HA-Admins und Benutzer, die in den Optionen als Eltern eingetragen sind.
 - Aufrufe ohne Benutzer (Automationen) sind erlaubt.
+- Startet ein Kind selbst ein Skript, läuft es mit den Rechten des Kindes.
 
 ## Fotos
 
@@ -198,4 +207,5 @@ Kinder nutzen eigene Geräte mit eigenem HA-Benutzer. Geprüft wird im Backend, 
 - **Backend:** Python, Speicherung über den HA-`Store`. Die Aufgabenlogik ist von HA getrennt und dadurch einzeln testbar.
 - **Frontend:** TypeScript und Lit, gebündelt in eine Datei, von der Integration ausgeliefert und registriert.
 - **Sprachen:** Code Englisch, UI Deutsch und Englisch.
+- **Aufbewahrung:** Abgeschlossene Aufgaben 30 Tage, einzelne Buchungen ein Jahr. Danach bleibt nur die Summe.
 - **Qualität:** `quality_scale.yaml` hält den Stand jeder Regel fest. Ziel ist, alle zutreffenden Regeln bis Platin zu erfüllen. Offizielle Stufen gibt es für Custom Integrations nicht.
