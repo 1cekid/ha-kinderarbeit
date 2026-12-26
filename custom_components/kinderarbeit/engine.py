@@ -647,7 +647,12 @@ class Engine:
             )
         self._submission_event("submission_created", submission)
         if approval is Approval.NONE:
-            self._approve(submission, now, self.default_points(submission) or 0)
+            self._approve(
+                submission,
+                now,
+                self.default_points(submission) or 0,
+                instant=not automatic,
+            )
         elif approval is Approval.PARENT:
             self._escalate(submission)
         else:
@@ -776,6 +781,8 @@ class Engine:
         now: datetime,
         points: int,
         reason: str | None = None,
+        *,
+        instant: bool = False,
     ) -> None:
         submission.status = SubmissionStatus.APPROVED
         submission.points = points
@@ -793,6 +800,7 @@ class Engine:
             reason=submission.title,
             task_id=submission.task_id,
             submission_id=submission.id,
+            instant=instant,
         )
         if task is not None and not task.repeatable:
             self._set_status(task, TaskStatus.APPROVED, now)
@@ -867,6 +875,7 @@ class Engine:
         reason: str | None = None,
         task_id: str | None = None,
         submission_id: str | None = None,
+        instant: bool = False,
     ) -> None:
         if points == 0:
             return
@@ -894,6 +903,8 @@ class Engine:
                     "reason": reason,
                     "task_id": task_id,
                     "submission_id": submission_id,
+                    # Booked the moment the child handed it in.
+                    "instant": instant,
                 },
             )
         )

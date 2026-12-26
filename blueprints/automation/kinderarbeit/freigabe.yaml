@@ -1,0 +1,95 @@
+blueprint:
+  name: "Kinderarbeit: Freigabe nötig"
+  description: >
+    Fragt Eltern auf dem Handy, wenn etwas auf ihre Entscheidung wartet.
+    Genehmigen und zurückgeben geht direkt in der Benachrichtigung. Hat jemand
+    entschieden, verschwindet sie auf allen Handys.
+  domain: automation
+  author: 1cekid
+  source_url: https://github.com/1cekid/ha-kinderarbeit/blob/main/blueprints/automation/kinderarbeit/freigabe.yaml
+  homeassistant:
+    min_version: 2026.12.0
+  input:
+    phones:
+      name: Handys der Eltern
+      description: Geräte mit der Home-Assistant-App.
+      selector:
+        device:
+          multiple: true
+          filter:
+            - integration: mobile_app
+    path:
+      name: Dashboard
+      description: Öffnet sich beim Antippen, z. B. /lovelace/eltern
+      default: /
+      selector:
+        text:
+
+mode: parallel
+max: 50
+variables:
+  phones: !input phones
+  path: !input path
+
+triggers:
+  - trigger: kinderarbeit.approval_required
+    id: ask
+  - trigger: kinderarbeit.submission_reviewed
+    id: done
+
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: ask
+        sequence:
+          - action: kinderarbeit.get_config
+            response_variable: config
+          - variables:
+              title: "{{ trigger.child_name }}: {{ trigger.title }}"
+              message: >-
+                {{ [
+                  trigger.points ~ ' ' ~ config.currency.name if trigger.points else none,
+                  '„' ~ trigger.text ~ '“'
+                    if trigger.text and trigger.text != trigger.title else none,
+                  'Automatisch eingereicht' if trigger.automatic else none,
+                ] | select('string') | join(' · ') or 'Bitte freigeben' }}
+          - repeat:
+              for_each: "{{ phones }}"
+              sequence:
+                - action: "notify.mobile_app_{{ device_attr(repeat.item, 'name') | slugify }}"
+                  continue_on_error: true
+                  data:
+                    title: "{{ title }}"
+                    message: "{{ message }}"
+                    data:
+                      tag: "kinderarbeit_{{ trigger.submission_id }}"
+                      group: kinderarbeit
+                      channel: Kinderarbeit
+                      clickAction: "{{ path }}"
+                      url: "{{ path }}"
+                      # The integration reacts to these actions, with the rights
+                      # of the one who taps them.
+                      actions:
+                        - action: "KINDERARBEIT_APPROVE_{{ trigger.submission_id }}"
+                          title: Genehmigen
+                          authenticationRequired: true
+                        - action: "KINDERARBEIT_REJECT_{{ trigger.submission_id }}"
+                          title: Nochmal
+                          behavior: textInput
+                          authenticationRequired: true
+                          textInputButtonTitle: Zurückgeben
+                          textInputPlaceholder: Was fehlt noch?
+      - conditions:
+          - condition: trigger
+            id: done
+        sequence:
+          - repeat:
+              for_each: "{{ phones }}"
+              sequence:
+                - action: "notify.mobile_app_{{ device_attr(repeat.item, 'name') | slugify }}"
+                  continue_on_error: true
+                  data:
+                    message: clear_notification
+                    data:
+                      tag: "kinderarbeit_{{ trigger.submission_id }}"

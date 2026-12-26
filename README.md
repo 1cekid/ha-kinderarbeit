@@ -95,16 +95,17 @@ actions:
       submission_id: "{{ trigger.submission_id }}"
 ```
 
-Eltern benachrichtigen:
+## Benachrichtigungen
 
-```yaml
-triggers:
-  - trigger: kinderarbeit.approval_required
-actions:
-  - action: notify.eltern
-    data:
-      message: "{{ trigger.child_name }}: {{ trigger.title }}"
-```
+Drei fertige Blueprints schicken Benachrichtigungen an Handys mit der Home-Assistant-App. Importieren, Geräte auswählen, speichern.
+
+| Blueprint | Für | |
+|---|---|---|
+| **Freigabe nötig** | Eltern | [![Importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2F1cekid%2Fha-kinderarbeit%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fkinderarbeit%2Ffreigabe.yaml) |
+| **Neues am Schwarzen Brett** | alle Kinder | [![Importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2F1cekid%2Fha-kinderarbeit%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fkinderarbeit%2Fschwarzes_brett.yaml) |
+| **Rückmeldung ans Kind**: Punkte bekommen oder etwas nicht angenommen | je Kind eine Automation | [![Importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2F1cekid%2Fha-kinderarbeit%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fkinderarbeit%2Frueckmeldung.yaml) |
+
+Eltern können direkt in der Benachrichtigung genehmigen oder mit „Nochmal“ und einer Begründung zurückgeben. Ist die Frist schon vorbei, hat das Kind dann bis zum Ende des Tages Zeit. Es gelten die Rechte des Benutzers, der in der App angemeldet ist.
 
 ## Aktionen
 

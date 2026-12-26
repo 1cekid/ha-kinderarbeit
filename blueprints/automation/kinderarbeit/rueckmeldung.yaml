@@ -1,0 +1,87 @@
+blueprint:
+  name: "Kinderarbeit: Rückmeldung ans Kind"
+  description: >
+    Meldet einem Kind, wenn es Punkte bekommt oder etwas nicht angenommen wurde.
+    Lege für jedes Kind eine eigene Automation an.
+  domain: automation
+  author: 1cekid
+  source_url: https://github.com/1cekid/ha-kinderarbeit/blob/main/blueprints/automation/kinderarbeit/rueckmeldung.yaml
+  homeassistant:
+    min_version: 2026.12.0
+  input:
+    child:
+      name: Kind
+      selector:
+        device:
+          filter:
+            - integration: kinderarbeit
+    phones:
+      name: Geräte des Kindes
+      description: Geräte mit der Home-Assistant-App.
+      selector:
+        device:
+          multiple: true
+          filter:
+            - integration: mobile_app
+    deductions:
+      name: Auch Abzüge melden
+      default: false
+      selector:
+        boolean:
+    path:
+      name: Dashboard
+      description: Öffnet sich beim Antippen, z. B. /lovelace/kinder
+      default: /
+      selector:
+        text:
+
+mode: parallel
+max: 50
+variables:
+  phones: !input phones
+  deductions: !input deductions
+  path: !input path
+
+triggers:
+  - trigger: kinderarbeit.points_changed
+    id: points
+    options:
+      device_id: !input child
+  - trigger: kinderarbeit.submission_reviewed
+    id: reviewed
+    options:
+      device_id: !input child
+
+conditions:
+  # What the child just ticked off itself is on its screen already.
+  - >-
+    {{ (trigger.points > 0 or deductions) and not trigger.instant
+       if trigger.id == 'points' else trigger.status == 'rejected' }}
+
+actions:
+  - action: kinderarbeit.get_config
+    response_variable: config
+  - repeat:
+      for_each: "{{ phones }}"
+      sequence:
+        - action: "notify.mobile_app_{{ device_attr(repeat.item, 'name') | slugify }}"
+          continue_on_error: true
+          data:
+            title: >-
+              {% if trigger.id == 'points' %}
+              {{ '+' if trigger.points > 0 else '−' }}{{ trigger.points | abs }}
+              {{- ' ' ~ config.currency.name }}
+              {% else %}
+              Nicht angenommen: {{ trigger.title }}
+              {% endif %}
+            message: >-
+              {% if trigger.id == 'points' %}
+              {{ trigger.reason ~ ' · ' if trigger.reason }}Du hast jetzt {{ trigger.balance }}.
+              {% else %}
+              {{ trigger.reason or 'Frag deine Eltern, was noch fehlt.' }}
+              {% endif %}
+            data:
+              group: kinderarbeit
+              channel: Kinderarbeit
+              clickAction: "{{ path }}"
+              url: "{{ path }}"

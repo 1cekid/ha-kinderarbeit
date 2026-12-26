@@ -22,7 +22,7 @@ Jede Phase endet mit etwas Benutzbarem. Grundlage ist die [Architektur](architek
 - [x] Gerätetest-Karte aus Phase 0 entfernen
 - [x] Kinderkarte mit Pool, Sperrgründen, Vorlesen, Animation, Konfetti und Sound
 - [x] Elternkarte: Freigaben, Schnellaktionen je Kind, Aktivität
-- [ ] Blueprints: neue oder zurückgegebene Pool-Aufgabe, Freigabe nötig, Punkte erhalten
+- [x] Blueprints: neue oder zurückgegebene Pool-Aufgabe, Freigabe nötig, Rückmeldung ans Kind
 
 **Fertig, wenn** die Familie es im Alltag testen kann.
 
