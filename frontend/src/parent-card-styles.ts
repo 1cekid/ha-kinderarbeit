@@ -447,6 +447,10 @@ export const styles = css`
     gap: 14px;
     padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px));
   }
+  .failure {
+    color: var(--bad);
+    font-weight: 600;
+  }
   .top {
     display: flex;
     align-items: center;

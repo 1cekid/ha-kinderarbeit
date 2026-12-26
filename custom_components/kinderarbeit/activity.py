@@ -9,7 +9,15 @@ from typing import Any
 
 from .const import ACTOR_TIME
 from .engine import Engine
-from .model import Kind, LedgerKind, Submission, SubmissionStatus, Task, TaskStatus
+from .model import (
+    Kind,
+    LedgerEntry,
+    LedgerKind,
+    Submission,
+    SubmissionStatus,
+    Task,
+    TaskStatus,
+)
 
 LOG_DAYS = 7
 LOG_LENGTH = 100
@@ -69,6 +77,15 @@ def family_log(engine: Engine, now: datetime) -> list[dict[str, Any]]:
     ]
     entries.sort(key=lambda entry: entry["at"], reverse=True)
     return [{**entry, "at": entry["at"].isoformat()} for entry in entries[:LOG_LENGTH]]
+
+
+def booking_title(engine: Engine, booking: LedgerEntry) -> str | None:
+    """Return what the points were for; None if that is gone or was never known."""
+    data = engine.data
+    if submission := data.submissions.get(booking.submission_id or ""):
+        return submission.title
+    task = data.tasks.get(booking.task_id or "")
+    return task.title if task else None
 
 
 def submission_kind(engine: Engine, submission: Submission) -> Kind | None:
@@ -131,13 +148,12 @@ def _entries(engine: Engine, child_id: str) -> Iterator[dict[str, Any]]:
             booked |= {booking.task_id}
         task = data.tasks.get(booking.task_id or "")
         submission = data.submissions.get(booking.submission_id or "")
-        title = submission.title if submission else task.title if task else None
         yield entry(
             booking.id,
             booking.kind.value,
             booking.created_at,
             task,
-            title=title or booking.reason,
+            title=booking_title(engine, booking) or booking.reason,
             points=booking.points,
             note=booking.reason,
             submission=submission,

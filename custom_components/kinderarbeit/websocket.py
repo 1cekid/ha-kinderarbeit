@@ -29,6 +29,7 @@ def async_setup_websocket(hass: HomeAssistant) -> None:
     """Register the commands."""
     websocket_api.async_register_command(hass, ws_subscribe_child)
     websocket_api.async_register_command(hass, ws_subscribe_parent)
+    websocket_api.async_register_command(hass, ws_subscribe_admin)
 
 
 @callback
@@ -68,6 +69,25 @@ def ws_subscribe_parent(
         if not manager.is_parent(connection.user):
             raise Unauthorized
         return _parent_view(hass, manager)
+
+    _subscribe(hass, connection, msg["id"], view, {"children": None})
+
+
+@callback
+@websocket_api.websocket_command(
+    {probatio.Required("type"): f"{DOMAIN}/subscribe_admin"}
+)
+def ws_subscribe_admin(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Send everything the setup card shows, now and after every change."""
+
+    def view(manager: Manager) -> dict[str, Any]:
+        if not manager.is_parent(connection.user):
+            raise Unauthorized
+        return _admin_view(hass, manager)
 
     _subscribe(hass, connection, msg["id"], view, {"children": None})
 
@@ -187,6 +207,40 @@ def _parent_view(hass: HomeAssistant, manager: Manager) -> dict[str, Any]:
             {"key": group.key, "name": group.name}
             for group in engine.data.groups.values()
         ],
+    }
+
+
+def _admin_view(hass: HomeAssistant, manager: Manager) -> dict[str, Any]:
+    engine = manager.engine
+    # Only a person with a user can be linked to a child.
+    persons = {
+        user_id: state
+        for state in hass.states.async_all("person")
+        if (user_id := state.attributes.get("user_id"))
+    }
+    return {
+        "currency": _currency_view(manager),
+        "children": [
+            {
+                **{k: v for k, v in child.as_dict().items() if k != "user_id"},
+                "device_id": manager.async_device_id(child.id),
+                "person": persons[child.user_id].entity_id
+                if child.user_id in persons
+                else None,
+                "balance": engine.balance(child.id),
+            }
+            for child in engine.data.children.values()
+        ],
+        "persons": [
+            {
+                "entity_id": state.entity_id,
+                "name": state.name,
+                "picture": state.attributes.get("entity_picture"),
+            }
+            for state in persons.values()
+        ],
+        "templates": [item.as_dict() for item in engine.data.templates.values()],
+        "groups": [item.as_dict() for item in engine.data.groups.values()],
     }
 
 

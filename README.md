@@ -3,7 +3,7 @@
 Home-Assistant-Integration, mit der Familien Aufgaben im Haushalt an die Kinder verteilen und Tagesroutinen begleiten. Kinder haken Aufgaben auf ihrem eigenen Gerät ab, sammeln Punkte und lösen sie gegen Belohnungen ein.
 
 > [!NOTE]
-> Früher Entwicklungsstand. Aufgabenlogik, Kinderkarte und Elternkarte sind fertig. Die Verwaltung von Kindern und Vorlagen geht bisher nur über Aktionen.
+> Früher Entwicklungsstand. Aufgaben, Freigaben und Verwaltung sind fertig. Belohnungen und Fotos fehlen noch.
 
 - [Architektur](docs/architektur.md)
 - [Umsetzungsplan](docs/umsetzungsplan.md)
@@ -18,7 +18,13 @@ Benötigt Home Assistant 2026.12 oder neuer.
 
 ## Einrichten
 
-Bis die Verwaltungskarte da ist, geht alles über **Entwicklerwerkzeuge → Aktionen**.
+Füge einem Dashboard für Eltern die Karte **Kinderarbeit Verwaltung** hinzu (YAML: `type: custom:kinderarbeit-admin-card`). Damit richtest du alles ein:
+
+- **Kinder:** Name, Person, Foto, Farbe, Ansicht, Klang und Konfetti. Die verknüpfte Person begrenzt ihren Benutzer auf Kinderrechte. Hier stehen auch alle Buchungen.
+- **Vorlagen:** Aufgaben, die immer wieder vorkommen. Ihr Schlüssel für Automationen steht unten im Formular.
+- **Gruppen:** Mehrere Vorlagen, die auf einmal angelegt werden, z. B. für den Schulmorgen.
+
+Dasselbe geht über Aktionen:
 
 ```yaml
 # 1. Kind anlegen. Es erscheint danach als Gerät.
@@ -105,7 +111,7 @@ Drei fertige Blueprints schicken Benachrichtigungen an Handys mit der Home-Assis
 | **Neues am Schwarzen Brett** | alle Kinder | [![Importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2F1cekid%2Fha-kinderarbeit%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fkinderarbeit%2Fschwarzes_brett.yaml) |
 | **Rückmeldung ans Kind**: Punkte bekommen oder etwas nicht angenommen | je Kind eine Automation | [![Importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2F1cekid%2Fha-kinderarbeit%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fkinderarbeit%2Frueckmeldung.yaml) |
 
-Eltern können direkt in der Benachrichtigung genehmigen oder mit „Nochmal“ und einer Begründung zurückgeben. Ist die Frist schon vorbei, hat das Kind dann bis zum Ende des Tages Zeit. Es gelten die Rechte des Benutzers, der in der App angemeldet ist.
+Eltern können direkt in der Benachrichtigung genehmigen oder mit „Nochmal“ und einer Begründung zurückgeben. Ist die Frist schon vorbei, hat das Kind dann bis zum Ende des Tages Zeit. Es gelten die Rechte des Benutzers, der in der App angemeldet ist. Eigene Automationen erreichen dasselbe mit `reject_submission` und `extend_deadline: true`.
 
 ## Aktionen
 
@@ -161,8 +167,8 @@ Auf einem Dashboard die Karte **Kinderarbeit** hinzufügen (YAML: `type: custom:
 
 - **Aufgaben:** Antippen stempelt eine Aufgabe ab. Darunter hängen die Pool-Aufgaben am Schwarzen Brett, zuletzt kommen gesperrte und verpasste Aufgaben mit Begründung.
 - **Heute:** Alles, was am Tag passiert ist, mit Tagessumme.
-- **Klang und Konfetti** stellen Eltern je Kind mit `kinderarbeit.save_child` ein (`sound`, `confetti`).
-- **Einfache Ansicht** für Kinder, die noch nicht lesen: `kinderarbeit.save_child` mit `view: simple`. Zeigt eine große Aufgabe und den Rest als Bilder mit kurzem Text. Ein Tipp auf ein Bild macht diese Aufgabe groß, der Lautsprecher liest sie vor.
+- **Klang und Konfetti** stellen Eltern je Kind in der Verwaltungskarte ein.
+- **Einfache Ansicht** für Kinder, die noch nicht lesen: in der Verwaltungskarte „Ohne Lesen“ wählen. Zeigt eine große Aufgabe und den Rest als Bilder mit kurzem Text. Ein Tipp auf ein Bild macht diese Aufgabe groß, der Lautsprecher liest sie vor.
 
 Vorlesen braucht eine Sprachausgabe (TTS) in Home Assistant. Welche, steht unter **Konfigurieren → Stimme**. Die Karte wechselt mit dem Dashboard zwischen hellem und dunklem Design.
 

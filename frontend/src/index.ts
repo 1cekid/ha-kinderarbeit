@@ -1,3 +1,4 @@
+import { AdminCard } from "./admin-card";
 import { ChildCard } from "./child-card";
 import { registerCard } from "./ha";
 import { ParentCard } from "./parent-card";
@@ -28,4 +29,17 @@ registerCard(
     documentationURL: "https://github.com/1cekid/ha-kinderarbeit",
   },
   ParentCard,
+);
+
+registerCard(
+  {
+    type: "kinderarbeit-admin-card",
+    name: german ? "Kinderarbeit Verwaltung" : "Kinderarbeit setup",
+    description: german
+      ? "Kinder, Vorlagen und Gruppen einrichten."
+      : "Set up children, templates and groups.",
+    preview: true,
+    documentationURL: "https://github.com/1cekid/ha-kinderarbeit",
+  },
+  AdminCard,
 );

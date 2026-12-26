@@ -1,6 +1,6 @@
 import type { Hass } from "./ha";
 
-const KID_COLORS = ["#10645f", "#24479f", "#8a3b1f", "#6a2f7d", "#7a2741", "#3d5a1e"];
+export const KID_COLORS = ["#10645f", "#24479f", "#8a3b1f", "#6a2f7d", "#7a2741", "#3d5a1e"];
 
 /** The same text always gets the same color. */
 export function colorOf(text: string, colors: string[]): string {

@@ -1,21 +1,10 @@
-import { LitElement, type PropertyValues, html, nothing } from "lit";
+import { html, nothing } from "lit";
 import { classMap } from "lit/directives/class-map.js";
 import { repeat } from "lit/directives/repeat.js";
 import { styleMap } from "lit/directives/style-map.js";
-import {
-  format,
-  initial,
-  isSameDay,
-  kidColor,
-  number,
-  signed,
-  timeOfDay,
-  timeText,
-} from "./format";
-import { type Hass, errorText, showToast } from "./ha";
-import { type Translate, translator } from "./i18n";
-import { styles } from "./parent-card-styles";
-import { subscribeView } from "./subscription";
+import { format, isSameDay, kidColor, number, signed, timeOfDay, timeText } from "./format";
+import { GrownUpCard, ICONS } from "./grown-up-card";
+import { showToast } from "./ha";
 import type { Actor, Approval, Kid, Kind, LogEntry, ParentView, Task } from "./view";
 
 /** What the dialog is about. */
@@ -38,179 +27,23 @@ type Sheet =
       final: boolean;
     };
 
-/** What stands out from ordinary tasks. */
-const KIND_ICONS: Partial<Record<Kind, string>> = {
-  mandatory: "mdi:exclamation-thick",
-  pool: "mdi:pin",
-  extra: "mdi:hand-heart",
-};
 const POOL = "pool";
 const LOG_STEP = 8;
-/** Things move up when something is done; don't let a second tap hit the next. */
-const PAUSE = 350;
-const ICONS = [
-  "mdi:broom",
-  "mdi:bed",
-  "mdi:silverware-fork-knife",
-  "mdi:dishwasher",
-  "mdi:trash-can",
-  "mdi:washing-machine",
-  "mdi:toothbrush",
-  "mdi:tshirt-crew",
-  "mdi:bag-personal",
-  "mdi:book-open-variant",
-  "mdi:cart",
-  "mdi:dog",
-  "mdi:watering-can",
-  "mdi:music",
-];
-
-export class ParentCard extends LitElement {
-  static override styles = styles;
-
+export class ParentCard extends GrownUpCard<ParentView, Sheet> {
   static override properties = {
-    hass: { attribute: false },
-    _view: { state: true },
-    _problem: { state: true },
     _open: { state: true },
     _shown: { state: true },
     _changed: { state: true },
-    _sheet: { state: true },
   };
 
-  static getStubConfig() {
-    return {};
-  }
-
-  static getConfigForm() {
-    return { schema: [] };
-  }
-
-  hass?: Hass;
-  private _view?: ParentView;
-  private _problem?: string;
+  protected readonly _command = "kinderarbeit/subscribe_parent";
   /** The child, or the notice board, whose tasks are shown. */
   private _open?: string;
   private _shown = LOG_STEP;
   /** Points a parent chose instead of the usual ones, by submission. */
   private _changed: Record<string, number> = {};
-  private _sheet?: Sheet;
-
-  private _t: Translate = translator("en");
-  private _busy = false;
-  private _unsubscribe?: () => void;
-
-  setConfig(): void {
-    // There is nothing to choose.
-  }
-
-  getCardSize(): number {
-    return 10;
-  }
-
-  getGridOptions() {
-    return { columns: 12, min_columns: 6, rows: "auto" };
-  }
-
-  // Data
-
-  override connectedCallback(): void {
-    super.connectedCallback();
-    if (this.hass) this._subscribe();
-  }
-
-  override disconnectedCallback(): void {
-    super.disconnectedCallback();
-    this._unsubscribe?.();
-    this._unsubscribe = undefined;
-  }
-
-  private _subscribe(): void {
-    this._unsubscribe?.();
-    this._problem = undefined;
-    this._unsubscribe = subscribeView<ParentView | { children: null }>(
-      this.hass!,
-      { type: "kinderarbeit/subscribe_parent" },
-      (view) => {
-        this._view = view.children ? view : undefined;
-        this._problem = view.children ? undefined : this._t("not_allowed");
-      },
-      (problem) => {
-        this._problem = this._t(problem);
-      },
-    );
-  }
-
-  protected override shouldUpdate(changed: PropertyValues): boolean {
-    if (!changed.has("hass")) return true;
-    // `hass` is replaced with every state change in the house.
-    const old = changed.get("hass") as Hass | undefined;
-    return (
-      changed.size > 1 ||
-      old?.language !== this.hass?.language ||
-      old?.themes?.darkMode !== this.hass?.themes?.darkMode
-    );
-  }
-
-  protected override willUpdate(): void {
-    if (!this.hass) return;
-    this._t = translator(this.hass.language);
-    this.style.colorScheme = this.hass.themes?.darkMode ? "dark" : "light";
-  }
-
-  protected override updated(changed: PropertyValues): void {
-    if (this.hass && !this._unsubscribe && this.isConnected) this._subscribe();
-    if (changed.has("_sheet") && this._sheet) {
-      const dialog = this.renderRoot.querySelector("dialog");
-      if (dialog && !dialog.open) dialog.showModal();
-    }
-  }
 
   // Actions
-
-  /** Call an action; returns its response, or undefined if it failed. */
-  private async _call<T = unknown>(
-    action: string,
-    data: Record<string, unknown>,
-    respond = false,
-  ): Promise<{ response?: T } | undefined> {
-    try {
-      const result = await this.hass!.callService(
-        "kinderarbeit",
-        action,
-        data,
-        undefined,
-        false,
-        respond,
-      );
-      return (result ?? {}) as { response?: T };
-    } catch (err) {
-      showToast(this, errorText(err));
-      return undefined;
-    }
-  }
-
-  private async _once(action: () => Promise<unknown>): Promise<void> {
-    if (this._busy) return;
-    this._busy = true;
-    try {
-      await action();
-      await new Promise((resolve) => setTimeout(resolve, PAUSE));
-    } finally {
-      this._busy = false;
-    }
-  }
-
-  /** Run an action that ends the dialog when it worked. */
-  private _finish(action: string, data: Record<string, unknown>): void {
-    void this._once(async () => {
-      if (await this._call(action, data)) this._close();
-    });
-  }
-
-  private _close(): void {
-    this.renderRoot.querySelector("dialog")?.close();
-  }
 
   private _approve(approvals: Approval[]): void {
     void this._once(async () => {
@@ -308,7 +141,7 @@ export class ParentCard extends LitElement {
     });
   }
 
-  private _submitSheet(event: SubmitEvent): void {
+  protected _submitSheet(event: SubmitEvent): void {
     event.preventDefault();
     const sheet = this._sheet!;
     const form = new FormData(event.target as HTMLFormElement);
@@ -344,14 +177,9 @@ export class ParentCard extends LitElement {
 
   // Rendering
 
-  protected override render() {
-    if (!this.hass) return nothing;
-    const view = this._view;
-    if (!view || this._problem)
-      return html`<ha-card class="empty">${this._problem ?? this._t("loading")}</ha-card>`;
+  protected _content(view: ParentView) {
     const waiting = view.approvals.length;
-    return html`<ha-card>
-      <header>
+    return html`<header>
         <ha-icon icon="mdi:shield-account"></ha-icon>
         <h2>${this._t("parents")}</h2>
         ${waiting ? html`<span class="count">${waiting}</span>` : nothing}
@@ -382,31 +210,7 @@ export class ParentCard extends LitElement {
         <h3>${this._t("log")}</h3>
         ${view.log.length ? this._log(view.log) : html`<p>${this._t("nothing_yet")}</p>`}
       </section>
-      ${this._sheet ? this._dialog(this._sheet) : nothing}
-    </ha-card>`;
-  }
-
-  private _amount(text: string | number) {
-    return html`<span class="amount"
-      >${text}<ha-icon .icon=${this._view!.currency.icon}></ha-icon
-    ></span>`;
-  }
-
-  /** Says what sort of work it is, unless it's an ordinary task. */
-  private _tag(kind: Kind | null) {
-    const icon = kind && KIND_ICONS[kind];
-    if (!icon) return nothing;
-    return html`<span class="tag ${kind}"
-      ><ha-icon .icon=${icon}></ha-icon>${this._t(`kind_${kind as "extra"}`)}</span
-    >`;
-  }
-
-  private _face(kid?: Pick<Kid, "id" | "color" | "picture" | "name">) {
-    if (!kid)
-      return html`<span class="face"><ha-icon icon="mdi:bulletin-board"></ha-icon></span>`;
-    return html`<span class="face" style=${styleMap({ "--kid": kidColor(kid) })}
-      >${kid.picture ? html`<img src=${kid.picture} alt="" />` : initial(kid.name)}</span
-    >`;
+`;
   }
 
   private _kidOf(id: string): Kid | undefined {
@@ -459,42 +263,6 @@ export class ParentCard extends LitElement {
         </button>
       </div>
     </article>`;
-  }
-
-  private _stepper(points: number, min: number, set: (points: number) => void) {
-    const change = (value: number) => {
-      const next = Math.max(min, Math.min(9999, Math.round(value) || 0));
-      set(next);
-      return next;
-    };
-    // Keep the keyboard open, so the dialog doesn't move under the finger.
-    return html`<div
-      class="stepper"
-      @mousedown=${(event: Event) => {
-        if ((event.target as Element).closest("button")) event.preventDefault();
-      }}
-    >
-      <button type="button" aria-label=${this._t("less")} @click=${() => change(points - 1)}>
-        <ha-icon icon="mdi:minus"></ha-icon>
-      </button>
-      <label class="amount">
-        <input
-          type="number"
-          inputmode="numeric"
-          min=${min}
-          aria-label=${this._view!.currency.name}
-          .value=${String(points)}
-          @change=${(event: Event) => {
-            const input = event.target as HTMLInputElement;
-            // Also when the points stay the same, but not what was typed.
-            input.value = String(change(Number(input.value)));
-          }}
-        /><ha-icon .icon=${this._view!.currency.icon}></ha-icon>
-      </label>
-      <button type="button" aria-label=${this._t("more")} @click=${() => change(points + 1)}>
-        <ha-icon icon="mdi:plus"></ha-icon>
-      </button>
-    </div>`;
   }
 
   private _toggle(id: string): void {
@@ -720,35 +488,17 @@ export class ParentCard extends LitElement {
 
   // Dialogs
 
-  private _dialog(sheet: Sheet) {
-    const [title, content] = {
-      points: () => this._pointsForm(sheet as Sheet & { kind: "points" }),
-      new: () => this._newForm(sheet as Sheet & { kind: "new" }),
-      task: () => this._taskForm(sheet as Sheet & { kind: "task" }),
-      reject: () => this._rejectForm(sheet as Sheet & { kind: "reject" }),
-    }[sheet.kind]();
-    return html`<dialog
-      aria-label=${title}
-      @close=${() => {
-        this._sheet = undefined;
-      }}
-    >
-      <form @submit=${this._submitSheet}>
-        <div class="top">
-          <h3>${title}</h3>
-          <button type="button" aria-label=${this._t("close")} @click=${this._close}>
-            <ha-icon icon="mdi:close"></ha-icon>
-          </button>
-        </div>
-        ${content}
-      </form>
-    </dialog>`;
-  }
-
-  private _choice(label: unknown, on: boolean, tap: () => void) {
-    return html`<button type="button" class="chip" aria-pressed=${on} @click=${tap}>
-      ${label}
-    </button>`;
+  protected _form(sheet: Sheet): [string, unknown] {
+    switch (sheet.kind) {
+      case "points":
+        return this._pointsForm(sheet);
+      case "new":
+        return this._newForm(sheet);
+      case "task":
+        return this._taskForm(sheet);
+      default:
+        return this._rejectForm(sheet);
+    }
   }
 
   private _pointsForm(sheet: Sheet & { kind: "points" }): [string, unknown] {

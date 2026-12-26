@@ -9,6 +9,7 @@ import { colorOf, initial, kidColor, number, signed, timeText } from "./format";
 import {
   type Hass,
   errorText,
+  failureText,
   firstChildDevice,
   iconPath,
   showToast,
@@ -214,7 +215,7 @@ export class ChildCard extends LitElement {
       await this.hass!.callService("kinderarbeit", service, data, undefined, false);
       return true;
     } catch (err) {
-      showToast(this, errorText(err));
+      showToast(this, await failureText(this.hass!, err));
       return false;
     }
   }

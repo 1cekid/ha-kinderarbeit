@@ -563,6 +563,10 @@
           "name": "Neue Frist",
           "description": "Gibt dem Kind nach Fristende eine neue Chance."
         },
+        "extend_deadline": {
+          "name": "Frist verlängern",
+          "description": "Ist die Frist schon vorbei, hat das Kind bis zum Ende des Tages Zeit. Eine neue Frist geht vor."
+        },
         "final": {
           "name": "Endgültig",
           "description": "Das Kind bekommt keinen zweiten Versuch. Eine Aufgabe gilt als verpasst."

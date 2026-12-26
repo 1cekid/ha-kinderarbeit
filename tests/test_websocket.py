@@ -17,6 +17,7 @@ from pytest_homeassistant.common import (
 )
 
 from custom_components.kinderarbeit.websocket import (
+    ws_subscribe_admin,
     ws_subscribe_child,
     ws_subscribe_parent,
 )
@@ -40,8 +41,11 @@ class Card:
             refresh_token=None,
             remote=None,
         )
-        subscribe = ws_subscribe_child if kind == "child" else ws_subscribe_parent
-        subscribe(
+        {
+            "child": ws_subscribe_child,
+            "parent": ws_subscribe_parent,
+            "admin": ws_subscribe_admin,
+        }[kind](
             hass,
             self.connection,
             {"id": 1, "type": f"kinderarbeit/subscribe_{kind}", **options},
@@ -411,3 +415,32 @@ async def test_log_tells_who_and_what(
     engine = hass.config_entries.async_entries("kinderarbeit")[0].runtime_data.engine
     engine.data.ledger[-1].actor = None
     assert Card(hass, parent, "parent").view["log"][0]["actor"] is None
+
+
+async def test_admin_view(
+    hass: HomeAssistant, act: Act, anna: str, parent: MockUser
+) -> None:
+    """Parents see everything they can set up, children nothing."""
+    child = MockUser(groups=[]).add_to_hass(hass)
+    hass.states.async_set(
+        "person.anna",
+        "home",
+        {"user_id": child.id, "friendly_name": "Anna M.", "entity_picture": "/a.jpg"},
+    )
+    hass.states.async_set("person.gran", "home", {"friendly_name": "Gran"})
+    card = Card(hass, parent, "admin")
+    assert card.view["children"][0]["person"] is None
+    assert card.view["persons"] == [
+        {"entity_id": "person.anna", "name": "Anna M.", "picture": "/a.jpg"}
+    ]
+    await act("save_child", device_id=anna, person="person.anna", sound="magic")
+    await act("save_template", template="bed", title="Bed", deadline="07:00")
+    await act("save_group", group="early", name="Early", templates=["bed"])
+    [shown] = card.view["children"]
+    assert (shown["person"], shown["sound"]) == ("person.anna", "magic")
+    assert "user_id" not in shown
+    assert card.view["templates"][0]["deadline"] == "07:00:00"
+    assert card.view["groups"][0]["templates"] == ["bed"]
+
+    with pytest.raises(Unauthorized):
+        Card(hass, child, "admin")

@@ -28,8 +28,8 @@ Jede Phase endet mit etwas Benutzbarem. Grundlage ist die [Architektur](architek
 
 ## Phase 3 – Verwaltungskarte
 
-- Kinder, Vorlagen und Gruppen verwalten
-- Punktebuch ansehen
+- [x] Kinder, Vorlagen und Gruppen verwalten
+- [x] Punktebuch ansehen
 - Funktionen können später zwischen Eltern- und Verwaltungskarte wandern oder in beiden stehen
 
 **Fertig, wenn** niemand mehr YAML für Stammdaten braucht.
