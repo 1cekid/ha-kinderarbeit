@@ -225,6 +225,8 @@ export interface TaskDraft {
   on_deadline: "miss" | "submit" | "approve";
   repeatable: boolean;
   photo: boolean;
+  /** A media source that shows what it looks like when it is done. */
+  reference: string | null;
   approval: "parent" | "automatic" | "none";
   /** Seconds. */
   claim_timeout: number | null;

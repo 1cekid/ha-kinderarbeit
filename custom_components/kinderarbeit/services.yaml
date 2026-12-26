@@ -79,6 +79,12 @@ create_task:
     photo:
       selector:
         boolean:
+    reference:
+      selector:
+        media:
+          accept:
+            - image/*
+          image_upload: true
     approval:
       selector:
         select:
@@ -196,6 +202,12 @@ update_task:
     photo:
       selector:
         boolean:
+    reference:
+      selector:
+        media:
+          accept:
+            - image/*
+          image_upload: true
     approval:
       selector:
         select:
@@ -517,6 +529,12 @@ save_template:
     photo:
       selector:
         boolean:
+    reference:
+      selector:
+        media:
+          accept:
+            - image/*
+          image_upload: true
     approval:
       selector:
         select:

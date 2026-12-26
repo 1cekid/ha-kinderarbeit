@@ -203,11 +203,12 @@ Mit diesem Blueprint schaut sich eine KI das Foto an. Sie genehmigt oder gibt di
 
 - Du brauchst eine KI-Integration mit „KI-Aufgaben“, die Bilder versteht.
 - Schalte bei der Aufgabe „Eltern benachrichtigen“ aus, sonst werdet ihr gleichzeitig gefragt.
+- Gib der Vorlage oder Aufgabe unter „Nur mit Foto“ ein **Vorbild**: ein Bild, wie es fertig aussieht, am besten vom selben Standpunkt aus. Die KI vergleicht das Foto damit. Alle Benutzer von Home Assistant können Vorbilder unter Medien sehen.
 - Beschreib die Aufgabe genau, z. B. „Bett gemacht, Boden frei“. Daran misst die KI das Foto.
 - Schlägt das Kind die Punkte selbst vor, genehmigt ihr. Zurückgeben kann die KI auch dann.
 - Bei einer Cloud-KI geht das Foto an den Anbieter. Mit einer lokalen KI, z. B. Ollama, bleibt es im Haus.
 
-In eigenen Automationen gibst du das Foto so weiter:
+In eigenen Automationen gibst du das Foto so weiter. Das Vorbild steht in `trigger.reference`, falls es eins gibt:
 
 ```yaml
 attachments:

@@ -573,6 +573,44 @@ export const styles = css`
     flex-wrap: wrap;
     gap: 8px;
   }
+  .photo {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .photo[aria-busy="true"] {
+    opacity: 0.5;
+  }
+  form label.chip {
+    display: flex;
+    color: var(--text);
+    font-size: 16px;
+    cursor: pointer;
+  }
+  label.chip:focus-within {
+    outline: 2px solid var(--main);
+  }
+  form label.chip input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+  }
+  .reference {
+    display: grid;
+    flex: none;
+    place-items: center;
+    overflow: hidden;
+    width: 96px;
+    height: 72px;
+    border-radius: 10px;
+    background: var(--soft);
+  }
+  .reference img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
   .chips.scroll {
     overflow-y: auto;
     max-height: 158px;

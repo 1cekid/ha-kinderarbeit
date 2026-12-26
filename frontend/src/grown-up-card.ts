@@ -34,6 +34,7 @@ type Topic =
   | "until"
   | "approval"
   | "photo"
+  | "reference"
   | "notify_parents"
   | "reward_approval"
   | "script";

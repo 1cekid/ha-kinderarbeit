@@ -1392,6 +1392,7 @@ class Engine:
                     "text": submission.text,
                     "photo": submission.photo_path,
                     "photo_media": submission.photo_media,
+                    "reference": task.reference if task else None,
                     "status": submission.status.value,
                     "automatic": submission.automatic,
                     "proposed_points": submission.proposed_points,

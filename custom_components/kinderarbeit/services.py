@@ -85,6 +85,13 @@ _SECONDS = probatio.All(
 # A time means that time on the day of the task.
 _MOMENT = probatio.Any(cv.time, cv.datetime)
 
+# An address, or what the media selector returns.
+_MEDIA = probatio.All(
+    lambda value: value.get("media_content_id") if isinstance(value, dict) else value,
+    cv.string,
+    probatio.Match(r"^media-source://[^/]+/.+"),
+)
+
 _SPEC_SCHEMA: dict[Any, Any] = {
     # None empties what a template would fill in.
     probatio.Optional("description"): probatio.Any(None, cv.string),
@@ -97,6 +104,7 @@ _SPEC_SCHEMA: dict[Any, Any] = {
     probatio.Optional("on_deadline"): probatio.Coerce(OnDeadline),
     probatio.Optional("repeatable"): cv.boolean,
     probatio.Optional(ATTR_PHOTO): cv.boolean,
+    probatio.Optional("reference"): probatio.Any(None, _MEDIA),
     probatio.Optional("approval"): probatio.Coerce(Approval),
     probatio.Optional("claim_timeout"): probatio.Any(None, _SECONDS),
 }

@@ -359,6 +359,10 @@
           "name": "Only with a photo",
           "description": "The task can only be handed in with a photo."
         },
+        "reference": {
+          "name": "Example",
+          "description": "A picture that shows what it looks like when it is done. An AI can compare the child's photo with it."
+        },
         "approval": {
           "name": "Approval",
           "description": "If parents have to approve the task. Without a notification an automation can decide."
@@ -470,6 +474,10 @@
         "photo": {
           "name": "Only with a photo",
           "description": "The task can only be handed in with a photo."
+        },
+        "reference": {
+          "name": "Example",
+          "description": "A picture that shows what it looks like when it is done. An AI can compare the child's photo with it."
         },
         "approval": {
           "name": "Approval",
@@ -776,6 +784,10 @@
         "photo": {
           "name": "Only with a photo",
           "description": "The task can only be handed in with a photo."
+        },
+        "reference": {
+          "name": "Example",
+          "description": "A picture that shows what it looks like when it is done. An AI can compare the child's photo with it."
         },
         "approval": {
           "name": "Approval",

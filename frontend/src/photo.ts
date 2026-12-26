@@ -29,13 +29,30 @@ export async function uploadFace(hass: Hass, file: File): Promise<string> {
   const blob = await new Promise<Blob | null>((resolve) =>
     canvas.toBlob(resolve, "image/jpeg", 0.85),
   );
+  return `/api/image/serve/${await store(hass, blob!, "child.jpg")}/${SIZE}x${SIZE}`;
+}
+
+/** Add a picture to those of Home Assistant; returns its id. */
+async function store(hass: Hass, picture: Blob, name: string): Promise<string> {
   const body = new FormData();
-  body.append("file", blob!, "child.jpg");
+  body.append("file", picture, name);
   const answer = await hass.fetchWithAuth("/api/image/upload", { method: "POST", body });
   if (!answer.ok) throw new Error(answer.statusText);
-  const { id } = (await answer.json()) as { id: string };
-  return `/api/image/serve/${id}/${SIZE}x${SIZE}`;
+  return ((await answer.json()) as { id: string }).id;
 }
+
+const PICTURES = "media-source://image_upload/";
+
+/** Store what a task looks like when it is done; returns the media source. */
+export async function uploadReference(hass: Hass, file: File): Promise<string> {
+  return PICTURES + (await store(hass, await shrink(file), "reference.jpg"));
+}
+
+/** Where to see a reference; an automation may have chosen one from elsewhere. */
+export const referenceThumbnail = (media: string) =>
+  media.startsWith(PICTURES)
+    ? `/api/image/serve/${media.slice(PICTURES.length)}/256x256`
+    : undefined;
 
 /** Long enough to read what is on a sheet of homework. */
 const PROOF_SIZE = 1600;

@@ -246,6 +246,10 @@ const en = {
   voluntary: "By choice: {done} of {total}",
   photo: "Only with a photo",
   help_photo: "The child has to take a photo to hand this in. You see it when you approve.",
+  reference: "Example",
+  help_reference:
+    "A picture of what it looks like when it is done. An AI that checks photos compares with it. All users of Home Assistant can see it under Media.",
+  still_loading: "The picture is still being uploaded.",
   with_photo: "with a photo",
   take_photo: "Take a photo",
   retake_photo: "Take another photo",
@@ -504,6 +508,10 @@ const de: Record<Key, string> = {
   voluntary: "Freiwillig: {done} von {total}",
   photo: "Nur mit Foto",
   help_photo: "Das Kind kann nur mit einem Foto abgeben. Ihr seht es bei der Freigabe.",
+  reference: "Vorbild",
+  help_reference:
+    "Ein Bild, wie es fertig aussieht. Prüft eine KI die Fotos, vergleicht sie damit. Alle Benutzer von Home Assistant können es unter Medien sehen.",
+  still_loading: "Das Bild wird noch hochgeladen.",
   with_photo: "mit Foto",
   take_photo: "Foto machen",
   retake_photo: "Neues Foto",

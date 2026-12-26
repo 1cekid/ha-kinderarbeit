@@ -359,6 +359,10 @@
           "name": "Nur mit Foto",
           "description": "Die Aufgabe lässt sich nur mit einem Foto einreichen."
         },
+        "reference": {
+          "name": "Vorbild",
+          "description": "Ein Bild, das zeigt, wie es fertig aussieht. Eine KI kann das Foto des Kindes damit vergleichen."
+        },
         "approval": {
           "name": "Freigabe",
           "description": "Ob Eltern die Aufgabe freigeben müssen. Ohne Benachrichtigung kann eine Automation entscheiden."
@@ -470,6 +474,10 @@
         "photo": {
           "name": "Nur mit Foto",
           "description": "Die Aufgabe lässt sich nur mit einem Foto einreichen."
+        },
+        "reference": {
+          "name": "Vorbild",
+          "description": "Ein Bild, das zeigt, wie es fertig aussieht. Eine KI kann das Foto des Kindes damit vergleichen."
         },
         "approval": {
           "name": "Freigabe",
@@ -776,6 +784,10 @@
         "photo": {
           "name": "Nur mit Foto",
           "description": "Die Aufgabe lässt sich nur mit einem Foto einreichen."
+        },
+        "reference": {
+          "name": "Vorbild",
+          "description": "Ein Bild, das zeigt, wie es fertig aussieht. Eine KI kann das Foto des Kindes damit vergleichen."
         },
         "approval": {
           "name": "Freigabe",

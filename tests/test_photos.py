@@ -1,5 +1,6 @@
 """Test photos: handing them in, looking at them, forgetting them."""
 
+import base64
 from collections.abc import Awaitable, Callable
 from datetime import timedelta
 from http import HTTPStatus
@@ -16,6 +17,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
+import probatio
 import pytest
 from pytest_homeassistant.common import (
     MockConfigEntry,
@@ -31,6 +33,9 @@ from .conftest import Act
 from .test_messages import Phones, phones  # noqa: F401
 
 BLUEPRINTS = Path(__file__).parent.parent / "blueprints"
+PNG = base64.b64decode(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="
+)
 PHOTO = b"\xff\xd8\xff\xe0 a tidy room"
 
 
@@ -249,6 +254,7 @@ class Judge(ai_task.AITaskEntity):
     def __init__(self) -> None:
         """Initialize the AI."""
         self.seen: list[tuple[str, bytes]] = []
+        self.references: list[tuple[Path, str]] = []
         self.meanwhile: Callable[[], Awaitable[None]] | None = None
 
     async def _async_generate_data(
@@ -257,9 +263,10 @@ class Judge(ai_task.AITaskEntity):
         if self.verdict == "kaputt":
             raise HomeAssistantError("Out of order")
         assert task.attachments
-        [photo] = task.attachments
+        [photo, *others] = task.attachments
         content = await self.hass.async_add_executor_job(photo.path.read_bytes)
         self.seen.append((task.instructions, content))
+        self.references = [(other.path, other.mime_type) for other in others]
         if self.meanwhile:
             await self.meanwhile()
         return ai_task.GenDataTaskResult(
@@ -381,6 +388,56 @@ async def test_ai_limits(
 
     judge.meanwhile = parent_is_faster
     assert await hand_in(anna) == ("approved", False, None)
+
+
+async def test_ai_compares(
+    hass: HomeAssistant,
+    act: Act,
+    hass_client: ClientSessionGenerator,
+    anna: str,
+    judge: Judge,
+    upload: Upload,
+) -> None:
+    """The AI also gets the picture of how it should look."""
+    assert await async_setup_component(hass, "image_upload", {})
+    await _use(hass, judge)
+    form = FormData()
+    form.add_field("file", PNG, filename="done.png", content_type="image/png")
+    client = await hass_client()
+    image = await (await client.post("/api/image/upload", data=form)).json()
+    reference = f"media-source://image_upload/{image['id']}"
+    await act(
+        "save_template",
+        template="room",
+        title="Room",
+        photo=True,
+        approval="automatic",
+        # What the media selector returns.
+        reference={"media_content_id": reference, "media_content_type": "image/png"},
+    )
+
+    async def hand_in() -> str:
+        created = await act(
+            "create_task", template="room", device_id=anna, allow_duplicate=True
+        )
+        [task] = created["created"]
+        assert task["reference"] == reference
+        await act("submit_task", task_id=task["id"], photo=await upload())
+        await hass.async_block_till_done(wait_background_tasks=True)
+        status: str = (await act("get_submissions"))["submissions"][-1]["status"]
+        return status
+
+    assert await hand_in() == "approved"
+    [(path, mime_type)] = judge.references
+    assert (path.parent.name, mime_type) == (image["id"], "image/png")
+    assert "Vorbild" in judge.seen[0][0]
+
+    # Without the picture the AI can't compare, so parents decide.
+    await hass.data["image_upload"].async_delete_item(image["id"])
+    assert await hand_in() == "pending"
+
+    with pytest.raises(probatio.Invalid):
+        await act("save_template", template="room", title="Room", reference="/etc/x")
 
 
 async def test_media_source(
