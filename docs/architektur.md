@@ -1,0 +1,195 @@
+# Kinderarbeit – Architektur
+
+Home-Assistant-Integration mit Karten: Aufgaben an Kinder verteilen, Tagesroutinen begleiten, Punkte vergeben und einlösen.
+
+**Nicht enthalten:** Termine, Essensplan, Einkaufslisten.
+
+## Grundregeln
+
+1. Alles, was die UI kann, geht auch per Aktion. Beide nutzen denselben Code.
+2. Jede Zustandsänderung löst ein Event aus.
+3. Der Setup-Flow legt nur die Integration an. Alles andere passiert im Panel oder per Aktion.
+4. *Wann* und *für wen* eine Aufgabe entsteht, entscheiden HA-Automationen (z. B. „morgen ist Schule“). Die Integration kennt keine Schultage.
+5. Die Integration verschickt keine Benachrichtigungen. Sie liefert Events, dazu gibt es Blueprints.
+
+## Objekte
+
+| Objekt | Code | Inhalt |
+|---|---|---|
+| Kind | `child` | Name, Bild, Farbe, HA-Benutzer, Ansicht (`normal` / `simple`) |
+| Vorlage | `template` | Schlüssel und Standardwerte einer Aufgabe |
+| Gruppe | `group` | geordnete Liste von Vorlagen, z. B. „Schulmorgen“ |
+| Aufgabe | `task` | konkrete Aufgabe für genau ein Kind oder im Pool |
+| Einreichung | `submission` | Kind, dazu optional Aufgabe, Text, Foto, Punktevorschlag |
+| Buchung | `ledger entry` | Kind, Punkte, Grund, Bezug, Zeitpunkt |
+| Belohnung | `reward` | Name, Bild, Preis, berechtigte Kinder, HA-Skript |
+
+### Felder einer Aufgabe
+
+Vorlagen geben Standardwerte vor, beim Anlegen lässt sich jedes Feld überschreiben. Aufgaben ohne Vorlage sind möglich.
+
+| Feld | Bedeutung |
+|---|---|
+| `title`, `description`, `icon`, `image` | Darstellung |
+| `mandatory` | Pflichtaufgabe |
+| `points` | feste Punktzahl |
+| `points_mode` | `fixed` oder `proposal` (Kind schlägt vor) |
+| `max_points` | optionale Obergrenze für Vorschläge |
+| `penalty` | Punktabzug bei Verpassen, Standard 0 |
+| `available_from` | früheste Startzeit |
+| `deadline` | Frist |
+| `on_deadline` | `miss` (Standard), `submit` oder `approve` |
+| `depends_on` | Voraussetzungen |
+| `repeatable` | mehrfach einreichbar |
+| `photo` | `none`, `optional` oder `required` |
+| `approval` | `parent`, `automatic` oder `none` (siehe Freigabe) |
+| `approval_timeout` | Wartezeit auf den Automatismus |
+| `claim_timeout` | Frist nach dem Schnappen (nur Pool) |
+
+## Lebenszyklus einer Aufgabe
+
+```mermaid
+stateDiagram-v2
+    [*] --> pool: ohne Kind
+    [*] --> open: mit Kind
+    pool --> open: schnappen
+    open --> pool: zurückgeben oder claim_timeout
+    open --> submitted: einreichen
+    submitted --> approved: genehmigt
+    submitted --> open: abgelehnt
+    open --> missed: Frist verstrichen
+    pool --> missed: Frist verstrichen
+    approved --> open: Voraussetzung abgelehnt
+```
+
+**Gesperrt** ist kein Status, sondern wird berechnet und immer mit Grund geliefert: „erst ab 15:00“, „erst Zimmer aufräumen“ oder „Frist verstrichen“.
+
+### Pflicht und optional
+
+| | Pflicht | Optional |
+|---|---|---|
+| Kennzeichnung | deutlich hervorgehoben | normal |
+| Nach Fristablauf | bleibt bis Tagesende gesperrt sichtbar | verschwindet aus der Liste |
+| Punktabzug | möglich | nein |
+| „Alles geschafft“ | zählt | zählt nicht |
+
+### Abhängigkeiten
+
+- Sie gelten nur zwischen Aufgaben desselben Kindes. Pool-Aufgaben haben keine.
+- Eine Voraussetzung ist erfüllt, sobald sie eingereicht ist.
+- Wird sie verpasst, bleibt die Folgeaufgabe gesperrt.
+- Wird sie abgelehnt, gehen alle abhängigen Aufgaben zurück auf `open`, auch indirekt abhängige. Offene Einreichungen werden zurückgezogen, bereits gebuchte Punkte storniert.
+- Vorlagen verweisen auf Vorlagen. Aufgelöst wird zuerst innerhalb der angelegten Gruppe, dann unter den heutigen Aufgaben des Kindes. Fehlt die Voraussetzung, entfällt sie und die Aktion meldet das zurück.
+- Zirkelbezüge werden beim Speichern abgelehnt.
+
+### Fristen
+
+- Verlangt eine Aufgabe ein Foto und es fehlt, gilt sie bei Fristende immer als verpasst.
+- Wird nach Fristende abgelehnt, wird die Aufgabe `missed`, außer die Eltern setzen dabei eine neue Frist.
+- Aufgaben ohne Frist bleiben offen, bis sie erledigt oder gelöscht sind.
+- Nach einem HA-Neustart werden versäumte Fristen in zeitlicher Reihenfolge nachgeholt.
+
+### Mehrfach einreichbare Aufgaben
+
+Sie bleiben bis zur Frist offen, jede Einreichung wird einzeln entschieden. Als Voraussetzung zählen sie ab der ersten Einreichung. Bei Fristende sind sie mit mindestens einer nicht abgelehnten Einreichung abgeschlossen, sonst greift `on_deadline`.
+
+### Pool
+
+- Wer zuerst schnappt, bekommt die Aufgabe.
+- Limit für gleichzeitig gehaltene, noch nicht eingereichte Pool-Aufgaben: einstellbar, Standard 2.
+- Zurück in den Pool geht es von Hand oder nach `claim_timeout`.
+
+### Doppelte Aufgaben
+
+Läuft eine Automation zweimal, entsteht nichts doppelt: Gibt es heute schon eine Aufgabe aus derselben Vorlage für dasselbe Kind, wird sie übersprungen. `allow_duplicate: true` hebt das auf.
+
+## Freigabe
+
+| `approval` | Ablauf |
+|---|---|
+| `parent` | Eltern werden sofort gefragt |
+| `automatic` | Eine Automation entscheidet. Bleibt das bis `approval_timeout` aus, werden die Eltern gefragt |
+| `none` | Sofort genehmigt |
+
+`kinderarbeit_approval_required` wird **nur** ausgelöst, wenn wirklich Eltern gebraucht werden. Eine Eltern-Benachrichtigung braucht also nur diesen einen Trigger. Eine Automation, die unsicher ist, gibt mit `escalate_submission` sofort an die Eltern ab.
+
+Eltern können genehmigen, mit anderer Punktzahl genehmigen oder mit Begründung ablehnen. Punkteanträge ohne Aufgabe laufen immer über die Eltern.
+
+**Beispiel „Bus erwischt“:** `deadline: 07:30`, `on_deadline: submit`, `approval: automatic`. Um 07:30 wird automatisch eingereicht, die Automation prüft den Standort und genehmigt. Ist der Standort unklar, fragt das System die Eltern.
+
+## Punkte und Shop
+
+- Der Punktestand ist die Summe aller Buchungen. Korrekturen sind Gegenbuchungen. Alte Buchungen werden zu einem Übertrag zusammengefasst.
+- Ein Abzug fürs Verpassen drückt den Stand nicht unter 0. Stornos dürfen das.
+- Beim Kauf werden Berechtigung, Punktestand und Skript geprüft, dann wird gebucht und das Skript mit `child`, `reward` und `purchase_id` gestartet.
+- Scheitert das Skript später, kann es mit `refund_purchase` erstatten.
+
+## Schnittstellen
+
+### Aktionen
+
+| Bereich | Aktionen |
+|---|---|
+| Aufgaben | `create_task`, `create_group_tasks`, `update_task`, `delete_task`, `assign_task` |
+| Kind | `claim_task`, `release_task`, `submit_task`, `request_points`, `buy_reward` |
+| Freigabe | `approve_submission`, `reject_submission`, `escalate_submission` |
+| Punkte | `add_points`, `refund_purchase` |
+| Stammdaten | `save_` und `delete_` für `child`, `template`, `group`, `reward` |
+| Abfragen | `get_tasks`, `get_submissions`, `get_ledger`, `get_config` |
+
+Anlegende Aktionen und Abfragen liefern Daten über `response_variable`.
+
+### Events
+
+| Event | Zusatz |
+|---|---|
+| `kinderarbeit_task_created` | |
+| `kinderarbeit_pool_task_available` | `reason`: `new`, `released`, `timeout` |
+| `kinderarbeit_task_changed` | alter und neuer Status |
+| `kinderarbeit_task_unlocked` | Aufgabe ist jetzt machbar |
+| `kinderarbeit_submission_created` | Einstieg für Automatismen |
+| `kinderarbeit_approval_required` | nur wenn Eltern gebraucht werden |
+| `kinderarbeit_submission_reviewed` | Ergebnis, Punkte, Begründung |
+| `kinderarbeit_points_changed` | Betrag, Stand, Grund, ggf. Aufgabe |
+| `kinderarbeit_reward_bought` | |
+
+### Entities
+
+- **Je Kind (ein Gerät):** Punktestand, offene Aufgaben, verpasste Aufgaben, „Pflicht heute geschafft“
+- **Gesamt:** wartende Freigaben, Aufgaben im Pool
+
+Listen stehen nicht in Attributen, weil sie die Datenbank aufblähen. Dafür gibt es die Abfragen, für die Karten ein WebSocket-Abo.
+
+## Rechte
+
+Kinder nutzen eigene Geräte mit eigenem HA-Benutzer. Geprüft wird im Backend, nicht nur in der UI:
+
+- Mit einem Kind verknüpfte Benutzer dürfen nur die Aktionen aus dem Bereich „Kind“, und nur für sich selbst.
+- Alles andere dürfen HA-Admins und Benutzer, die in den Optionen als Eltern eingetragen sind.
+- Aufrufe ohne Benutzer (Automationen) sind erlaubt.
+
+## Fotos
+
+- Der Browser verkleinert das Bild vor dem Hochladen.
+- Es liegt im HA-Konfigurationsordner, nicht unter `www`, und ist nur angemeldet abrufbar.
+- Gelöscht wird 14 Tage nach der Entscheidung, einstellbar.
+- Für spätere KI-Bewertung werden Fotos als HA-Medienquelle bereitgestellt, damit `ai_task` sie lesen kann.
+
+## Oberfläche
+
+| Teil | Für | Inhalt |
+|---|---|---|
+| Kinderkarte | Kinder | Jetzt, Später (mit Sperrgrund), Verpasst, Pool, Punkte beantragen |
+| Shop-Karte | Kinder | Belohnungen, Preis, fehlende Punkte |
+| Freigabekarte | Eltern | alle wartenden Einreichungen |
+| Panel | Eltern | Kinder, Vorlagen, Gruppen, Belohnungen, Punktebuch |
+
+- **Stil:** rund, bunt, verspielt. Dezente Bewegung überall, Konfetti und Sound beim Abschließen. „Bewegung reduzieren“ des Geräts wird beachtet, Sound ist abschaltbar.
+- **Ansicht `simple`** für Kinder, die noch nicht lesen: große Bilder, wenig Text, Vorlese-Knopf an jeder Aufgabe.
+- **Vorlesen** läuft über die Sprachausgabe (TTS) von Home Assistant, weil die im Browser eingebaute nicht in jeder App-Umgebung verfügbar ist.
+
+## Technik
+
+- **Backend:** Python, Speicherung über den HA-`Store`. Die Aufgabenlogik ist von HA getrennt und dadurch einzeln testbar.
+- **Frontend:** TypeScript und Lit, gebündelt in eine Datei, von der Integration ausgeliefert und registriert.
+- **Sprachen:** Code Englisch, UI Deutsch und Englisch.

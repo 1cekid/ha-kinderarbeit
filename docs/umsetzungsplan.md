@@ -1,0 +1,59 @@
+# Kinderarbeit – Umsetzungsplan
+
+Jede Phase endet mit etwas Benutzbarem. Grundlage ist die [Architektur](architektur.md).
+
+## Phase 0 – Gerüst und Risiken
+
+- Integration, Frontend-Build, Tests und CI
+- Wegwerf-Test in der Companion-App auf den echten Geräten: Foto aufnehmen, Sound und Vorlesen abspielen
+
+**Fertig, wenn** die Integration in HA startet und klar ist, was die App kann.
+
+## Phase 1 – Kern ohne UI
+
+- Kinder, Vorlagen, Gruppen, Aufgaben, Einreichungen, Punktebuch
+- Statuslogik mit Fristen, Abhängigkeiten, Pool und Freigabe
+- Aktionen, Events, Entities, Rechteprüfung
+
+**Fertig, wenn** „Schulmorgen“ und „Bus erwischt“ komplett per Automation laufen, auch über einen HA-Neustart hinweg.
+
+## Phase 2 – Kinderkarte und Freigabe
+
+- Kinderkarte mit Pool, Sperrgründen, Animation, Konfetti und Sound
+- Freigabekarte
+- Blueprints: neue oder zurückgegebene Pool-Aufgabe, Freigabe nötig, Punkte erhalten
+
+**Fertig, wenn** die Familie es im Alltag testen kann.
+
+## Phase 3 – Elternpanel
+
+- Kinder, Vorlagen und Gruppen verwalten
+- Aufgaben spontan anlegen, Punkte buchen, Punktebuch ansehen
+
+**Fertig, wenn** niemand mehr YAML für Stammdaten braucht.
+
+## Phase 4 – Shop
+
+- Belohnungen je Kind, Kauf mit Skript, Erstattung
+
+**Fertig, wenn** ein Kauf ein HA-Skript auslöst.
+
+## Phase 5 – Erweiterte Einreichungen
+
+- Oberfläche für Foto, Text und Punktevorschlag, Mehrfach-Einreichung, Punkteantrag ohne Aufgabe
+- Löschfrist für Fotos
+
+**Fertig, wenn** Hausaufgaben, Zimmerfoto und Klassenarbeit durchgespielt sind.
+
+## Phase 6 – Ansicht für Nichtleser
+
+- Ansicht `simple` und Vorlesen
+
+**Fertig, wenn** ein Kind ohne Lesekenntnisse seine Aufgaben allein abhaken kann.
+
+## Später
+
+- KI-Bewertung von Fotos (Blueprint mit `ai_task`)
+- Einfache Wochenzuweisung
+- Timer für einzelne Aufgaben
+- Veröffentlichung
