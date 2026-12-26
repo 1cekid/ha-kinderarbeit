@@ -19,9 +19,11 @@ from .const import (
     CONF_CURRENCY_NAME,
     CONF_PARENTS,
     CONF_PARENTS_NOTIFY,
+    CONF_PHOTO_DAYS,
     CONF_POOL_LIMIT,
     CONF_REMINDER,
     DEFAULT_CURRENCY_ICON,
+    DEFAULT_PHOTO_DAYS,
     DEFAULT_POOL_LIMIT,
     DEFAULT_REMINDER,
     DOMAIN,
@@ -113,6 +115,18 @@ class KinderarbeitOptionsFlow(OptionsFlowWithReload):
                 ): selector.NumberSelector(
                     selector.NumberSelectorConfig(
                         min=1, max=20, mode=selector.NumberSelectorMode.BOX
+                    )
+                ),
+                probatio.Required(
+                    CONF_PHOTO_DAYS,
+                    default=options.get(CONF_PHOTO_DAYS, DEFAULT_PHOTO_DAYS),
+                ): selector.NumberSelector(
+                    # After that, the submission itself is forgotten.
+                    selector.NumberSelectorConfig(
+                        min=1,
+                        max=30,
+                        mode=selector.NumberSelectorMode.BOX,
+                        unit_of_measurement="d",
                     )
                 ),
                 probatio.Required(

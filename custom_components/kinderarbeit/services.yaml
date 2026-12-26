@@ -76,6 +76,18 @@ create_task:
     repeatable:
       selector:
         boolean:
+    photo:
+      selector:
+        boolean:
+    reference:
+      selector:
+        media:
+          accept:
+            - image/*
+          image_upload: true
+    show_reference:
+      selector:
+        boolean:
     approval:
       selector:
         select:
@@ -190,6 +202,18 @@ update_task:
     repeatable:
       selector:
         boolean:
+    photo:
+      selector:
+        boolean:
+    reference:
+      selector:
+        media:
+          accept:
+            - image/*
+          image_upload: true
+    show_reference:
+      selector:
+        boolean:
     approval:
       selector:
         select:
@@ -273,6 +297,10 @@ submit_task:
           min: 0
           max: 1000
           mode: box
+    photo:
+      selector:
+        file:
+          accept: image/jpeg
 
 request_points:
   fields:
@@ -294,6 +322,10 @@ request_points:
           min: 0
           max: 1000
           mode: box
+    photo:
+      selector:
+        file:
+          accept: image/jpeg
 
 approve_submission:
   fields:
@@ -498,6 +530,18 @@ save_template:
         text:
           multiple: true
     repeatable:
+      selector:
+        boolean:
+    photo:
+      selector:
+        boolean:
+    reference:
+      selector:
+        media:
+          accept:
+            - image/*
+          image_upload: true
+    show_reference:
       selector:
         boolean:
     approval:

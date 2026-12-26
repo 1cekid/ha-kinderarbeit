@@ -89,10 +89,10 @@ async def test_tasks(
     assert tasks["Play"]["waits_for"] == ["Room"]
     assert tasks["Later"]["lock_reason"] == "not_yet_available"
     assert [task["title"] for task in card.view["pool"]] == ["Car"]
-    assert card.view["progress"] == ["open"] * 3
+    assert card.view["progress"] == {"mandatory": [], "optional": ["open"] * 3}
 
     submission = await act("submit_task", task_id=room["id"])
-    assert card.view["progress"] == ["done", "open", "open"]
+    assert card.view["progress"]["optional"] == ["done", "open", "open"]
     await act("reject_submission", submission_id=submission["id"], reason="Again")
     [again] = [task for task in card.view["tasks"] if task["title"] == "Room"]
     assert again["rejected"]
@@ -448,3 +448,25 @@ async def test_admin_view(
 
     with pytest.raises(Unauthorized):
         Card(hass, child, "admin")
+
+
+async def test_reference(
+    hass: HomeAssistant, act: Act, anna: str, parent: MockUser
+) -> None:
+    """A child only sees how it should look if parents want that."""
+    card = Card(hass, parent, device_id=anna)
+    reference = "media-source://image_upload/1"
+    for show, seen in ((False, None), (True, reference)):
+        [task] = (
+            await act(
+                "create_task",
+                device_id=anna,
+                title="Room",
+                photo=True,
+                reference=reference,
+                show_reference=show,
+            )
+        )["created"]
+        [shown] = [t for t in card.view["tasks"] if t["id"] == task["id"]]
+        assert shown["reference"] == seen
+        assert "show_reference" not in shown

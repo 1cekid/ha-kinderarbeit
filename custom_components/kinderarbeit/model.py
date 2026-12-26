@@ -60,6 +60,8 @@ class TaskStatus(StrEnum):
     MISSED = "missed"
 
 
+PHOTO_URL = "/api/kinderarbeit/photo"
+
 FINISHED = frozenset({TaskStatus.APPROVED, TaskStatus.MISSED})
 
 
@@ -206,6 +208,12 @@ class TaskSpec(Record):
     penalty: int = 0
     on_deadline: OnDeadline = OnDeadline.MISS
     repeatable: bool = False
+    # It can only be handed in with a photo.
+    photo: bool = False
+    # A media source that shows what it looks like when it is done.
+    reference: str | None = None
+    # Whether the child sees it, too.
+    show_reference: bool = False
     approval: Approval = Approval.PARENT
     # Seconds; None means no timeout.
     claim_timeout: int | None = None
@@ -276,6 +284,8 @@ class Submission(Record):
     created_at: datetime
     task_id: str | None = None
     text: str | None = None
+    # The id of a photo; None again once that was deleted.
+    photo: str | None = None
     proposed_points: int | None = None
     status: SubmissionStatus = SubmissionStatus.PENDING
     # Submitted by the deadline instead of the child.
@@ -287,6 +297,16 @@ class Submission(Record):
     reviewed_at: datetime | None = None
     # Who changed it last; see Engine.actor.
     actor: str | None = None
+
+    @property
+    def photo_path(self) -> str | None:
+        """Return where the photo can be seen, by those who may."""
+        return f"{PHOTO_URL}/{self.photo}" if self.photo else None
+
+    @property
+    def photo_media(self) -> str | None:
+        """Return the photo as a media source, for example for an AI task."""
+        return f"media-source://kinderarbeit/{self.photo}" if self.photo else None
 
 
 @dataclass(kw_only=True, slots=True)

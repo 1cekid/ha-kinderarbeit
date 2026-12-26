@@ -44,7 +44,7 @@ Vorlagen geben Standardwerte vor, beim Anlegen lässt sich jedes Feld überschre
 | `on_deadline` | `miss` (Standard), `submit` oder `approve` |
 | `depends_on` | Voraussetzungen |
 | `repeatable` | mehrfach einreichbar |
-| `photo` | `none`, `optional` oder `required` (kommt in Phase 5) |
+| `photo` | Lässt sich nur mit Foto einreichen. Bei Punkteanträgen geht ein Foto immer |
 | `approval` | `parent`, `automatic` oder `none` (siehe Freigabe) |
 | `claim_timeout` | Frist nach dem Schnappen (nur Pool) |
 
@@ -86,7 +86,7 @@ stateDiagram-v2
 
 ### Fristen
 
-- Verlangt eine Aufgabe ein Foto und es fehlt, gilt sie bei Fristende immer als verpasst.
+- Verlangt eine Aufgabe ein Foto, ist nur `miss` erlaubt: Ohne Kind gibt es kein Foto.
 - Wird nach Fristende abgelehnt, wird die Aufgabe `missed`, außer die Eltern setzen dabei eine neue Frist.
 - Aufgaben ohne Frist bleiben offen, bis sie erledigt oder gelöscht sind.
 - Eine gesperrte Aufgabe gilt bei Fristende immer als verpasst, egal was `on_deadline` sagt.
@@ -200,8 +200,10 @@ Kinder nutzen eigene Geräte mit eigenem HA-Benutzer. Geprüft wird im Backend, 
 
 - Der Browser verkleinert das Bild vor dem Hochladen. Hochgeladen wird über HAs eingebauten `file_upload`.
 - Es liegt im HA-Konfigurationsordner, nicht unter `www`, und ist nur angemeldet abrufbar.
-- Gelöscht wird 14 Tage nach der Entscheidung, einstellbar.
-- Für spätere KI-Bewertung werden Fotos als HA-Medienquelle bereitgestellt, damit `ai_task` sie lesen kann.
+- Sehen können es Eltern und das Kind selbst. Events und Antworten enthalten nur den Pfad.
+- Gelöscht wird nachts, 7 Tage nach der Entscheidung, einstellbar bis 30.
+- Für die KI-Bewertung sind Fotos eine HA-Medienquelle (`photo_media` in Events und Antworten), die `ai_task` direkt lesen kann. Durchsuchen lässt sie sich nicht, weil das jeder Benutzer dürfte.
+- Das Vorbild (`reference`) an Vorlage und Aufgabe ist eine beliebige HA-Medienquelle. Die Karten legen es in HAs Bildern (`image_upload`) ab.
 
 ## Oberfläche
 

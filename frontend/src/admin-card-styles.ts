@@ -57,14 +57,6 @@ export const adminStyles = css`
   :disabled {
     opacity: 0.5;
   }
-  .photo {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-  }
-  .photo[aria-busy="true"] {
-    opacity: 0.5;
-  }
   .photo > .face {
     width: 72px;
     height: 72px;
@@ -72,21 +64,6 @@ export const adminStyles = css`
   }
   .photo > .face ha-icon {
     font-size: 42px;
-  }
-  form label.chip {
-    display: flex;
-    color: var(--text);
-    font-size: 16px;
-    cursor: pointer;
-  }
-  label.chip:focus-within {
-    outline: 2px solid var(--main);
-  }
-  form label.chip input {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    opacity: 0;
   }
   .colors {
     display: flex;

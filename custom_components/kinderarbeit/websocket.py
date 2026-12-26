@@ -315,6 +315,7 @@ def _approval_view(manager: Manager, submission: Submission) -> dict[str, Any]:
         "child_id": submission.child_id,
         "title": submission.title,
         "text": text if text != submission.title else None,
+        "photo": submission.photo_path,
         "icon": task.icon if task else None,
         "at": submission.created_at.isoformat(),
         "automatic": submission.automatic,
@@ -378,6 +379,7 @@ def _task_view(manager: Manager, task: Task, now: datetime) -> dict[str, Any]:
             "points_mode",
             "max_points",
             "repeatable",
+            "photo",
             "from_pool",
             "available_from",
             "deadline",
@@ -385,6 +387,7 @@ def _task_view(manager: Manager, task: Task, now: datetime) -> dict[str, Any]:
             "claim_timeout",
         )
     } | {
+        "reference": task.reference if task.show_reference else None,
         "kind": task.kind,
         "lock_reason": engine.lock_reason(task, now),
         "waits_for": [other.title for other in engine.missing_dependencies(task)],

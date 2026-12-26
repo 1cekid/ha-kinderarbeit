@@ -1,6 +1,7 @@
 """Actions of Kinderarbeit."""
 
-from collections.abc import Awaitable, Callable
+from collections.abc import AsyncGenerator, Awaitable, Callable
+from contextlib import asynccontextmanager
 from datetime import datetime, time, timedelta
 from enum import Enum, auto
 from typing import Any
@@ -44,6 +45,7 @@ from .model import (
     TaskStatus,
     Template,
 )
+from .photos import async_drop_photo, async_keep_photo
 from .shop import async_script_works
 
 ATTR_ALLOW_DUPLICATE = "allow_duplicate"
@@ -63,6 +65,7 @@ ATTR_PRICE = "price"
 ATTR_PURCHASE_ID = "purchase_id"
 ATTR_REASON = "reason"
 ATTR_REWARD_ID = "reward_id"
+ATTR_PHOTO = "photo"
 ATTR_SCRIPT = "script"
 ATTR_SCRIPT_DATA = "script_data"
 ATTR_STATUS = "status"
@@ -82,6 +85,13 @@ _SECONDS = probatio.All(
 # A time means that time on the day of the task.
 _MOMENT = probatio.Any(cv.time, cv.datetime)
 
+# An address, or what the media selector returns.
+_MEDIA = probatio.All(
+    lambda value: value.get("media_content_id") if isinstance(value, dict) else value,
+    cv.string,
+    probatio.Match(r"^media-source://[^/]+/.+"),
+)
+
 _SPEC_SCHEMA: dict[Any, Any] = {
     # None empties what a template would fill in.
     probatio.Optional("description"): probatio.Any(None, cv.string),
@@ -93,6 +103,9 @@ _SPEC_SCHEMA: dict[Any, Any] = {
     probatio.Optional("penalty"): _POINTS,
     probatio.Optional("on_deadline"): probatio.Coerce(OnDeadline),
     probatio.Optional("repeatable"): cv.boolean,
+    probatio.Optional(ATTR_PHOTO): cv.boolean,
+    probatio.Optional("reference"): probatio.Any(None, _MEDIA),
+    probatio.Optional("show_reference"): cv.boolean,
     probatio.Optional("approval"): probatio.Coerce(Approval),
     probatio.Optional("claim_timeout"): probatio.Any(None, _SECONDS),
 }
@@ -211,6 +224,8 @@ def _task_response(caller: Caller, task: Task) -> dict[str, Any]:
 def _submission_response(caller: Caller, submission: Submission) -> dict[str, Any]:
     return {
         **submission.as_dict(),
+        "photo": submission.photo_path,
+        "photo_media": submission.photo_media,
         "device_id": caller.manager.async_device_id(submission.child_id),
     }
 
@@ -334,25 +349,45 @@ def _child_of_task(caller: Caller) -> str:
     return caller.acting_child()
 
 
+@asynccontextmanager
+async def _photo(caller: Caller) -> AsyncGenerator[str | None]:
+    """Take over the uploaded photo, unless it can't be handed in."""
+    if (file_id := caller.data.get(ATTR_PHOTO)) is None:
+        yield None
+        return
+    photo = await async_keep_photo(caller.call.hass, file_id)
+    try:
+        yield photo
+    except BaseException:
+        await async_drop_photo(caller.call.hass, photo)
+        raise
+
+
 async def _submit_task(caller: Caller) -> ServiceResponse:
     data = caller.data
-    submission = caller.run(
-        caller.manager.engine.submit_task,
-        data[ATTR_TASK_ID],
-        _child_of_task(caller),
-        text=data.get(ATTR_TEXT),
-        points=data.get(ATTR_POINTS),
-    )
+    child_id = _child_of_task(caller)
+    async with _photo(caller) as photo:
+        submission = caller.run(
+            caller.manager.engine.submit_task,
+            data[ATTR_TASK_ID],
+            child_id,
+            text=data.get(ATTR_TEXT),
+            points=data.get(ATTR_POINTS),
+            photo=photo,
+        )
     return _submission_response(caller, submission)
 
 
 async def _request_points(caller: Caller) -> ServiceResponse:
-    submission = caller.run(
-        caller.manager.engine.request_points,
-        caller.acting_child(),
-        caller.data[ATTR_TEXT],
-        caller.data[ATTR_POINTS],
-    )
+    child_id = caller.acting_child()
+    async with _photo(caller) as photo:
+        submission = caller.run(
+            caller.manager.engine.request_points,
+            child_id,
+            caller.data[ATTR_TEXT],
+            caller.data[ATTR_POINTS],
+            photo,
+        )
     return _submission_response(caller, submission)
 
 
@@ -878,6 +913,7 @@ _CHILD_ACTIONS: list[tuple[str, _Handler, dict[Any, Any], SupportsResponse]] = [
             **_OPTIONAL_CHILD,
             probatio.Optional(ATTR_TEXT): cv.string,
             probatio.Optional(ATTR_POINTS): _POINTS,
+            probatio.Optional(ATTR_PHOTO): cv.string,
         },
         SupportsResponse.OPTIONAL,
     ),
@@ -888,6 +924,7 @@ _CHILD_ACTIONS: list[tuple[str, _Handler, dict[Any, Any], SupportsResponse]] = [
             **_OPTIONAL_CHILD,
             probatio.Required(ATTR_TEXT): _TEXT,
             probatio.Required(ATTR_POINTS): _POINTS,
+            probatio.Optional(ATTR_PHOTO): cv.string,
         },
         SupportsResponse.OPTIONAL,
     ),

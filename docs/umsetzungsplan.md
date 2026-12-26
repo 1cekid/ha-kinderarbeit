@@ -42,10 +42,10 @@ Jede Phase endet mit etwas Benutzbarem. Grundlage ist die [Architektur](architek
 
 ## Phase 5 – Erweiterte Einreichungen
 
-- Fotopflicht je Aufgabe, Hochladen und Speichern (erprobter Code: `frontend/src/photo.ts` in Commit 35b79fa)
+- [x] Fotopflicht je Aufgabe, Hochladen und Speichern
 - [x] Oberfläche für Text, Punktevorschlag, Mehrfach-Einreichung und Punkteantrag
-- Oberfläche für Fotos
-- Löschfrist für Fotos
+- [x] Oberfläche für Fotos
+- [x] Löschfrist für Fotos
 
 **Fertig, wenn** Hausaufgaben, Zimmerfoto und Klassenarbeit durchgespielt sind.
 
@@ -58,7 +58,7 @@ Jede Phase endet mit etwas Benutzbarem. Grundlage ist die [Architektur](architek
 
 ## Später
 
-- KI-Bewertung von Fotos (Blueprint mit `ai_task`)
+- [x] KI-Bewertung von Fotos (Blueprint mit `ai_task`)
 - Einfache Wochenzuweisung
 - Hilfe holen: Kind ruft bei einer Aufgabe die Eltern
 - Themen je Kind (z. B. Weltraum statt Stempelkarte)

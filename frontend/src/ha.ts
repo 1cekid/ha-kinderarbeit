@@ -49,6 +49,7 @@ export interface Connection {
     message: { type: string; [key: string]: unknown },
     options?: { resubscribe?: boolean },
   ): Promise<() => Promise<void>>;
+  sendMessagePromise<T>(message: { type: string; [key: string]: unknown }): Promise<T>;
   addEventListener(type: "ready", listener: () => void): void;
   removeEventListener(type: "ready", listener: () => void): void;
 }

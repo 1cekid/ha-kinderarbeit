@@ -1,6 +1,7 @@
-import { html, nothing } from "lit";
+import { type PropertyDeclarations, html, nothing } from "lit";
 import { live } from "lit/directives/live.js";
 import { FIRST_ICON, GrownUpCard } from "./grown-up-card";
+import { uploadReference } from "./photo";
 import type { ParentView, TaskDraft } from "./view";
 
 export const NEW_TASK: TaskDraft = {
@@ -14,6 +15,9 @@ export const NEW_TASK: TaskDraft = {
   penalty: 0,
   on_deadline: "miss",
   repeatable: false,
+  photo: false,
+  reference: null,
+  show_reference: false,
   approval: "parent",
   claim_timeout: null,
   available_from: null,
@@ -38,6 +42,15 @@ export abstract class TaskFormCard<
   V extends { currency: ParentView["currency"]; children: unknown[] },
   S extends { kind: string },
 > extends GrownUpCard<V, S> {
+  static override properties: PropertyDeclarations = {
+    _loading: { state: true },
+  };
+
+  /** A reference is on its way. */
+  private _loading = false;
+  /** Changes the draft as it is now, not as it was when an upload began. */
+  private _change?: (change: Partial<TaskDraft>) => void;
+
   /** What an action needs to know; `null` empties a field. */
   protected _taskData(draft: TaskDraft): Record<string, unknown> {
     return {
@@ -52,9 +65,13 @@ export abstract class TaskFormCard<
       approval: draft.approval,
       claim_timeout: draft.claim_timeout,
       repeatable: draft.repeatable,
+      photo: draft.photo,
+      reference: draft.photo ? draft.reference : null,
+      show_reference: draft.photo && !!draft.reference && draft.show_reference,
       available_from: draft.available_from,
       deadline: draft.deadline,
-      on_deadline: draft.deadline ? draft.on_deadline : "miss",
+      // Without the child there is no photo.
+      on_deadline: draft.deadline && !draft.photo ? draft.on_deadline : "miss",
       depends_on: draft.depends_on,
     };
   }
@@ -64,6 +81,7 @@ export abstract class TaskFormCard<
     set: (change: Partial<TaskDraft>) => void,
     { after, pool, timeout }: Surroundings,
   ) {
+    this._change = set;
     const typed = (event: Event) => (event.target as HTMLInputElement).value;
     return html`<label
         >${this._t("title")}
@@ -103,7 +121,7 @@ export abstract class TaskFormCard<
         ${this._time("until", draft.deadline, (deadline) => set({ deadline }))}
       </div>
       ${this._explain("from", "until")}
-      ${draft.deadline
+      ${draft.deadline && !draft.photo
         ? html`<h4>${this._t("on_deadline")}</h4>
             <div class="chips">
               ${(["miss", "submit", "approve"] as const).map((end) =>
@@ -118,6 +136,8 @@ export abstract class TaskFormCard<
         ? html`<h4>${this._t("penalty")}</h4>
             ${this._stepper(draft.penalty, 0, (penalty) => set({ penalty }))}`
         : nothing}
+      ${this._check("photo", draft.photo, (photo) => set({ photo }))}
+      ${draft.photo ? this._reference(draft) : nothing}
       ${this._check("approval", draft.approval !== "none", (on) =>
         set({ approval: on ? "parent" : "none" }),
       )}
@@ -155,6 +175,70 @@ export abstract class TaskFormCard<
             this._t("no_limit"),
           )
         : nothing}`;
+  }
+
+  /** What it looks like when it is done, for an AI to compare. */
+  private _reference({ reference, show_reference }: TaskDraft) {
+    const label = this._t("reference");
+    return html`<div class="head">
+        <h4>${label}</h4>
+        ${this._helpFor("reference", label)}
+      </div>
+      ${this._explain("reference")}
+      <div class="photo" aria-busy=${this._loading}>
+        ${reference
+          ? html`<kinderarbeit-photo
+              class="reference"
+              .hass=${this.hass}
+              .path=${reference}
+              .alt=${label}
+            ></kinderarbeit-photo>`
+          : nothing}
+        <div class="chips">
+          <label class="chip"
+            ><input type="file" accept="image/*" @change=${this._loadReference} /><ha-icon
+              icon="mdi:camera"
+            ></ha-icon
+            >${this._t("choose_photo")}</label
+          >
+          ${reference
+            ? html`<button
+                type="button"
+                class="chip"
+                @click=${() => this._change?.({ reference: null })}
+              >
+                ${this._t("remove")}
+              </button>`
+            : nothing}
+        </div>
+      </div>
+      ${reference
+        ? this._check("show_reference", show_reference, (on) =>
+            this._change?.({ show_reference: on }),
+          )
+        : nothing}`;
+  }
+
+  private async _loadReference(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file || this._loading) return;
+    this._loading = true;
+    this._failure = undefined;
+    // Saving now would leave it out.
+    input.setCustomValidity(this._t("still_loading"));
+    try {
+      const reference = await uploadReference(this.hass!, file);
+      // The dialog may have been closed in the meantime.
+      if (input.isConnected) this._change?.({ reference });
+    } catch {
+      if (input.isConnected) this._failure = this._t("photo_failed");
+    } finally {
+      this._loading = false;
+      input.setCustomValidity("");
+      // So the same photo can be chosen again.
+      input.value = "";
+    }
   }
 
   private _number(

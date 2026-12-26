@@ -131,25 +131,10 @@ export const styles = css`
     font-size: 25px;
     text-overflow: ellipsis;
   }
-  .holes {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
+  .marks {
+    --mark-open: #ffffffa6;
+    --mark-done: var(--yellow);
     margin-top: 8px;
-  }
-  .holes i {
-    width: 15px;
-    height: 15px;
-    border: 2px solid #ffffffa6;
-    border-radius: 50%;
-  }
-  .holes .done {
-    border-color: var(--yellow);
-    background: var(--yellow);
-  }
-  .holes .missed {
-    border-style: dotted;
-    opacity: 0.6;
   }
   .pts {
     display: flex;
@@ -926,6 +911,84 @@ export const styles = css`
     resize: none;
     user-select: text;
     -webkit-user-select: text;
+  }
+  .picture kinderarbeit-photo {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    /* Otherwise the row grows with the photo. */
+    grid-template: 100% / 100%;
+    place-items: center;
+    /* Photos are often upright, and what matters may be at the edge. */
+    object-fit: contain;
+  }
+  .picture:has(kinderarbeit-photo) {
+    height: 240px;
+  }
+  figure {
+    margin: 0;
+  }
+  figcaption {
+    margin-bottom: 6px;
+    font-weight: 700;
+  }
+  figure kinderarbeit-photo {
+    height: 180px;
+    border-radius: 14px;
+    background: var(--paper);
+    object-fit: contain;
+  }
+  .camera {
+    position: relative;
+    display: grid;
+    overflow: hidden;
+    border: 3px dashed var(--muted);
+    border-radius: 14px;
+    background: var(--paper);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .camera:focus-within {
+    outline: 3px solid var(--ink);
+    outline-offset: 2px;
+  }
+  .camera input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+  }
+  .camera span {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 18px;
+    font-size: 19px;
+  }
+  .camera ha-icon {
+    font-size: 54px;
+  }
+  .camera.taken {
+    border: 0;
+  }
+  .camera img {
+    width: 100%;
+    max-height: 42vh;
+    object-fit: contain;
+    background: #0002;
+  }
+  .camera.taken span {
+    flex-direction: row;
+    justify-content: center;
+    padding: 10px;
+    font-size: 16px;
+  }
+  .camera.taken ha-icon {
+    font-size: 24px;
+  }
+  dialog .press:disabled {
+    opacity: 0.5;
   }
   .steps {
     display: flex;

@@ -3,7 +3,7 @@
 Home-Assistant-Integration, mit der Familien Aufgaben im Haushalt an die Kinder verteilen und Tagesroutinen begleiten. Kinder haken Aufgaben auf ihrem eigenen Gerät ab, sammeln Punkte und lösen sie gegen Belohnungen ein.
 
 > [!NOTE]
-> Früher Entwicklungsstand. Aufgaben, Freigaben, Verwaltung und Shop sind fertig. Fotos fehlen noch.
+> Früher Entwicklungsstand. Aufgaben, Freigaben, Fotos, Verwaltung und Shop sind fertig.
 
 - [Architektur](docs/architektur.md)
 - [Umsetzungsplan](docs/umsetzungsplan.md)
@@ -68,6 +68,7 @@ Unter **Einstellungen → Geräte & Dienste → Kinderarbeit → Konfigurieren**
 | Name und Symbol der Punkte | Wie eure Währung heißt und aussieht, z. B. Sterne, Münzen oder Kekse. Wird schon beim Einrichten abgefragt. |
 | Eltern ohne Adminrechte | Benutzer, die verwalten und freigeben dürfen. Admins dürfen das immer. |
 | Pool-Aufgaben gleichzeitig | Wie viele Pool-Aufgaben ein Kind gleichzeitig haben kann (Standard 2) |
+| Fotos löschen nach | Tage nach eurer Entscheidung (Standard 7, höchstens 30) |
 | Stimme | Liest auf der Kinderkarte vor. Ohne Angabe die erste Sprachausgabe von Home Assistant |
 | Eltern benachrichtigen über | Notify-Dienste, an die jede Freigabe geht |
 | Erinnerung vor Fristende | Minuten vor der Frist, Standard 30, 0 schaltet sie ab |
@@ -152,7 +153,7 @@ Alle Felder sind in Home Assistant beschrieben. Zeiten wie `"18:00"` gelten für
 | `kinderarbeit.submission_reviewed` | genehmigt oder abgelehnt |
 | `kinderarbeit.points_changed` | Punkte gebucht (`trigger.points`, `trigger.balance`) |
 
-Bis auf `pool_task_available` lassen sich alle mit `options: {device_id: …}` auf Kinder einschränken. In `trigger` stehen je nach Art unter anderem `child_name`, `device_id`, `title`, `template`, `task_id` und `submission_id`.
+Bis auf `pool_task_available` lassen sich alle mit `options: {device_id: …}` auf Kinder einschränken. In `trigger` stehen je nach Art unter anderem `child_name`, `device_id`, `title`, `template`, `task_id` und `submission_id`, bei Einreichungen auch `description`, `text` und das Foto (`photo_media` für KI-Aufgaben, `photo` als Bild für Benachrichtigungen).
 
 ## Entities
 
@@ -163,7 +164,6 @@ Alles wird lokal gespeichert und sofort aktualisiert, es gibt keine Abfragen im 
 
 ## Grenzen und Probleme
 
-- Fotos fehlen noch.
 - **Karte fehlt nach der Installation:** Browser oder App neu laden.
 - Abgeschlossene Aufgaben werden nach 30 Tagen gelöscht, einzelne Buchungen nach einem Jahr zusammengefasst.
 - **„Unauthorized“:** Der Benutzer ist mit einem Kind verknüpft oder nicht als Elternteil eingetragen. Das gilt auch für Skripte, die ein Kind selbst startet.
@@ -180,11 +180,42 @@ Auf einem Dashboard die Karte **Kinderarbeit** hinzufügen (YAML: `type: custom:
 | `tts_engine` | Stimme (TTS), z. B. `tts.home_assistant_cloud`. Damit bekommen Aufgaben, Schwarzes Brett und „Heute“ einen Knopf zum Vorlesen |
 
 - **Aufgaben:** Antippen stempelt eine Aufgabe ab. Darunter hängen die Pool-Aufgaben am Schwarzen Brett, zuletzt kommen gesperrte und verpasste Aufgaben mit Begründung.
-- **Punkte unter dem Namen:** je Aufgabe von heute einer. Gelb ist erledigt, leer noch offen, gepunktet verpasst. Aufgaben, die mehrmals gehen, zählen nicht mit. Ab 13 Aufgaben steht dort eine Zahl.
+- **Kreise und Sterne unter dem Namen:** Kreise sind die Pflichtaufgaben von heute, Sterne alles Freiwillige, auch „Ich hab noch was gemacht“. Gelb ist erledigt, leer noch offen, gepunktet verpasst. Freiwilliges, das mehrmals geht, zählt erst, wenn es gemacht wurde. Ab neun steht dort eine Zahl.
+- **Fotos:** Aufgaben mit „Nur mit Foto“ öffnen beim Abgeben die Kamera. Bei „Ich hab noch was gemacht“ geht ein Foto auch statt Text.
 - **Heute:** Alles, was am Tag passiert ist, mit Tagessumme.
 - **Klang und Konfetti** stellen Eltern je Kind in der Verwaltungskarte ein.
 
 Die Karte wechselt mit dem Dashboard zwischen hellem und dunklem Design.
+
+## Fotos
+
+Ob eine Aufgabe ein Foto braucht, stellst du an der Vorlage oder Aufgabe ein („Nur mit Foto“). Ihr seht es bei der Freigabe, in der Benachrichtigung und später in der Aktivität.
+
+- Fotos liegen verkleinert unter `config/kinderarbeit/photos` und damit auch in euren Backups.
+- Sehen können sie nur Eltern und das Kind selbst, jeweils angemeldet.
+- Zur Frist kann sich so eine Aufgabe nicht selbst einreichen. Ohne Foto gilt sie als verpasst.
+
+### Freigabe durch KI
+
+Mit diesem Blueprint schaut sich eine KI das Foto an. Sie genehmigt oder gibt die Aufgabe mit Begründung zurück. Ist sie unsicher oder nicht erreichbar, entscheidet ihr.
+
+[![Importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2F1cekid%2Fha-kinderarbeit%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fkinderarbeit%2Fki_freigabe.yaml)
+
+- Du brauchst eine KI-Integration mit „KI-Aufgaben“, die Bilder versteht.
+- Schalte bei der Aufgabe „Eltern benachrichtigen“ aus, sonst werdet ihr gleichzeitig gefragt.
+- Gib der Vorlage oder Aufgabe unter „Nur mit Foto“ ein **Vorbild**: ein Bild, wie es fertig aussieht, am besten vom selben Standpunkt aus. Die KI vergleicht das Foto damit. Alle Benutzer von Home Assistant können Vorbilder unter Medien sehen.
+- Mit **Dem Kind zeigen** sieht auch das Kind das Vorbild: beim Abgeben und bei großen Symbolen gleich an der Aufgabe.
+- Beschreib die Aufgabe genau, z. B. „Bett gemacht, Boden frei“. Daran misst die KI das Foto.
+- Schlägt das Kind die Punkte selbst vor, genehmigt ihr. Zurückgeben kann die KI auch dann.
+- Bei einer Cloud-KI geht das Foto an den Anbieter. Mit einer lokalen KI, z. B. Ollama, bleibt es im Haus.
+
+In eigenen Automationen gibst du das Foto so weiter. Das Vorbild steht in `trigger.reference`, falls es eins gibt:
+
+```yaml
+attachments:
+  media_content_id: "{{ trigger.photo_media }}"
+  media_content_type: image/jpeg
+```
 
 ## Shop
 

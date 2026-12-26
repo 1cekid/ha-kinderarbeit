@@ -3,11 +3,14 @@ import { ChildCard } from "./child-card";
 import { ChildCardEditor } from "./child-card-editor";
 import { registerCard } from "./ha";
 import { ParentCard } from "./parent-card";
+import { ProofPhoto } from "./photo";
 
 const german = navigator.language.startsWith("de");
 
 if (!customElements.get("kinderarbeit-child-card-editor"))
   customElements.define("kinderarbeit-child-card-editor", ChildCardEditor);
+if (!customElements.get("kinderarbeit-photo"))
+  customElements.define("kinderarbeit-photo", ProofPhoto);
 
 registerCard(
   {

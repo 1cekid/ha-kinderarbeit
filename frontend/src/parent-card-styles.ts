@@ -302,23 +302,25 @@ export const styles = css`
   .minus {
     color: var(--bad);
   }
-  .bar {
-    display: flex;
-    gap: 3px;
-    max-width: 260px;
-    margin-top: 6px;
+  .marks {
+    --mark-open: var(--soft);
+    --mark-done: var(--good);
+    --mark-missed: var(--bad);
   }
-  .bar i {
-    flex: 1;
-    height: 6px;
-    border-radius: 3px;
-    background: var(--line);
+  .proof {
+    flex: 1 1 100%;
+    padding: 0;
+    border-radius: 10px;
   }
-  .bar .done {
-    background: var(--good);
+  .proof kinderarbeit-photo {
+    height: 180px;
+    border-radius: 10px;
+    object-fit: cover;
   }
-  .bar .missed {
-    background: var(--bad);
+  .full {
+    min-height: 200px;
+    border-radius: 10px;
+    object-fit: contain;
   }
   .controls {
     display: flex;
@@ -570,6 +572,38 @@ export const styles = css`
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
+  }
+  .photo {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .photo[aria-busy="true"] {
+    opacity: 0.5;
+  }
+  form label.chip {
+    display: flex;
+    color: var(--text);
+    font-size: 16px;
+    cursor: pointer;
+  }
+  label.chip:focus-within {
+    outline: 2px solid var(--main);
+  }
+  form label.chip input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+  }
+  .reference {
+    flex: none;
+    overflow: hidden;
+    width: 96px;
+    height: 72px;
+    border-radius: 10px;
+    background: var(--soft);
+    object-fit: cover;
   }
   .chips.scroll {
     overflow-y: auto;

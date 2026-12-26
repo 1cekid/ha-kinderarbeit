@@ -24,18 +24,42 @@ LOG_DAYS = 7
 LOG_LENGTH = 100
 
 
-def progress(engine: Engine, child_id: str, now: datetime) -> list[str]:
-    """Return "done", "missed" or "open" for each task that counts today."""
+def progress(engine: Engine, child_id: str, now: datetime) -> dict[str, list[str]]:
+    """Return "done", "missed" or "open" for all that counts today.
+
+    What has to be done is apart from what a child does because it wants to.
+    """
     today = engine.day(now)
-    states: list[str] = []
-    for task in engine.data.tasks.values():
-        if task.child_id != child_id or task.repeatable or task.day > today:
+    data = engine.data
+    # Handed in today and not refused.
+    handed_in = [
+        submission.task_id
+        for submission in data.submissions.values()
+        if submission.child_id == child_id
+        and submission.status in (SubmissionStatus.PENDING, SubmissionStatus.APPROVED)
+        and engine.day(submission.created_at) == today
+    ]
+    mandatory: list[str] = []
+    # Extras have no task.
+    optional = ["done"] * handed_in.count(None)
+    for task in data.tasks.values():
+        if task.child_id != child_id or task.day > today:
             continue
-        if task.status is TaskStatus.OPEN:
-            states.append("open")
+        states = mandatory if task.mandatory else optional
+        if task.id in handed_in:
+            states.append("done")
+        elif task.status is TaskStatus.OPEN:
+            # Doing it once is enough, and doing it again is no duty.
+            if not task.repeatable or (
+                task.mandatory and not engine.is_fulfilled(task)
+            ):
+                states.append("open")
         elif task.day == today:
-            states.append("missed" if task.status is TaskStatus.MISSED else "done")
-    return sorted(states)
+            if task.status is not TaskStatus.MISSED:
+                states.append("done")
+            elif task.mandatory:
+                states.append("missed")
+    return {"mandatory": sorted(mandatory), "optional": sorted(optional)}
 
 
 def activity(engine: Engine, child_id: str, now: datetime) -> dict[str, Any]:
@@ -131,6 +155,7 @@ def _entries(engine: Engine, child_id: str) -> Iterator[dict[str, Any]]:
             else None,
             "actor": actor,
             "note": note if note != title else None,
+            "photo": submission.photo_path if submission is not None else None,
             # Only what was approved can be taken back.
             "submission_id": submission.id
             if submission is not None
