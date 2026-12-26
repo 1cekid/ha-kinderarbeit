@@ -91,6 +91,7 @@ def _entries(engine: Engine, child_id: str) -> Iterator[dict[str, Any]]:
             and submission.status is SubmissionStatus.APPROVED
             and type_ in ("task", "request")
             else None,
+            "deadline": task.deadline.isoformat() if task and task.deadline else None,
         }
 
     booked: set[str | None] = set()
@@ -143,11 +144,18 @@ def _entries(engine: Engine, child_id: str) -> Iterator[dict[str, Any]]:
                 submission=submission,
             )
 
+    # A rejection that ended the task already tells everything.
+    rejected = {
+        (submission.task_id, submission.reviewed_at)
+        for submission in data.submissions.values()
+        if submission.status is SubmissionStatus.REJECTED
+    }
     for task in data.tasks.values():
         if (
             task.child_id == child_id
             and task.status is TaskStatus.MISSED
             and task.finished_at is not None
             and task.id not in booked
+            and (task.id, task.finished_at) not in rejected
         ):
             yield entry(task.id, "missed", task.finished_at, task, title=task.title)

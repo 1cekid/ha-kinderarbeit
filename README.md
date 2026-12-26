@@ -161,7 +161,7 @@ Auf einem Dashboard die Karte **Kinderarbeit** hinzufügen (YAML: `type: custom:
 - **Aufgaben:** Antippen stempelt eine Aufgabe ab. Darunter hängen die Pool-Aufgaben am Schwarzen Brett, zuletzt kommen gesperrte und verpasste Aufgaben mit Begründung.
 - **Heute:** Alles, was am Tag passiert ist, mit Tagessumme.
 - **Klang und Konfetti** stellen Eltern je Kind mit `kinderarbeit.save_child` ein (`sound`, `confetti`).
-- **Einfache Ansicht** für Kinder, die noch nicht lesen: `kinderarbeit.save_child` mit `view: simple`. Zeigt eine große Aufgabe und den Rest als Bilder mit kurzem Text. Ein Tipp auf ein Bild liest vor.
+- **Einfache Ansicht** für Kinder, die noch nicht lesen: `kinderarbeit.save_child` mit `view: simple`. Zeigt eine große Aufgabe und den Rest als Bilder mit kurzem Text. Ein Tipp auf ein Bild macht diese Aufgabe groß, der Lautsprecher liest sie vor.
 
 Vorlesen braucht eine Sprachausgabe (TTS) in Home Assistant. Welche, steht unter **Konfigurieren → Stimme**. Die Karte wechselt mit dem Dashboard zwischen hellem und dunklem Design.
 
@@ -169,7 +169,7 @@ Vorlesen braucht eine Sprachausgabe (TTS) in Home Assistant. Welche, steht unter
 
 Die Karte **Kinderarbeit für Eltern** (YAML: `type: custom:kinderarbeit-parent-card`) sehen nur Admins und eingetragene Eltern. Sie hat keine Einstellungen.
 
-- **Oben:** Was auf eine Entscheidung wartet. Punkte lassen sich vor dem Genehmigen ändern, beim Ablehnen sind Begründung und neue Frist möglich.
+- **Oben:** Was auf eine Entscheidung wartet. Punkte lassen sich vor dem Genehmigen ändern, beim Ablehnen geht die Aufgabe zurück ans Kind oder ist endgültig verpasst.
 - **Kinder:** Fortschritt und Punktestand, Punkte buchen, Aufgaben anlegen (frei oder aus Vorlagen). Antippen zeigt die Aufgaben zum Abhaken, Weitergeben oder Löschen.
 - **Aktivität:** Die letzten sieben Tage aller Kinder. Genehmigungen lassen sich hier zurücknehmen.
 

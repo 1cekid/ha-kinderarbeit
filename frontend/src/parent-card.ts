@@ -29,8 +29,12 @@ type Sheet =
       title: string;
       /** An approval is taken back, instead of never given. */
       revoke: boolean;
-      /** If the task may need more time: it does, it might, or there is none. */
-      late: "yes" | "maybe" | "no";
+      /** Without a task there is nothing to do again. */
+      hasTask: boolean;
+      /** The deadline has passed, so doing it again needs a new one. */
+      late: boolean;
+      /** The child gets no second try. */
+      final: boolean;
     };
 
 const POOL = "pool";
@@ -217,10 +221,13 @@ export class ParentCard extends LitElement {
     });
   }
 
-  private _reject(approval: Approval): void {
-    const { id, title, deadline } = approval;
-    const late = deadline && Date.parse(deadline) <= Date.now() ? "yes" : "no";
-    this._sheet = { kind: "reject", id, title, revoke: false, late };
+  private _reject(
+    id: string,
+    title: string,
+    { deadline, hasTask, revoke }: { deadline: string | null; hasTask: boolean; revoke: boolean },
+  ): void {
+    const late = !!deadline && Date.parse(deadline) <= Date.now();
+    this._sheet = { kind: "reject", id, title, revoke, hasTask, late, final: false };
   }
 
   private _tickOff(task: Task): void {
@@ -295,6 +302,7 @@ export class ParentCard extends LitElement {
         submission_id: sheet.id,
         ...optional("reason"),
         ...optional("deadline", "new_deadline"),
+        ...(sheet.final && { final: true }),
       });
     else if (sheet.kind === "new")
       this._create("create_task", {
@@ -400,7 +408,12 @@ export class ParentCard extends LitElement {
         <button
           class="no"
           aria-label="${this._t("reject")}: ${title}"
-          @click=${() => this._reject(approval)}
+          @click=${() =>
+            this._reject(id, title, {
+              deadline: approval.deadline,
+              hasTask: approval.has_task,
+              revoke: false,
+            })}
         >
           <ha-icon icon="mdi:close-thick"></ha-icon>
         </button>
@@ -624,15 +637,12 @@ export class ParentCard extends LitElement {
             class="undo"
             aria-label="${this._t("revoke")}: ${entry.title}"
             title=${this._t("revoke")}
-            @click=${() => {
-              this._sheet = {
-                kind: "reject",
-                id: entry.submission_id!,
-                title: entry.title ?? "",
+            @click=${() =>
+              this._reject(entry.submission_id!, entry.title ?? "", {
+                deadline: entry.deadline,
+                hasTask: entry.type === "task",
                 revoke: true,
-                late: entry.type === "task" ? "maybe" : "no",
-              };
-            }}
+              })}
           >
             <ha-icon icon="mdi:undo-variant"></ha-icon>
           </button>`
@@ -843,25 +853,34 @@ export class ParentCard extends LitElement {
       >
         ${text}
       </button>`;
+    const again = sheet.hasTask && !sheet.final;
+    const set = (final: boolean) => {
+      this._sheet = { ...sheet, final };
+    };
+    const action = again ? "give_back_to_child" : sheet.revoke ? "revoke" : "reject";
     return [
-      this._t("reject_title", { title: sheet.title }),
-      html`<label
-          >${this._t("reject_why")}<input name="reason" maxlength="200" />
+      this._t(again ? "reject_title" : "reject_final_title", { title: sheet.title }),
+      html`${sheet.hasTask
+          ? html`<div class="chips two">
+              ${this._choice(this._t("back_to_child"), again, () => set(false))}
+              ${this._choice(this._t("no_second_try"), !again, () => set(true))}
+            </div>`
+          : nothing}
+        <label
+          >${this._t(again ? "reject_why" : "reason")}<input name="reason" maxlength="200" />
         </label>
-        <div class="chips">
-          ${suggest(this._t("not_good"))} ${suggest(this._t("do_again"))}
-        </div>
-        ${sheet.late === "no"
-          ? nothing
-          : html`<label
-              >${this._t("again_until")}<input type="time" name="deadline" />
-              <small
-                >${this._t(sheet.late === "yes" ? "deadline_hint" : "deadline_maybe")}</small
-              >
-            </label>`}
-        <button class="solid danger">
-          ${this._t(sheet.revoke ? "revoke" : "reject")}
-        </button>`,
+        ${again
+          ? html`<div class="chips">
+                ${suggest(this._t("not_good"))} ${suggest(this._t("do_again"))}
+              </div>
+              <label
+                >${this._t(sheet.late ? "deadline_needed" : "again_until")}
+                <input type="time" name="deadline" ?required=${sheet.late} />
+              </label>`
+          : sheet.hasTask
+            ? html`<small>${this._t("final_hint")}</small>`
+            : nothing}
+        <button class=${again ? "solid" : "solid danger"}>${this._t(action)}</button>`,
     ];
   }
 }

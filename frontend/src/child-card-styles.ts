@@ -554,10 +554,13 @@ export const styles = css`
     font-size: 30px;
   }
   .say {
+    width: 64px;
+    height: 64px;
+    font-size: 38px;
     right: 10px;
     bottom: 10px;
   }
-  .speaking .say {
+  .say.speaking {
     animation: sway 0.5s infinite;
   }
   .ring {
@@ -568,12 +571,23 @@ export const styles = css`
     border-radius: 50%;
     animation: turn 0.8s linear infinite;
   }
-  .tile .ring {
-    inset: 5px 5px auto auto;
-    width: 26px;
-    height: 26px;
-    border-width: 4px;
-    border-color: var(--yellow) var(--rule) var(--rule);
+  .big.off .picture {
+    background: var(--muted);
+    color: var(--paper);
+  }
+  .locked {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 82px;
+    margin: 0 0 7px;
+    font-size: 20px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+  .locked ha-icon {
+    font-size: 40px;
   }
   .undo {
     top: 28px;

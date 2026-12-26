@@ -648,3 +648,19 @@ def test_data_survives_storage(engine: Engine) -> None:
     engine.request_points(NOW, "anna", "Please", 1)
     engine.add_points(NOW, "anna", 5, "Gift")
     assert Data.from_dict(engine.data.as_dict()) == engine.data
+
+
+def test_final_rejection(engine: Engine) -> None:
+    """Without a second try the task is missed, even before its deadline."""
+    task = add(engine, mandatory=True, penalty=2, points=5, deadline=at(18))
+    submission = engine.submit_task(NOW, task.id, "anna")
+    engine.approve_submission(NOW, submission.id)
+    engine.reject_submission(NOW, submission.id, final=True)
+    assert task.status is TaskStatus.MISSED
+    assert engine.balance("anna") == -2
+
+    # Only this one attempt is lost.
+    task = add(engine, repeatable=True)
+    submission = engine.submit_task(NOW, task.id, "anna")
+    engine.reject_submission(NOW, submission.id, final=True)
+    assert task.status is TaskStatus.OPEN

@@ -681,11 +681,13 @@ class Engine:
         *,
         reason: str | None = None,
         new_deadline: datetime | None = None,
+        final: bool = False,
     ) -> Submission:
         """Reject a submission, or take back an approval.
 
         The task is open again, or missed if its deadline has passed and there
         is no new one. The same goes for everything that depends on it.
+        With ``final`` the child gets no second try: the task is missed.
         """
         submission = self.submission(submission_id)
         if submission.status not in _COUNTS:
@@ -701,9 +703,9 @@ class Engine:
         self._submission_event("submission_reviewed", submission)
         task = self.data.tasks.get(submission.task_id or "")
         if task is not None and not self._still_fulfilled(task):
-            if new_deadline is not None:
+            if new_deadline is not None and not final:
                 task.deadline = new_deadline
-            self._undo(task, now, new_deadline, "rejected")
+            self._undo(task, now, new_deadline, "rejected", final=final)
         self._refresh_locks(now)
         return submission
 
@@ -781,17 +783,29 @@ class Engine:
         submission.escalate_at = None
 
     def _undo(
-        self, task: Task, now: datetime, new_deadline: datetime | None, reason: str
+        self,
+        task: Task,
+        now: datetime,
+        new_deadline: datetime | None,
+        reason: str,
+        *,
+        final: bool = False,
     ) -> None:
         """Open a task that no longer counts as done, and all that depend on it."""
-        if task.deadline is not None and task.deadline <= now:
+        if final:
+            # A repeatable task that is still open can be done again anyway.
+            if task.status not in (TaskStatus.OPEN, TaskStatus.MISSED):
+                self._miss(task, now, reason)
+        elif task.deadline is not None and task.deadline <= now:
             if new_deadline is not None:
                 task.deadline = new_deadline
             elif task.status is not TaskStatus.MISSED:
                 self._miss(task, now, reason)
         if (
-            task.deadline is None or task.deadline > now
-        ) and task.status is not TaskStatus.OPEN:
+            not final
+            and (task.deadline is None or task.deadline > now)
+            and task.status is not TaskStatus.OPEN
+        ):
             task.claimed_at = now if task.from_pool else None
             self._set_status(task, TaskStatus.OPEN, now, reason=reason)
         for other in list(self.data.tasks.values()):

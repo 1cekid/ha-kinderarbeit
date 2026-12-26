@@ -361,6 +361,7 @@ async def _reject_submission(caller: Caller) -> ServiceResponse:
         caller.data[ATTR_SUBMISSION_ID],
         reason=caller.data.get(ATTR_REASON),
         new_deadline=_moment(caller.data.get("new_deadline")),
+        final=caller.data["final"],
     )
     return _submission_response(caller, submission)
 
@@ -606,6 +607,7 @@ _PARENT_ACTIONS: list[tuple[str, _Handler, dict[Any, Any], SupportsResponse]] = 
             **_SUBMISSION_ID,
             probatio.Optional(ATTR_REASON): cv.string,
             probatio.Optional("new_deadline"): _MOMENT,
+            probatio.Optional("final", default=False): cv.boolean,
         },
         SupportsResponse.OPTIONAL,
     ),

@@ -562,6 +562,10 @@
         "new_deadline": {
           "name": "Neue Frist",
           "description": "Gibt dem Kind nach Fristende eine neue Chance."
+        },
+        "final": {
+          "name": "Endgültig",
+          "description": "Die Aufgabe geht nicht ans Kind zurück, sondern gilt als verpasst."
         }
       }
     },

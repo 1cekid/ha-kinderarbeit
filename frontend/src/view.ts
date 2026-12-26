@@ -101,6 +101,7 @@ export interface Approval {
 
 export interface LogEntry extends Entry {
   child_id: string;
+  deadline: string | null;
 }
 
 /** When a task has to be done: by its deadline, or before it goes back. */

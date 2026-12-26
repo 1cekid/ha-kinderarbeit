@@ -300,6 +300,12 @@ async def test_parent_card(
     assert [e["type"] for e in card.view["log"]] == ["reversal", "task", "waiting"]
     assert not any(e["submission_id"] for e in card.view["log"])
 
+    freezer.tick(60)
+    again = await act("submit_task", task_id=room)
+    await act("reject_submission", submission_id=again["id"], final=True)
+    kinds = [e["type"] for e in card.view["log"]]
+    assert kinds == ["rejected", "reversal", "task", "waiting"]
+
     freezer.move_to("2026-12-15 05:00:00+00:00")
     await act("add_points", device_id=ben, points=1)
     assert [e["type"] for e in card.view["log"]] == ["manual"]

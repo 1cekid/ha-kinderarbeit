@@ -318,6 +318,10 @@ reject_submission:
     new_deadline:
       selector:
         datetime:
+    final:
+      default: false
+      selector:
+        boolean:
 
 escalate_submission:
   fields:
