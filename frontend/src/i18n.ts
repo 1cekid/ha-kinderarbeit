@@ -249,6 +249,9 @@ const en = {
   reference: "Example",
   help_reference:
     "A picture of what it looks like when it is done. An AI that checks photos compares with it. All users of Home Assistant can see it under Media.",
+  show_reference: "Show it to the child",
+  help_show_reference: "The child sees the picture in its card, and when handing in.",
+  should_look: "This is how it should look",
   still_loading: "The picture is still being uploaded.",
   with_photo: "with a photo",
   take_photo: "Take a photo",
@@ -511,6 +514,9 @@ const de: Record<Key, string> = {
   reference: "Vorbild",
   help_reference:
     "Ein Bild, wie es fertig aussieht. Prüft eine KI die Fotos, vergleicht sie damit. Alle Benutzer von Home Assistant können es unter Medien sehen.",
+  show_reference: "Dem Kind zeigen",
+  help_show_reference: "Das Kind sieht das Bild in seiner Karte und beim Abgeben.",
+  should_look: "So soll es aussehen",
   still_loading: "Das Bild wird noch hochgeladen.",
   with_photo: "mit Foto",
   take_photo: "Foto machen",

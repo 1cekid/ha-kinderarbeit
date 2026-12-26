@@ -105,6 +105,7 @@ _SPEC_SCHEMA: dict[Any, Any] = {
     probatio.Optional("repeatable"): cv.boolean,
     probatio.Optional(ATTR_PHOTO): cv.boolean,
     probatio.Optional("reference"): probatio.Any(None, _MEDIA),
+    probatio.Optional("show_reference"): cv.boolean,
     probatio.Optional("approval"): probatio.Coerce(Approval),
     probatio.Optional("claim_timeout"): probatio.Any(None, _SECONDS),
 }

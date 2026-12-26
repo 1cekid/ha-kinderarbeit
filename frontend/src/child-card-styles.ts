@@ -912,6 +912,32 @@ export const styles = css`
     user-select: text;
     -webkit-user-select: text;
   }
+  .picture kinderarbeit-photo {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    /* Otherwise the row grows with the photo. */
+    grid-template: 100% / 100%;
+    place-items: center;
+    /* Photos are often upright, and what matters may be at the edge. */
+    object-fit: contain;
+  }
+  .picture:has(kinderarbeit-photo) {
+    height: 240px;
+  }
+  figure {
+    margin: 0;
+  }
+  figcaption {
+    margin-bottom: 6px;
+    font-weight: 700;
+  }
+  figure kinderarbeit-photo {
+    height: 180px;
+    border-radius: 14px;
+    background: var(--paper);
+    object-fit: contain;
+  }
   .camera {
     position: relative;
     display: grid;

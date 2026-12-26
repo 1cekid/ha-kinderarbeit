@@ -35,6 +35,7 @@ type Topic =
   | "approval"
   | "photo"
   | "reference"
+  | "show_reference"
   | "notify_parents"
   | "reward_approval"
   | "script";

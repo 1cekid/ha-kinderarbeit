@@ -387,6 +387,7 @@ def _task_view(manager: Manager, task: Task, now: datetime) -> dict[str, Any]:
             "claim_timeout",
         )
     } | {
+        "reference": task.reference if task.show_reference else None,
         "kind": task.kind,
         "lock_reason": engine.lock_reason(task, now),
         "waits_for": [other.title for other in engine.missing_dependencies(task)],

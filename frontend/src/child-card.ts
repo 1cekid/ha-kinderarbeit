@@ -799,7 +799,17 @@ export class ChildCard extends LitElement {
         class=${classMap({ big: true, off: locked, go: this._stamped === task.id })}
         style=${this._color(task)}
       >
-        <div class="picture">${this._icon(task)} ${this._sayTask(task)}</div>
+        <div class="picture">
+          ${task.reference
+            ? html`<kinderarbeit-photo
+                .hass=${this.hass}
+                .path=${task.reference}
+                .alt=${this._t("should_look")}
+                >${this._icon(task)}</kinderarbeit-photo
+              >`
+            : this._icon(task)}
+          ${this._sayTask(task)}
+        </div>
         <h3>${task.title}</h3>
         ${locked ? nothing : html`<div class="text">${this._details(task)}</div>`}
         ${this._worth(task)}
@@ -1072,6 +1082,16 @@ export class ChildCard extends LitElement {
     >
       <form @submit=${this._handIn}>
         ${this._dialogTop(title)}
+        ${task?.reference
+          ? html`<figure>
+              <figcaption>${this._t("should_look")}</figcaption>
+              <kinderarbeit-photo
+                .hass=${this.hass}
+                .path=${task.reference}
+                .alt=${this._t("should_look")}
+              ></kinderarbeit-photo>
+            </figure>`
+          : nothing}
         ${!task || task.photo || task.kind === "extra" ? this._camera(proof) : nothing}
         ${proposal
           ? html`<textarea

@@ -75,6 +75,8 @@ export interface Task {
   repeatable: boolean;
   /** It can only be handed in with a photo. */
   photo: boolean;
+  /** What it should look like, if the child may see it; a media source. */
+  reference: string | null;
   from_pool: boolean;
   available_from: string | null;
   deadline: string | null;
@@ -227,6 +229,7 @@ export interface TaskDraft {
   photo: boolean;
   /** A media source that shows what it looks like when it is done. */
   reference: string | null;
+  show_reference: boolean;
   approval: "parent" | "automatic" | "none";
   /** Seconds. */
   claim_timeout: number | null;

@@ -85,6 +85,9 @@ create_task:
           accept:
             - image/*
           image_upload: true
+    show_reference:
+      selector:
+        boolean:
     approval:
       selector:
         select:
@@ -208,6 +211,9 @@ update_task:
           accept:
             - image/*
           image_upload: true
+    show_reference:
+      selector:
+        boolean:
     approval:
       selector:
         select:
@@ -535,6 +541,9 @@ save_template:
           accept:
             - image/*
           image_upload: true
+    show_reference:
+      selector:
+        boolean:
     approval:
       selector:
         select:

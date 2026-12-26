@@ -212,6 +212,8 @@ class TaskSpec(Record):
     photo: bool = False
     # A media source that shows what it looks like when it is done.
     reference: str | None = None
+    # Whether the child sees it, too.
+    show_reference: bool = False
     approval: Approval = Approval.PARENT
     # Seconds; None means no timeout.
     claim_timeout: int | None = None

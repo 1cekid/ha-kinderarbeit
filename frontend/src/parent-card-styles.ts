@@ -597,18 +597,12 @@ export const styles = css`
     opacity: 0;
   }
   .reference {
-    display: grid;
     flex: none;
-    place-items: center;
     overflow: hidden;
     width: 96px;
     height: 72px;
     border-radius: 10px;
     background: var(--soft);
-  }
-  .reference img {
-    width: 100%;
-    height: 100%;
     object-fit: cover;
   }
   .chips.scroll {

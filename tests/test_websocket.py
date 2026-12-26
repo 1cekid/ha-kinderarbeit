@@ -448,3 +448,25 @@ async def test_admin_view(
 
     with pytest.raises(Unauthorized):
         Card(hass, child, "admin")
+
+
+async def test_reference(
+    hass: HomeAssistant, act: Act, anna: str, parent: MockUser
+) -> None:
+    """A child only sees how it should look if parents want that."""
+    card = Card(hass, parent, device_id=anna)
+    reference = "media-source://image_upload/1"
+    for show, seen in ((False, None), (True, reference)):
+        [task] = (
+            await act(
+                "create_task",
+                device_id=anna,
+                title="Room",
+                photo=True,
+                reference=reference,
+                show_reference=show,
+            )
+        )["created"]
+        [shown] = [t for t in card.view["tasks"] if t["id"] == task["id"]]
+        assert shown["reference"] == seen
+        assert "show_reference" not in shown

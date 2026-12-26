@@ -363,6 +363,10 @@
           "name": "Example",
           "description": "A picture that shows what it looks like when it is done. An AI can compare the child's photo with it."
         },
+        "show_reference": {
+          "name": "Show the example to the child",
+          "description": "The child sees the example in its card."
+        },
         "approval": {
           "name": "Approval",
           "description": "If parents have to approve the task. Without a notification an automation can decide."
@@ -478,6 +482,10 @@
         "reference": {
           "name": "Example",
           "description": "A picture that shows what it looks like when it is done. An AI can compare the child's photo with it."
+        },
+        "show_reference": {
+          "name": "Show the example to the child",
+          "description": "The child sees the example in its card."
         },
         "approval": {
           "name": "Approval",
@@ -788,6 +796,10 @@
         "reference": {
           "name": "Example",
           "description": "A picture that shows what it looks like when it is done. An AI can compare the child's photo with it."
+        },
+        "show_reference": {
+          "name": "Show the example to the child",
+          "description": "The child sees the example in its card."
         },
         "approval": {
           "name": "Approval",

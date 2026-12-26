@@ -1,7 +1,7 @@
 import { type PropertyDeclarations, html, nothing } from "lit";
 import { live } from "lit/directives/live.js";
 import { FIRST_ICON, GrownUpCard } from "./grown-up-card";
-import { referenceThumbnail, uploadReference } from "./photo";
+import { uploadReference } from "./photo";
 import type { ParentView, TaskDraft } from "./view";
 
 export const NEW_TASK: TaskDraft = {
@@ -17,6 +17,7 @@ export const NEW_TASK: TaskDraft = {
   repeatable: false,
   photo: false,
   reference: null,
+  show_reference: false,
   approval: "parent",
   claim_timeout: null,
   available_from: null,
@@ -66,6 +67,7 @@ export abstract class TaskFormCard<
       repeatable: draft.repeatable,
       photo: draft.photo,
       reference: draft.photo ? draft.reference : null,
+      show_reference: draft.photo && !!draft.reference && draft.show_reference,
       available_from: draft.available_from,
       deadline: draft.deadline,
       // Without the child there is no photo.
@@ -135,7 +137,7 @@ export abstract class TaskFormCard<
             ${this._stepper(draft.penalty, 0, (penalty) => set({ penalty }))}`
         : nothing}
       ${this._check("photo", draft.photo, (photo) => set({ photo }))}
-      ${draft.photo ? this._reference(draft.reference) : nothing}
+      ${draft.photo ? this._reference(draft) : nothing}
       ${this._check("approval", draft.approval !== "none", (on) =>
         set({ approval: on ? "parent" : "none" }),
       )}
@@ -176,9 +178,8 @@ export abstract class TaskFormCard<
   }
 
   /** What it looks like when it is done, for an AI to compare. */
-  private _reference(reference: string | null) {
+  private _reference({ reference, show_reference }: TaskDraft) {
     const label = this._t("reference");
-    const picture = reference && referenceThumbnail(reference);
     return html`<div class="head">
         <h4>${label}</h4>
         ${this._helpFor("reference", label)}
@@ -186,11 +187,12 @@ export abstract class TaskFormCard<
       ${this._explain("reference")}
       <div class="photo" aria-busy=${this._loading}>
         ${reference
-          ? html`<span class="reference"
-              >${picture
-                ? html`<img src=${picture} alt=${label} />`
-                : html`<ha-icon icon="mdi:image-check"></ha-icon>`}</span
-            >`
+          ? html`<kinderarbeit-photo
+              class="reference"
+              .hass=${this.hass}
+              .path=${reference}
+              .alt=${label}
+            ></kinderarbeit-photo>`
           : nothing}
         <div class="chips">
           <label class="chip"
@@ -209,7 +211,12 @@ export abstract class TaskFormCard<
               </button>`
             : nothing}
         </div>
-      </div>`;
+      </div>
+      ${reference
+        ? this._check("show_reference", show_reference, (on) =>
+            this._change?.({ show_reference: on }),
+          )
+        : nothing}`;
   }
 
   private async _loadReference(event: Event): Promise<void> {

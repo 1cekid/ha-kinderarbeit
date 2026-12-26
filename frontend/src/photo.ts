@@ -41,18 +41,11 @@ async function store(hass: Hass, picture: Blob, name: string): Promise<string> {
   return ((await answer.json()) as { id: string }).id;
 }
 
-const PICTURES = "media-source://image_upload/";
-
 /** Store what a task looks like when it is done; returns the media source. */
 export async function uploadReference(hass: Hass, file: File): Promise<string> {
-  return PICTURES + (await store(hass, await shrink(file), "reference.jpg"));
+  const id = await store(hass, await shrink(file), "reference.jpg");
+  return `media-source://image_upload/${id}`;
 }
-
-/** Where to see a reference; an automation may have chosen one from elsewhere. */
-export const referenceThumbnail = (media: string) =>
-  media.startsWith(PICTURES)
-    ? `/api/image/serve/${media.slice(PICTURES.length)}/256x256`
-    : undefined;
 
 /** Long enough to read what is on a sheet of homework. */
 const PROOF_SIZE = 1600;
@@ -84,7 +77,10 @@ export async function uploadProof(hass: Hass, photo: Blob): Promise<string> {
   return ((await answer.json()) as { file_id: string }).file_id;
 }
 
-/** Shows a photo that only the family may see. */
+/**
+ * Shows a photo that only the family may see, or an image of a media source.
+ * What is inside is shown instead if there is none.
+ */
 export class ProofPhoto extends LitElement {
   static override styles = css`
     :host {
@@ -129,19 +125,29 @@ export class ProofPhoto extends LitElement {
     this._signed = undefined;
     this._failed = false;
     try {
-      const signed = await this.hass!.connection.sendMessagePromise<{ path: string }>({
-        type: "auth/sign_path",
-        path,
-        expires: 3600,
-      });
-      if (this.path === path) this._signed = signed.path;
+      const { connection } = this.hass!;
+      const signed = path.startsWith("media-source://")
+        ? (
+            await connection.sendMessagePromise<{ url: string }>({
+              type: "media_source/resolve_media",
+              media_content_id: path,
+            })
+          ).url
+        : (
+            await connection.sendMessagePromise<{ path: string }>({
+              type: "auth/sign_path",
+              path,
+              expires: 3600,
+            })
+          ).path;
+      if (this.path === path) this._signed = signed;
     } catch {
-      this._failed = true;
+      if (this.path === path) this._failed = true;
     }
   }
 
   protected override render() {
-    if (this._failed) return html`<ha-icon icon="mdi:image-off"></ha-icon>`;
+    if (this._failed) return html`<slot><ha-icon icon="mdi:image-off"></ha-icon></slot>`;
     return this._signed
       ? html`<img
           src=${this._signed}

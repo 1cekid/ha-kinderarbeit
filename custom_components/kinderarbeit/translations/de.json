@@ -363,6 +363,10 @@
           "name": "Vorbild",
           "description": "Ein Bild, das zeigt, wie es fertig aussieht. Eine KI kann das Foto des Kindes damit vergleichen."
         },
+        "show_reference": {
+          "name": "Vorbild dem Kind zeigen",
+          "description": "Das Kind sieht das Vorbild in seiner Karte."
+        },
         "approval": {
           "name": "Freigabe",
           "description": "Ob Eltern die Aufgabe freigeben müssen. Ohne Benachrichtigung kann eine Automation entscheiden."
@@ -478,6 +482,10 @@
         "reference": {
           "name": "Vorbild",
           "description": "Ein Bild, das zeigt, wie es fertig aussieht. Eine KI kann das Foto des Kindes damit vergleichen."
+        },
+        "show_reference": {
+          "name": "Vorbild dem Kind zeigen",
+          "description": "Das Kind sieht das Vorbild in seiner Karte."
         },
         "approval": {
           "name": "Freigabe",
@@ -788,6 +796,10 @@
         "reference": {
           "name": "Vorbild",
           "description": "Ein Bild, das zeigt, wie es fertig aussieht. Eine KI kann das Foto des Kindes damit vergleichen."
+        },
+        "show_reference": {
+          "name": "Vorbild dem Kind zeigen",
+          "description": "Das Kind sieht das Vorbild in seiner Karte."
         },
         "approval": {
           "name": "Freigabe",
