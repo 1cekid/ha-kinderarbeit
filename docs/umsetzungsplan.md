@@ -21,15 +21,16 @@ Jede Phase endet mit etwas Benutzbarem. Grundlage ist die [Architektur](architek
 
 - [x] Gerätetest-Karte aus Phase 0 entfernen
 - [x] Kinderkarte mit Pool, Sperrgründen, Vorlesen, Animation, Konfetti und Sound
-- [ ] Freigabekarte
+- [x] Elternkarte: Freigaben, Schnellaktionen je Kind, Aktivität
 - [ ] Blueprints: neue oder zurückgegebene Pool-Aufgabe, Freigabe nötig, Punkte erhalten
 
 **Fertig, wenn** die Familie es im Alltag testen kann.
 
-## Phase 3 – Elternpanel
+## Phase 3 – Verwaltungskarte
 
 - Kinder, Vorlagen und Gruppen verwalten
-- Aufgaben spontan anlegen, Punkte buchen, Punktebuch ansehen
+- Punktebuch ansehen
+- Funktionen können später zwischen Eltern- und Verwaltungskarte wandern oder in beiden stehen
 
 **Fertig, wenn** niemand mehr YAML für Stammdaten braucht.
 
@@ -59,6 +60,7 @@ Jede Phase endet mit etwas Benutzbarem. Grundlage ist die [Architektur](architek
 
 - KI-Bewertung von Fotos (Blueprint mit `ai_task`)
 - Einfache Wochenzuweisung
+- Hilfe holen: Kind ruft bei einer Aufgabe die Eltern
 - Themen je Kind (z. B. Weltraum statt Stempelkarte)
 - Kinder passen ihre Karte selbst an (Klang, Konfetti, Farbe, Bild)
 - „Ich hab noch was gemacht“ ohne Schreiben: Bilder zum Antippen, Foto oder Spracheingabe

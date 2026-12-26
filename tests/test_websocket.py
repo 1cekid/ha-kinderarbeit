@@ -15,7 +15,10 @@ from pytest_homeassistant.common import (
     async_fire_time_changed,
 )
 
-from custom_components.kinderarbeit.websocket import ws_subscribe_child
+from custom_components.kinderarbeit.websocket import (
+    ws_subscribe_child,
+    ws_subscribe_parent,
+)
 
 from .conftest import Act
 
@@ -23,7 +26,9 @@ from .conftest import Act
 class Card:
     """A card that is open; a real connection would expire with the frozen time."""
 
-    def __init__(self, hass: HomeAssistant, user: MockUser, **options: Any) -> None:
+    def __init__(
+        self, hass: HomeAssistant, user: MockUser, kind: str = "child", **options: Any
+    ) -> None:
         """Subscribe."""
         self.sent: list[Any] = []
         self.connection = ActiveConnection(
@@ -34,10 +39,11 @@ class Card:
             refresh_token=None,
             remote=None,
         )
-        ws_subscribe_child(
+        subscribe = ws_subscribe_child if kind == "child" else ws_subscribe_parent
+        subscribe(
             hass,
             self.connection,
-            {"id": 1, "type": "kinderarbeit/subscribe_child", **options},
+            {"id": 1, "type": f"kinderarbeit/subscribe_{kind}", **options},
         )
 
     @property
@@ -237,3 +243,77 @@ async def test_speech(
         assert Card(hass, parent, device_id=anna).view["speech"]["language"] is None
     with patch(f"{path}.async_resolve_engine", return_value=None):
         assert Card(hass, parent, device_id=anna).view["speech"] is None
+
+
+async def test_parent_card(
+    hass: HomeAssistant,
+    act: Act,
+    anna: str,
+    ben: str,
+    parent: MockUser,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """Parents see what waits for them, all children and what happened."""
+    await act("save_template", template="bed", title="Make bed", points=2)
+    await act("save_group", group="morning", name="Morning", templates=["bed"])
+    card = Card(hass, parent, "parent")
+    first, second = card.view["children"]
+    assert (first["name"], first["device_id"]) == ("Anna", anna)
+    assert (second["name"], second["balance"]) == ("Ben", 0)
+    assert card.view["templates"] == [
+        {"key": "bed", "title": "Make bed", "icon": None, "points": 2}
+    ]
+    assert card.view["groups"] == [{"key": "morning", "name": "Morning"}]
+
+    async def create(title: str, **data: Any) -> str:
+        result = await act("create_task", title=title, **data)
+        task_id: str = result["created"][0]["id"]
+        return task_id
+
+    room = await create("Room", device_id=anna, points=5, deadline="18:00")
+    await create("Car", pool=True)
+    assert [task["title"] for task in card.view["pool"]] == ["Car"]
+
+    done = await act("submit_task", task_id=room)
+    await act("request_points", device_id=ben, text="Cooked", points=3)
+    task, request = card.view["approvals"]
+    assert (task["title"], task["points"], task["proposed"]) == ("Room", 5, False)
+    assert task["deadline"]
+    assert (request["title"], request["points"], request["text"]) == ("Cooked", 3, None)
+    assert request["proposed"]
+    assert not request["has_task"]
+    assert card.view["log"] == []
+
+    # What an automation decides on is only part of the log.
+    bus = await create("Bus", device_id=ben, approval="automatic")
+    await act("submit_task", task_id=bus)
+    assert len(card.view["approvals"]) == 2
+    assert [(e["type"], e["title"]) for e in card.view["log"]] == [("waiting", "Bus")]
+
+    freezer.tick(60)
+    await act("approve_submission", submission_id=done["id"])
+    newest = card.view["log"][0]
+    assert (newest["child_id"], newest["points"]) == (first["id"], 5)
+    assert newest["submission_id"] == done["id"]
+    freezer.tick(60)
+    await act("reject_submission", submission_id=done["id"])
+    assert [e["type"] for e in card.view["log"]] == ["reversal", "task", "waiting"]
+    assert not any(e["submission_id"] for e in card.view["log"])
+
+    freezer.move_to("2026-12-15 05:00:00+00:00")
+    await act("add_points", device_id=ben, points=1)
+    assert [e["type"] for e in card.view["log"]] == ["manual"]
+
+
+async def test_parent_card_is_for_parents(
+    hass: HomeAssistant, act: Act, anna: str, entry: MockConfigEntry
+) -> None:
+    """Neither strangers nor children see it, admin or not."""
+    user = MockUser(is_owner=True).add_to_hass(hass)
+    stranger = MockUser(groups=[]).add_to_hass(hass)
+    with pytest.raises(Unauthorized):
+        Card(hass, stranger, "parent")
+    card = Card(hass, user, "parent")
+    hass.states.async_set("person.anna", "home", {"user_id": user.id})
+    await act("save_child", device_id=anna, person="person.anna")
+    assert card.view == {"children": None}

@@ -5,6 +5,7 @@ import { styleMap } from "lit/directives/style-map.js";
 import { styles } from "./child-card-styles";
 import { confetti } from "./confetti";
 import { loadFonts } from "./fonts";
+import { colorOf, initial, kidColor, number, signed, timeText } from "./format";
 import {
   type Hass,
   errorText,
@@ -21,6 +22,7 @@ import {
   speak,
   stopSpeaking,
 } from "./sound";
+import { subscribeView } from "./subscription";
 import { type ChildView, type Entry, type Task, byDueTime, dueAt } from "./view";
 
 interface CardConfig {
@@ -35,19 +37,10 @@ interface Sheet {
   points: number;
 }
 
-const KID_COLORS = ["#10645f", "#24479f", "#8a3b1f", "#6a2f7d", "#7a2741", "#3d5a1e"];
 const TASK_COLORS = ["#c8324a", "#2f6fd6", "#7a4fc0", "#2f8f5b", "#c9540a", "#0f7f8c"];
 const STAMP_TIME = 950;
-const RETRY_TIME = 5000;
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-/** The same text always gets the same color. */
-function colorOf(text: string, colors: string[]): string {
-  let hash = 0;
-  for (const char of text) hash = (hash * 31 + char.codePointAt(0)!) >>> 0;
-  return colors[hash % colors.length]!;
-}
 
 export class ChildCard extends LitElement {
   static override styles = styles;
@@ -142,47 +135,16 @@ export class ChildCard extends LitElement {
 
   private _subscribe(): void {
     this._unsubscribe?.();
-    const { connection } = this.hass!;
-    let active = true;
-    let timer: number | undefined;
-    let stop: (() => Promise<void>) | undefined;
-
-    const start = async (): Promise<void> => {
-      clearTimeout(timer);
-      try {
-        const end = await connection.subscribeMessage<ChildView | { child: null }>(
-          (view) => active && this._receive(view),
-          {
-            type: "kinderarbeit/subscribe_child",
-            ...(this._config!.device_id && { device_id: this._config!.device_id }),
-          },
-          // Home Assistant may be back before the integration is, so retry ourselves.
-          { resubscribe: false },
-        );
-        if (active) stop = end;
-        else void end().catch(() => undefined);
-      } catch (err) {
-        if (!active) return;
-        const { code, translation_key: key } = err as {
-          code?: string;
-          translation_key?: string;
-        };
-        if (code === "unauthorized") this._problem = this._t("not_allowed");
-        else if (key === "child_required") this._problem = this._t("choose_child");
-        else if (key === "child_not_found") this._problem = this._t("child_gone");
-        else timer = window.setTimeout(start, RETRY_TIME);
-      }
-    };
-    const restart = () => void start();
-    connection.addEventListener("ready", restart);
     this._problem = undefined;
-    this._unsubscribe = () => {
-      active = false;
-      clearTimeout(timer);
-      connection.removeEventListener("ready", restart);
-      void stop?.().catch(() => undefined);
-    };
-    void start();
+    const { device_id } = this._config!;
+    this._unsubscribe = subscribeView<ChildView | { child: null }>(
+      this.hass!,
+      { type: "kinderarbeit/subscribe_child", ...(device_id && { device_id }) },
+      (view) => this._receive(view),
+      (problem) => {
+        this._problem = this._t(problem);
+      },
+    );
   }
 
   private _receive(view: ChildView | { child: null }): void {
@@ -419,15 +381,8 @@ export class ChildCard extends LitElement {
     return this._t("from", { time: this._time(task.available_from!) });
   }
 
-  /** The time of day, with the date unless it's today. */
   private _time(value: string | Date): string {
-    const date = new Date(value);
-    const { language, config } = this.hass!;
-    const format = (options: Intl.DateTimeFormatOptions, of = date) =>
-      of.toLocaleString(language, { ...options, timeZone: config.time_zone });
-    const day: Intl.DateTimeFormatOptions = { day: "numeric", month: "numeric" };
-    const time = format({ hour: "numeric", minute: "2-digit" });
-    return format(day) === format(day, new Date()) ? time : `${format(day)} ${time}`;
+    return timeText(this.hass!, value);
   }
 
   private _duration(seconds: number): string {
@@ -447,13 +402,13 @@ export class ChildCard extends LitElement {
     const simple = child.view === "simple";
     return html`<ha-card
       class=${classMap({ simple })}
-      style=${styleMap({ "--kid": child.color || colorOf(child.id, KID_COLORS) })}
+      style=${styleMap({ "--kid": kidColor(child) })}
     >
       <header>
         <span class="badge">
           ${child.picture
             ? html`<img src=${child.picture} alt="" />`
-            : [...child.name][0]?.toUpperCase()}
+            : initial(child.name)}
         </span>
         <div class="who">
           <h2>${child.name}</h2>
@@ -482,7 +437,7 @@ export class ChildCard extends LitElement {
 
   private _amount(points: number | string) {
     return html`<span class="amount"
-      >${typeof points === "number" && points < 0 ? `−${-points}` : points}<ha-icon
+      >${typeof points === "number" ? number(points) : points}<ha-icon
         .icon=${this._view!.currency.icon}
       ></ha-icon
     ></span>`;
@@ -767,12 +722,8 @@ export class ChildCard extends LitElement {
     return html`<div class="receipt">
       <h3>${this._t("today")}</h3>
       ${repeat(entries, (entry) => entry.id, (entry) => this._line(entry))}
-      <div class="sum"><span>${this._t("total")}</span>${this._amount(this._signed(total))}</div>
+      <div class="sum"><span>${this._t("total")}</span>${this._amount(signed(total))}</div>
     </div>`;
-  }
-
-  private _signed(points: number): string {
-    return points < 0 ? `−${-points}` : points > 0 ? `+${points}` : "0";
   }
 
   private _line(entry: Entry) {
@@ -817,11 +768,20 @@ export class ChildCard extends LitElement {
         >${entry.points
           ? quiet
             ? `(${entry.points})`
-            : this._signed(entry.points)
+            : signed(entry.points)
           : html`<ha-icon
               .icon=${entry.type === "task" ? "mdi:check-bold" : icon}
             ></ha-icon>`}</b
       >
+    </div>`;
+  }
+
+  private _dialogTop(title: string) {
+    return html`<div class="top">
+      <h3>${title}</h3>
+      <button type="button" aria-label=${this._t("close")} @click=${this._closeSheet}>
+        <ha-icon icon="mdi:close-thick"></ha-icon>
+      </button>
     </div>`;
   }
 
@@ -836,12 +796,7 @@ export class ChildCard extends LitElement {
       }}
     >
       <form @submit=${this._handIn}>
-        <div class="top">
-          <h3>${title}</h3>
-          <button type="button" aria-label=${this._t("close")} @click=${this._closeSheet}>
-            <ha-icon icon="mdi:close-thick"></ha-icon>
-          </button>
-        </div>
+        ${this._dialogTop(title)}
         <textarea
           name="text"
           rows="2"

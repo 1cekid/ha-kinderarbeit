@@ -1,15 +1,31 @@
 import { ChildCard } from "./child-card";
 import { registerCard } from "./ha";
+import { ParentCard } from "./parent-card";
+
+const german = navigator.language.startsWith("de");
 
 registerCard(
   {
     type: "kinderarbeit-child-card",
     name: "Kinderarbeit",
-    description: navigator.language.startsWith("de")
+    description: german
       ? "Die Stempelkarte eines Kindes: Aufgaben, Schwarzes Brett und der Tag."
       : "A child's punch card: tasks, notice board and the day.",
     preview: true,
     documentationURL: "https://github.com/1cekid/ha-kinderarbeit",
   },
   ChildCard,
+);
+
+registerCard(
+  {
+    type: "kinderarbeit-parent-card",
+    name: german ? "Kinderarbeit für Eltern" : "Kinderarbeit for parents",
+    description: german
+      ? "Freigaben, alle Kinder auf einen Blick und was passiert ist."
+      : "Approvals, all children at a glance and what happened.",
+    preview: true,
+    documentationURL: "https://github.com/1cekid/ha-kinderarbeit",
+  },
+  ParentCard,
 );

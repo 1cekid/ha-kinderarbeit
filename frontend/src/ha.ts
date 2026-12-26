@@ -13,7 +13,8 @@ export interface Hass {
     data: Record<string, unknown>,
     target?: undefined,
     notifyOnError?: boolean,
-  ): Promise<unknown>;
+    returnResponse?: boolean,
+  ): Promise<{ response?: unknown }>;
 }
 
 interface Device {

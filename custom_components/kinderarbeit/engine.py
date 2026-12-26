@@ -643,7 +643,7 @@ class Engine:
             )
         self._submission_event("submission_created", submission)
         if approval is Approval.NONE:
-            self._approve(submission, now, self._default_points(submission) or 0)
+            self._approve(submission, now, self.default_points(submission) or 0)
         elif approval is Approval.PARENT:
             self._escalate(submission)
         else:
@@ -667,7 +667,7 @@ class Engine:
         """Approve a submission, with other points if given."""
         submission = self._pending(submission_id)
         if points is None:
-            points = self._default_points(submission)
+            points = self.default_points(submission)
         if points is None:
             raise EngineError("points_required")
         self._approve(submission, now, points, reason)
@@ -724,7 +724,8 @@ class Engine:
             raise EngineError("submission_already_reviewed")
         return submission
 
-    def _default_points(self, submission: Submission) -> int | None:
+    def default_points(self, submission: Submission) -> int | None:
+        """Return the points an approval gives unless a parent changes them."""
         if submission.proposed_points is not None:
             return submission.proposed_points
         task = self.data.tasks.get(submission.task_id or "")
@@ -1090,7 +1091,7 @@ class Engine:
                     "status": submission.status.value,
                     "automatic": submission.automatic,
                     "proposed_points": submission.proposed_points,
-                    "points": self._default_points(submission)
+                    "points": self.default_points(submission)
                     if submission.points is None
                     else submission.points,
                     "reason": submission.reason,

@@ -8,7 +8,7 @@ Home-Assistant-Integration mit Karten: Aufgaben an Kinder verteilen, Tagesroutin
 
 1. Alles, was die UI kann, geht auch per Aktion. Beide nutzen denselben Code.
 2. Jede Zustandsänderung löst ein Event aus.
-3. Der Setup-Flow legt nur die Integration an. Alles andere passiert im Panel oder per Aktion.
+3. Der Setup-Flow legt nur die Integration an. Alles andere passiert in der Verwaltungskarte oder per Aktion.
 4. *Wann* und *für wen* eine Aufgabe entsteht, entscheiden HA-Automationen (z. B. „morgen ist Schule“). Die Integration kennt keine Schultage.
 5. Die Integration verschickt keine Benachrichtigungen. Sie liefert Trigger, dazu gibt es Blueprints.
 6. Es gelten die Regeln der [HA Integration Quality Scale](https://contributors.home-assistant.io/core/quality-scale/).
@@ -194,8 +194,8 @@ Kinder nutzen eigene Geräte mit eigenem HA-Benutzer. Geprüft wird im Backend, 
 |---|---|---|
 | Kinderkarte | Kinder | Tab „Aufgaben“: offen, Pool, gesperrt (mit Grund), verpasst, Punkte beantragen. Tab „Heute“: Erledigtes, Strafen, Boni, Käufe. Mit `view: simple` eine große Aufgabe mit Vorlesen |
 | Shop | Kinder | Öffnet sich in der Kinderkarte über den Punktestand: Belohnungen, Preis, fehlende Punkte |
-| Freigabekarte | Eltern | alle wartenden Einreichungen |
-| Panel | Eltern | Kinder, Vorlagen, Gruppen, Belohnungen, Punktebuch |
+| Elternkarte | Eltern | Oben wartende Freigaben, dann je Kind Stand, Fortschritt und Schnellaktionen, zuletzt die Aktivität aller Kinder. Schlicht, in den Farben des Dashboards |
+| Verwaltungskarte | Eltern | Kinder, Vorlagen, Gruppen, Belohnungen, Punktebuch. Selten gebraucht, deshalb getrennt |
 
 - **Stil:** rund, bunt, verspielt. Dezente Bewegung überall, Konfetti und Sound beim Abschließen. „Bewegung reduzieren“ des Geräts wird beachtet, Sound ist abschaltbar.
 - **Ansicht `simple`** für Kinder, die noch nicht lesen: große Bilder, wenig Text, Vorlese-Knopf an jeder Aufgabe.

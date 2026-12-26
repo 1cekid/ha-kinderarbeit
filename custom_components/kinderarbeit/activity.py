@@ -1,14 +1,17 @@
-"""What a child sees: the tasks of today and what happened with them.
+"""What the cards show: the tasks of today and what happened with them.
 
 Like ``engine.py``, this doesn't know Home Assistant.
 """
 
 from collections.abc import Iterator
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 
 from .engine import Engine
-from .model import LedgerKind, SubmissionStatus, Task, TaskStatus
+from .model import LedgerKind, Submission, SubmissionStatus, Task, TaskStatus
+
+LOG_DAYS = 7
+LOG_LENGTH = 100
 
 
 def progress(engine: Engine, child_id: str, now: datetime) -> list[str]:
@@ -43,6 +46,23 @@ def activity(engine: Engine, child_id: str, now: datetime) -> dict[str, Any]:
     }
 
 
+def family_log(engine: Engine, now: datetime) -> list[dict[str, Any]]:
+    """Return what happened lately with all children, newest first.
+
+    What waits for a parent isn't part of it: that is shown on its own.
+    """
+    first = engine.day(now) - timedelta(days=LOG_DAYS - 1)
+    asked = {submission.id for submission in engine.pending_approvals()}
+    entries = [
+        {**entry, "child_id": child_id}
+        for child_id in engine.data.children
+        for entry in _entries(engine, child_id)
+        if engine.day(entry["at"]) >= first and entry["id"] not in asked
+    ]
+    entries.sort(key=lambda entry: entry["at"], reverse=True)
+    return [{**entry, "at": entry["at"].isoformat()} for entry in entries[:LOG_LENGTH]]
+
+
 def _entries(engine: Engine, child_id: str) -> Iterator[dict[str, Any]]:
     data = engine.data
 
@@ -55,6 +75,7 @@ def _entries(engine: Engine, child_id: str) -> Iterator[dict[str, Any]]:
         title: str | None,
         points: int = 0,
         note: str | None = None,
+        submission: Submission | None = None,
     ) -> dict[str, Any]:
         return {
             "id": id_,
@@ -64,6 +85,12 @@ def _entries(engine: Engine, child_id: str) -> Iterator[dict[str, Any]]:
             "icon": task.icon if task else None,
             "points": points,
             "note": note if note != title else None,
+            # Only what was approved can be taken back.
+            "submission_id": submission.id
+            if submission is not None
+            and submission.status is SubmissionStatus.APPROVED
+            and type_ in ("task", "request")
+            else None,
         }
 
     booked: set[str | None] = set()
@@ -84,6 +111,7 @@ def _entries(engine: Engine, child_id: str) -> Iterator[dict[str, Any]]:
             title=title or booking.reason,
             points=booking.points,
             note=booking.reason,
+            submission=submission,
         )
 
     for submission in data.submissions.values():
@@ -112,6 +140,7 @@ def _entries(engine: Engine, child_id: str) -> Iterator[dict[str, Any]]:
                 task,
                 title=submission.title,
                 note=submission.reason,
+                submission=submission,
             )
 
     for task in data.tasks.values():

@@ -65,6 +65,42 @@ export interface Entry {
   icon: string | null;
   points: number;
   note: string | null;
+  /** Set when the approval can be taken back. */
+  submission_id: string | null;
+}
+
+/** What `kinderarbeit/subscribe_parent` sends. */
+export interface ParentView {
+  currency: ChildView["currency"];
+  approvals: Approval[];
+  children: Kid[];
+  pool: Task[];
+  log: LogEntry[];
+  templates: { key: string; title: string; icon: string | null; points: number }[];
+  groups: { key: string; name: string }[];
+}
+
+export interface Kid
+  extends Pick<ChildView, "balance" | "progress" | "tasks">,
+    Pick<ChildView["child"], "id" | "device_id" | "name" | "color" | "picture"> {}
+
+export interface Approval {
+  id: string;
+  child_id: string;
+  title: string;
+  text: string | null;
+  icon: string | null;
+  at: string;
+  automatic: boolean;
+  /** What an approval brings unless a parent changes it; null means they have to. */
+  points: number | null;
+  proposed: boolean;
+  has_task: boolean;
+  deadline: string | null;
+}
+
+export interface LogEntry extends Entry {
+  child_id: string;
 }
 
 /** When a task has to be done: by its deadline, or before it goes back. */
