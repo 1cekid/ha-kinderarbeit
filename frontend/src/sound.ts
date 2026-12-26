@@ -1,9 +1,11 @@
 import type { Hass } from "./ha";
+import type { ChildView } from "./view";
 
 let context: AudioContext | undefined;
+let speaking: AudioBufferSourceNode | undefined;
 
-/** Play a short, happy arpeggio. Call it from a tap, or browsers block it. */
-export async function playSuccess(): Promise<void> {
+/** Return the running context. Browsers only allow it after a tap. */
+async function running(): Promise<AudioContext> {
   context ??= new AudioContext();
   // Not awaited forever: without a tap, resume() can stay pending.
   await Promise.race([
@@ -11,31 +13,78 @@ export async function playSuccess(): Promise<void> {
     new Promise((resolve) => setTimeout(resolve, 500)),
   ]);
   if (context.state !== "running") throw new Error(`Audio ${context.state}`);
-  const start = context.currentTime;
-  [523.25, 659.25, 783.99, 1046.5].forEach((frequency, index) => {
-    const oscillator = context!.createOscillator();
-    const gain = context!.createGain();
-    const at = start + index * 0.09;
-    oscillator.type = "triangle";
-    oscillator.frequency.value = frequency;
-    gain.gain.setValueAtTime(0.0001, at);
-    gain.gain.exponentialRampToValueAtTime(0.25, at + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.3);
-    oscillator.connect(gain).connect(context!.destination);
-    oscillator.start(at);
-    oscillator.stop(at + 0.32);
+  return context;
+}
+
+function play(make: (audio: AudioContext) => void): void {
+  // Sounds are a bonus, so a device that can't play them is fine.
+  running().then(make, () => undefined);
+}
+
+/** Play short notes one after the other. */
+function melody(...frequencies: number[]): void {
+  play((audio) => {
+    frequencies.forEach((frequency, index) => {
+      const oscillator = audio.createOscillator();
+      const gain = audio.createGain();
+      const at = audio.currentTime + index * 0.09;
+      oscillator.type = "triangle";
+      oscillator.frequency.value = frequency;
+      gain.gain.setValueAtTime(0.0001, at);
+      gain.gain.exponentialRampToValueAtTime(0.25, at + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.3);
+      oscillator.connect(gain).connect(audio.destination);
+      oscillator.start(at);
+      oscillator.stop(at + 0.32);
+    });
   });
 }
 
-/** Read a text aloud with one of Home Assistant's text-to-speech engines. */
+export const playSuccess = () => melody(659.25, 880, 1318.5);
+export const playPoints = () => melody(880, 1174.7);
+export const playTake = () => melody(523.25, 783.99);
+
+/** The thud of the stamp. */
+export function playStamp(): void {
+  navigator.vibrate?.(40);
+  play((audio) => {
+    const oscillator = audio.createOscillator();
+    const gain = audio.createGain();
+    const at = audio.currentTime;
+    oscillator.frequency.setValueAtTime(170, at);
+    oscillator.frequency.exponentialRampToValueAtTime(45, at + 0.14);
+    gain.gain.setValueAtTime(0.7, at);
+    gain.gain.exponentialRampToValueAtTime(0.001, at + 0.18);
+    oscillator.connect(gain).connect(audio.destination);
+    oscillator.start(at);
+    oscillator.stop(at + 0.2);
+  });
+}
+
+/** Read a text aloud with the voice chosen in Home Assistant. */
 export async function speak(
   hass: Hass,
-  engineId: string,
+  speech: NonNullable<ChildView["speech"]>,
   message: string,
 ): Promise<void> {
+  // First, while the tap still counts: a new voice can take some seconds.
+  const audio = await running();
   const { path } = await hass.callApi<{ path: string }>("POST", "tts_get_url", {
-    engine_id: engineId,
+    engine_id: speech.engine_id,
+    language: speech.language ?? undefined,
     message,
   });
-  await new Audio(path).play();
+  const response = await fetch(path);
+  if (!response.ok) throw new Error(`TTS ${response.status}`);
+  const buffer = await audio.decodeAudioData(await response.arrayBuffer());
+  stopSpeaking();
+  speaking = audio.createBufferSource();
+  speaking.buffer = buffer;
+  speaking.connect(audio.destination);
+  speaking.start();
+}
+
+export function stopSpeaking(): void {
+  speaking?.stop();
+  speaking = undefined;
 }

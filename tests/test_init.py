@@ -1,6 +1,8 @@
 """Test setting up and unloading."""
 
 from http import HTTPStatus
+import subprocess
+import sys
 from typing import Any
 
 from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL
@@ -89,3 +91,12 @@ async def test_diagnostics(
     assert data["data"]["submissions"][0]["proposed_points"] == 1
     assert "Anna" not in str(data)
     assert "Secret" not in str(data)
+
+
+def test_starts_without_tts() -> None:
+    """The requirements of tts may be missing when nobody uses it."""
+    code = (
+        "import sys; sys.modules['homeassistant.components.tts'] = None; "
+        "import custom_components.kinderarbeit"
+    )
+    subprocess.run([sys.executable, "-c", code], check=True)

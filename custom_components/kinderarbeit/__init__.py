@@ -3,9 +3,10 @@
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import config_validation as cv, device_registry as dr
+from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.typing import ConfigType
 
-from .const import DOMAIN
+from .const import DOMAIN, SIGNAL_CHANGED
 from .frontend import (
     async_load_cards,
     async_register_static_path,
@@ -13,6 +14,7 @@ from .frontend import (
 )
 from .manager import KinderarbeitConfigEntry, Manager, create_store
 from .services import async_setup_services
+from .websocket import async_setup_websocket
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
@@ -22,6 +24,7 @@ PLATFORMS = [Platform.BINARY_SENSOR, Platform.SENSOR]
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Set up what exists once per run, independent of the config entry."""
     async_setup_services(hass)
+    async_setup_websocket(hass)
     await async_register_static_path(hass)
     return True
 
@@ -31,10 +34,12 @@ async def async_setup_entry(
 ) -> bool:
     """Set up Kinderarbeit from a config entry."""
     manager = Manager(hass, entry)
-    await manager.async_load()
     entry.runtime_data = manager
+    await manager.async_load()
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     await async_load_cards(hass)
+    # Cards that are open during a reload.
+    async_dispatcher_send(hass, SIGNAL_CHANGED)
     return True
 
 

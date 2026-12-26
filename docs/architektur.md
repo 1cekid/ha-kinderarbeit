@@ -127,6 +127,7 @@ Eltern können genehmigen, mit anderer Punktzahl genehmigen oder mit Begründung
 
 ## Punkte und Shop
 
+- Name und Symbol der Punkte legt die Familie fest (z. B. Sterne oder Münzen). Karten zeigen immer Zahl und Symbol.
 - Der Punktestand ist die Summe aller Buchungen. Korrekturen sind Gegenbuchungen. Alte Buchungen werden zu einem Übertrag zusammengefasst.
 - Der Punktestand darf durch Abzüge und Stornos negativ werden. Die Kinderkarte zeigt das dezent an. Kaufen geht nur mit genug Punkten.
 - Beim Kauf werden Berechtigung, Punktestand und Skript geprüft, dann wird gebucht und das Skript mit `child`, `reward` und `purchase_id` gestartet.
@@ -191,8 +192,8 @@ Kinder nutzen eigene Geräte mit eigenem HA-Benutzer. Geprüft wird im Backend, 
 
 | Teil | Für | Inhalt |
 |---|---|---|
-| Kinderkarte | Kinder | Jetzt, Später (mit Sperrgrund), Verpasst, Pool, Punkte beantragen |
-| Shop-Karte | Kinder | Belohnungen, Preis, fehlende Punkte |
+| Kinderkarte | Kinder | Tab „Aufgaben“: offen, Pool, gesperrt (mit Grund), verpasst, Punkte beantragen. Tab „Heute“: Erledigtes, Strafen, Boni, Käufe. Mit `view: simple` eine große Aufgabe mit Vorlesen |
+| Shop | Kinder | Öffnet sich in der Kinderkarte über den Punktestand: Belohnungen, Preis, fehlende Punkte |
 | Freigabekarte | Eltern | alle wartenden Einreichungen |
 | Panel | Eltern | Kinder, Vorlagen, Gruppen, Belohnungen, Punktebuch |
 

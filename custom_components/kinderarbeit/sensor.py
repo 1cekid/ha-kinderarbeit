@@ -16,7 +16,7 @@ from homeassistant.util import dt as dt_util
 
 from .engine import Engine
 from .entity import KinderarbeitEntity
-from .manager import KinderarbeitConfigEntry
+from .manager import KinderarbeitConfigEntry, Manager
 
 PARALLEL_UPDATES = 0
 
@@ -28,13 +28,14 @@ class KinderarbeitSensorDescription(SensorEntityDescription):
     value: Callable[[Engine, str, datetime], int]
 
 
+POINTS = KinderarbeitSensorDescription(
+    key="points",
+    translation_key="points",
+    state_class=SensorStateClass.MEASUREMENT,
+    value=lambda engine, child, now: engine.balance(child),
+)
+
 CHILD_SENSORS = (
-    KinderarbeitSensorDescription(
-        key="points",
-        translation_key="points",
-        state_class=SensorStateClass.MEASUREMENT,
-        value=lambda engine, child, now: engine.balance(child),
-    ),
     KinderarbeitSensorDescription(
         key="open_tasks",
         translation_key="open_tasks",
@@ -80,6 +81,7 @@ async def async_setup_entry(
         new = children - known
         known.clear()
         known.update(children)
+        async_add_entities(PointsSensor(manager, child_id, POINTS) for child_id in new)
         async_add_entities(
             KinderarbeitSensor(manager, child_id, description)
             for child_id in new
@@ -106,3 +108,18 @@ class KinderarbeitSensor(KinderarbeitEntity, SensorEntity):
         return self.entity_description.value(
             self.manager.engine, self.owner_id, dt_util.utcnow()
         )
+
+
+class PointsSensor(KinderarbeitSensor):
+    """The points of a child, in the currency of the family."""
+
+    def __init__(
+        self,
+        manager: Manager,
+        owner_id: str,
+        description: KinderarbeitSensorDescription,
+    ) -> None:
+        """Initialize the sensor."""
+        super().__init__(manager, owner_id, description)
+        self._attr_native_unit_of_measurement = manager.currency_name
+        self._attr_icon = manager.currency_icon

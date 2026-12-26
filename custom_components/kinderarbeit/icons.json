@@ -9,9 +9,6 @@
       }
     },
     "sensor": {
-      "points": {
-        "default": "mdi:star"
-      },
       "open_tasks": {
         "default": "mdi:format-list-checks"
       },

@@ -119,7 +119,7 @@ async def test_school_morning(
     hass.states.async_set("person.anna", "not_home")
     await go_to(hass, freezer, "07T07:30")
     assert (await statuses(act))["Bus"] == "approved"
-    assert hass.states.get("sensor.anna_points").state == "3"
+    assert hass.states.get("sensor.anna_balance").state == "3"
     await go_to(hass, freezer, "07T08:00")
     assert len(asked) == 2
 
@@ -168,7 +168,7 @@ async def test_restart(
         "Early",
         "Late",
     ]
-    assert hass.states.get("sensor.anna_points").state == "3"
+    assert hass.states.get("sensor.anna_balance").state == "3"
     assert hass.states.get("sensor.anna_missed_mandatory_tasks_today").state == "1"
     tasks = (await act("get_tasks"))["tasks"]
     assert tasks[2] == before["tasks"][2]
