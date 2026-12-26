@@ -342,6 +342,14 @@ export class ChildCard extends LitElement {
     this.renderRoot.querySelector("dialog")?.close();
   }
 
+  /**
+   * Keep the keyboard open when plus or minus is tapped. Otherwise the dialog
+   * slides down, and the next tap misses the button.
+   */
+  private _keepFocus(event: Event): void {
+    if ((event.target as Element).closest("button")) event.preventDefault();
+  }
+
   private _setPoints(points: number): void {
     const { task } = this._sheet!;
     const max = task?.max_points ?? 9999;
@@ -809,13 +817,11 @@ export class ChildCard extends LitElement {
   private _dialog({ task, points }: Sheet) {
     const title = task?.title ?? this._t("what_did_you_do");
     const proposal = !task || task.points_mode === "proposal";
+    // A tap beside it doesn't close it: too easy to lose what was typed.
     return html`<dialog
       aria-label=${title}
       @close=${() => {
         this._sheet = undefined;
-      }}
-      @click=${(event: Event) => {
-        if (event.target === event.currentTarget) this._closeSheet();
       }}
     >
       <form @submit=${this._handIn}>
@@ -834,7 +840,7 @@ export class ChildCard extends LitElement {
           placeholder=${this._t(task ? "example_task" : "example_request")}
         ></textarea>
         ${proposal
-          ? html`<div class="steps">
+          ? html`<div class="steps" @mousedown=${this._keepFocus}>
               <button
                 type="button"
                 aria-label=${this._t("less")}
