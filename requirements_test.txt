@@ -4,4 +4,6 @@ home-assistant-frontend==20261125.7
 mypy==2.5.0
 pytest-cov
 ruff==0.17.8
-mutagen==1.48.1  # For tts
+# For tts
+ha-ffmpeg==3.2.2
+mutagen==1.48.1
