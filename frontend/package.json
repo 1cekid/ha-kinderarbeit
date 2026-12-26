@@ -4,12 +4,15 @@
   "type": "module",
   "scripts": {
     "check": "tsc --noEmit",
-    "build": "esbuild src/index.ts --bundle --minify --format=esm --target=es2022 --charset=utf8 --legal-comments=eof --outfile=../custom_components/kinderarbeit/www/kinderarbeit.js"
+    "build": "esbuild src/index.ts --bundle --minify --format=esm --target=es2022 --charset=utf8 --legal-comments=eof --outfile=../custom_components/kinderarbeit/www/kinderarbeit.js && npm run fonts",
+    "fonts": "mkdir -p ../custom_components/kinderarbeit/www/fonts && cp node_modules/@fontsource/grandstander/files/grandstander-latin-800-normal.woff2 node_modules/@fontsource/rubik/files/rubik-latin-500-normal.woff2 node_modules/@fontsource/rubik/files/rubik-latin-700-normal.woff2 ../custom_components/kinderarbeit/www/fonts/ && cat node_modules/@fontsource/grandstander/LICENSE node_modules/@fontsource/rubik/LICENSE > ../custom_components/kinderarbeit/www/fonts/LICENSE"
   },
   "dependencies": {
     "lit": "3.3.3"
   },
   "devDependencies": {
+    "@fontsource/grandstander": "6.0.0",
+    "@fontsource/rubik": "6.0.0",
     "esbuild": "0.28.2",
     "typescript": "7.1.2"
   }

@@ -24,14 +24,16 @@
           "currency_icon": "Icon of the points",
           "parents": "Parents without admin rights",
           "pool_limit": "Tasks from the pool at a time",
-          "approval_timeout": "Wait for the automation"
+          "approval_timeout": "Wait for the automation",
+          "tts_engine": "Voice"
         },
         "data_description": {
           "currency_name": "For example stars, coins or cookies.",
           "currency_icon": "Shown next to every amount.",
           "parents": "These users may manage and approve everything here. Administrators always can.",
           "pool_limit": "How many tasks from the pool a child can hold at the same time.",
-          "approval_timeout": "How long an automation has to decide before the parents are asked. A task can have its own time."
+          "approval_timeout": "How long an automation has to decide before the parents are asked. A task can have its own time.",
+          "tts_engine": "Reads tasks aloud to children who can't read yet. If left out, the first voice of Home Assistant is used."
         }
       }
     }

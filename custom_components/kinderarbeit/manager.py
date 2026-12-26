@@ -4,11 +4,13 @@ from collections.abc import Callable
 from datetime import datetime, timedelta
 from typing import Any
 
+from homeassistant.auth.models import User
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import ATTR_DEVICE_ID
 from homeassistant.core import CALLBACK_TYPE, Context, HomeAssistant, callback
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import (
     async_track_point_in_utc_time,
     async_track_time_change,
@@ -26,12 +28,14 @@ from .const import (
     CONF_CURRENCY_NAME,
     CONF_PARENTS,
     CONF_POOL_LIMIT,
+    CONF_TTS_ENGINE,
     DEFAULT_APPROVAL_TIMEOUT,
     DEFAULT_CURRENCY_ICON,
     DEFAULT_CURRENCY_NAMES,
     DEFAULT_POOL_LIMIT,
     DOMAIN,
     NAME,
+    SIGNAL_CHANGED,
 )
 from .engine import Engine, EngineError
 from .model import Child, Data
@@ -84,6 +88,27 @@ class Manager:
         """Return the ids of the users that are parents without being admins."""
         parents: list[str] = self.entry.options.get(CONF_PARENTS, [])
         return parents
+
+    @property
+    def tts_engine(self) -> str | None:
+        """Return the voice that reads aloud; None means the default one."""
+        engine: str | None = self.entry.options.get(CONF_TTS_ENGINE)
+        return engine
+
+    def child_of_user(self, user_id: str) -> str | None:
+        """Return the child that logs in as this user."""
+        for child in self.engine.data.children.values():
+            if child.user_id == user_id:
+                return child.id
+        return None
+
+    def is_parent(self, user: User | None) -> bool:
+        """Return if the user may do everything. A child's user never may."""
+        return (
+            user is not None
+            and (user.is_admin or user.id in self.parents)
+            and self.child_of_user(user.id) is None
+        )
 
     @property
     def currency_name(self) -> str:
@@ -215,6 +240,7 @@ class Manager:
     def _async_update_listeners(self) -> None:
         for listener in list(self._listeners):
             listener()
+        async_dispatcher_send(self.hass, SIGNAL_CHANGED)
 
     # Time
 

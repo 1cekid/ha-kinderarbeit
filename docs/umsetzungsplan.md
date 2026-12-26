@@ -2,7 +2,7 @@
 
 Jede Phase endet mit etwas Benutzbarem. Grundlage ist die [Architektur](architektur.md).
 
-## Phase 0 – Gerüst und Risiken (Gerätetest offen)
+## Phase 0 – Gerüst und Risiken
 
 - Integration, Frontend-Build, Tests und CI
 - Wegwerf-Test in der Companion-App auf den echten Geräten: Foto aufnehmen, Sound und Vorlesen abspielen
@@ -19,10 +19,10 @@ Jede Phase endet mit etwas Benutzbarem. Grundlage ist die [Architektur](architek
 
 ## Phase 2 – Kinderkarte und Freigabe
 
-- Gerätetest-Karte aus Phase 0 entfernen
-- Kinderkarte mit Pool, Sperrgründen, Animation, Konfetti und Sound
-- Freigabekarte
-- Blueprints: neue oder zurückgegebene Pool-Aufgabe, Freigabe nötig, Punkte erhalten
+- [x] Gerätetest-Karte aus Phase 0 entfernen
+- [x] Kinderkarte mit Pool, Sperrgründen, Vorlesen, Animation, Konfetti und Sound
+- [ ] Freigabekarte
+- [ ] Blueprints: neue oder zurückgegebene Pool-Aufgabe, Freigabe nötig, Punkte erhalten
 
 **Fertig, wenn** die Familie es im Alltag testen kann.
 
@@ -41,15 +41,17 @@ Jede Phase endet mit etwas Benutzbarem. Grundlage ist die [Architektur](architek
 
 ## Phase 5 – Erweiterte Einreichungen
 
-- Fotopflicht je Aufgabe, Hochladen und Speichern
-- Oberfläche für Foto, Text und Punktevorschlag, Mehrfach-Einreichung, Punkteantrag ohne Aufgabe
+- Fotopflicht je Aufgabe, Hochladen und Speichern (erprobter Code: `frontend/src/photo.ts` in Commit 35b79fa)
+- [x] Oberfläche für Text, Punktevorschlag, Mehrfach-Einreichung und Punkteantrag
+- Oberfläche für Fotos
 - Löschfrist für Fotos
 
 **Fertig, wenn** Hausaufgaben, Zimmerfoto und Klassenarbeit durchgespielt sind.
 
 ## Phase 6 – Ansicht für Nichtleser
 
-- Ansicht `simple` und Vorlesen
+- [x] Ansicht `simple` und Vorlesen
+- Verbesserungen aus dem Alltag
 
 **Fertig, wenn** ein Kind ohne Lesekenntnisse seine Aufgaben allein abhaken kann.
 

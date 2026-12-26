@@ -3,7 +3,7 @@
 Home-Assistant-Integration, mit der Familien Aufgaben im Haushalt an die Kinder verteilen und Tagesroutinen begleiten. Kinder haken Aufgaben auf ihrem eigenen Gerät ab, sammeln Punkte und lösen sie gegen Belohnungen ein.
 
 > [!NOTE]
-> Früher Entwicklungsstand (Phase 1). Die Aufgabenlogik ist fertig und per Automation nutzbar, eine Oberfläche für Kinder und Eltern fehlt noch.
+> Früher Entwicklungsstand. Aufgabenlogik und Kinderkarte sind fertig. Freigabekarte und Elternpanel fehlen noch, das geht bisher nur über Aktionen.
 
 - [Architektur](docs/architektur.md)
 - [Umsetzungsplan](docs/umsetzungsplan.md)
@@ -59,6 +59,7 @@ Unter **Einstellungen → Geräte & Dienste → Kinderarbeit → Konfigurieren**
 | Name und Symbol der Punkte | Wie eure Währung heißt und aussieht, z. B. Sterne, Münzen oder Kekse. Wird schon beim Einrichten abgefragt. |
 | Eltern ohne Adminrechte | Benutzer, die verwalten und freigeben dürfen. Admins dürfen das immer. |
 | Pool-Aufgaben gleichzeitig | Wie viele Pool-Aufgaben ein Kind gleichzeitig haben kann (Standard 2) |
+| Stimme | Liest auf der Kinderkarte vor. Ohne Angabe die erste Sprachausgabe von Home Assistant |
 | Auf Automation warten | Zeit bis zur Elternfrage bei `approval: automatic` (Standard 15 Minuten) |
 
 ## Beispiele
@@ -142,17 +143,26 @@ Alles wird lokal gespeichert und sofort aktualisiert, es gibt keine Abfragen im 
 
 ## Grenzen und Probleme
 
-- Fotos, Shop, Kinderkarte und Elternpanel fehlen noch.
+- Fotos, Shop, Freigabekarte und Elternpanel fehlen noch.
+- **Karte fehlt nach der Installation:** Browser oder App neu laden.
 - Abgeschlossene Aufgaben werden nach 30 Tagen gelöscht, einzelne Buchungen nach einem Jahr zusammengefasst.
 - **„Unauthorized“:** Der Benutzer ist mit einem Kind verknüpft oder nicht als Elternteil eingetragen. Das gilt auch für Skripte, die ein Kind selbst startet.
 - **Aufgabe wird nicht angelegt:** Für den Tag gibt es schon eine aus derselben Vorlage. `allow_duplicate: true` erlaubt eine zweite. Die Antwort der Aktion nennt den Grund unter `skipped`.
 
-## Gerätetest
+## Kinderkarte
 
-1. Browser oder App neu laden und auf einem Dashboard die Karte **Kinderarbeit Gerätetest** hinzufügen (YAML: `type: custom:kinderarbeit-device-test-card`).
-2. Auf jedem Kindergerät mit dem Benutzer des Kindes öffnen und alle Knöpfe antippen.
+Auf einem Dashboard die Karte **Kinderarbeit** hinzufügen (YAML: `type: custom:kinderarbeit-child-card`).
 
-Das Testfoto wird nach dem Hochladen sofort wieder gelöscht. Das Vorlesen braucht eine Sprachausgabe (TTS) in Home Assistant.
+| Einstellung | Bedeutung |
+|---|---|
+| `device_id` | Das Kind. Auf dem Gerät des Kindes nicht nötig: Ist sein Benutzer über `person` verknüpft, sieht es sich selbst. |
+| `mute` | Keine Töne |
+
+- **Aufgaben:** Antippen stempelt eine Aufgabe ab. Darunter hängen die Pool-Aufgaben am Schwarzen Brett, zuletzt kommen gesperrte und verpasste Aufgaben mit Begründung.
+- **Heute:** Alles, was am Tag passiert ist, mit Tagessumme.
+- **Einfache Ansicht** für Kinder, die noch nicht lesen: `kinderarbeit.save_child` mit `view: simple`. Zeigt eine große Aufgabe, ein Tipp auf das Bild liest sie vor.
+
+Vorlesen braucht eine Sprachausgabe (TTS) in Home Assistant. Welche, steht unter **Konfigurieren → Stimme**. Die Karte wechselt mit dem Dashboard zwischen hellem und dunklem Design.
 
 ## Entfernen
 

@@ -1,16 +1,43 @@
 /** The part of Home Assistant's `hass` object the cards use. */
 export interface Hass {
-  states: Record<string, { entity_id: string; state: string } | undefined>;
   language: string;
-  user?: { name: string; is_admin: boolean };
+  config: { time_zone: string };
+  themes?: { darkMode?: boolean };
+  devices?: Record<string, Device | undefined>;
+  connection: Connection;
   fetchWithAuth(path: string, init?: RequestInit): Promise<Response>;
   callApi<T>(method: string, path: string, data?: unknown): Promise<T>;
+  callService(
+    domain: string,
+    service: string,
+    data: Record<string, unknown>,
+    target?: undefined,
+    notifyOnError?: boolean,
+  ): Promise<unknown>;
+}
+
+interface Device {
+  id: string;
+  identifiers: [string, string][];
+  primary_config_entry: string | null;
+}
+
+export interface Connection {
+  subscribeMessage<T>(
+    callback: (message: T) => void,
+    message: { type: string; [key: string]: unknown },
+    options?: { resubscribe?: boolean },
+  ): Promise<() => Promise<void>>;
+  addEventListener(type: "ready", listener: () => void): void;
+  removeEventListener(type: "ready", listener: () => void): void;
 }
 
 export interface CardInfo {
   type: string;
   name: string;
   description: string;
+  preview?: boolean;
+  documentationURL?: string;
 }
 
 declare global {
@@ -27,4 +54,31 @@ export function registerCard(
   if (customElements.get(info.type)) return;
   customElements.define(info.type, element);
   (window.customCards ??= []).push(info);
+}
+
+/** Return the device of the first child, as an example for a new card. */
+export function firstChildDevice(hass: Hass): string | undefined {
+  return Object.values(hass.devices ?? {}).find((device) =>
+    device?.identifiers.some(
+      ([domain, id]) =>
+        domain === "kinderarbeit" && id !== device.primary_config_entry,
+    ),
+  )?.id;
+}
+
+/** Return the readable part of whatever a call was rejected with. */
+export function errorText(err: unknown): string {
+  if (err && typeof err === "object" && "message" in err) return String(err.message);
+  return String(err);
+}
+
+/** Show a message at the bottom of the screen, like Home Assistant does. */
+export function showToast(element: HTMLElement, message: string): void {
+  element.dispatchEvent(
+    new CustomEvent("hass-notification", {
+      detail: { message },
+      bubbles: true,
+      composed: true,
+    }),
+  );
 }
