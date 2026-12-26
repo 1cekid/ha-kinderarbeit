@@ -42,10 +42,10 @@ Jede Phase endet mit etwas Benutzbarem. Grundlage ist die [Architektur](architek
 
 ## Phase 5 – Erweiterte Einreichungen
 
-- Fotopflicht je Aufgabe, Hochladen und Speichern (erprobter Code: `frontend/src/photo.ts` in Commit 35b79fa)
+- [x] Fotopflicht je Aufgabe, Hochladen und Speichern
 - [x] Oberfläche für Text, Punktevorschlag, Mehrfach-Einreichung und Punkteantrag
-- Oberfläche für Fotos
-- Löschfrist für Fotos
+- [x] Oberfläche für Fotos
+- [x] Löschfrist für Fotos
 
 **Fertig, wenn** Hausaufgaben, Zimmerfoto und Klassenarbeit durchgespielt sind.
 

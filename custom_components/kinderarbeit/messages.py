@@ -212,6 +212,8 @@ class Messenger:
                 submission_id,
                 self._undecided(submission_id),
                 actions=buttons,
+                # Phones get it with the login of their user.
+                **({"image": data["photo"]} if data["photo"] else {}),
             )
 
     # Children

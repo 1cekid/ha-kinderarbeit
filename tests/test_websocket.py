@@ -89,10 +89,10 @@ async def test_tasks(
     assert tasks["Play"]["waits_for"] == ["Room"]
     assert tasks["Later"]["lock_reason"] == "not_yet_available"
     assert [task["title"] for task in card.view["pool"]] == ["Car"]
-    assert card.view["progress"] == ["open"] * 3
+    assert card.view["progress"] == {"mandatory": [], "optional": ["open"] * 3}
 
     submission = await act("submit_task", task_id=room["id"])
-    assert card.view["progress"] == ["done", "open", "open"]
+    assert card.view["progress"]["optional"] == ["done", "open", "open"]
     await act("reject_submission", submission_id=submission["id"], reason="Again")
     [again] = [task for task in card.view["tasks"] if task["title"] == "Room"]
     assert again["rejected"]

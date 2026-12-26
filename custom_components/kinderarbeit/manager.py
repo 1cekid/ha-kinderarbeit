@@ -29,10 +29,12 @@ from .const import (
     CONF_CURRENCY_NAME,
     CONF_PARENTS,
     CONF_PARENTS_NOTIFY,
+    CONF_PHOTO_DAYS,
     CONF_POOL_LIMIT,
     CONF_REMINDER,
     DEFAULT_CURRENCY_ICON,
     DEFAULT_CURRENCY_NAMES,
+    DEFAULT_PHOTO_DAYS,
     DEFAULT_POOL_LIMIT,
     DEFAULT_REMINDER,
     DOMAIN,
@@ -42,6 +44,7 @@ from .const import (
 )
 from .engine import Engine, EngineError, EngineEvent
 from .model import Child, Data
+from .photos import async_purge_photos
 
 STORAGE_VERSION = 1
 SAVE_DELAY = 1
@@ -83,6 +86,7 @@ class Manager:
             tz=dt_util.get_default_time_zone(),
             new_id=ulid_now,
             pool_limit=int(options.get(CONF_POOL_LIMIT, DEFAULT_POOL_LIMIT)),
+            photo_keep=timedelta(days=options.get(CONF_PHOTO_DAYS, DEFAULT_PHOTO_DAYS)),
             reminder=timedelta(minutes=options.get(CONF_REMINDER, DEFAULT_REMINDER)),
         )
 
@@ -294,6 +298,10 @@ class Manager:
     @callback
     def _async_midnight(self, _now: datetime) -> None:
         self.async_run(Engine.cleanup)
+        needed = {s.photo for s in self.engine.data.submissions.values() if s.photo}
+        self.entry.async_create_background_task(
+            self.hass, async_purge_photos(self.hass, needed), f"{DOMAIN} photos"
+        )
 
     @callback
     def _async_schedule(self) -> None:

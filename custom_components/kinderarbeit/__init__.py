@@ -15,6 +15,7 @@ from .frontend import (
 from .manager import KinderarbeitConfigEntry, Manager, create_store
 from .messages import async_setup_messages
 from .notification import async_setup_notifications
+from .photos import PhotoView, async_remove_photos
 from .services import async_setup_services
 from .shop import async_setup_shop
 from .websocket import async_setup_websocket
@@ -28,6 +29,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Set up what exists once per run, independent of the config entry."""
     async_setup_services(hass)
     async_setup_websocket(hass)
+    hass.http.register_view(PhotoView)
     await async_register_static_path(hass)
     return True
 
@@ -65,6 +67,7 @@ async def async_remove_entry(
 ) -> None:
     """Delete the family's data together with the integration."""
     await create_store(hass).async_remove()
+    await async_remove_photos(hass)
 
 
 async def async_remove_config_entry_device(

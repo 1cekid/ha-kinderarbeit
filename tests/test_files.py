@@ -77,7 +77,7 @@ def test_notifications_have_a_text() -> None:
 def test_errors_have_a_text() -> None:
     """Every error that can be raised is translated, and none is left over."""
     used: set[str] = set()
-    for file in ("engine.py", "services.py", "manager.py"):
+    for file in ("engine.py", "services.py", "manager.py", "photos.py"):
         source = (INTEGRATION / file).read_text("utf-8")
         used |= set(re.findall(r'EngineError\(\s*"(\w+)"', source))
         used |= set(re.findall(r'translation_key="(\w+)"', source))

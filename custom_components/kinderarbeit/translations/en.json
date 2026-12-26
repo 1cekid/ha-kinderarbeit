@@ -25,6 +25,7 @@
           "parents": "Parents without admin rights",
           "parents_notify": "Notify parents through",
           "pool_limit": "Tasks from the pool at a time",
+          "photo_days": "Delete photos after",
           "reminder": "Reminder before the deadline"
         },
         "data_description": {
@@ -33,6 +34,7 @@
           "parents": "These users may manage and approve everything here. Administrators always can.",
           "parents_notify": "Gets every approval that waits for you. Any notify actions, also several.",
           "pool_limit": "How many tasks from the pool a child can hold at the same time.",
+          "photo_days": "A photo disappears this many days after your decision.",
           "reminder": "How many minutes before the deadline a child is reminded of an open mandatory task. 0 turns that off."
         }
       }
@@ -192,6 +194,15 @@
     },
     "script_unavailable": {
       "message": "This doesn't work right now: {script} is missing or broken."
+    },
+    "photo_required": {
+      "message": "“{title}” still needs a photo."
+    },
+    "photo_invalid": {
+      "message": "The photo did not arrive or is too big."
+    },
+    "photo_by_deadline": {
+      "message": "A task that needs a photo can’t hand itself in at the deadline."
     }
   },
   "selector": {
@@ -344,6 +355,10 @@
           "name": "Repeatable",
           "description": "The task can be handed in several times until its deadline."
         },
+        "photo": {
+          "name": "Only with a photo",
+          "description": "The task can only be handed in with a photo."
+        },
         "approval": {
           "name": "Approval",
           "description": "If parents have to approve the task. Without a notification an automation can decide."
@@ -452,6 +467,10 @@
           "name": "Repeatable",
           "description": "The task can be handed in several times until its deadline."
         },
+        "photo": {
+          "name": "Only with a photo",
+          "description": "The task can only be handed in with a photo."
+        },
         "approval": {
           "name": "Approval",
           "description": "If parents have to approve the task. Without a notification an automation can decide."
@@ -537,6 +556,10 @@
         "points": {
           "name": "Points",
           "description": "The points for the task."
+        },
+        "photo": {
+          "name": "Photo",
+          "description": "A JPEG image as proof."
         }
       }
     },
@@ -555,6 +578,10 @@
         "points": {
           "name": "Points",
           "description": "The points for the task."
+        },
+        "photo": {
+          "name": "Photo",
+          "description": "A JPEG image as proof."
         }
       }
     },
@@ -745,6 +772,10 @@
         "repeatable": {
           "name": "Repeatable",
           "description": "The task can be handed in several times until its deadline."
+        },
+        "photo": {
+          "name": "Only with a photo",
+          "description": "The task can only be handed in with a photo."
         },
         "approval": {
           "name": "Approval",

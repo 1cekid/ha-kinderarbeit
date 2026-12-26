@@ -25,6 +25,7 @@
           "parents": "Eltern ohne Adminrechte",
           "parents_notify": "Eltern benachrichtigen über",
           "pool_limit": "Pool-Aufgaben gleichzeitig",
+          "photo_days": "Fotos löschen nach",
           "reminder": "Erinnerung vor Fristende"
         },
         "data_description": {
@@ -33,6 +34,7 @@
           "parents": "Diese Benutzer dürfen hier alles verwalten und freigeben. Administratoren dürfen das immer.",
           "parents_notify": "Hierhin geht jede Freigabe, die auf euch wartet. Beliebige Notify-Aktionen, auch mehrere.",
           "pool_limit": "Wie viele Pool-Aufgaben ein Kind gleichzeitig haben kann.",
+          "photo_days": "So viele Tage nach eurer Entscheidung verschwindet ein Foto.",
           "reminder": "So viele Minuten vor der Frist wird ein Kind an eine offene Pflichtaufgabe erinnert. 0 schaltet das ab."
         }
       }
@@ -192,6 +194,15 @@
     },
     "script_unavailable": {
       "message": "Das geht gerade nicht: {script} fehlt oder ist fehlerhaft."
+    },
+    "photo_required": {
+      "message": "Für „{title}“ fehlt noch ein Foto."
+    },
+    "photo_invalid": {
+      "message": "Das Foto ist nicht angekommen oder zu groß."
+    },
+    "photo_by_deadline": {
+      "message": "Mit Foto kann sich eine Aufgabe zur Frist nicht selbst einreichen."
     }
   },
   "selector": {
@@ -344,6 +355,10 @@
           "name": "Mehrfach",
           "description": "Die Aufgabe kann bis zur Frist mehrmals eingereicht werden."
         },
+        "photo": {
+          "name": "Nur mit Foto",
+          "description": "Die Aufgabe lässt sich nur mit einem Foto einreichen."
+        },
         "approval": {
           "name": "Freigabe",
           "description": "Ob Eltern die Aufgabe freigeben müssen. Ohne Benachrichtigung kann eine Automation entscheiden."
@@ -452,6 +467,10 @@
           "name": "Mehrfach",
           "description": "Die Aufgabe kann bis zur Frist mehrmals eingereicht werden."
         },
+        "photo": {
+          "name": "Nur mit Foto",
+          "description": "Die Aufgabe lässt sich nur mit einem Foto einreichen."
+        },
         "approval": {
           "name": "Freigabe",
           "description": "Ob Eltern die Aufgabe freigeben müssen. Ohne Benachrichtigung kann eine Automation entscheiden."
@@ -537,6 +556,10 @@
         "points": {
           "name": "Punkte",
           "description": "Die Punkte für die Aufgabe."
+        },
+        "photo": {
+          "name": "Foto",
+          "description": "Ein JPEG-Bild als Nachweis."
         }
       }
     },
@@ -555,6 +578,10 @@
         "points": {
           "name": "Punkte",
           "description": "Die Punkte für die Aufgabe."
+        },
+        "photo": {
+          "name": "Foto",
+          "description": "Ein JPEG-Bild als Nachweis."
         }
       }
     },
@@ -745,6 +772,10 @@
         "repeatable": {
           "name": "Mehrfach",
           "description": "Die Aufgabe kann bis zur Frist mehrmals eingereicht werden."
+        },
+        "photo": {
+          "name": "Nur mit Foto",
+          "description": "Die Aufgabe lässt sich nur mit einem Foto einreichen."
         },
         "approval": {
           "name": "Freigabe",

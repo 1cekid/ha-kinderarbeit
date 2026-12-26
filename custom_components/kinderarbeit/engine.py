@@ -80,6 +80,7 @@ class Engine:
         new_id: Callable[[], str],
         pool_limit: int,
         reminder: timedelta,
+        photo_keep: timedelta = timedelta(days=7),
     ) -> None:
         """Initialize the engine."""
         self.data = data
@@ -90,6 +91,7 @@ class Engine:
         self._pool_limit = pool_limit
         # How long before the deadline a child is reminded; zero means never.
         self._reminder = reminder
+        self._photo_keep = photo_keep
         self._events: list[EngineEvent] = []
 
     def take_events(self) -> list[EngineEvent]:
@@ -635,6 +637,7 @@ class Engine:
         *,
         text: str | None = None,
         points: int | None = None,
+        photo: str | None = None,
     ) -> Submission:
         """Hand in a task."""
         task = self._own_open_task(task_id, child_id)
@@ -649,12 +652,21 @@ class Engine:
                 raise EngineError("proposal_too_high", max=str(task.max_points))
         elif points is not None:
             raise EngineError("proposal_not_allowed")
-        submission = self._submit(task, now, task.approval, text=text, points=points)
+        if task.photo and photo is None:
+            raise EngineError("photo_required", title=task.title)
+        submission = self._submit(
+            task, now, task.approval, text=text, points=points, photo=photo
+        )
         self._refresh_locks(now)
         return submission
 
     def request_points(
-        self, now: datetime, child_id: str, text: str, points: int
+        self,
+        now: datetime,
+        child_id: str,
+        text: str,
+        points: int,
+        photo: str | None = None,
     ) -> Submission:
         """Ask for points without a task."""
         self.child(child_id)
@@ -663,6 +675,7 @@ class Engine:
             child_id=child_id,
             title=text,
             text=text,
+            photo=photo,
             proposed_points=points,
             created_at=now,
             actor=self.actor,
@@ -689,6 +702,7 @@ class Engine:
         *,
         text: str | None = None,
         points: int | None = None,
+        photo: str | None = None,
         automatic: bool = False,
     ) -> Submission:
         assert task.child_id is not None
@@ -699,6 +713,7 @@ class Engine:
             created_at=now,
             task_id=task.id,
             text=text,
+            photo=photo,
             proposed_points=points,
             automatic=automatic,
             actor=self.actor,
@@ -1275,6 +1290,13 @@ class Engine:
             or s.created_at > limit
             or s.task_id in data.tasks
         }
+        for s in data.submissions.values():
+            decided = s.reviewed_at or s.created_at
+            if (
+                s.status is not SubmissionStatus.PENDING
+                and decided <= now - self._photo_keep
+            ):
+                s.photo = None
         data.purchases = {
             key: p
             for key, p in data.purchases.items()
@@ -1367,6 +1389,7 @@ class Engine:
                     "title": submission.title,
                     "template": task.template if task else None,
                     "text": submission.text,
+                    "photo": submission.photo_path,
                     "status": submission.status.value,
                     "automatic": submission.automatic,
                     "proposed_points": submission.proposed_points,
@@ -1387,6 +1410,9 @@ def _check_spec(spec: Template | Task, *, pool: bool = False) -> None:
         raise EngineError("pool_task_repeatable")
     if spec.deadline is None and spec.on_deadline is not OnDeadline.MISS:
         raise EngineError("deadline_required")
+    if spec.photo and spec.on_deadline is not OnDeadline.MISS:
+        # Only the child can take one.
+        raise EngineError("photo_by_deadline")
     if (
         spec.points_mode is PointsMode.PROPOSAL
         and spec.on_deadline is OnDeadline.APPROVE

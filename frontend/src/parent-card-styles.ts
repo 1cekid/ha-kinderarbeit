@@ -302,23 +302,25 @@ export const styles = css`
   .minus {
     color: var(--bad);
   }
-  .bar {
-    display: flex;
-    gap: 3px;
-    max-width: 260px;
-    margin-top: 6px;
+  .marks {
+    --mark-open: var(--soft);
+    --mark-done: var(--good);
+    --mark-missed: var(--bad);
   }
-  .bar i {
-    flex: 1;
-    height: 6px;
-    border-radius: 3px;
-    background: var(--line);
+  .proof {
+    flex: 1 1 100%;
+    padding: 0;
+    border-radius: 10px;
   }
-  .bar .done {
-    background: var(--good);
+  .proof kinderarbeit-photo {
+    height: 180px;
+    border-radius: 10px;
+    object-fit: cover;
   }
-  .bar .missed {
-    background: var(--bad);
+  .full {
+    min-height: 200px;
+    border-radius: 10px;
+    object-fit: contain;
   }
   .controls {
     display: flex;

@@ -1,3 +1,5 @@
+import type { Progress } from "./progress";
+
 /** What `kinderarbeit/subscribe_child` sends; see websocket.py. */
 export interface ChildView {
   child: {
@@ -22,7 +24,7 @@ export interface ChildView {
   currency: { name: string; icon: string };
   balance: number;
   speech: { engine_id: string; language: string | null } | null;
-  progress: ("done" | "missed" | "open")[];
+  progress: Progress;
   tasks: Task[];
   pool: Task[];
   today: { total: number; entries: Entry[] };
@@ -71,6 +73,8 @@ export interface Task {
   points_mode: "fixed" | "proposal";
   max_points: number | null;
   repeatable: boolean;
+  /** It can only be handed in with a photo. */
+  photo: boolean;
   from_pool: boolean;
   available_from: string | null;
   deadline: string | null;
@@ -101,6 +105,8 @@ export interface Entry {
   icon: string | null;
   points: number;
   note: string | null;
+  /** Where the photo is, as long as it is kept. */
+  photo: string | null;
   /** Set when the approval can be taken back. */
   submission_id: string | null;
   /** Set for a purchase, with what became of it. */
@@ -128,6 +134,8 @@ export interface Approval {
   child_id: string;
   title: string;
   text: string | null;
+  /** Where the photo is. */
+  photo: string | null;
   icon: string | null;
   at: string;
   automatic: boolean;
@@ -216,6 +224,7 @@ export interface TaskDraft {
   penalty: number;
   on_deadline: "miss" | "submit" | "approve";
   repeatable: boolean;
+  photo: boolean;
   approval: "parent" | "automatic" | "none";
   /** Seconds. */
   claim_timeout: number | null;

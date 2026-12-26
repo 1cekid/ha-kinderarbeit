@@ -14,6 +14,7 @@ export const NEW_TASK: TaskDraft = {
   penalty: 0,
   on_deadline: "miss",
   repeatable: false,
+  photo: false,
   approval: "parent",
   claim_timeout: null,
   available_from: null,
@@ -52,9 +53,11 @@ export abstract class TaskFormCard<
       approval: draft.approval,
       claim_timeout: draft.claim_timeout,
       repeatable: draft.repeatable,
+      photo: draft.photo,
       available_from: draft.available_from,
       deadline: draft.deadline,
-      on_deadline: draft.deadline ? draft.on_deadline : "miss",
+      // Without the child there is no photo.
+      on_deadline: draft.deadline && !draft.photo ? draft.on_deadline : "miss",
       depends_on: draft.depends_on,
     };
   }
@@ -103,7 +106,7 @@ export abstract class TaskFormCard<
         ${this._time("until", draft.deadline, (deadline) => set({ deadline }))}
       </div>
       ${this._explain("from", "until")}
-      ${draft.deadline
+      ${draft.deadline && !draft.photo
         ? html`<h4>${this._t("on_deadline")}</h4>
             <div class="chips">
               ${(["miss", "submit", "approve"] as const).map((end) =>
@@ -118,6 +121,7 @@ export abstract class TaskFormCard<
         ? html`<h4>${this._t("penalty")}</h4>
             ${this._stepper(draft.penalty, 0, (penalty) => set({ penalty }))}`
         : nothing}
+      ${this._check("photo", draft.photo, (photo) => set({ photo }))}
       ${this._check("approval", draft.approval !== "none", (on) =>
         set({ approval: on ? "parent" : "none" }),
       )}

@@ -4,6 +4,8 @@ import { repeat } from "lit/directives/repeat.js";
 import { styleMap } from "lit/directives/style-map.js";
 import { format, isSameDay, kidColor, number, signed, timeOfDay, timeText } from "./format";
 import { showToast } from "./ha";
+import { styles } from "./parent-card-styles";
+import { progressMarks, progressStyles, progressText } from "./progress";
 import { NEW_TASK, TaskFormCard, toggled } from "./task-form";
 import type {
   Actor,
@@ -30,6 +32,7 @@ type Sheet =
       again?: boolean;
     }
   | { kind: "task"; task: Task; kid?: Kid }
+  | { kind: "photo"; title: string; path: string }
   | {
       kind: "refund";
       id: string;
@@ -58,6 +61,8 @@ const POOL = "pool";
 const NO_ICON = "mdi:clipboard-check-outline";
 const LOG_STEP = 8;
 export class ParentCard extends TaskFormCard<ParentView, Sheet> {
+  static override styles = [styles, progressStyles];
+
   static override properties = {
     _open: { state: true },
     _logOpen: { state: true },
@@ -216,6 +221,7 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
         ...optional("deadline", "new_deadline"),
         ...(sheet.final && { final: true }),
       });
+    else if (sheet.kind === "photo") this._close();
     else if (sheet.kind === "refund")
       this._finish("refund_purchase", { purchase_id: sheet.id, ...optional("reason") });
     else if (sheet.kind === "new") this._create(sheet);
@@ -296,7 +302,7 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
   }
 
   private _approval(approval: Approval) {
-    const { id, title, text, points, proposed, automatic, at } = approval;
+    const { id, title, text, photo, points, proposed, automatic, at } = approval;
     const kid = this._kidOf(approval.child_id);
     const now = this._changed[id] ?? points;
     const facts = [
@@ -322,6 +328,15 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
             >`}
         ${text ? html`<q>${text}</q>` : nothing}
       </div>
+      ${photo
+        ? html`<button
+            class="proof"
+            aria-label=${this._t("photo_of", { title })}
+            @click=${() => this._showPhoto(title, photo)}
+          >
+            <kinderarbeit-photo .hass=${this.hass} .path=${photo}></kinderarbeit-photo>
+          </button>`
+        : nothing}
       <div class="decide">
         ${this._stepper(now ?? 0, 0, (value) => {
           this._changed = { ...this._changed, [id]: value };
@@ -348,6 +363,10 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
         </button>
       </div>
     </article>`;
+  }
+
+  private _showPhoto(title: string, path: string): void {
+    this._sheet = { kind: "photo", title, path };
   }
 
   private _purchase({ id, child_id, title, icon, price, status, failed, at }: Purchase) {
@@ -399,22 +418,14 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
   }
 
   private _kid(kid: Kid) {
-    const done = kid.progress.filter((state) => state === "done").length;
-    const total = kid.progress.length;
     const open = this._open === kid.id;
     return html`<div class="kid" style=${styleMap({ "--kid": kidColor(kid) })}>
       <button class="row" aria-expanded=${open} @click=${() => this._toggle(kid.id)}>
         ${this._face(kid)}
         <span class="what">
           <b>${kid.name}</b>
-          <small>${total ? this._t("counts", { done, total }) : this._t("no_tasks")}</small>
-          ${total
-            ? html`<span class="bar"
-                >${[...kid.progress]
-                  .sort((a, b) => ORDER[a] - ORDER[b])
-                  .map((state) => html`<i class=${state}></i>`)}</span
-              >`
-            : nothing}
+          <small>${progressText(this._t, kid.progress) || this._t("no_tasks")}</small>
+          ${progressMarks(this._t, kid.progress)}
         </span>
         <span class=${classMap({ balance: true, debt: kid.balance < 0 })}
           >${this._amount(number(kid.balance))}</span
@@ -581,6 +592,16 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
             >${this._amount(signed(entry.points))}</span
           >`
         : nothing}
+      ${entry.photo
+        ? html`<button
+            class="undo"
+            aria-label=${this._t("photo_of", { title: title ?? "" })}
+            title=${this._t("photo_of", { title: title ?? "" })}
+            @click=${() => this._showPhoto(title ?? "", entry.photo!)}
+          >
+            <ha-icon icon="mdi:image"></ha-icon>
+          </button>`
+        : nothing}
       ${entry.submission_id
         ? html`<button
             class="undo"
@@ -644,6 +665,16 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
         return this._newForm(sheet);
       case "task":
         return this._taskForm(sheet);
+      case "photo":
+        return [
+          sheet.title,
+          html`<kinderarbeit-photo
+            class="full"
+            .hass=${this.hass}
+            .path=${sheet.path}
+            .alt=${this._t("photo_of", { title: sheet.title })}
+          ></kinderarbeit-photo>`,
+        ];
       case "refund":
         return this._refundForm(sheet);
       default:
@@ -855,4 +886,3 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
   }
 }
 
-const ORDER = { done: 0, missed: 1, open: 2 };
