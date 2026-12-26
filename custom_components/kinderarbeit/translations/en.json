@@ -23,17 +23,17 @@
           "currency_name": "Name of the points",
           "currency_icon": "Icon of the points",
           "parents": "Parents without admin rights",
+          "parents_notify": "Notify parents through",
           "pool_limit": "Tasks from the pool at a time",
-          "approval_timeout": "Wait for the automation",
-          "tts_engine": "Voice"
+          "reminder": "Reminder before the deadline"
         },
         "data_description": {
           "currency_name": "For example stars, coins or cookies.",
           "currency_icon": "Shown next to every amount.",
           "parents": "These users may manage and approve everything here. Administrators always can.",
+          "parents_notify": "Gets every approval that waits for you. Any notify actions, also several.",
           "pool_limit": "How many tasks from the pool a child can hold at the same time.",
-          "approval_timeout": "How long an automation has to decide before the parents are asked. A task can have its own time.",
-          "tts_engine": "Reads tasks aloud to children who can't read yet. If left out, the first voice of Home Assistant is used."
+          "reminder": "How many minutes before the deadline a child is reminded of an open mandatory task. 0 turns that off."
         }
       }
     }
@@ -184,14 +184,8 @@
     "approval": {
       "options": {
         "parent": "Parents",
-        "automatic": "Automation, then parents",
+        "automatic": "Parents, but without a notification",
         "none": "Not needed"
-      }
-    },
-    "view": {
-      "options": {
-        "normal": "Normal",
-        "simple": "Simple"
       }
     },
     "task_status": {
@@ -231,6 +225,14 @@
         "fireworks": "Fireworks",
         "balloons": "Balloons",
         "none": "None"
+      }
+    },
+    "notices": {
+      "options": {
+        "new_task": "New task",
+        "reminder": "Reminder before the deadline",
+        "feedback": "Feedback from the parents",
+        "pool": "Notice board"
       }
     }
   },
@@ -275,10 +277,6 @@
           "name": "Icon",
           "description": "The icon on the card."
         },
-        "image": {
-          "name": "Image",
-          "description": "The address of a picture for the card."
-        },
         "mandatory": {
           "name": "Mandatory",
           "description": "The child has to do this task. Only mandatory tasks can cost points."
@@ -313,11 +311,7 @@
         },
         "approval": {
           "name": "Approval",
-          "description": "Who approves the task."
-        },
-        "approval_timeout": {
-          "name": "Wait for the automation",
-          "description": "How long an automation has to decide before the parents are asked."
+          "description": "If parents have to approve the task. Without a notification an automation can decide."
         },
         "claim_timeout": {
           "name": "Time after taking",
@@ -326,6 +320,10 @@
         "allow_duplicate": {
           "name": "Allow duplicates",
           "description": "Create the task even if one from the same template exists for that day."
+        },
+        "time_shift": {
+          "name": "Time shift",
+          "description": "Moves “Available from” and “Deadline”, e.g. 1 hour later or earlier."
         }
       }
     },
@@ -352,6 +350,10 @@
         "allow_duplicate": {
           "name": "Allow duplicates",
           "description": "Create the task even if one from the same template exists for that day."
+        },
+        "time_shift": {
+          "name": "Time shift",
+          "description": "Moves “Available from” and “Deadline”, e.g. 1 hour later or earlier."
         }
       }
     },
@@ -383,10 +385,6 @@
           "name": "Icon",
           "description": "The icon on the card."
         },
-        "image": {
-          "name": "Image",
-          "description": "The address of a picture for the card."
-        },
         "mandatory": {
           "name": "Mandatory",
           "description": "The child has to do this task. Only mandatory tasks can cost points."
@@ -421,11 +419,7 @@
         },
         "approval": {
           "name": "Approval",
-          "description": "Who approves the task."
-        },
-        "approval_timeout": {
-          "name": "Wait for the automation",
-          "description": "How long an automation has to decide before the parents are asked."
+          "description": "If parents have to approve the task. Without a notification an automation can decide."
         },
         "claim_timeout": {
           "name": "Time after taking",
@@ -625,10 +619,6 @@
           "name": "Picture",
           "description": "The address of a picture of the child."
         },
-        "view": {
-          "name": "View",
-          "description": "How the cards look. Simple is for children who can't read yet."
-        },
         "sound": {
           "name": "Sound",
           "description": "What the child hears when something is done."
@@ -636,6 +626,18 @@
         "confetti": {
           "name": "Confetti",
           "description": "What flies across the screen when something is done."
+        },
+        "icon": {
+          "name": "Icon",
+          "description": "An icon instead of a picture."
+        },
+        "notify": {
+          "name": "Notify through",
+          "description": "The notify action or entity that reaches the child."
+        },
+        "notices": {
+          "name": "What to notify about",
+          "description": "Everything if empty."
         }
       }
     },
@@ -677,10 +679,6 @@
           "name": "Icon",
           "description": "The icon on the card."
         },
-        "image": {
-          "name": "Image",
-          "description": "The address of a picture for the card."
-        },
         "mandatory": {
           "name": "Mandatory",
           "description": "The child has to do this task. Only mandatory tasks can cost points."
@@ -715,11 +713,7 @@
         },
         "approval": {
           "name": "Approval",
-          "description": "Who approves the task."
-        },
-        "approval_timeout": {
-          "name": "Wait for the automation",
-          "description": "How long an automation has to decide before the parents are asked."
+          "description": "If parents have to approve the task. Without a notification an automation can decide."
         },
         "claim_timeout": {
           "name": "Time after taking",
@@ -894,6 +888,36 @@
           "description": "Only for these children. All if left out."
         }
       }
+    },
+    "task_due_soon": {
+      "name": "Deadline is near",
+      "description": "Triggers when a mandatory task is still open shortly before its deadline.",
+      "fields": {
+        "device_id": {
+          "name": "Children",
+          "description": "Only for these children. All if left out."
+        }
+      }
     }
+  },
+  "common": {
+    "approve": "Approve",
+    "reject": "Once more",
+    "send_back": "Give back",
+    "what_is_missing": "What is missing?",
+    "by_deadline": "Handed in automatically",
+    "please_decide": "Please decide",
+    "new_task": "New task",
+    "new_tasks": "{count} new tasks",
+    "reminder": "Don't forget: {title}",
+    "time_until": "Time until {time}",
+    "approved": "Approved: {title}",
+    "well_done": "Well done!",
+    "again": "Once more, please: {title}",
+    "rejected": "Not accepted: {title}",
+    "ask_parents": "Ask your parents what is missing.",
+    "balance": "You have {balance} now.",
+    "pool": "New on the notice board",
+    "pool_again": "Back on the notice board"
   }
 }

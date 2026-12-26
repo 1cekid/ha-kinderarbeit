@@ -7,11 +7,13 @@ from enum import StrEnum
 from typing import Any, Self
 
 
-class ChildView(StrEnum):
-    """How the cards look for a child."""
+class Notice(StrEnum):
+    """What a child gets a notification about."""
 
-    NORMAL = "normal"
-    SIMPLE = "simple"
+    NEW_TASK = "new_task"
+    REMINDER = "reminder"
+    FEEDBACK = "feedback"
+    POOL = "pool"
 
 
 class Sound(StrEnum):
@@ -77,7 +79,10 @@ class OnDeadline(StrEnum):
 
 
 class Approval(StrEnum):
-    """Who approves a submission."""
+    """Who approves a submission.
+
+    With ``AUTOMATIC`` parents can decide, too, but aren't asked to.
+    """
 
     PARENT = "parent"
     AUTOMATIC = "automatic"
@@ -115,7 +120,6 @@ def _encode(value: Any) -> Any:
 
 
 _DECODERS: dict[Any, Callable[[Any], Any]] = {
-    ChildView: ChildView,
     Sound: Sound,
     Confetti: Confetti,
     TaskStatus: TaskStatus,
@@ -163,11 +167,15 @@ class Child(Record):
     id: str
     name: str
     color: str | None = None
+    # Shown instead of a picture.
+    icon: str | None = None
     picture: str | None = None
     user_id: str | None = None
-    view: ChildView = ChildView.NORMAL
     sound: Sound = Sound.CANNON
     confetti: Confetti = Confetti.PAPER
+    # The notify action or entity that reaches the child.
+    notify: str | None = None
+    notices: list[str] = field(default_factory=lambda: list(Notice))
 
 
 @dataclass(kw_only=True, slots=True)
@@ -177,7 +185,6 @@ class TaskSpec(Record):
     title: str
     description: str | None = None
     icon: str | None = None
-    image: str | None = None
     mandatory: bool = False
     points: int = 0
     points_mode: PointsMode = PointsMode.FIXED
@@ -186,8 +193,7 @@ class TaskSpec(Record):
     on_deadline: OnDeadline = OnDeadline.MISS
     repeatable: bool = False
     approval: Approval = Approval.PARENT
-    # Seconds; None means the default from the options, or no timeout.
-    approval_timeout: int | None = None
+    # Seconds; None means no timeout.
     claim_timeout: int | None = None
 
 
@@ -231,6 +237,8 @@ class Task(TaskSpec):
     finished_at: datetime | None = None
     # Began as a request for points that was given back to the child.
     extra: bool = False
+    # The child was reminded, or there was no time to.
+    reminded: bool = False
     # Remembered to notice when a task becomes doable.
     locked: bool = False
 
@@ -258,9 +266,8 @@ class Submission(Record):
     status: SubmissionStatus = SubmissionStatus.PENDING
     # Submitted by the deadline instead of the child.
     automatic: bool = False
-    # Parents are asked: right away, or when no automation decided in time.
+    # Parents are asked, instead of an automation.
     escalated: bool = False
-    escalate_at: datetime | None = None
     points: int | None = None
     reason: str | None = None
     reviewed_at: datetime | None = None

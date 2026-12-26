@@ -23,17 +23,17 @@
           "currency_name": "Name der Punkte",
           "currency_icon": "Symbol der Punkte",
           "parents": "Eltern ohne Adminrechte",
+          "parents_notify": "Eltern benachrichtigen über",
           "pool_limit": "Pool-Aufgaben gleichzeitig",
-          "approval_timeout": "Auf Automation warten",
-          "tts_engine": "Stimme"
+          "reminder": "Erinnerung vor Fristende"
         },
         "data_description": {
           "currency_name": "Zum Beispiel Sterne, Münzen oder Kekse.",
           "currency_icon": "Steht neben jedem Betrag.",
           "parents": "Diese Benutzer dürfen hier alles verwalten und freigeben. Administratoren dürfen das immer.",
+          "parents_notify": "Hierhin geht jede Freigabe, die auf euch wartet. Beliebige Notify-Aktionen, auch mehrere.",
           "pool_limit": "Wie viele Pool-Aufgaben ein Kind gleichzeitig haben kann.",
-          "approval_timeout": "Wie lange eine Automation Zeit hat, bevor die Eltern gefragt werden. Eine Aufgabe kann eine eigene Zeit haben.",
-          "tts_engine": "Liest Kindern, die noch nicht lesen, ihre Aufgaben vor. Ohne Angabe die erste Sprachausgabe von Home Assistant."
+          "reminder": "So viele Minuten vor der Frist wird ein Kind an eine offene Pflichtaufgabe erinnert. 0 schaltet das ab."
         }
       }
     }
@@ -184,14 +184,8 @@
     "approval": {
       "options": {
         "parent": "Eltern",
-        "automatic": "Automation, sonst Eltern",
+        "automatic": "Eltern, aber ohne Benachrichtigung",
         "none": "Nicht nötig"
-      }
-    },
-    "view": {
-      "options": {
-        "normal": "Normal",
-        "simple": "Einfach"
       }
     },
     "task_status": {
@@ -231,6 +225,14 @@
         "fireworks": "Feuerwerk",
         "balloons": "Luftballons",
         "none": "Keins"
+      }
+    },
+    "notices": {
+      "options": {
+        "new_task": "Neue Aufgabe",
+        "reminder": "Erinnerung vor Fristende",
+        "feedback": "Rückmeldung der Eltern",
+        "pool": "Schwarzes Brett"
       }
     }
   },
@@ -275,10 +277,6 @@
           "name": "Symbol",
           "description": "Das Symbol auf der Karte."
         },
-        "image": {
-          "name": "Bild",
-          "description": "Die Adresse eines Bildes für die Karte."
-        },
         "mandatory": {
           "name": "Pflicht",
           "description": "Das Kind muss diese Aufgabe erledigen. Nur Pflichtaufgaben können Punkte kosten."
@@ -313,11 +311,7 @@
         },
         "approval": {
           "name": "Freigabe",
-          "description": "Wer die Aufgabe freigibt."
-        },
-        "approval_timeout": {
-          "name": "Auf Automation warten",
-          "description": "Wie lange eine Automation Zeit hat, bevor die Eltern gefragt werden."
+          "description": "Ob Eltern die Aufgabe freigeben müssen. Ohne Benachrichtigung kann eine Automation entscheiden."
         },
         "claim_timeout": {
           "name": "Zeit nach dem Schnappen",
@@ -326,6 +320,10 @@
         "allow_duplicate": {
           "name": "Doppelte erlauben",
           "description": "Die Aufgabe auch anlegen, wenn es für den Tag schon eine aus derselben Vorlage gibt."
+        },
+        "time_shift": {
+          "name": "Zeitverschiebung",
+          "description": "Verschiebt „Verfügbar ab“ und „Frist“, z. B. 1 Stunde später oder früher."
         }
       }
     },
@@ -352,6 +350,10 @@
         "allow_duplicate": {
           "name": "Doppelte erlauben",
           "description": "Die Aufgabe auch anlegen, wenn es für den Tag schon eine aus derselben Vorlage gibt."
+        },
+        "time_shift": {
+          "name": "Zeitverschiebung",
+          "description": "Verschiebt „Verfügbar ab“ und „Frist“, z. B. 1 Stunde später oder früher."
         }
       }
     },
@@ -383,10 +385,6 @@
           "name": "Symbol",
           "description": "Das Symbol auf der Karte."
         },
-        "image": {
-          "name": "Bild",
-          "description": "Die Adresse eines Bildes für die Karte."
-        },
         "mandatory": {
           "name": "Pflicht",
           "description": "Das Kind muss diese Aufgabe erledigen. Nur Pflichtaufgaben können Punkte kosten."
@@ -421,11 +419,7 @@
         },
         "approval": {
           "name": "Freigabe",
-          "description": "Wer die Aufgabe freigibt."
-        },
-        "approval_timeout": {
-          "name": "Auf Automation warten",
-          "description": "Wie lange eine Automation Zeit hat, bevor die Eltern gefragt werden."
+          "description": "Ob Eltern die Aufgabe freigeben müssen. Ohne Benachrichtigung kann eine Automation entscheiden."
         },
         "claim_timeout": {
           "name": "Zeit nach dem Schnappen",
@@ -625,10 +619,6 @@
           "name": "Bild",
           "description": "Die Adresse eines Bildes des Kindes."
         },
-        "view": {
-          "name": "Ansicht",
-          "description": "Wie die Karten aussehen. Einfach ist für Kinder, die noch nicht lesen."
-        },
         "sound": {
           "name": "Klang",
           "description": "Was das Kind hört, wenn etwas geschafft ist."
@@ -636,6 +626,18 @@
         "confetti": {
           "name": "Konfetti",
           "description": "Was über den Bildschirm fliegt, wenn etwas geschafft ist."
+        },
+        "icon": {
+          "name": "Symbol",
+          "description": "Ein Symbol statt eines Bildes."
+        },
+        "notify": {
+          "name": "Benachrichtigung über",
+          "description": "Die Notify-Aktion oder -Entität, die das Kind erreicht."
+        },
+        "notices": {
+          "name": "Worüber benachrichtigen",
+          "description": "Ohne Angabe über alles."
         }
       }
     },
@@ -677,10 +679,6 @@
           "name": "Symbol",
           "description": "Das Symbol auf der Karte."
         },
-        "image": {
-          "name": "Bild",
-          "description": "Die Adresse eines Bildes für die Karte."
-        },
         "mandatory": {
           "name": "Pflicht",
           "description": "Das Kind muss diese Aufgabe erledigen. Nur Pflichtaufgaben können Punkte kosten."
@@ -715,11 +713,7 @@
         },
         "approval": {
           "name": "Freigabe",
-          "description": "Wer die Aufgabe freigibt."
-        },
-        "approval_timeout": {
-          "name": "Auf Automation warten",
-          "description": "Wie lange eine Automation Zeit hat, bevor die Eltern gefragt werden."
+          "description": "Ob Eltern die Aufgabe freigeben müssen. Ohne Benachrichtigung kann eine Automation entscheiden."
         },
         "claim_timeout": {
           "name": "Zeit nach dem Schnappen",
@@ -894,6 +888,36 @@
           "description": "Nur für diese Kinder. Ohne Angabe alle."
         }
       }
+    },
+    "task_due_soon": {
+      "name": "Frist läuft bald ab",
+      "description": "Löst aus, wenn eine Pflichtaufgabe kurz vor der Frist noch offen ist.",
+      "fields": {
+        "device_id": {
+          "name": "Kinder",
+          "description": "Nur für diese Kinder. Ohne Angabe alle."
+        }
+      }
     }
+  },
+  "common": {
+    "approve": "Genehmigen",
+    "reject": "Nochmal",
+    "send_back": "Zurückgeben",
+    "what_is_missing": "Was fehlt noch?",
+    "by_deadline": "Automatisch eingereicht",
+    "please_decide": "Bitte freigeben",
+    "new_task": "Neue Aufgabe",
+    "new_tasks": "{count} neue Aufgaben",
+    "reminder": "Nicht vergessen: {title}",
+    "time_until": "Zeit bis {time}",
+    "approved": "Genehmigt: {title}",
+    "well_done": "Gut gemacht!",
+    "again": "Nochmal bitte: {title}",
+    "rejected": "Nicht angenommen: {title}",
+    "ask_parents": "Frag deine Eltern, was noch fehlt.",
+    "balance": "Du hast jetzt {balance}.",
+    "pool": "Neu am Schwarzen Brett",
+    "pool_again": "Wieder am Schwarzen Brett"
   }
 }

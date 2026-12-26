@@ -56,7 +56,7 @@ async def test_remove(
     hass_storage: dict[str, Any],
 ) -> None:
     """Removing the integration removes the family's data."""
-    await act("add_points", device_id=anna, points=1)
+    await act("add_points", device_id=anna, points=1, reason="Gift")
     await hass.config_entries.async_unload(entry.entry_id)
     assert hass_storage[DOMAIN]["data"]["ledger"][0]["points"] == 1
     await hass.config_entries.async_remove(entry.entry_id)

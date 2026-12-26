@@ -5,6 +5,7 @@ task_created:
         device:
           filter:
             - integration: kinderarbeit
+              model_id: child
           multiple: true
 
 task_changed:
@@ -14,6 +15,7 @@ task_changed:
         device:
           filter:
             - integration: kinderarbeit
+              model_id: child
           multiple: true
     status:
       selector:
@@ -34,6 +36,17 @@ task_unlocked:
         device:
           filter:
             - integration: kinderarbeit
+              model_id: child
+          multiple: true
+
+task_due_soon:
+  fields:
+    device_id:
+      selector:
+        device:
+          filter:
+            - integration: kinderarbeit
+              model_id: child
           multiple: true
 
 pool_task_available: {}
@@ -45,6 +58,7 @@ submission_created:
         device:
           filter:
             - integration: kinderarbeit
+              model_id: child
           multiple: true
 
 approval_required:
@@ -54,6 +68,7 @@ approval_required:
         device:
           filter:
             - integration: kinderarbeit
+              model_id: child
           multiple: true
 
 submission_reviewed:
@@ -63,6 +78,7 @@ submission_reviewed:
         device:
           filter:
             - integration: kinderarbeit
+              model_id: child
           multiple: true
 
 points_changed:
@@ -72,4 +88,5 @@ points_changed:
         device:
           filter:
             - integration: kinderarbeit
+              model_id: child
           multiple: true

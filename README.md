@@ -20,9 +20,11 @@ Benötigt Home Assistant 2026.12 oder neuer.
 
 Füge einem Dashboard für Eltern die Karte **Kinderarbeit Verwaltung** hinzu (YAML: `type: custom:kinderarbeit-admin-card`). Damit richtest du alles ein:
 
-- **Kinder:** Name, Person, Foto, Farbe, Ansicht, Klang und Konfetti. Die verknüpfte Person begrenzt ihren Benutzer auf Kinderrechte. Hier stehen auch alle Buchungen.
+- **Kinder:** Benutzer, Name, Foto oder Symbol, Farbe, Klang, Konfetti und Benachrichtigungen. Der verknüpfte Benutzer hat danach nur noch Kinderrechte. Hier stehen auch alle Buchungen.
 - **Vorlagen:** Aufgaben, die immer wieder vorkommen. Ihr Schlüssel für Automationen steht unten im Formular.
 - **Gruppen:** Mehrere Vorlagen, die auf einmal angelegt werden, z. B. für den Schulmorgen.
+
+Große Symbole und Vorlesen stellst du beim Platzieren der Kinderkarte ein.
 
 Dasselbe geht über Aktionen:
 
@@ -66,7 +68,8 @@ Unter **Einstellungen → Geräte & Dienste → Kinderarbeit → Konfigurieren**
 | Eltern ohne Adminrechte | Benutzer, die verwalten und freigeben dürfen. Admins dürfen das immer. |
 | Pool-Aufgaben gleichzeitig | Wie viele Pool-Aufgaben ein Kind gleichzeitig haben kann (Standard 2) |
 | Stimme | Liest auf der Kinderkarte vor. Ohne Angabe die erste Sprachausgabe von Home Assistant |
-| Auf Automation warten | Zeit bis zur Elternfrage bei `approval: automatic` (Standard 15 Minuten) |
+| Eltern benachrichtigen über | Notify-Dienste, an die jede Freigabe geht |
+| Erinnerung vor Fristende | Minuten vor der Frist, Standard 30, 0 schaltet sie ab |
 
 ## Beispiele
 
@@ -85,9 +88,10 @@ actions:
     data:
       group: schulmorgen
       device_id: <Gerät des Kindes>
+      time_shift: "01:00"   # optional: alle Zeiten 1 Stunde später, "-00:30" ist früher
 ```
 
-Bus erwischt? Genehmigt nur, wenn das Kind weg ist. Sonst werden nach Ablauf der Wartezeit die Eltern gefragt.
+Bus erwischt? Genehmigt nur, wenn das Kind weg ist. Sonst steht es in der Elternkarte als „Wartet auf Automation“, und Eltern können selbst entscheiden. Mit `escalate_submission` fragt eine Automation die Eltern aktiv.
 
 ```yaml
 triggers:
@@ -103,7 +107,14 @@ actions:
 
 ## Benachrichtigungen
 
-Drei fertige Blueprints schicken Benachrichtigungen an Handys mit der Home-Assistant-App. Importieren, Geräte auswählen, speichern.
+Die Integration verschickt sie selbst, über jeden Notify-Dienst (`notify.…`):
+
+- **Eltern** (Optionen der Integration): alles, was eine Freigabe braucht.
+- **Kinder** (Verwaltungskarte, je Kind): neue Aufgaben, Erinnerung vor Fristende, Rückmeldung der Eltern, Schwarzes Brett. Jedes davon lässt sich abschalten.
+
+Knöpfe und das Verschwinden erledigter Nachrichten gibt es mit der Home-Assistant-App. Andere Dienste bekommen dieselben Daten (`tag`, `actions`) und können sie weiterreichen.
+
+Wer lieber eigene Automationen nutzt, lässt die Dienste leer und beginnt mit diesen Blueprints. Beides zusammen meldet doppelt.
 
 | Blueprint | Für | |
 |---|---|---|
@@ -133,6 +144,7 @@ Alle Felder sind in Home Assistant beschrieben. Zeiten wie `"18:00"` gelten für
 | `kinderarbeit.task_created` | Aufgabe angelegt |
 | `kinderarbeit.task_changed` | neuer Status, filterbar mit `status` |
 | `kinderarbeit.task_unlocked` | gesperrte Aufgabe ist machbar |
+| `kinderarbeit.task_due_soon` | Pflichtaufgabe ist kurz vor der Frist noch offen |
 | `kinderarbeit.pool_task_available` | Aufgabe neu oder wieder im Pool (`trigger.reason`: `new`, `released`, `timeout`) |
 | `kinderarbeit.submission_created` | etwas wurde eingereicht |
 | `kinderarbeit.approval_required` | Eltern müssen entscheiden |
@@ -163,22 +175,24 @@ Auf einem Dashboard die Karte **Kinderarbeit** hinzufügen (YAML: `type: custom:
 | Einstellung | Bedeutung |
 |---|---|
 | `device_id` | Das Kind. Auf dem Gerät des Kindes nicht nötig: Ist sein Benutzer über `person` verknüpft, sieht es sich selbst. |
-| `mute` | Keine Töne |
+| `big_icons` | Große Symbole: eine große Aufgabe, der Rest als Bilder. Ein Tipp auf ein Bild macht diese Aufgabe groß. Sonst eine Liste |
+| `tts_engine` | Stimme (TTS), z. B. `tts.home_assistant_cloud`. Damit bekommen Aufgaben, Schwarzes Brett und „Heute“ einen Knopf zum Vorlesen |
 
 - **Aufgaben:** Antippen stempelt eine Aufgabe ab. Darunter hängen die Pool-Aufgaben am Schwarzen Brett, zuletzt kommen gesperrte und verpasste Aufgaben mit Begründung.
+- **Punkte unter dem Namen:** je Aufgabe von heute einer. Gelb ist erledigt, leer noch offen, gepunktet verpasst. Aufgaben, die mehrmals gehen, zählen nicht mit. Ab 13 Aufgaben steht dort eine Zahl.
 - **Heute:** Alles, was am Tag passiert ist, mit Tagessumme.
 - **Klang und Konfetti** stellen Eltern je Kind in der Verwaltungskarte ein.
-- **Einfache Ansicht** für Kinder, die noch nicht lesen: in der Verwaltungskarte „Ohne Lesen“ wählen. Zeigt eine große Aufgabe und den Rest als Bilder mit kurzem Text. Ein Tipp auf ein Bild macht diese Aufgabe groß, der Lautsprecher liest sie vor.
 
-Vorlesen braucht eine Sprachausgabe (TTS) in Home Assistant. Welche, steht unter **Konfigurieren → Stimme**. Die Karte wechselt mit dem Dashboard zwischen hellem und dunklem Design.
+Die Karte wechselt mit dem Dashboard zwischen hellem und dunklem Design.
 
 ## Elternkarte
 
 Die Karte **Kinderarbeit für Eltern** (YAML: `type: custom:kinderarbeit-parent-card`) sehen nur Admins und eingetragene Eltern. Sie hat keine Einstellungen.
 
 - **Oben:** Was auf eine Entscheidung wartet. Punkte lassen sich vor dem Genehmigen ändern, beim Ablehnen wählst du „Nochmal machen“ oder „Endgültig ablehnen“. Auch ein abgelehntes „Ich hab noch was gemacht“ kommt als Aufgabe zum Kind zurück.
-- **Kinder:** Fortschritt und Punktestand, Punkte buchen, Aufgaben anlegen (frei oder aus Vorlagen). Antippen zeigt die Aufgaben zum Abhaken, Weitergeben oder Löschen.
-- **Aktivität:** Die letzten sieben Tage aller Kinder, mit Auslöser (Benutzer, Automation oder Zeitablauf). Genehmigungen lassen sich hier zurücknehmen.
+- **Kinder:** Fortschritt und Punktestand, Punkte mit Grund buchen. Antippen zeigt die Aufgaben zum Abhaken, Weitergeben oder Löschen.
+- **Neue Aufgabe:** für ein oder mehrere Kinder oder das Schwarze Brett. Eine Vorlage füllt nur das Formular aus, alles lässt sich noch ändern.
+- **Aktivität** (eingeklappt): Die letzten sieben Tage aller Kinder, mit Auslöser (Benutzer, Automation oder Zeitablauf). Genehmigungen lassen sich hier zurücknehmen.
 
 Was keine gewöhnliche Aufgabe ist, trägt eine Marke: **Pflicht**, **Brett** (vom Schwarzen Brett) oder **Extra** (vom Kind über „Ich hab noch was gemacht“ eingereicht).
 

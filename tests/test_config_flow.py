@@ -57,14 +57,17 @@ async def test_options(
             "currency_icon": "mdi:cookie",
             "parents": [parent.id],
             "pool_limit": 1,
-            "approval_timeout": 5,
+            "parents_notify": ["notify.mobile_app_phone"],
+            "reminder": 0,
         },
     )
     await hass.async_block_till_done()
     assert result["type"] is FlowResultType.CREATE_ENTRY
     manager = entry.runtime_data
     assert manager.parents == [parent.id]
+    assert manager.parents_notify == ["notify.mobile_app_phone"]
     assert manager.engine._pool_limit == 1
+    assert not manager.engine._reminder
     assert (await act("get_config"))["currency"] == {
         "name": "Cookies",
         "icon": "mdi:cookie",

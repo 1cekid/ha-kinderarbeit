@@ -54,15 +54,6 @@ export const adminStyles = css`
     font: inherit;
     font-size: 16px;
   }
-  form label > input.number {
-    width: 100%;
-    height: 48px;
-    padding: 0 12px;
-    border: 1px solid var(--soft);
-    border-radius: 10px;
-    background: none;
-    font-size: 16px;
-  }
   :disabled {
     opacity: 0.5;
   }
@@ -78,6 +69,9 @@ export const adminStyles = css`
     width: 72px;
     height: 72px;
     font-size: 32px;
+  }
+  .photo > .face ha-icon {
+    font-size: 42px;
   }
   form label.chip {
     display: flex;
@@ -122,56 +116,6 @@ export const adminStyles = css`
   .colors input::-webkit-color-swatch {
     border: 3px dashed var(--soft);
     border-radius: 50%;
-  }
-  .own-icon {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    color: var(--text);
-  }
-  .own-icon ha-icon {
-    font-size: 28px;
-  }
-  .own-icon input {
-    flex: 1;
-    height: 48px;
-    padding: 0 12px;
-    border: 1px solid var(--soft);
-    border-radius: 10px;
-    background: none;
-    font-size: 16px;
-  }
-  .own-icon input:invalid {
-    border-color: var(--bad);
-  }
-  details {
-    border: 1px solid var(--line);
-    border-radius: 10px;
-  }
-  summary {
-    display: flex;
-    align-items: center;
-    min-height: 48px;
-    padding: 0 14px;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  summary::after {
-    width: 8px;
-    height: 8px;
-    margin-inline-start: auto;
-    border: solid var(--soft);
-    border-width: 0 2px 2px 0;
-    content: "";
-    rotate: 45deg;
-  }
-  [open] > summary::after {
-    rotate: 225deg;
-  }
-  details > div {
-    display: grid;
-    gap: 14px;
-    padding: 4px 14px 14px;
   }
   .key {
     text-align: center;

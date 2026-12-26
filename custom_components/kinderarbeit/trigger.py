@@ -91,6 +91,12 @@ class TaskUnlockedTrigger(KinderarbeitTrigger):
     event = "task_unlocked"
 
 
+class TaskDueSoonTrigger(KinderarbeitTrigger):
+    """A mandatory task is still open shortly before its deadline."""
+
+    event = "task_due_soon"
+
+
 class PoolTaskAvailableTrigger(KinderarbeitTrigger):
     """A task is up for grabs."""
 
@@ -128,6 +134,7 @@ TRIGGERS: dict[str, type[Trigger]] = {
         TaskCreatedTrigger,
         TaskChangedTrigger,
         TaskUnlockedTrigger,
+        TaskDueSoonTrigger,
         PoolTaskAvailableTrigger,
         SubmissionCreatedTrigger,
         ApprovalRequiredTrigger,

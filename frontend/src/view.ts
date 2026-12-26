@@ -5,8 +5,9 @@ export interface ChildView {
     device_id: string;
     name: string;
     color: string | null;
+    /** Shown instead of a picture. */
+    icon: string | null;
     picture: string | null;
-    view: "normal" | "simple";
     sound:
       | "cannon"
       | "fanfare"
@@ -32,10 +33,11 @@ export type Kind = "task" | "mandatory" | "pool" | "extra";
 
 export interface Task {
   id: string;
+  /** The key of the template it was created from. */
+  template: string | null;
   title: string;
   description: string | null;
   icon: string | null;
-  image: string | null;
   mandatory: boolean;
   points: number;
   points_mode: "fixed" | "proposal";
@@ -80,13 +82,12 @@ export interface ParentView {
   children: Kid[];
   pool: Task[];
   log: LogEntry[];
-  templates: { key: string; title: string; icon: string | null; points: number }[];
-  groups: { key: string; name: string }[];
+  templates: Template[];
 }
 
 export interface Kid
   extends Pick<ChildView, "balance" | "progress" | "tasks">,
-    Pick<ChildView["child"], "id" | "device_id" | "name" | "color" | "picture"> {}
+    Pick<ChildView["child"], "id" | "device_id" | "name" | "color" | "icon" | "picture"> {}
 
 export interface Approval {
   id: string;
@@ -100,6 +101,8 @@ export interface Approval {
   /** What an approval brings unless a parent changes it; null means they have to. */
   points: number | null;
   proposed: boolean;
+  /** Otherwise an automation should decide, but parents can, too. */
+  asked: boolean;
   can_repeat: boolean;
   deadline: string | null;
 }
@@ -112,10 +115,13 @@ export type Actor =
       id: string;
       name: string | null;
       color: string | null;
+      icon?: string | null;
       picture: string | null;
     };
 
 export interface LogEntry extends Entry {
+  /** What waits is shown as an approval instead. */
+  type: Exclude<Entry["type"], "waiting">;
   child_id: string;
   kind: Kind | null;
   /** Null for what happened before this was recorded. */
@@ -129,6 +135,8 @@ export interface AdminView {
   currency: ChildView["currency"];
   children: Child[];
   persons: Person[];
+  /** Everything that can deliver a notification. */
+  notify_targets: string[];
   templates: Template[];
   groups: Group[];
 }
@@ -137,7 +145,12 @@ export type Child = ChildView["child"] & {
   balance: number;
   /** The entity of the person whose user is the child. */
   person: string | null;
+  notify: string | null;
+  notices: Notice[];
 };
+
+/** What a child gets a notification about. */
+export type Notice = "new_task" | "reminder" | "feedback" | "pool";
 
 export interface Person {
   entity_id: string;
@@ -145,12 +158,11 @@ export interface Person {
   picture: string | null;
 }
 
-export interface Template {
-  key: string;
+/** What can be said about a task before somebody gets it. */
+export interface TaskDraft {
   title: string;
   description: string | null;
   icon: string | null;
-  image: string | null;
   mandatory: boolean;
   points: number;
   points_mode: "fixed" | "proposal";
@@ -160,11 +172,14 @@ export interface Template {
   repeatable: boolean;
   approval: "parent" | "automatic" | "none";
   /** Seconds. */
-  approval_timeout: number | null;
   claim_timeout: number | null;
   available_from: string | null;
   deadline: string | null;
   depends_on: string[];
+}
+
+export interface Template extends TaskDraft {
+  key: string;
 }
 
 export interface Group {

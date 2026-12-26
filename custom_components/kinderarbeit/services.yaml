@@ -5,6 +5,7 @@ create_task:
         device:
           filter:
             - integration: kinderarbeit
+              model_id: child
           multiple: true
     pool:
       selector:
@@ -32,9 +33,6 @@ create_task:
     icon:
       selector:
         icon:
-    image:
-      selector:
-        text:
     mandatory:
       selector:
         boolean:
@@ -86,12 +84,14 @@ create_task:
             - parent
             - automatic
             - none
-    approval_timeout:
-      selector:
-        duration:
     claim_timeout:
       selector:
         duration:
+    time_shift:
+      selector:
+        duration:
+          enable_second: false
+          mode: offset
     allow_duplicate:
       selector:
         boolean:
@@ -108,6 +108,7 @@ create_group_tasks:
         device:
           filter:
             - integration: kinderarbeit
+              model_id: child
           multiple: true
     pool:
       selector:
@@ -115,6 +116,11 @@ create_group_tasks:
     date:
       selector:
         date:
+    time_shift:
+      selector:
+        duration:
+          enable_second: false
+          mode: offset
     allow_duplicate:
       selector:
         boolean:
@@ -141,9 +147,6 @@ update_task:
     icon:
       selector:
         icon:
-    image:
-      selector:
-        text:
     mandatory:
       selector:
         boolean:
@@ -195,9 +198,6 @@ update_task:
             - parent
             - automatic
             - none
-    approval_timeout:
-      selector:
-        duration:
     claim_timeout:
       selector:
         duration:
@@ -220,6 +220,7 @@ assign_task:
         device:
           filter:
             - integration: kinderarbeit
+              model_id: child
     pool:
       selector:
         boolean:
@@ -235,6 +236,7 @@ claim_task:
         device:
           filter:
             - integration: kinderarbeit
+              model_id: child
 
 release_task:
   fields:
@@ -247,6 +249,7 @@ release_task:
         device:
           filter:
             - integration: kinderarbeit
+              model_id: child
 
 submit_task:
   fields:
@@ -259,6 +262,7 @@ submit_task:
         device:
           filter:
             - integration: kinderarbeit
+              model_id: child
     text:
       selector:
         text:
@@ -277,6 +281,7 @@ request_points:
         device:
           filter:
             - integration: kinderarbeit
+              model_id: child
     text:
       required: true
       selector:
@@ -342,6 +347,7 @@ add_points:
         device:
           filter:
             - integration: kinderarbeit
+              model_id: child
     points:
       required: true
       selector:
@@ -350,6 +356,7 @@ add_points:
           max: 1000
           mode: box
     reason:
+      required: true
       selector:
         text:
 
@@ -360,6 +367,7 @@ save_child:
         device:
           filter:
             - integration: kinderarbeit
+              model_id: child
     name:
       selector:
         text:
@@ -370,16 +378,12 @@ save_child:
     color:
       selector:
         text:
+    icon:
+      selector:
+        icon:
     picture:
       selector:
         text:
-    view:
-      selector:
-        select:
-          translation_key: view
-          options:
-            - normal
-            - simple
     sound:
       selector:
         select:
@@ -404,6 +408,20 @@ save_child:
             - fireworks
             - balloons
             - none
+    notify:
+      example: notify.mobile_app_phone
+      selector:
+        text:
+    notices:
+      selector:
+        select:
+          translation_key: notices
+          multiple: true
+          options:
+            - new_task
+            - reminder
+            - feedback
+            - pool
 
 delete_child:
   fields:
@@ -413,6 +431,7 @@ delete_child:
         device:
           filter:
             - integration: kinderarbeit
+              model_id: child
 
 save_template:
   fields:
@@ -438,9 +457,6 @@ save_template:
     icon:
       selector:
         icon:
-    image:
-      selector:
-        text:
     mandatory:
       selector:
         boolean:
@@ -492,9 +508,6 @@ save_template:
             - parent
             - automatic
             - none
-    approval_timeout:
-      selector:
-        duration:
     claim_timeout:
       selector:
         duration:
@@ -539,6 +552,7 @@ get_tasks:
         device:
           filter:
             - integration: kinderarbeit
+              model_id: child
     date:
       selector:
         date:
@@ -561,6 +575,7 @@ get_submissions:
         device:
           filter:
             - integration: kinderarbeit
+              model_id: child
     status:
       selector:
         select:
@@ -579,6 +594,7 @@ get_ledger:
         device:
           filter:
             - integration: kinderarbeit
+              model_id: child
     limit:
       selector:
         number:

@@ -104,6 +104,9 @@
     "task_unlocked": {
       "trigger": "mdi:lock-open-variant"
     },
+    "task_due_soon": {
+      "trigger": "mdi:alarm"
+    },
     "pool_task_available": {
       "trigger": "mdi:hand-back-right"
     },

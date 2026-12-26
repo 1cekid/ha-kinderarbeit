@@ -3,14 +3,22 @@ import { classMap } from "lit/directives/class-map.js";
 import { repeat } from "lit/directives/repeat.js";
 import { styleMap } from "lit/directives/style-map.js";
 import { format, isSameDay, kidColor, number, signed, timeOfDay, timeText } from "./format";
-import { GrownUpCard, ICONS } from "./grown-up-card";
 import { showToast } from "./ha";
-import type { Actor, Approval, Kid, Kind, LogEntry, ParentView, Task } from "./view";
+import { NEW_TASK, TaskFormCard, toggled } from "./task-form";
+import type { Actor, Approval, Kid, Kind, LogEntry, ParentView, Task, TaskDraft } from "./view";
 
 /** What the dialog is about. */
 type Sheet =
   | { kind: "points"; kid: Kid; points: number; take: boolean }
-  | { kind: "new"; targets: string[]; points: number; icon: string }
+  | {
+      kind: "new";
+      targets: string[];
+      /** The template that filled in the form. */
+      template?: string;
+      draft: TaskDraft;
+      /** There is one from this template already, and it was said. */
+      again?: boolean;
+    }
   | { kind: "task"; task: Task; kid?: Kid }
   | {
       kind: "reject";
@@ -28,10 +36,12 @@ type Sheet =
     };
 
 const POOL = "pool";
+const NO_ICON = "mdi:clipboard-check-outline";
 const LOG_STEP = 8;
-export class ParentCard extends GrownUpCard<ParentView, Sheet> {
+export class ParentCard extends TaskFormCard<ParentView, Sheet> {
   static override properties = {
     _open: { state: true },
+    _logOpen: { state: true },
     _shown: { state: true },
     _changed: { state: true },
   };
@@ -39,6 +49,7 @@ export class ParentCard extends GrownUpCard<ParentView, Sheet> {
   protected readonly _command = "kinderarbeit/subscribe_parent";
   /** The child, or the notice board, whose tasks are shown. */
   private _open?: string;
+  private _logOpen = false;
   private _shown = LOG_STEP;
   /** Points a parent chose instead of the usual ones, by submission. */
   private _changed: Record<string, number> = {};
@@ -111,33 +122,59 @@ export class ParentCard extends GrownUpCard<ParentView, Sheet> {
     });
   }
 
-  private _create(action: string, data: Record<string, unknown>): void {
-    const { targets } = this._sheet as Sheet & { kind: "new" };
+  /** The open tasks every one of these children has, by template or id. */
+  private _shared(targets: string[]): { key: string; title: string }[] {
+    const [first, ...others] = this._view!.children.filter((kid) =>
+      targets.includes(kid.device_id),
+    ).map((kid) => new Map(
+        kid.tasks
+          .filter((task) => task.lock_reason !== "missed")
+          .map((task) => [task.template ?? task.id, task.title]),
+      ));
+    return [...(first ?? [])]
+      .filter(([key]) => others.every((tasks) => tasks.has(key)))
+      .map(([key, title]) => ({ key, title }));
+  }
+
+  private _create(sheet: Sheet & { kind: "new" }): void {
+    const { targets, template, draft, again } = sheet;
+    if (!targets.length) {
+      this._failure = this._t("choose_target");
+      return;
+    }
     const pool = targets.includes(POOL);
-    const view = this._view!;
+    const after = pool ? [] : this._shared(targets).map(({ key }) => key);
+    // A task from an earlier day is only found by its id.
+    const tasks =
+      targets.length === 1
+        ? this._view!.children.find((kid) => kid.device_id === targets[0])?.tasks
+        : undefined;
     void this._once(async () => {
-      const result = await this._call<{
-        created: Task[];
-        skipped: { template: string; reason: string }[];
-      }>(action, { ...data, ...(pool ? { pool } : { device_id: targets }) }, true);
-      if (!result?.response) return;
-      const { created, skipped } = result.response;
-      const unique = (texts: string[]) => [...new Set(texts)];
-      const texts = unique(
-        skipped.map(({ template, reason }) =>
-          this._t(reason === "exists" ? "exists" : "too_late", {
-            title: view.templates.find(({ key }) => key === template)?.title ?? template,
+      const result = await this._call<{ created: Task[] }>(
+        "create_task",
+        {
+          ...this._taskData({
+            ...draft,
+            repeatable: draft.repeatable && !pool,
+            claim_timeout: pool ? draft.claim_timeout : null,
+            depends_on: draft.depends_on
+              .filter((key) => after.includes(key))
+              .map((key) => tasks?.find((task) => task.template === key)?.id ?? key),
           }),
-        ),
+          ...(template && { template }),
+          ...(again && { allow_duplicate: true }),
+          ...(pool ? { pool } : { device_id: targets }),
+        },
+        true,
       );
-      if (created.length)
-        texts.unshift(
-          this._t("created", {
-            titles: unique(created.map(({ title }) => title)).join(", "),
-          }),
-        );
+      if (!result?.response) return;
+      if (!result.response.created.length) {
+        this._failure = this._t("exists", { title: draft.title });
+        this._sheet = { ...sheet, again: true };
+        return;
+      }
       this._close();
-      showToast(this, texts.join(" "));
+      showToast(this, this._t("created", { titles: draft.title }));
     });
   }
 
@@ -151,7 +188,7 @@ export class ParentCard extends GrownUpCard<ParentView, Sheet> {
       this._finish("add_points", {
         device_id: sheet.kid.device_id,
         points: sheet.take ? -sheet.points : sheet.points,
-        ...optional("reason"),
+        reason: value("reason"),
       });
     else if (sheet.kind === "reject")
       this._finish("reject_submission", {
@@ -160,14 +197,7 @@ export class ParentCard extends GrownUpCard<ParentView, Sheet> {
         ...optional("deadline", "new_deadline"),
         ...(sheet.final && { final: true }),
       });
-    else if (sheet.kind === "new")
-      this._create("create_task", {
-        title: value("title"),
-        icon: sheet.icon,
-        points: sheet.points,
-        mandatory: form.has("mandatory"),
-        ...optional("deadline"),
-      });
+    else if (sheet.kind === "new") this._create(sheet);
     else
       this._finish("update_task", {
         task_id: sheet.task.id,
@@ -178,7 +208,9 @@ export class ParentCard extends GrownUpCard<ParentView, Sheet> {
   // Rendering
 
   protected _content(view: ParentView) {
-    const waiting = view.approvals.length;
+    // An automation decides on the others, unless it is stuck.
+    const asked = view.approvals.filter((approval) => approval.asked);
+    const waiting = asked.length;
     return html`<header>
         <ha-icon icon="mdi:shield-account"></ha-icon>
         <h2>${this._t("parents")}</h2>
@@ -190,25 +222,49 @@ export class ParentCard extends GrownUpCard<ParentView, Sheet> {
           : html`<p class="calm">
               <ha-icon icon="mdi:check-circle"></ha-icon>${this._t("nothing_to_do")}
             </p>`}
-        ${repeat(view.approvals, ({ id }) => id, (approval) => this._approval(approval))}
-        ${view.approvals.length > 1
-          ? html`<button class="wide" @click=${() => this._approve(view.approvals)}>
+        ${repeat(asked, ({ id }) => id, (approval) => this._approval(approval))}
+        ${waiting > 1
+          ? html`<button class="wide" @click=${() => this._approve(asked)}>
               <ha-icon icon="mdi:check-all"></ha-icon>${this._t("approve_all", {
-                n: view.approvals.length,
+                n: waiting,
               })}
             </button>`
           : nothing}
+        ${repeat(
+          view.approvals.filter((approval) => !approval.asked),
+          ({ id }) => id,
+          (approval) => this._approval(approval),
+        )}
       </section>
       <section>
         <h3>${this._t("children")}</h3>
         ${view.children.length
           ? repeat(view.children, ({ id }) => id, (kid) => this._kid(kid))
           : html`<p>${this._t("no_children")}</p>`}
-        ${view.children.length ? this._board(view.pool) : nothing}
+        ${view.children.length
+          ? html`${this._board(view.pool)}
+              <button class="wide" @click=${this._newTask}>
+                <ha-icon icon="mdi:playlist-plus"></ha-icon>${this._t("new_task")}
+              </button>`
+          : nothing}
       </section>
       <section>
-        <h3>${this._t("log")}</h3>
-        ${view.log.length ? this._log(view.log) : html`<p>${this._t("nothing_yet")}</p>`}
+        <button
+          class="fold"
+          aria-expanded=${this._logOpen}
+          @click=${() => {
+            this._logOpen = !this._logOpen;
+            this._shown = LOG_STEP;
+          }}
+        >
+          <h3>${this._t("log")}</h3>
+          <ha-icon class="chevron" icon="mdi:chevron-down"></ha-icon>
+        </button>
+        ${!this._logOpen
+          ? nothing
+          : view.log.length
+            ? this._log(view.log)
+            : html`<p>${this._t("nothing_yet")}</p>`}
       </section>
 `;
   }
@@ -235,6 +291,13 @@ export class ParentCard extends GrownUpCard<ParentView, Sheet> {
       <div class="what">
         <b>${title}</b>
         <small>${this._tag(approval.kind)}${facts.join(" · ")}</small>
+        ${approval.asked
+          ? nothing
+          : html`<small
+              ><span class="tag robot"
+                ><ha-icon icon="mdi:timer-sand"></ha-icon>${this._t("waits_automation")}</span
+              ></small
+            >`}
         ${text ? html`<q>${text}</q>` : nothing}
       </div>
       <div class="decide">
@@ -301,15 +364,18 @@ export class ParentCard extends GrownUpCard<ParentView, Sheet> {
         >
           <ha-icon icon="mdi:plus-minus-variant"></ha-icon>${this._view!.currency.name}
         </button>
-        <button @click=${() => this._newTask(kid.device_id)}>
-          <ha-icon icon="mdi:playlist-plus"></ha-icon>${this._t("new_task")}
-        </button>
       </div>
     </div>`;
   }
 
-  private _newTask(target: string): void {
-    this._sheet = { kind: "new", targets: [target], points: 1, icon: ICONS[0]! };
+  private _newTask(): void {
+    const { children } = this._view!;
+    this._sheet = {
+      kind: "new",
+      // With only one child there is little to choose.
+      targets: children.length === 1 ? [children[0]!.device_id] : [],
+      draft: NEW_TASK,
+    };
   }
 
   private _board(pool: Task[]) {
@@ -327,11 +393,6 @@ export class ParentCard extends GrownUpCard<ParentView, Sheet> {
         <ha-icon class="chevron" icon="mdi:chevron-down"></ha-icon>
       </button>
       ${open ? this._tasks(pool) : nothing}
-      <div class="controls">
-        <button @click=${() => this._newTask(POOL)}>
-          <ha-icon icon="mdi:playlist-plus"></ha-icon>${this._t("new_task")}
-        </button>
-      </div>
     </div>`;
   }
 
@@ -347,7 +408,7 @@ export class ParentCard extends GrownUpCard<ParentView, Sheet> {
             this._sheet = { kind: "task", task, kid };
           }}
         >
-          <ha-icon .icon=${task.icon ?? "mdi:clipboard-check-outline"}></ha-icon>
+          <ha-icon .icon=${task.icon ?? NO_ICON}></ha-icon>
           <span class="what">
             <span>${task.title}</span>
             ${this._facts(task, kid)}
@@ -417,7 +478,6 @@ export class ParentCard extends GrownUpCard<ParentView, Sheet> {
       penalty: this._t("missed"),
       missed: this._t("missed"),
       reversal: this._t("taken_back"),
-      waiting: this._t("waits_automation"),
       rejected: this._t("rejected"),
     }[entry.type];
     const type = {
@@ -427,13 +487,11 @@ export class ParentCard extends GrownUpCard<ParentView, Sheet> {
       penalty: "mdi:clock-alert",
       missed: "mdi:clock-alert",
       reversal: "mdi:undo-variant",
-      waiting: "mdi:timer-sand",
       rejected: "mdi:close-thick",
     }[entry.type];
     const good = ["task", "request", "manual"].includes(entry.type) && entry.points >= 0;
-    const tone = entry.type === "waiting" ? "" : good ? "good" : "bad";
+    const tone = good ? "good" : "bad";
     const details = [status, entry.note].filter(Boolean).join(": ");
-    const booked = entry.points && entry.type !== "waiting";
     return html`<div class="line">
       <span class="type ${tone}"
         ><ha-icon .icon=${type}></ha-icon
@@ -447,7 +505,7 @@ export class ParentCard extends GrownUpCard<ParentView, Sheet> {
         >
         ${details ? html`<small>${details}</small>` : nothing}
       </span>
-      ${booked
+      ${entry.points
         ? html`<span class=${classMap({ minus: entry.points < 0 })}
             >${this._amount(signed(entry.points))}</span
           >`
@@ -521,8 +579,14 @@ export class ParentCard extends GrownUpCard<ParentView, Sheet> {
           )}
         </div>
         <label
-          >${this._t("reason")}
-          <input name="reason" maxlength="200" placeholder=${this._t("example_reason")} />
+          >${this._t("why")}
+          <input
+            name="reason"
+            maxlength="200"
+            required
+            pattern=".*\\S.*"
+            placeholder=${this._t("example_reason")}
+          />
         </label>
         <button class="solid">
           ${this._t("book")}
@@ -532,81 +596,53 @@ export class ParentCard extends GrownUpCard<ParentView, Sheet> {
   }
 
   private _newForm(sheet: Sheet & { kind: "new" }): [string, unknown] {
-    const { children, templates, groups } = this._view!;
+    const { children, templates } = this._view!;
+    const { targets, draft } = sheet;
     const set = (change: Partial<typeof sheet>) => {
-      this._sheet = { ...sheet, ...change };
+      this._failure = undefined;
+      this._sheet = { ...sheet, again: false, ...change };
     };
-    const toggle = (id: string) => {
-      const kids = sheet.targets.filter((target) => target !== POOL);
-      const rest = kids.filter((target) => target !== id);
-      if (rest.length === kids.length) rest.push(id);
-      // Somebody always has to do it.
-      if (rest.length) set({ targets: rest });
-    };
+    const kids = targets.filter((target) => target !== POOL);
     return [
       this._t("task_for"),
       html`<div class="chips" role="group" aria-label=${this._t("whom")}>
           ${children.map((kid) =>
             this._choice(
               html`${this._face(kid)}${kid.name}`,
-              sheet.targets.includes(kid.device_id),
-              () => toggle(kid.device_id),
+              targets.includes(kid.device_id),
+              () => set({ targets: toggled(kids, kid.device_id) }),
             ),
           )}
           ${this._choice(
             html`${this._face()}${this._t("board")}`,
-            sheet.targets.includes(POOL),
-            () => set({ targets: [POOL] }),
+            targets.includes(POOL),
+            () => set({ targets: targets.includes(POOL) ? [] : [POOL] }),
           )}
         </div>
         ${templates.length
           ? html`<h4>${this._t("from_template")}</h4>
               <div class="chips scroll">
-                ${groups.map(
-                  ({ key, name }) => html`<button
-                    type="button"
-                    class="chip"
-                    @click=${() => this._create("create_group_tasks", { group: key })}
-                  >
-                    <ha-icon icon="mdi:playlist-star"></ha-icon>${name}
-                  </button>`,
-                )}
-                ${templates.map(
-                  ({ key, title, icon }) => html`<button
-                    type="button"
-                    class="chip"
-                    @click=${() => this._create("create_task", { template: key })}
-                  >
-                    <ha-icon .icon=${icon ?? "mdi:clipboard-check-outline"}></ha-icon>${title}
-                  </button>`,
-                )}
-              </div>
-              <h4>${this._t("own_task")}</h4>`
+                ${templates.map(({ key, ...filled }) => {
+                  const chosen = key === sheet.template;
+                  return this._choice(
+                    html`<ha-icon .icon=${filled.icon ?? NO_ICON}></ha-icon>${filled.title}`,
+                    chosen,
+                    () =>
+                      set(
+                        chosen
+                          ? { template: undefined, draft: NEW_TASK }
+                          : { template: key, draft: filled },
+                      ),
+                  );
+                })}
+              </div>`
           : nothing}
-        <label
-          >${this._t("title")}
-          <input name="title" maxlength="100" required pattern=".*\\S.*" />
-        </label>
-        <div class="icons" role="group" aria-label=${this._t("icon")}>
-          ${ICONS.map(
-            (icon) => html`<button
-              type="button"
-              aria-label=${icon.slice(4).replaceAll("-", " ")}
-              aria-pressed=${icon === sheet.icon}
-              @click=${() => set({ icon })}
-            >
-              <ha-icon .icon=${icon}></ha-icon>
-            </button>`,
-          )}
-        </div>
-        <div class="pair">
-          ${this._stepper(sheet.points, 0, (points) => set({ points }))}
-          <label>${this._t("by_time")}<input type="time" name="deadline" /></label>
-        </div>
-        <label class="check"
-          ><input type="checkbox" name="mandatory" />${this._t("must_be_done")}</label
-        >
-        <button class="solid">${this._t("create")}</button>`,
+        ${this._taskFields(
+          draft,
+          (change) => set({ draft: { ...draft, ...change } }),
+          { after: this._shared(targets), pool: targets.includes(POOL), timeout: targets.includes(POOL) },
+        )}
+        <button class="solid">${this._t(sheet.again ? "create_anyway" : "create")}</button>`,
     ];
   }
 

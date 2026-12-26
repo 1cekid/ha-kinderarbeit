@@ -1,7 +1,7 @@
 """Actions of Kinderarbeit."""
 
 from collections.abc import Awaitable, Callable
-from datetime import datetime, time
+from datetime import datetime, time, timedelta
 from enum import Enum, auto
 from typing import Any
 
@@ -30,9 +30,9 @@ from .manager import KinderarbeitConfigEntry, Manager
 from .model import (
     SPEC_FIELDS,
     Approval,
-    ChildView,
     Confetti,
     Group,
+    Notice,
     OnDeadline,
     PointsMode,
     Sound,
@@ -63,9 +63,8 @@ ATTR_TASK_ID = "task_id"
 ATTR_TEMPLATE = "template"
 ATTR_TEMPLATES = "templates"
 ATTR_TEXT = "text"
+ATTR_TIME_SHIFT = "time_shift"
 ATTR_TITLE = "title"
-
-_TIMEOUTS = ("approval_timeout", "claim_timeout")
 
 _TEXT = probatio.All(cv.string, probatio.Strip, probatio.Length(min=1))
 _POINTS = probatio.All(probatio.Coerce(int), probatio.Range(min=0))
@@ -76,19 +75,18 @@ _SECONDS = probatio.All(
 _MOMENT = probatio.Any(cv.time, cv.datetime)
 
 _SPEC_SCHEMA: dict[Any, Any] = {
-    probatio.Optional("description"): cv.string,
-    probatio.Optional("icon"): cv.icon,
-    probatio.Optional("image"): cv.string,
+    # None empties what a template would fill in.
+    probatio.Optional("description"): probatio.Any(None, cv.string),
+    probatio.Optional("icon"): probatio.Any(None, cv.icon),
     probatio.Optional("mandatory"): cv.boolean,
     probatio.Optional(ATTR_POINTS): _POINTS,
     probatio.Optional("points_mode"): probatio.Coerce(PointsMode),
-    probatio.Optional("max_points"): _POINTS,
+    probatio.Optional("max_points"): probatio.Any(None, _POINTS),
     probatio.Optional("penalty"): _POINTS,
     probatio.Optional("on_deadline"): probatio.Coerce(OnDeadline),
     probatio.Optional("repeatable"): cv.boolean,
     probatio.Optional("approval"): probatio.Coerce(Approval),
-    probatio.Optional("approval_timeout"): _SECONDS,
-    probatio.Optional("claim_timeout"): _SECONDS,
+    probatio.Optional("claim_timeout"): probatio.Any(None, _SECONDS),
 }
 _TASK_SCHEMA: dict[Any, Any] = {
     probatio.Optional(ATTR_TITLE): _TEXT,
@@ -241,6 +239,7 @@ async def _create_task(caller: Caller) -> ServiceResponse:
                 child_id=child_id,
                 day=data.get(ATTR_DATE),
                 changes={k: v for k, v in data.items() if k in fields},
+                time_shift=data[ATTR_TIME_SHIFT],
                 allow_duplicate=data[ATTR_ALLOW_DUPLICATE],
             )
             for child_id in targets
@@ -258,6 +257,7 @@ async def _create_group_tasks(caller: Caller) -> ServiceResponse:
                 group_key=data[ATTR_GROUP],
                 child_id=child_id,
                 day=data.get(ATTR_DATE),
+                time_shift=data[ATTR_TIME_SHIFT],
                 allow_duplicate=data[ATTR_ALLOW_DUPLICATE],
             )
             for child_id in caller.targets()
@@ -406,7 +406,7 @@ async def _add_points(caller: Caller) -> ServiceResponse:
         caller.manager.engine.add_points,
         child_id,
         caller.data[ATTR_POINTS],
-        caller.data.get(ATTR_REASON),
+        caller.data[ATTR_REASON],
     )
     return {"balance": caller.manager.engine.balance(child_id)}
 
@@ -572,10 +572,11 @@ _PARENT_ACTIONS: list[tuple[str, _Handler, dict[Any, Any], SupportsResponse]] = 
             **_TARGET_SCHEMA,
             probatio.Optional(ATTR_TEMPLATE): cv.slug,
             probatio.Optional(ATTR_DATE): cv.date,
+            probatio.Optional(ATTR_TIME_SHIFT, default=timedelta): cv.time_period,
             probatio.Optional(ATTR_ALLOW_DUPLICATE, default=False): cv.boolean,
             **_TASK_SCHEMA,
-            probatio.Optional(ATTR_AVAILABLE_FROM): _MOMENT,
-            probatio.Optional(ATTR_DEADLINE): _MOMENT,
+            probatio.Optional(ATTR_AVAILABLE_FROM): probatio.Any(None, _MOMENT),
+            probatio.Optional(ATTR_DEADLINE): probatio.Any(None, _MOMENT),
         },
         SupportsResponse.OPTIONAL,
     ),
@@ -586,6 +587,7 @@ _PARENT_ACTIONS: list[tuple[str, _Handler, dict[Any, Any], SupportsResponse]] = 
             **_TARGET_SCHEMA,
             probatio.Required(ATTR_GROUP): cv.slug,
             probatio.Optional(ATTR_DATE): cv.date,
+            probatio.Optional(ATTR_TIME_SHIFT, default=timedelta): cv.time_period,
             probatio.Optional(ATTR_ALLOW_DUPLICATE, default=False): cv.boolean,
         },
         SupportsResponse.OPTIONAL,
@@ -646,7 +648,7 @@ _PARENT_ACTIONS: list[tuple[str, _Handler, dict[Any, Any], SupportsResponse]] = 
         {
             probatio.Required(ATTR_DEVICE_ID): cv.string,
             probatio.Required(ATTR_POINTS): probatio.Coerce(int),
-            probatio.Optional(ATTR_REASON): cv.string,
+            probatio.Required(ATTR_REASON): _TEXT,
         },
         SupportsResponse.OPTIONAL,
     ),
@@ -657,10 +659,14 @@ _PARENT_ACTIONS: list[tuple[str, _Handler, dict[Any, Any], SupportsResponse]] = 
             **_OPTIONAL_CHILD,
             probatio.Optional(ATTR_NAME): _TEXT,
             probatio.Optional("color"): probatio.Any(None, cv.string),
+            probatio.Optional("icon"): probatio.Any(None, cv.icon),
             probatio.Optional("picture"): probatio.Any(None, cv.string),
-            probatio.Optional("view"): probatio.Coerce(ChildView),
             probatio.Optional("sound"): probatio.Coerce(Sound),
             probatio.Optional("confetti"): probatio.Coerce(Confetti),
+            probatio.Optional("notify"): probatio.Any(None, cv.entity_domain("notify")),
+            probatio.Optional("notices"): probatio.All(
+                cv.ensure_list, [probatio.Coerce(Notice)]
+            ),
             probatio.Optional(ATTR_PERSON): probatio.Any(
                 None, cv.entity_domain("person")
             ),
@@ -680,8 +686,8 @@ _PARENT_ACTIONS: list[tuple[str, _Handler, dict[Any, Any], SupportsResponse]] = 
             probatio.Required(ATTR_TEMPLATE): cv.slug,
             probatio.Required(ATTR_TITLE): _TEXT,
             **_SPEC_SCHEMA,
-            probatio.Optional(ATTR_AVAILABLE_FROM): cv.time,
-            probatio.Optional(ATTR_DEADLINE): cv.time,
+            probatio.Optional(ATTR_AVAILABLE_FROM): probatio.Any(None, cv.time),
+            probatio.Optional(ATTR_DEADLINE): probatio.Any(None, cv.time),
             probatio.Optional(ATTR_DEPENDS_ON): probatio.All(cv.ensure_list, [cv.slug]),
         },
         SupportsResponse.NONE,

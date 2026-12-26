@@ -123,13 +123,12 @@ async def test_school_morning(
     await go_to(hass, freezer, "07T08:00")
     assert len(asked) == 2
 
-    # The next day Anna is still at home, so the parents have to decide.
+    # The next day Anna is still at home, so it waits for a parent to see it.
     hass.states.async_set("person.anna", "home")
     await go_to(hass, freezer, "08T06:15")
     await go_to(hass, freezer, "08T07:30")
     assert "Anna: Bus" not in [a["message"] for a in asked]
-    await go_to(hass, freezer, "08T07:45")
-    assert asked[-1]["message"] == "Anna: Bus"
+    assert (await statuses(act))["Bus"] == "submitted"
     await hass.services.async_call(
         "automation", "turn_off", {"entity_id": "all"}, blocking=True
     )
@@ -144,7 +143,7 @@ async def test_restart(
     events: list[Event],
 ) -> None:
     """What was due during a restart happens afterwards, in order."""
-    await act("add_points", device_id=anna, points=5)
+    await act("add_points", device_id=anna, points=5, reason="Gift")
     await act(
         "create_task",
         device_id=anna,
@@ -238,7 +237,7 @@ async def test_trigger_for_one_child(
             "actions": {"action": "test.it"},
         },
     )
-    await act("add_points", device_id=anna, points=1)
+    await act("add_points", device_id=anna, points=1, reason="Gift")
     assert ran == []
-    await act("add_points", device_id=ben, points=1)
+    await act("add_points", device_id=ben, points=1, reason="Gift")
     assert len(ran) == 1

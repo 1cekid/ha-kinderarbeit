@@ -100,7 +100,7 @@ async def test_tasks(
 
     # What happens to others isn't sent.
     count = len(card.sent)
-    await act("add_points", device_id=ben, points=1)
+    await act("add_points", device_id=ben, points=1, reason="Gift")
     assert len(card.sent) == count
 
 
@@ -151,11 +151,11 @@ async def test_today(
     await act("approve_submission", submission_id=request["id"])
     freezer.tick(60)
     await act("add_points", device_id=anna, points=-1, reason="Mess")
-    await act("add_points", device_id=ben, points=50)
+    await act("add_points", device_id=ben, points=50, reason="Gift")
     freezer.move_to("2026-12-08 05:20:00+00:00")
     async_fire_time_changed(hass)
     await hass.async_block_till_done()
-    await act("add_points", device_id=anna, points=1)
+    await act("add_points", device_id=anna, points=1, reason="Gift")
 
     today = card.view["today"]
     told = {(e["type"], e["title"], e["points"], e["note"]) for e in today["entries"]}
@@ -169,7 +169,7 @@ async def test_today(
         ("waiting", "Sang", 4, None),
         ("request", "Helped", 3, None),
         ("manual", "Mess", -1, None),
-        ("manual", None, 1, None),
+        ("manual", "Gift", 1, None),
         ("missed", "Missed", 0, None),
         ("penalty", "Expensive", -2, None),
     }
@@ -179,7 +179,7 @@ async def test_today(
 
     card.connection.async_handle_close()
     count = len(card.sent)
-    await act("add_points", device_id=anna, points=1)
+    await act("add_points", device_id=anna, points=1, reason="Gift")
     assert len(card.sent) == count
 
 
@@ -239,15 +239,17 @@ async def test_speech(
             return self.found
 
     hass.data["tts"] = voices = Voices()
+    card = {"device_id": anna, "tts_engine": "tts.voice"}
     with patch(f"{path}.async_resolve_engine", return_value="tts.voice"):
-        assert Card(hass, parent, device_id=anna).view["speech"] == {
+        assert Card(hass, parent, device_id=anna).view["speech"] is None
+        assert Card(hass, parent, **card).view["speech"] == {
             "engine_id": "tts.voice",
             "language": "de-DE",
         }
         voices.found = None
-        assert Card(hass, parent, device_id=anna).view["speech"]["language"] is None
+        assert Card(hass, parent, **card).view["speech"]["language"] is None
     with patch(f"{path}.async_resolve_engine", return_value=None):
-        assert Card(hass, parent, device_id=anna).view["speech"] is None
+        assert Card(hass, parent, **card).view["speech"] is None
 
 
 async def test_parent_card(
@@ -260,15 +262,13 @@ async def test_parent_card(
 ) -> None:
     """Parents see what waits for them, all children and what happened."""
     await act("save_template", template="bed", title="Make bed", points=2)
-    await act("save_group", group="morning", name="Morning", templates=["bed"])
     card = Card(hass, parent, "parent")
     first, second = card.view["children"]
     assert (first["name"], first["device_id"]) == ("Anna", anna)
     assert (second["name"], second["balance"]) == ("Ben", 0)
-    assert card.view["templates"] == [
-        {"key": "bed", "title": "Make bed", "icon": None, "points": 2}
-    ]
-    assert card.view["groups"] == [{"key": "morning", "name": "Morning"}]
+    [template] = card.view["templates"]
+    assert (template["key"], template["title"]) == ("bed", "Make bed")
+    assert template["approval"] == "parent"
 
     async def create(title: str, **data: Any) -> str:
         result = await act("create_task", title=title, **data)
@@ -289,11 +289,15 @@ async def test_parent_card(
     assert request["can_repeat"]
     assert card.view["log"] == []
 
-    # What an automation decides on is only part of the log.
+    # Parents can decide on what an automation should, but aren't asked.
     bus = await create("Bus", device_id=ben, approval="automatic")
     await act("submit_task", task_id=bus)
-    assert len(card.view["approvals"]) == 2
-    assert [(e["type"], e["title"]) for e in card.view["log"]] == [("waiting", "Bus")]
+    assert [(a["title"], a["asked"]) for a in card.view["approvals"]] == [
+        ("Room", True),
+        ("Cooked", True),
+        ("Bus", False),
+    ]
+    assert card.view["log"] == []
 
     freezer.tick(60)
     await act("approve_submission", submission_id=done["id"])
@@ -302,17 +306,17 @@ async def test_parent_card(
     assert newest["submission_id"] == done["id"]
     freezer.tick(60)
     await act("reject_submission", submission_id=done["id"])
-    assert [e["type"] for e in card.view["log"]] == ["reversal", "task", "waiting"]
+    assert [e["type"] for e in card.view["log"]] == ["reversal", "task"]
     assert not any(e["submission_id"] for e in card.view["log"])
 
     freezer.tick(60)
     again = await act("submit_task", task_id=room)
     await act("reject_submission", submission_id=again["id"], final=True)
     kinds = [e["type"] for e in card.view["log"]]
-    assert kinds == ["rejected", "reversal", "task", "waiting"]
+    assert kinds == ["rejected", "reversal", "task"]
 
     freezer.move_to("2026-12-15 05:00:00+00:00")
-    await act("add_points", device_id=ben, points=1)
+    await act("add_points", device_id=ben, points=1, reason="Gift")
     assert [e["type"] for e in card.view["log"]] == ["manual"]
 
 
@@ -407,7 +411,7 @@ async def test_log_tells_who_and_what(
         "friendly_name": "Mum",
     }
     hass.states.async_set("person.maria", "home", picture)
-    await act("add_points", parent.id, device_id=anna, points=1)
+    await act("add_points", parent.id, device_id=anna, points=1, reason="Gift")
     actor = card.view["log"][0]["actor"]
     assert (actor["name"], actor["picture"]) == ("Mum", "/me.jpg")
 
