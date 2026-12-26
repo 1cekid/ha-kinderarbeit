@@ -3,7 +3,7 @@ import { repeat } from "lit/directives/repeat.js";
 import { adminStyles } from "./admin-card-styles";
 import { confetti } from "./confetti";
 import { KID_COLORS, kidColor, number, signed, timeText } from "./format";
-import { iconPath } from "./ha";
+import { type ActionField, iconPath } from "./ha";
 import { styles } from "./parent-card-styles";
 import { uploadFace } from "./photo";
 import { playDone } from "./sound";
@@ -28,7 +28,13 @@ type Sheet =
   | { kind: "child"; child?: Child; draft: Draft }
   | { kind: "template"; template?: Template; draft: TaskDraft }
   | { kind: "group"; group?: Group; draft: string[] }
-  | { kind: "reward"; reward?: Reward; draft: Omit<Reward, "id"> }
+  | {
+      kind: "reward";
+      reward?: Reward;
+      draft: Omit<Reward, "id">;
+      /** Fields of the script that are still needed. */
+      missing?: string[];
+    }
   | { kind: "ledger"; child: Child; balance?: number; entries?: Booking[] }
   | {
       kind: "delete";
@@ -52,6 +58,22 @@ const SOUNDS = [
 const CONFETTI = ["paper", "stars", "currency", "fireworks", "balloons", "none"] as const;
 const NO_ICON = "mdi:clipboard-check-outline";
 const FIRST_REWARD = "mdi:gift";
+/** What every script gets with a purchase. */
+const AUTOMATIC = new Set([
+  "child",
+  "device_id",
+  "price",
+  "purchase_id",
+  "reward",
+  "reward_id",
+]);
+
+/** Leave out what is empty. */
+function filled(data: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(
+    Object.entries(data).filter(([, value]) => value != null && value !== ""),
+  );
+}
 const NOTICES = ["new_task", "reminder", "feedback", "pool"] as const;
 const NEW_CHILD: Draft = {
   name: "",
@@ -182,6 +204,17 @@ export class AdminCard extends TaskFormCard<AdminView, Sheet> {
       });
     } else if (sheet.kind === "reward") {
       const { reward, draft } = sheet;
+      const data = draft.script_data;
+      const missing = Object.entries(this._scriptFields(draft.script))
+        .filter(([key, { required }]) => required && !(key in data) && !AUTOMATIC.has(key))
+        .map(([key]) => key);
+      if (missing.length) {
+        this._sheet = { ...sheet, missing };
+        void this.updateComplete.then(() =>
+          this.renderRoot.querySelector("ha-form")?.scrollIntoView({ block: "center" }),
+        );
+        return;
+      }
       this._finish("save_reward", {
         ...(reward && { reward_id: reward.id }),
         title: draft.title.trim(),
@@ -189,6 +222,7 @@ export class AdminCard extends TaskFormCard<AdminView, Sheet> {
         icon: draft.icon,
         price: draft.price,
         script: draft.script,
+        script_data: data,
         approval: draft.approval,
         device_id: this._view!.children
           .filter(({ id }) => draft.children.includes(id))
@@ -361,6 +395,7 @@ export class AdminCard extends TaskFormCard<AdminView, Sheet> {
           price: 10,
           children: children.map(({ id }) => id),
           script: null,
+          script_data: {},
           approval: false,
         },
       };
@@ -626,6 +661,45 @@ export class AdminCard extends TaskFormCard<AdminView, Sheet> {
     ];
   }
 
+  /** What a script can be started with. */
+  private _scriptFields(script: string | null): Record<string, ActionField> {
+    const action = this._view!.scripts.find(({ entity_id: id }) => id === script)?.action;
+    return (action && this.hass!.services?.script?.[action]?.fields) || {};
+  }
+
+  /** The inputs of Home Assistant for the fields of the script. */
+  private _scriptForm(
+    { draft, missing }: Sheet & { kind: "reward" },
+    set: (data: Record<string, unknown>) => void,
+  ) {
+    const fields = this._scriptFields(draft.script);
+    const names = Object.keys(fields);
+    if (!names.length) return nothing;
+    return html`<ha-form
+      .hass=${this.hass}
+      .data=${draft.script_data}
+      .schema=${names.map((name) => ({
+        name,
+        required: !!fields[name].required && !AUTOMATIC.has(name),
+        selector: fields[name].selector ?? { text: {} },
+      }))}
+      .error=${Object.fromEntries(
+        (missing ?? [])
+          .filter((name) => !(name in draft.script_data))
+          .map((name) => [name, this._t("required")]),
+      )}
+      .computeLabel=${({ name }: { name: string }) => fields[name]?.name || name}
+      .computeHelper=${({ name }: { name: string }) =>
+        [fields[name]?.description, AUTOMATIC.has(name) && this._t("filled_in")]
+          .filter(Boolean)
+          .join(" ")}
+      @value-changed=${(event: CustomEvent<{ value: Record<string, unknown> }>) => {
+        event.stopPropagation();
+        set(filled(event.detail.value));
+      }}
+    ></ha-form>`;
+  }
+
   private _rewardForm(sheet: Sheet & { kind: "reward" }): [string, unknown] {
     const { reward, draft } = sheet;
     const { children, scripts } = this._view!;
@@ -636,7 +710,7 @@ export class AdminCard extends TaskFormCard<AdminView, Sheet> {
     // One that is gone still has to be seen.
     const choices =
       draft.script && !scripts.some(({ entity_id: id }) => id === draft.script)
-        ? [{ entity_id: draft.script, name: draft.script }, ...scripts]
+        ? [{ entity_id: draft.script, name: draft.script, action: "" }, ...scripts]
         : scripts;
     const script = this._t("script");
     return [
@@ -678,7 +752,16 @@ export class AdminCard extends TaskFormCard<AdminView, Sheet> {
           <span class="head"
             ><label for="script">${script}</label>${this._helpFor("script", script)}</span
           >
-          <select id="script" @change=${(event: Event) => set({ script: typed(event) || null })}>
+          <select
+            id="script"
+            @change=${(event: Event) => {
+              const chosen = typed(event) || null;
+              const defaults = Object.entries(this._scriptFields(chosen)).map(
+                ([key, field]) => [key, field.default],
+              );
+              set({ script: chosen, script_data: filled(Object.fromEntries(defaults)) });
+            }}
+          >
             <option value="" ?selected=${!draft.script}>${this._t("no_script")}</option>
             ${choices.map(
               ({ entity_id: id, name }) =>
@@ -687,6 +770,7 @@ export class AdminCard extends TaskFormCard<AdminView, Sheet> {
           </select>
         </div>
         ${this._explain("script")}
+        ${this._scriptForm(sheet, (data) => set({ script_data: data }))}
         ${this._check("reward_approval", draft.approval, (approval) => set({ approval }))}
         <button class="solid">${this._t("save")}</button>
         ${reward

@@ -174,7 +174,8 @@ export interface AdminView {
   templates: Template[];
   groups: Group[];
   rewards: Reward[];
-  scripts: { entity_id: string; name: string }[];
+  /** With the action that starts them. */
+  scripts: { entity_id: string; name: string; action: string }[];
 }
 
 export interface Reward extends Offer {
@@ -182,6 +183,8 @@ export interface Reward extends Offer {
   children: string[];
   /** What hands it over; otherwise a parent does. */
   script: string | null;
+  /** What the script is started with. */
+  script_data: Record<string, unknown>;
 }
 
 export type Child = ChildView["child"] & {

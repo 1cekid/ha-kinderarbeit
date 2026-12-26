@@ -312,7 +312,11 @@ class Engine:
             values = {"children": list(self.data.children), **changes}
             reward = Reward(id=self._new_id(), **values)
         else:
-            reward = replace(self.reward(reward_id), **changes)
+            reward = self.reward(reward_id)
+            if changes.get("script", reward.script) != reward.script:
+                # The values were for another script.
+                changes = {"script_data": {}, **changes}
+            reward = replace(reward, **changes)
         self.data.rewards[reward.id] = reward
         return reward
 
@@ -930,6 +934,7 @@ class Engine:
             price=reward.price,
             icon=reward.icon,
             script=reward.script,
+            script_data=reward.script_data,
             status=PurchaseStatus.PENDING,
             created_at=now,
         )

@@ -10,7 +10,7 @@ import {
 import { live } from "lit/directives/live.js";
 import { styleMap } from "lit/directives/style-map.js";
 import { initial, kidColor } from "./format";
-import { type Hass, failureText, holdPage, loadIconPicker, showToast } from "./ha";
+import { type Hass, failureText, holdPage, loadInputs, showToast } from "./ha";
 import { type Translate, translator } from "./i18n";
 import { styles } from "./parent-card-styles";
 import { subscribeView } from "./subscription";
@@ -100,8 +100,8 @@ export abstract class GrownUpCard<
 
   override connectedCallback(): void {
     super.connectedCallback();
-    // Without it, only the icon itself is missing in the forms.
-    void loadIconPicker().catch(() => undefined);
+    // Without them, only icons and the values of scripts are missing in the forms.
+    void loadInputs().catch(() => undefined);
     if (this.hass) this._subscribe();
   }
 

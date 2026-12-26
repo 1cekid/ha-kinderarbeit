@@ -20,6 +20,7 @@ from .const import ACTOR_AUTOMATION, ACTOR_TIME, DOMAIN, SIGNAL_CHANGED
 from .manager import KinderarbeitConfigEntry, Manager
 from .messages import async_notify_targets
 from .model import Purchase, Submission, SubmissionStatus, Task
+from .shop import async_script_action
 
 # Cards stay open while the entry is reloaded, which ends with an update.
 _USABLE = (ConfigEntryState.LOADED, ConfigEntryState.SETUP_IN_PROGRESS)
@@ -255,10 +256,14 @@ def _admin_view(hass: HomeAssistant, manager: Manager) -> dict[str, Any]:
         "rewards": [item.as_dict() for item in engine.data.rewards.values()],
         "scripts": sorted(
             (
-                {"entity_id": state.entity_id, "name": state.name}
+                {
+                    "entity_id": state.entity_id,
+                    "name": state.name,
+                    "action": async_script_action(hass, state.entity_id),
+                }
                 for state in hass.states.async_all("script")
             ),
-            key=lambda script: script["name"].casefold(),
+            key=lambda script: str(script["name"]).casefold(),
         ),
     }
 

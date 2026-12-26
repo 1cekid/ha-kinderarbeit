@@ -64,6 +64,7 @@ ATTR_PURCHASE_ID = "purchase_id"
 ATTR_REASON = "reason"
 ATTR_REWARD_ID = "reward_id"
 ATTR_SCRIPT = "script"
+ATTR_SCRIPT_DATA = "script_data"
 ATTR_STATUS = "status"
 ATTR_SUBMISSION_ID = "submission_id"
 ATTR_TASK_ID = "task_id"
@@ -422,8 +423,11 @@ async def _add_points(caller: Caller) -> ServiceResponse:
 
 
 def _purchase_response(caller: Caller, purchase: Purchase) -> dict[str, Any]:
+    # What the script gets is none of the children's business.
+    data = purchase.as_dict()
+    del data[ATTR_SCRIPT_DATA]
     return {
-        **purchase.as_dict(),
+        **data,
         "device_id": caller.manager.async_device_id(purchase.child_id),
     }
 
@@ -648,6 +652,15 @@ async def _get_config(caller: Caller) -> ServiceResponse:
 _OPTIONAL_CHILD = {probatio.Optional(ATTR_DEVICE_ID): cv.string}
 _TASK_ID = {probatio.Required(ATTR_TASK_ID): cv.string}
 _PURCHASE_ID = {probatio.Required(ATTR_PURCHASE_ID): cv.string}
+
+
+def _script_data(value: Any) -> dict[str, Any]:
+    """Check the values for a script, but keep templates as text."""
+    data: dict[str, Any] = probatio.Schema({cv.string: object})(value)
+    cv.template_complex(data)
+    return data
+
+
 _REWARD_ID = {probatio.Required(ATTR_REWARD_ID): cv.string}
 _SUBMISSION_ID = {probatio.Required(ATTR_SUBMISSION_ID): cv.string}
 
@@ -836,6 +849,7 @@ _PARENT_ACTIONS: list[tuple[str, _Handler, dict[Any, Any], SupportsResponse]] = 
             probatio.Optional(ATTR_SCRIPT): probatio.Any(
                 None, cv.entity_domain("script")
             ),
+            probatio.Optional(ATTR_SCRIPT_DATA): _script_data,
             probatio.Optional("approval"): cv.boolean,
         },
         SupportsResponse.OPTIONAL,

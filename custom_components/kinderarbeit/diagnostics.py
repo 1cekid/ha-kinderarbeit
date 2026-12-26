@@ -16,6 +16,7 @@ TO_REDACT = {
     "notify",
     "picture",
     "reason",
+    "script_data",
     "text",
     "title",
     "user_id",
