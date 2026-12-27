@@ -46,20 +46,21 @@ actions:
         sequence:
           - action: kinderarbeit.get_config
             response_variable: config
+          - variables:
+              unit: >-
+                {{ config.currency.symbol or (config.currency.singular
+                   if trigger.points | default(0, true) | abs == 1 else config.currency.name) }}
           - repeat:
               for_each: "{{ phones }}"
               sequence:
                 - action: "notify.mobile_app_{{ device_attr(repeat.item, 'name') | slugify }}"
                   continue_on_error: true
                   data:
-                    title: >-
-                      {{ 'Neu am Schwarzen Brett' if trigger.reason == 'new'
-                         else 'Wieder am Schwarzen Brett' }}
+                    title: Kinderarbeit
                     message: >-
-                      {{ trigger.title }}{{ ' · ' ~ trigger.points ~ ' ' ~
-                         (config.currency.singular if trigger.points == 1
-                          else config.currency.name)
-                         if trigger.points }}
+                      {{ 'Neu' if trigger.reason == 'new' else 'Wieder' }} am
+                      Schwarzen Brett: {{ trigger.title }}
+                      {{- ' · +' ~ trigger.points ~ ' ' ~ unit if trigger.points }}
                     data:
                       tag: "kinderarbeit_{{ trigger.task_id }}"
                       group: kinderarbeit

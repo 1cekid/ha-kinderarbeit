@@ -2,6 +2,7 @@
 
 from collections import defaultdict
 from collections.abc import Callable, Iterable
+from datetime import datetime
 import logging
 from typing import Any
 
@@ -11,10 +12,19 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.translation import async_get_translations
 from homeassistant.util import dt as dt_util
 
-from .const import DOMAIN, NAME
+from .const import CONF_PARENTS_MISSED, DOMAIN, NAME
 from .engine import EngineEvent
 from .manager import KinderarbeitConfigEntry
-from .model import Child, Notice, PurchaseStatus, SubmissionStatus, Task, TaskStatus
+from .model import (
+    Child,
+    LedgerKind,
+    Notice,
+    PointsMode,
+    PurchaseStatus,
+    SubmissionStatus,
+    Task,
+    TaskStatus,
+)
 from .notification import APPROVE, REJECT
 
 _LOGGER = logging.getLogger(__name__)
@@ -45,8 +55,21 @@ async def async_setup_messages(
     )
 
 
+def _quote(text: str | None) -> str | None:
+    """Mark what somebody wrote."""
+    return f"„{text}“" if text else None
+
+
+def _join(*parts: str | None) -> str:
+    return " · ".join(filter(None, parts))
+
+
 class Messenger:
-    """Turns what happened into notifications, and removes outdated ones."""
+    """Turns what happened into notifications, and removes outdated ones.
+
+    They all look alike: what happened, to what, the points with a sign, and
+    why or until when.
+    """
 
     def __init__(
         self,
@@ -92,24 +115,88 @@ class Messenger:
             self._ask_parents(event)
         for event in (*by_name["reward_bought"], *by_name["purchase_changed"]):
             self._tell_purchase(event)
+        missed_matters = self._entry.options.get(CONF_PARENTS_MISSED, True)
         for child in self._manager.engine.data.children.values():
-            if child.notify is None:
-                continue
-            own = {
-                name: [event for event in some if event.child_id == child.id]
-                for name, some in by_name.items()
-            }
-            feedback = own.get("submission_reviewed", [])
-            if Notice.FEEDBACK in child.notices:
-                self._tell_feedback(child, feedback, own.get("points_changed", []))
-                self._tell_decision(child, own.get("purchase_changed", []))
-            # What comes back is no news besides the feedback.
-            if Notice.NEW_TASK in child.notices and not feedback:
-                self._tell_new_tasks(child, own)
-            if Notice.REMINDER in child.notices:
-                self._remind(child, own.get("task_due_soon", []))
-            if Notice.POOL in child.notices:
-                self._tell_pool(child, by_name["pool_task_available"])
+            if missed_matters:
+                targets = self._manager.parents_notify
+                self._tell_missed(child, by_name, targets, name=True)
+            if child.notify is not None:
+                self._tell_child(child, by_name)
+
+    def _tell_child(self, child: Child, by_name: dict[str, list[EngineEvent]]) -> None:
+        own = {
+            name: [event for event in some if event.child_id == child.id]
+            for name, some in by_name.items()
+        }
+        reviewed = {e.data["task_id"] for e in own.get("submission_reviewed", [])}
+        if Notice.FEEDBACK in child.notices:
+            self._tell_feedback(child, own)
+            self._tell_decision(child, own.get("purchase_changed", []))
+        # What comes back is no news besides the feedback.
+        if Notice.NEW_TASK in child.notices and not reviewed:
+            self._tell_new_tasks(child, own)
+        if Notice.UNLOCKED in child.notices:
+            self._tell_unlocked(child, own.get("task_unlocked", []))
+        if Notice.REMINDER in child.notices:
+            self._remind(child, own.get("task_due_soon", []))
+        if Notice.MISSED in child.notices:
+            self._tell_missed(child, by_name, [child.notify])
+        if Notice.POOL in child.notices:
+            self._tell_pool(child, by_name["pool_task_available"])
+
+    # What they are made of
+
+    def _what(self, key: str, title: str, *parts: str | None) -> str:
+        """Return what happened to something, and what else there is to know."""
+        return f"{self._text(key)}: {_join(title, *parts)}"
+
+    def _each(self, key: str, tasks: list[Task]) -> str:
+        """Return the same for one task or many; there is a text for both."""
+        if len(tasks) == 1:
+            return self._what(key, *self._facts(tasks[0]))
+        lines = [f"• {_join(*self._facts(task))}" for task in tasks]
+        return "\n".join([f"{self._text(f'{key}_many', count=len(tasks))}:", *lines])
+
+    def _facts(self, task: Task) -> tuple[str, *tuple[str | None, ...]]:
+        """Return what a child has to know to do a task."""
+        change = self._manager.change
+        waits_for = self._manager.engine.missing_dependencies(task)
+        duty = None
+        if task.mandatory:
+            duty = (
+                self._text("mandatory_penalty", points=change(-task.penalty))
+                if task.penalty
+                else self._text("mandatory")
+            )
+        start = task.available_from
+        return (
+            task.title,
+            self._worth(task),
+            duty,
+            self._text("from_time", time=self._time(start))
+            if start is not None and start > dt_util.utcnow()
+            else None,
+            self._text("after_tasks", titles=", ".join(t.title for t in waits_for))
+            if waits_for
+            else None,
+            self._text("time_until", time=self._time(task.deadline))
+            if task.deadline
+            else None,
+        )
+
+    def _worth(self, task: Task) -> str | None:
+        if task.points_mode is PointsMode.PROPOSAL:
+            return self._text("you_propose")
+        return self._manager.change(task.points) if task.points else None
+
+    def _time(self, at: datetime) -> str:
+        local = dt_util.as_local(at)
+        today = local.date() == dt_util.now().date()
+        return f"{local:%H:%M}" if today else f"{local:%d.%m. %H:%M}"
+
+    def _balance(self, child: Child) -> str:
+        balance = self._manager.engine.balance(child.id)
+        return self._text("balance", balance=self._manager.amount(balance))
 
     # Parents
 
@@ -124,20 +211,25 @@ class Messenger:
         """Tell parents what they have to do about a purchase."""
         data = event.data
         status = data["status"]
+        hint = None
         if status == PurchaseStatus.PENDING:
-            text = self._text("wants_to_buy")
+            key = "wants_to_buy"
         elif status == PurchaseStatus.OPEN and data["failed"]:
-            text = self._text("script_failed")
+            key, hint = "script_failed", self._text("do_it_yourself")
         elif status == PurchaseStatus.OPEN and event.name == "reward_bought":
-            text = self._text("hand_over")
+            key = "hand_over"
         else:
             return
         child = self._manager.engine.child(event.child_id or "")
         for target in self._manager.parents_notify:
             self._send(
                 target,
-                f"{child.name}: {data['title']}",
-                f"{self._manager.amount(data['price'])} · {text}",
+                _join(
+                    child.name,
+                    self._what(
+                        key, data["title"], self._manager.change(-data["price"]), hint
+                    ),
+                ),
                 data["purchase_id"],
                 self._waits(data["purchase_id"], status),
                 **(
@@ -177,13 +269,22 @@ class Messenger:
         data = event.data
         submission_id = data["submission_id"]
         child = self._manager.engine.child(event.child_id or "")
-        parts = [
-            self._manager.amount(data["points"]) if data["points"] else "",
-            f"„{data['text']}“"
-            if data["text"] and data["text"] != data["title"]
-            else "",
-            self._text("by_deadline") if data["automatic"] else "",
-        ]
+        points = data["points"]
+        message = _join(
+            child.name,
+            self._what(
+                "please_decide",
+                data["title"],
+                self._text("points_missing")
+                if points is None
+                else self._manager.change(points)
+                if points
+                else None,
+                self._text("proposed") if data["proposed_points"] else None,
+                _quote(data["text"]) if data["text"] != data["title"] else None,
+                self._text("by_deadline") if data["automatic"] else None,
+            ),
+        )
         buttons = [
             {
                 "action": f"{REJECT}{submission_id}",
@@ -207,8 +308,7 @@ class Messenger:
         for target in self._manager.parents_notify:
             self._send(
                 target,
-                f"{child.name}: {data['title']}",
-                " · ".join(filter(None, parts)) or self._text("please_decide"),
+                message,
                 submission_id,
                 self._undecided(submission_id),
                 actions=buttons,
@@ -262,99 +362,203 @@ class Messenger:
             return
         self._send(
             child.notify,
-            self._text("new_task")
-            if len(tasks) == 1
-            else self._text("new_tasks", count=len(tasks)),
-            ", ".join(task.title for task in tasks),
+            self._each("new_task", tasks),
             tasks[0].id,
             self._open_for(child, [task.id for task in tasks]),
         )
 
     def _remind(self, child: Child, events: list[EngineEvent]) -> None:
         for task in self._tasks_of(events):
-            assert task.deadline is not None
-            local = dt_util.as_local(task.deadline)
             self._send(
                 child.notify,
-                self._text("reminder", title=task.title),
-                self._text("time_until", time=f"{local:%H:%M}"),
+                self._what("reminder", *self._facts(task)),
                 # Takes the place of the news about this task.
                 task.id,
                 self._open_for(child, [task.id]),
             )
 
-    def _tell_feedback(
-        self, child: Child, reviews: list[EngineEvent], bookings: list[EngineEvent]
+    def _tell_unlocked(self, child: Child, events: list[EngineEvent]) -> None:
+        # Who did what was missing sees it on the card.
+        if child.user_id is not None and child.user_id == self._manager.engine.actor:
+            return
+        if tasks := self._shown_today(events):
+            self._send(
+                child.notify,
+                self._each("unlocked", tasks),
+                tasks[0].id,
+                self._open_for(child, [task.id for task in tasks]),
+            )
+
+    def _tell_missed(
+        self,
+        child: Child,
+        by_name: dict[str, list[EngineEvent]],
+        targets: Iterable[str | None],
+        *,
+        name: bool = False,
     ) -> None:
-        engine = self._manager.engine
-        balance = self._text(
-            "balance",
-            balance=self._manager.amount(engine.balance(child.id)),
-        )
-        for event in reviews:
+        """Tell about what had to be done, unless a parent decided that just now."""
+        reviewed = {
+            e.data["task_id"]
+            for e in by_name.get("submission_reviewed", [])
+            if e.data["status"] == SubmissionStatus.REJECTED
+        }
+        events = [
+            event
+            for event in by_name.get("task_changed", [])
+            if event.child_id == child.id
+            and event.data["status"] == TaskStatus.MISSED
+            and event.data["mandatory"]
+            and event.data["task_id"] not in reviewed
+        ]
+        for task in self._tasks_of(events):
+            message = self._what(
+                "missed",
+                task.title,
+                self._manager.change(-task.penalty) if task.penalty else None,
+                self._text("deadline_was", time=self._time(task.deadline))
+                if task.deadline
+                else None,
+                self._balance(child) if task.penalty and not name else None,
+            )
+            for target in targets:
+                self._send(
+                    target,
+                    _join(child.name, message) if name else message,
+                    f"missed_{task.id}",
+                    self._still_missed(task.id),
+                )
+
+    def _still_missed(self, task_id: str) -> Callable[[], bool]:
+        def missed() -> bool:
+            task = self._manager.engine.data.tasks.get(task_id)
+            return task is not None and task.status is TaskStatus.MISSED
+
+        return missed
+
+    def _tell_feedback(self, child: Child, own: dict[str, list[EngineEvent]]) -> None:
+        """Tell a child what others decided, and why its points changed."""
+        change = self._manager.change
+        # What isn't part of another message gets its own.
+        bookings = list(own.get("points_changed", []))
+
+        def take(task_id: str | None, submission_id: str | None = None) -> str | None:
+            taken = [
+                event
+                for event in bookings
+                if (task_id and event.data["task_id"] == task_id)
+                or (submission_id and event.data["submission_id"] == submission_id)
+            ]
+            for event in taken:
+                bookings.remove(event)
+            points = sum(event.data["points"] for event in taken)
+            return change(points) if points else None
+
+        for event in own.get("submission_reviewed", []):
             data = event.data
+            points = take(data["task_id"], data["submission_id"])
             if data["instant"]:
                 # The child has seen that on its card.
                 continue
-            task = engine.data.tasks.get(data["task_id"] or "")
+            task = self._manager.engine.data.tasks.get(data["task_id"] or "")
+            balance = self._balance(child) if points else None
+            reason = _quote(data["reason"])
             if data["status"] == SubmissionStatus.APPROVED:
-                parts = [
-                    f"+{self._manager.amount(data['points'])}"
-                    if data["points"]
-                    else self._text("well_done"),
-                    data["reason"],
-                ]
                 self._send(
                     child.notify,
-                    self._text("approved", title=data["title"]),
-                    " · ".join(filter(None, parts)),
+                    self._what(
+                        "approved",
+                        data["title"],
+                        points or self._text("well_done"),
+                        reason,
+                        balance,
+                    ),
                     data["submission_id"],
                 )
                 continue
             again = task is not None and task.status is TaskStatus.OPEN
+            until = (
+                self._text("time_until", time=self._time(task.deadline))
+                if task is not None and again and task.deadline
+                else None
+            )
             self._send(
                 child.notify,
-                self._text("again" if again else "rejected", title=data["title"]),
-                data["reason"] or self._text("ask_parents"),
+                self._what(
+                    "again" if again else "rejected",
+                    data["title"],
+                    # What was taken away, or else what there is to get.
+                    points or (self._worth(task) if task and again else None),
+                    reason or self._text("ask_parents"),
+                    until,
+                    balance,
+                ),
                 data["submission_id"],
                 self._open_for(child, [task.id]) if task and again else None,
             )
-        for event in bookings:
-            if event.data["kind"] != "manual":
-                continue
-            points = event.data["points"]
+        reopened = [
+            event
+            for event in own.get("task_changed", [])
+            if event.data["reason"] == "reopened"
+        ]
+        for task in self._tasks_of(reopened):
+            points = take(task.id)
             self._send(
                 child.notify,
-                f"{'+' if points > 0 else '\N{MINUS SIGN}'}"
-                f"{self._manager.amount(abs(points))}",
-                " · ".join(filter(None, (event.data["reason"], balance))),
+                self._what(
+                    "reopened",
+                    task.title,
+                    points and self._text("points_back", points=points),
+                    *self._facts(task)[1:],
+                    self._balance(child) if points else None,
+                ),
+                task.id,
+                self._open_for(child, [task.id]),
+            )
+        for event in bookings:
+            points = event.data["points"]
+            if event.data["kind"] == LedgerKind.MANUAL:
+                key = "bonus" if points > 0 else "deduction"
+            elif event.data["kind"] == LedgerKind.REVERSAL:
+                key = "taken_back"
+            else:
+                # Has a message of its own, or the child did it itself.
+                continue
+            self._send(
+                child.notify,
+                self._what(
+                    key,
+                    event.data["reason"] or change(points),
+                    change(points) if event.data["reason"] else None,
+                    self._balance(child),
+                ),
                 "points",
             )
 
     def _tell_decision(self, child: Child, events: list[EngineEvent]) -> None:
-        """Tell a child what became of a purchase it was waiting for."""
+        """Tell a child what became of something it bought."""
         for event in events:
             data = event.data
             pending = data["old_status"] == PurchaseStatus.PENDING
             if data["status"] == PurchaseStatus.REFUNDED:
-                title = self._text(
-                    "rejected" if pending else "refunded", title=data["title"]
-                )
-                parts = [data["reason"], self._points_back(data["price"])]
+                key = "rejected" if pending else "refunded"
+                points, hint = data["price"], _quote(data["reason"])
             elif pending:
-                title = self._text("approved", title=data["title"])
-                parts = [self._text("have_fun")]
+                key = "approved"
+                points, hint = -data["price"], self._text("have_fun")
             else:
                 continue
             self._send(
                 child.notify,
-                title,
-                " · ".join(filter(None, parts)),
+                self._what(
+                    key,
+                    data["title"],
+                    self._manager.change(points),
+                    hint,
+                    self._balance(child),
+                ),
                 data["purchase_id"],
             )
-
-    def _points_back(self, price: int) -> str:
-        return self._text("points_back", points=self._manager.amount(price))
 
     def _tell_pool(self, child: Child, events: list[EngineEvent]) -> None:
         # Who gave a task back knows about it.
@@ -371,8 +575,7 @@ class Messenger:
         again = all(event.data["reason"] != "new" for event in events)
         self._send(
             child.notify,
-            self._text("pool_again" if again else "pool"),
-            ", ".join(task.title for task in tasks),
+            self._each("pool_again" if again else "pool", tasks),
             tasks[0].id,
             available,
         )
@@ -388,7 +591,6 @@ class Messenger:
     def _send(
         self,
         target: str | None,
-        title: str,
         message: str,
         tag: str,
         matters: Callable[[], bool] | None = None,
@@ -400,7 +602,7 @@ class Messenger:
         self._call(
             target,
             {
-                "title": title,
+                "title": NAME,
                 "message": message,
                 "data": {
                     "tag": f"{DOMAIN}_{tag}",

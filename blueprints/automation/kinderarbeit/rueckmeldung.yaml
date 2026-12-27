@@ -61,25 +61,27 @@ conditions:
 actions:
   - action: kinderarbeit.get_config
     response_variable: config
+  - variables:
+      unit: >-
+        {{ config.currency.symbol or (config.currency.singular
+           if trigger.points | default(0, true) | abs == 1 else config.currency.name) }}
   - repeat:
       for_each: "{{ phones }}"
       sequence:
         - action: "notify.mobile_app_{{ device_attr(repeat.item, 'name') | slugify }}"
           continue_on_error: true
           data:
-            title: >-
-              {% if trigger.id == 'points' %}
-              {{ '+' if trigger.points > 0 else '−' }}{{ trigger.points | abs }}
-              {{- ' ' ~ (config.currency.singular if trigger.points | abs == 1
-                else config.currency.name) }}
-              {% else %}
-              Nicht angenommen: {{ trigger.title }}
-              {% endif %}
+            title: Kinderarbeit
             message: >-
               {% if trigger.id == 'points' %}
-              {{ trigger.reason ~ ' · ' if trigger.reason }}Du hast jetzt {{ trigger.balance }}.
+              {{ [
+                trigger.reason,
+                ('+' if trigger.points > 0 else '−') ~ trigger.points | abs ~ ' ' ~ unit,
+                'Kontostand: ' ~ trigger.balance,
+              ] | select('string') | join(' · ') }}
               {% else %}
-              {{ trigger.reason or 'Frag deine Eltern, was noch fehlt.' }}
+              Nicht angenommen: {{ trigger.title }} · {{ '„' ~ trigger.reason ~ '“'
+                if trigger.reason else 'Frag deine Eltern, was noch fehlt' }}
               {% endif %}
             data:
               group: kinderarbeit

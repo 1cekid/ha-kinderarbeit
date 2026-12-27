@@ -463,7 +463,9 @@ save_child:
           multiple: true
           options:
             - new_task
+            - unlocked
             - reminder
+            - missed
             - feedback
             - pool
 

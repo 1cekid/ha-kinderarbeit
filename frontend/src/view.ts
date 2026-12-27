@@ -207,7 +207,7 @@ export type Child = ChildView["child"] & {
 };
 
 /** What a child gets a notification about. */
-export type Notice = "new_task" | "reminder" | "feedback" | "pool";
+export type Notice = "new_task" | "unlocked" | "reminder" | "missed" | "feedback" | "pool";
 
 export interface Person {
   entity_id: string;

@@ -7,12 +7,14 @@
         "data": {
           "currency_name": "Name der Punkte",
           "currency_singular": "Einzahl der Punkte",
-          "currency_icon": "Symbol der Punkte"
+          "currency_icon": "Symbol der Punkte",
+          "currency_symbol": "Zeichen in Nachrichten"
         },
         "data_description": {
           "currency_name": "Mehrzahl, zum Beispiel Sterne, Münzen oder Kekse.",
           "currency_singular": "Für „1 Münze“, wenn der Name „Münzen“ ist. Leer heißt wie der Name.",
-          "currency_icon": "Steht neben jedem Betrag."
+          "currency_icon": "Steht neben jedem Betrag.",
+          "currency_symbol": "Ein Emoji, zum Beispiel 🪙. Benachrichtigungen können das Symbol nicht zeigen. Leer heißt, dort steht der Name."
         }
       }
     }
@@ -25,8 +27,10 @@
           "currency_name": "Name der Punkte",
           "currency_singular": "Einzahl der Punkte",
           "currency_icon": "Symbol der Punkte",
+          "currency_symbol": "Zeichen in Nachrichten",
           "parents": "Eltern ohne Adminrechte",
           "parents_notify": "Eltern benachrichtigen über",
+          "parents_missed": "Verpasste Pflichtaufgaben melden",
           "pool_limit": "Pool-Aufgaben gleichzeitig",
           "photo_days": "Fotos löschen nach",
           "reminder": "Erinnerung vor Fristende"
@@ -35,8 +39,10 @@
           "currency_name": "Mehrzahl, zum Beispiel Sterne, Münzen oder Kekse.",
           "currency_singular": "Für „1 Münze“, wenn der Name „Münzen“ ist. Leer heißt wie der Name.",
           "currency_icon": "Steht neben jedem Betrag.",
+          "currency_symbol": "Ein Emoji, zum Beispiel 🪙. Benachrichtigungen können das Symbol nicht zeigen. Leer heißt, dort steht der Name.",
           "parents": "Diese Benutzer dürfen hier alles verwalten und freigeben. Administratoren dürfen das immer.",
-          "parents_notify": "Hierhin geht jede Freigabe, die auf euch wartet. Beliebige Notify-Aktionen, auch mehrere.",
+          "parents_notify": "Hierhin geht alles, was auf euch wartet. Beliebige Notify-Aktionen, auch mehrere.",
+          "parents_missed": "Ob ihr auch erfahrt, was ein Kind bis zur Frist nicht geschafft hat.",
           "pool_limit": "Wie viele Pool-Aufgaben ein Kind gleichzeitig haben kann.",
           "photo_days": "So viele Tage nach eurer Entscheidung verschwindet ein Foto.",
           "reminder": "So viele Minuten vor der Frist wird ein Kind an eine offene Pflichtaufgabe erinnert. 0 schaltet das ab."
@@ -272,7 +278,9 @@
     "notices": {
       "options": {
         "new_task": "Neue Aufgabe",
+        "unlocked": "Jetzt machbar",
         "reminder": "Erinnerung vor Fristende",
+        "missed": "Verpasst",
         "feedback": "Rückmeldung der Eltern",
         "pool": "Schwarzes Brett"
       }
@@ -1142,24 +1150,42 @@
     "by_deadline": "Automatisch eingereicht",
     "please_decide": "Bitte freigeben",
     "new_task": "Neue Aufgabe",
-    "new_tasks": "{count} neue Aufgaben",
-    "reminder": "Nicht vergessen: {title}",
-    "time_until": "Zeit bis {time}",
-    "approved": "Genehmigt: {title}",
+    "reminder": "Nicht vergessen",
+    "time_until": "bis {time}",
+    "approved": "Genehmigt",
     "well_done": "Gut gemacht!",
-    "again": "Nochmal bitte: {title}",
-    "rejected": "Nicht angenommen: {title}",
-    "ask_parents": "Frag deine Eltern, was noch fehlt.",
-    "balance": "Du hast jetzt {balance}.",
+    "again": "Nochmal bitte",
+    "rejected": "Nicht angenommen",
+    "ask_parents": "Frag deine Eltern, was noch fehlt",
+    "balance": "Kontostand: {balance}",
     "pool": "Neu am Schwarzen Brett",
     "pool_again": "Wieder am Schwarzen Brett",
-    "wants_to_buy": "Bitte zustimmen",
+    "wants_to_buy": "Bitte dem Kauf zustimmen",
     "hand_over": "Gekauft, bitte einlösen",
-    "script_failed": "Das Skript ist fehlgeschlagen, bitte selbst einlösen oder erstatten",
+    "script_failed": "Skript fehlgeschlagen",
     "refuse": "Ablehnen",
     "why_not": "Warum nicht?",
-    "refunded": "Erstattet: {title}",
+    "refunded": "Erstattet",
     "points_back": "{points} zurück",
-    "have_fun": "Viel Spaß!"
+    "have_fun": "Viel Spaß!",
+    "points_missing": "Punkte noch offen",
+    "proposed": "Vorschlag",
+    "new_task_many": "{count} neue Aufgaben",
+    "unlocked": "Jetzt machbar",
+    "unlocked_many": "Jetzt machbar",
+    "missed": "Verpasst",
+    "mandatory": "Pflicht",
+    "mandatory_penalty": "Pflicht, sonst {points}",
+    "you_propose": "Punkte schlägst du vor",
+    "from_time": "ab {time}",
+    "after_tasks": "erst nach: {titles}",
+    "deadline_was": "Frist war {time}",
+    "reopened": "Wieder offen",
+    "bonus": "Bonus",
+    "deduction": "Abzug",
+    "taken_back": "Zurückgenommen",
+    "pool_many": "Neu am Schwarzen Brett",
+    "pool_again_many": "Wieder am Schwarzen Brett",
+    "do_it_yourself": "Bitte selbst einlösen oder erstatten"
   }
 }

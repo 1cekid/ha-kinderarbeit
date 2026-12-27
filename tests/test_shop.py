@@ -264,9 +264,8 @@ async def test_notifications(
     phones.take("mobile_app_anna")
     purchase = await act("buy_reward", **reward, device_id=anna)
     [message] = phones.take("mobile_app_one")
-    assert (message["title"], message["message"]) == (
-        "Anna: Zoo",
-        "60 Points · Please agree",
+    assert message["message"] == (
+        "Anna · Please agree to buy: Zoo · \N{MINUS SIGN}60 Points"
     )
     assert phones.take("mobile_app_anna") == []
     refuse = message["data"]["actions"][1]["action"]
@@ -280,9 +279,9 @@ async def test_notifications(
         context=Context(user_id=user.id),
     )
     await hass.async_block_till_done()
-    assert phones.texts("mobile_app_one") == [("", "clear_notification")]
+    assert phones.texts("mobile_app_one") == ["clear_notification"]
     assert phones.texts("mobile_app_anna") == [
-        ("Not accepted: Zoo", "Too late · 60 Points back")
+        "Not accepted: Zoo · +60 Points · „Too late“ · Balance: 100 Points"
     ]
 
     await act("save_reward", **reward, approval=False)
@@ -292,4 +291,6 @@ async def test_notifications(
     assert "hand it over" in message["message"]
     assert "actions" not in message["data"]
     await act("refund_purchase", purchase_id=purchase["id"])
-    assert phones.texts("mobile_app_anna") == [("Refunded: Zoo", "60 Points back")]
+    assert phones.texts("mobile_app_anna") == [
+        "Refunded: Zoo · +60 Points · Balance: 100 Points"
+    ]

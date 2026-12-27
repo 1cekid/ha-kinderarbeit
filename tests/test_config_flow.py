@@ -72,6 +72,7 @@ async def test_options(
     assert (await act("get_config"))["currency"] == {
         "name": "Cookies",
         "singular": "Cookie",
+        "symbol": None,
         "icon": "mdi:cookie",
     }
     balance = hass.states.get("sensor.anna_balance")

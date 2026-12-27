@@ -18,7 +18,9 @@ from .const import (
     CONF_CURRENCY_ICON,
     CONF_CURRENCY_NAME,
     CONF_CURRENCY_SINGULAR,
+    CONF_CURRENCY_SYMBOL,
     CONF_PARENTS,
+    CONF_PARENTS_MISSED,
     CONF_PARENTS_NOTIFY,
     CONF_PHOTO_DAYS,
     CONF_POOL_LIMIT,
@@ -50,6 +52,10 @@ def _currency_schema(hass: HomeAssistant, options: Mapping[str, Any]) -> dict[An
             CONF_CURRENCY_ICON,
             default=options.get(CONF_CURRENCY_ICON, DEFAULT_CURRENCY_ICON),
         ): selector.IconSelector(),
+        probatio.Optional(
+            CONF_CURRENCY_SYMBOL,
+            description={"suggested_value": options.get(CONF_CURRENCY_SYMBOL)},
+        ): selector.TextSelector(),
     }
 
 
@@ -115,6 +121,10 @@ class KinderarbeitOptionsFlow(OptionsFlowWithReload):
                         mode=selector.SelectSelectorMode.DROPDOWN,
                     )
                 ),
+                probatio.Required(
+                    CONF_PARENTS_MISSED,
+                    default=options.get(CONF_PARENTS_MISSED, True),
+                ): selector.BooleanSelector(),
                 probatio.Required(
                     CONF_POOL_LIMIT,
                     default=options.get(CONF_POOL_LIMIT, DEFAULT_POOL_LIMIT),

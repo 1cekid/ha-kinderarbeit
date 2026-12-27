@@ -46,21 +46,28 @@ actions:
           - action: kinderarbeit.get_config
             response_variable: config
           - variables:
-              title: "{{ trigger.child_name }}: {{ trigger.title }}"
+              unit: >-
+                {{ config.currency.symbol or (config.currency.singular
+                   if trigger.points | default(0, true) | abs == 1 else config.currency.name) }}
+          - variables:
               message: >-
                 {{ [
-                  trigger.points ~ ' ' ~ (config.currency.singular if trigger.points == 1 else config.currency.name) if trigger.points else none,
+                  trigger.child_name,
+                  'Bitte freigeben: ' ~ trigger.title,
+                  '+' ~ trigger.points ~ ' ' ~ unit if trigger.points
+                    else 'Punkte noch offen' if trigger.points is none else none,
+                  'Vorschlag' if trigger.proposed_points else none,
                   '„' ~ trigger.text ~ '“'
                     if trigger.text and trigger.text != trigger.title else none,
                   'Automatisch eingereicht' if trigger.automatic else none,
-                ] | select('string') | join(' · ') or 'Bitte freigeben' }}
+                ] | select('string') | join(' · ') }}
           - repeat:
               for_each: "{{ phones }}"
               sequence:
                 - action: "notify.mobile_app_{{ device_attr(repeat.item, 'name') | slugify }}"
                   continue_on_error: true
                   data:
-                    title: "{{ title }}"
+                    title: Kinderarbeit
                     message: "{{ message }}"
                     data:
                       tag: "kinderarbeit_{{ trigger.submission_id }}"
