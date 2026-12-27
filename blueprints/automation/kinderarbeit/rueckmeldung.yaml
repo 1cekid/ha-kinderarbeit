@@ -63,8 +63,8 @@ actions:
     response_variable: config
   - variables:
       unit: >-
-        {{ config.currency.symbol or (config.currency.singular
-           if trigger.points | default(0, true) | abs == 1 else config.currency.name) }}
+        {{ config.currency.singular
+           if trigger.points | default(0, true) | abs == 1 else config.currency.name }}
   - repeat:
       for_each: "{{ phones }}"
       sequence:

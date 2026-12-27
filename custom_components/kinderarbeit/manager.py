@@ -28,7 +28,6 @@ from .const import (
     CONF_CURRENCY_ICON,
     CONF_CURRENCY_NAME,
     CONF_CURRENCY_SINGULAR,
-    CONF_CURRENCY_SYMBOL,
     CONF_PARENTS,
     CONF_PARENTS_NOTIFY,
     CONF_PHOTO_DAYS,
@@ -158,17 +157,9 @@ class Manager:
         singular: str = self.entry.options.get(CONF_CURRENCY_SINGULAR, "").strip()
         return singular or DEFAULT_CURRENCY_SINGULARS.get(name, name)
 
-    @property
-    def currency_symbol(self) -> str | None:
-        """Return what stands for points in a text, which can't show an icon."""
-        symbol: str = self.entry.options.get(CONF_CURRENCY_SYMBOL, "").strip()
-        return symbol or None
-
     def amount(self, points: int) -> str:
         """Return points for a message, such as a balance."""
-        unit = self.currency_symbol or (
-            self.currency_singular if abs(points) == 1 else self.currency_name
-        )
+        unit = self.currency_singular if abs(points) == 1 else self.currency_name
         return f"{'\N{MINUS SIGN}' if points < 0 else ''}{abs(points)} {unit}"
 
     def change(self, points: int) -> str:

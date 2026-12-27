@@ -244,9 +244,7 @@ async def test_missed(
     entry: MockConfigEntry,
 ) -> None:
     """Everyone hears what a missed task costs, and what comes back."""
-    options = {**entry.options, "currency_symbol": "🪙"}
-    hass.config_entries.async_update_entry(entry, options=options)
-    await hass.config_entries.async_reload(entry.entry_id)
+    options = dict(entry.options)
     minus = "\N{MINUS SIGN}"
 
     async def wait() -> None:
@@ -257,22 +255,22 @@ async def test_missed(
     duty = {"device_id": anna, "mandatory": True, "penalty": 2, "deadline": "06:10"}
     [bed] = (await act("create_task", title="Bed", points=1, **duty))["created"]
     assert phones.texts("mobile_app_anna") == [
-        f"New task: Bed · +1 🪙 · Mandatory, or else {minus}2 🪙 · until 06:10"
+        f"New task: Bed · +1 Point · Mandatory, or else {minus}2 Points · until 06:10"
     ]
     await wait()
-    text = f"Missed: Bed · {minus}2 🪙 · Deadline was 06:10"
+    text = f"Missed: Bed · {minus}2 Points · Deadline was 06:10"
     assert phones.texts("mobile_app_one") == [f"Anna · {text}"]
     assert phones.texts("mobile_app_anna") == [
         "clear_notification",
-        f"{text} · Balance: {minus}2 🪙",
+        f"{text} · Balance: {minus}2 Points",
     ]
 
     await act("update_task", task_id=bed["id"], deadline="07:00")
     assert phones.texts("mobile_app_one") == ["clear_notification"]
     assert phones.texts("mobile_app_anna") == [
         "clear_notification",
-        f"Open again: Bed · +2 🪙 back · +1 🪙 · Mandatory, or else {minus}2 🪙"
-        " · until 07:00 · Balance: 0 🪙",
+        f"Open again: Bed · +2 Points back · +1 Point · Mandatory, or else {minus}2 Points"
+        " · until 07:00 · Balance: 0 Points",
     ]
 
     # Nobody has to hear about it.

@@ -18,7 +18,6 @@ from .const import (
     CONF_CURRENCY_ICON,
     CONF_CURRENCY_NAME,
     CONF_CURRENCY_SINGULAR,
-    CONF_CURRENCY_SYMBOL,
     CONF_PARENTS,
     CONF_PARENTS_MISSED,
     CONF_PARENTS_NOTIFY,
@@ -52,10 +51,6 @@ def _currency_schema(hass: HomeAssistant, options: Mapping[str, Any]) -> dict[An
             CONF_CURRENCY_ICON,
             default=options.get(CONF_CURRENCY_ICON, DEFAULT_CURRENCY_ICON),
         ): selector.IconSelector(),
-        probatio.Optional(
-            CONF_CURRENCY_SYMBOL,
-            description={"suggested_value": options.get(CONF_CURRENCY_SYMBOL)},
-        ): selector.TextSelector(),
     }
 
 

@@ -679,7 +679,6 @@ async def _get_config(caller: Caller) -> ServiceResponse:
         "currency": {
             "name": caller.manager.currency_name,
             "singular": caller.manager.currency_singular,
-            "symbol": caller.manager.currency_symbol,
             "icon": caller.manager.currency_icon,
         },
         "children": [
