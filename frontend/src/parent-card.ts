@@ -2,7 +2,7 @@ import { html, nothing } from "lit";
 import { classMap } from "lit/directives/class-map.js";
 import { repeat } from "lit/directives/repeat.js";
 import { styleMap } from "lit/directives/style-map.js";
-import { format, isSameDay, kidColor, number, signed, timeOfDay, timeText } from "./format";
+import { amount, format, isSameDay, kidColor, number, signed, timeOfDay, timeText } from "./format";
 import { showToast } from "./ha";
 import { styles } from "./parent-card-styles";
 import { progressMarks, progressStyles, progressText } from "./progress";
@@ -30,8 +30,10 @@ type Sheet =
       draft: TaskDraft;
       /** There is one from this template already, and it was said. */
       again?: boolean;
+      /** Children get a message. */
+      notify: boolean;
     }
-  | { kind: "task"; task: Task; kid?: Kid }
+  | { kind: "task"; task: Task; kid?: Kid; notify?: boolean }
   | { kind: "photo"; title: string; path: string }
   | {
       kind: "refund";
@@ -161,7 +163,7 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
   }
 
   private _create(sheet: Sheet & { kind: "new" }): void {
-    const { targets, template, draft, again } = sheet;
+    const { targets, template, draft, again, notify } = sheet;
     if (!targets.length) {
       this._failure = this._t("choose_target");
       return;
@@ -187,6 +189,7 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
           }),
           ...(template && { template }),
           ...(again && { allow_duplicate: true }),
+          notify,
           ...(pool ? { pool } : { device_id: targets }),
         },
         true,
@@ -452,6 +455,7 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
       // With only one child there is little to choose.
       targets: children.length === 1 ? [children[0]!.device_id] : [],
       draft: NEW_TASK,
+      notify: true,
     };
   }
 
@@ -765,15 +769,17 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
           (change) => set({ draft: { ...draft, ...change } }),
           { after: this._shared(targets), pool: targets.includes(POOL), timeout: targets.includes(POOL) },
         )}
+        ${this._check("notify_child", sheet.notify, (notify) => set({ notify }))}
         <button class="solid">${this._t(sheet.again ? "create_anyway" : "create")}</button>`,
     ];
   }
 
-  private _taskForm({ task, kid }: Sheet & { kind: "task" }): [string, unknown] {
+  private _taskForm(sheet: Sheet & { kind: "task" }): [string, unknown] {
+    const { task, kid, notify = true } = sheet;
     const missed = task.lock_reason === "missed";
     const others = this._view!.children.filter((other) => other.id !== kid?.id);
     const assign = (target: Record<string, unknown>) =>
-      this._finish("assign_task", { task_id: task.id, ...target });
+      this._finish("assign_task", { task_id: task.id, notify, ...target });
     return [
       task.title,
       html`${task.description ? html`<p>${task.description}</p>` : nothing}
@@ -812,7 +818,10 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
                       ${this._face()}${this._t("board")}
                     </button>`
                   : nothing}
-              </div>`}
+              </div>
+              ${this._check("notify_child", notify, (on) => {
+                this._sheet = { ...sheet, notify: on };
+              })}`}
         <button type="button" class="wide danger" @click=${() => this._delete(task)}>
           <ha-icon icon="mdi:delete"></ha-icon>${this._t("delete")}
         </button>`,
@@ -826,7 +835,7 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
       html`<p>
           ${this._t("refund_hint", {
             name: kid?.name ?? "",
-            n: `${price} ${this._view!.currency.name}`,
+            n: amount(price, this._view!.currency),
           })}
         </p>
         <label>${this._t("reason")}<input name="reason" maxlength="200" /></label>

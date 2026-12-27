@@ -70,7 +70,8 @@ actions:
             title: >-
               {% if trigger.id == 'points' %}
               {{ '+' if trigger.points > 0 else '−' }}{{ trigger.points | abs }}
-              {{- ' ' ~ config.currency.name }}
+              {{- ' ' ~ (config.currency.singular if trigger.points | abs == 1
+                else config.currency.name) }}
               {% else %}
               Nicht angenommen: {{ trigger.title }}
               {% endif %}

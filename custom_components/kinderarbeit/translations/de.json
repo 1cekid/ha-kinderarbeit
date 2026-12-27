@@ -6,10 +6,12 @@
         "description": "Kinder erledigen Aufgaben und verdienen Punkte. Wie sollen die Punkte heißen?",
         "data": {
           "currency_name": "Name der Punkte",
+          "currency_singular": "Einzahl der Punkte",
           "currency_icon": "Symbol der Punkte"
         },
         "data_description": {
-          "currency_name": "Zum Beispiel Sterne, Münzen oder Kekse.",
+          "currency_name": "Mehrzahl, zum Beispiel Sterne, Münzen oder Kekse.",
+          "currency_singular": "Für „1 Münze“, wenn der Name „Münzen“ ist. Leer heißt wie der Name.",
           "currency_icon": "Steht neben jedem Betrag."
         }
       }
@@ -21,6 +23,7 @@
         "title": "Einstellungen",
         "data": {
           "currency_name": "Name der Punkte",
+          "currency_singular": "Einzahl der Punkte",
           "currency_icon": "Symbol der Punkte",
           "parents": "Eltern ohne Adminrechte",
           "parents_notify": "Eltern benachrichtigen über",
@@ -29,7 +32,8 @@
           "reminder": "Erinnerung vor Fristende"
         },
         "data_description": {
-          "currency_name": "Zum Beispiel Sterne, Münzen oder Kekse.",
+          "currency_name": "Mehrzahl, zum Beispiel Sterne, Münzen oder Kekse.",
+          "currency_singular": "Für „1 Münze“, wenn der Name „Münzen“ ist. Leer heißt wie der Name.",
           "currency_icon": "Steht neben jedem Betrag.",
           "parents": "Diese Benutzer dürfen hier alles verwalten und freigeben. Administratoren dürfen das immer.",
           "parents_notify": "Hierhin geht jede Freigabe, die auf euch wartet. Beliebige Notify-Aktionen, auch mehrere.",
@@ -379,6 +383,10 @@
           "name": "Doppelte erlauben",
           "description": "Die Aufgabe auch anlegen, wenn es für den Tag schon eine aus derselben Vorlage gibt."
         },
+        "notify": {
+          "name": "Kind benachrichtigen",
+          "description": "Ob Kinder jetzt eine Nachricht bekommen. Erinnerungen vor der Frist kommen trotzdem."
+        },
         "time_shift": {
           "name": "Zeitverschiebung",
           "description": "Verschiebt „Verfügbar ab“ und „Frist“, z. B. 1 Stunde später oder früher."
@@ -408,6 +416,10 @@
         "allow_duplicate": {
           "name": "Doppelte erlauben",
           "description": "Die Aufgabe auch anlegen, wenn es für den Tag schon eine aus derselben Vorlage gibt."
+        },
+        "notify": {
+          "name": "Kind benachrichtigen",
+          "description": "Ob Kinder jetzt eine Nachricht bekommen. Erinnerungen vor der Frist kommen trotzdem."
         },
         "time_shift": {
           "name": "Zeitverschiebung",
@@ -522,6 +534,10 @@
         "pool": {
           "name": "Pool",
           "description": "In den Pool legen, wo jedes Kind zugreifen kann."
+        },
+        "notify": {
+          "name": "Kind benachrichtigen",
+          "description": "Ob Kinder jetzt eine Nachricht bekommen. Erinnerungen vor der Frist kommen trotzdem."
         }
       }
     },

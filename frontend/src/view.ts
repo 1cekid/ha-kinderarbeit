@@ -21,7 +21,8 @@ export interface ChildView {
       | "none";
     confetti: "paper" | "stars" | "currency" | "fireworks" | "balloons" | "none";
   };
-  currency: { name: string; icon: string };
+  /** What points are called, and a single one. */
+  currency: { name: string; singular: string; icon: string };
   balance: number;
   speech: { engine_id: string; language: string | null } | null;
   progress: Progress;

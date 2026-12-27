@@ -198,6 +198,35 @@ async def test_pool(act: Act, anna: str, ben: str, phones: Phones) -> None:
     assert phones.take("ben_proxy") == []
 
 
+async def test_quiet(act: Act, anna: str, ben: str, phones: Phones) -> None:
+    """Whoever creates or assigns tasks decides if children hear about it."""
+    await act("save_template", template="bed", title="Bed")
+    await act("save_group", group="day", name="Day", templates=["bed"])
+    quiet = {"notify": False}
+    await act("create_group_tasks", group="day", device_id=anna, **quiet)
+    [task] = (await act("create_task", device_id=anna, title="Room", **quiet))[
+        "created"
+    ]
+    await act("assign_task", task_id=task["id"], pool=True, **quiet)
+    await act("assign_task", task_id=task["id"], device_id=ben, **quiet)
+    await act("create_task", pool=True, title="Car", **quiet)
+    assert phones.take("mobile_app_anna") == phones.take("ben_proxy") == []
+    await act("assign_task", task_id=task["id"], device_id=anna)
+    assert phones.texts("mobile_app_anna") == [("New task", "Room")]
+
+
+async def test_single_point(act: Act, anna: str, phones: Phones) -> None:
+    """One is said differently from many."""
+    await act("add_points", device_id=anna, points=1, reason="Table")
+    assert phones.texts("mobile_app_anna") == [
+        ("+1 Point", "Table · You have 1 Point now.")
+    ]
+    await act("add_points", device_id=anna, points=2, reason="Table")
+    assert phones.texts("mobile_app_anna") == [
+        ("+2 Points", "Table · You have 3 Points now.")
+    ]
+
+
 async def test_releasing_is_no_news(
     hass: HomeAssistant, act: Act, anna: str, phones: Phones
 ) -> None:

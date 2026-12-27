@@ -49,7 +49,7 @@ actions:
               title: "{{ trigger.child_name }}: {{ trigger.title }}"
               message: >-
                 {{ [
-                  trigger.points ~ ' ' ~ config.currency.name if trigger.points else none,
+                  trigger.points ~ ' ' ~ (config.currency.singular if trigger.points == 1 else config.currency.name) if trigger.points else none,
                   '„' ~ trigger.text ~ '“'
                     if trigger.text and trigger.text != trigger.title else none,
                   'Automatisch eingereicht' if trigger.automatic else none,

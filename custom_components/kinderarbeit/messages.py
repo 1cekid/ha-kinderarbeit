@@ -137,7 +137,7 @@ class Messenger:
             self._send(
                 target,
                 f"{child.name}: {data['title']}",
-                f"{data['price']} {self._manager.currency_name} · {text}",
+                f"{self._manager.amount(data['price'])} · {text}",
                 data["purchase_id"],
                 self._waits(data["purchase_id"], status),
                 **(
@@ -178,7 +178,7 @@ class Messenger:
         submission_id = data["submission_id"]
         child = self._manager.engine.child(event.child_id or "")
         parts = [
-            f"{data['points']} {self._manager.currency_name}" if data["points"] else "",
+            self._manager.amount(data["points"]) if data["points"] else "",
             f"„{data['text']}“"
             if data["text"] and data["text"] != data["title"]
             else "",
@@ -242,9 +242,10 @@ class Messenger:
         ]
 
     def _shown_today(self, events: Iterable[EngineEvent]) -> list[Task]:
-        """Return the tasks without those the cards don't show yet."""
+        """Return the tasks to tell about, without those the cards don't show yet."""
         today = self._manager.engine.day(dt_util.utcnow())
-        return [task for task in self._tasks_of(events) if task.day <= today]
+        loud = (event for event in events if event.data.get("notify", True))
+        return [task for task in self._tasks_of(loud) if task.day <= today]
 
     def _tell_new_tasks(self, child: Child, own: dict[str, list[EngineEvent]]) -> None:
         tasks = self._shown_today(
@@ -288,7 +289,7 @@ class Messenger:
         engine = self._manager.engine
         balance = self._text(
             "balance",
-            balance=f"{engine.balance(child.id)} {self._manager.currency_name}",
+            balance=self._manager.amount(engine.balance(child.id)),
         )
         for event in reviews:
             data = event.data
@@ -298,7 +299,7 @@ class Messenger:
             task = engine.data.tasks.get(data["task_id"] or "")
             if data["status"] == SubmissionStatus.APPROVED:
                 parts = [
-                    f"+{data['points']} {self._manager.currency_name}"
+                    f"+{self._manager.amount(data['points'])}"
                     if data["points"]
                     else self._text("well_done"),
                     data["reason"],
@@ -324,8 +325,8 @@ class Messenger:
             points = event.data["points"]
             self._send(
                 child.notify,
-                f"{'+' if points > 0 else '\N{MINUS SIGN}'}{abs(points)} "
-                f"{self._manager.currency_name}",
+                f"{'+' if points > 0 else '\N{MINUS SIGN}'}"
+                f"{self._manager.amount(abs(points))}",
                 " · ".join(filter(None, (event.data["reason"], balance))),
                 "points",
             )
@@ -353,9 +354,7 @@ class Messenger:
             )
 
     def _points_back(self, price: int) -> str:
-        return self._text(
-            "points_back", points=f"{price} {self._manager.currency_name}"
-        )
+        return self._text("points_back", points=self._manager.amount(price))
 
     def _tell_pool(self, child: Child, events: list[EngineEvent]) -> None:
         # Who gave a task back knows about it.

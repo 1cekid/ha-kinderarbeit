@@ -41,6 +41,8 @@ actions:
       - conditions:
           - condition: trigger
             id: new
+          # Whoever created it may have wanted no message.
+          - "{{ trigger.notify | default(true) }}"
         sequence:
           - action: kinderarbeit.get_config
             response_variable: config
@@ -54,7 +56,9 @@ actions:
                       {{ 'Neu am Schwarzen Brett' if trigger.reason == 'new'
                          else 'Wieder am Schwarzen Brett' }}
                     message: >-
-                      {{ trigger.title }}{{ ' · ' ~ trigger.points ~ ' ' ~ config.currency.name
+                      {{ trigger.title }}{{ ' · ' ~ trigger.points ~ ' ' ~
+                         (config.currency.singular if trigger.points == 1
+                          else config.currency.name)
                          if trigger.points }}
                     data:
                       tag: "kinderarbeit_{{ trigger.task_id }}"

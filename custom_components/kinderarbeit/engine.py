@@ -354,12 +354,13 @@ class Engine:
         changes: dict[str, Any],
         time_shift: timedelta = timedelta(),
         allow_duplicate: bool = False,
+        notify: bool = True,
     ) -> CreateResult:
         """Create a task, from a template or from scratch.
 
         ``changes`` holds fields of the task. A plain time for
         ``available_from`` or ``deadline`` means that time on ``day``.
-        ``time_shift`` moves both.
+        ``time_shift`` moves both. Without ``notify`` children aren't told.
         """
         result = CreateResult()
         explicit = changes.get("depends_on")
@@ -371,7 +372,7 @@ class Engine:
             return result
         if explicit is not None:
             task.depends_on = self._resolve(task, explicit)
-        self._add_tasks(now, [task], result, resolve=explicit is None)
+        self._add_tasks(now, [task], result, resolve=explicit is None, notify=notify)
         return result
 
     def create_group(
@@ -383,6 +384,7 @@ class Engine:
         day: date | None = None,
         time_shift: timedelta = timedelta(),
         allow_duplicate: bool = False,
+        notify: bool = True,
     ) -> CreateResult:
         """Create the tasks of a group that make sense right now."""
         result = CreateResult()
@@ -399,7 +401,7 @@ class Engine:
                 result.skipped.append((key, "exists"))
             else:
                 tasks.append(task)
-        self._add_tasks(now, tasks, result, resolve=True)
+        self._add_tasks(now, tasks, result, resolve=True, notify=notify)
         return result
 
     def _new_task(
@@ -502,7 +504,13 @@ class Engine:
         )
 
     def _add_tasks(
-        self, now: datetime, tasks: list[Task], result: CreateResult, *, resolve: bool
+        self,
+        now: datetime,
+        tasks: list[Task],
+        result: CreateResult,
+        *,
+        resolve: bool,
+        notify: bool = True,
     ) -> None:
         for task in tasks:
             self.data.tasks[task.id] = task
@@ -520,9 +528,11 @@ class Engine:
             task.locked = self.lock_reason(task, now) is not None
             self._plan_reminder(task, now)
             result.created.append(task)
-            self._task_event("task_created", task)
+            self._task_event("task_created", task, notify=notify)
             if task.status is TaskStatus.POOL:
-                self._task_event("pool_task_available", task, reason="new")
+                self._task_event(
+                    "pool_task_available", task, reason="new", notify=notify
+                )
 
     def update_task(self, now: datetime, task_id: str, changes: dict[str, Any]) -> Task:
         """Change a task. A new deadline brings a missed task back."""
@@ -576,7 +586,14 @@ class Engine:
         self._task_event("task_deleted", task)
         self._refresh_locks(now)
 
-    def assign_task(self, now: datetime, task_id: str, child_id: str | None) -> Task:
+    def assign_task(
+        self,
+        now: datetime,
+        task_id: str,
+        child_id: str | None,
+        *,
+        notify: bool = True,
+    ) -> Task:
         """Give an unfinished task to a child, or put it into the pool."""
         task = self.task(task_id)
         if child_id is not None:
@@ -589,12 +606,14 @@ class Engine:
             raise EngineError("task_has_dependencies", title=task.title)
         if child_id is None:
             _check_spec(task, pool=True)
-            self._to_pool(task, now, "released")
+            self._to_pool(task, now, "released", notify=notify)
         else:
             task.child_id = child_id
             task.from_pool = False
             task.claimed_at = None
-            self._set_status(task, TaskStatus.OPEN, now, reason="assigned", force=True)
+            self._set_status(
+                task, TaskStatus.OPEN, now, reason="assigned", force=True, notify=notify
+            )
         self._refresh_locks(now)
         return task
 
@@ -1322,12 +1341,14 @@ class Engine:
 
     # Shared steps
 
-    def _to_pool(self, task: Task, now: datetime, reason: str) -> None:
+    def _to_pool(
+        self, task: Task, now: datetime, reason: str, *, notify: bool = True
+    ) -> None:
         task.child_id = None
         task.claimed_at = None
         task.from_pool = True
         self._set_status(task, TaskStatus.POOL, now, reason=reason)
-        self._task_event("pool_task_available", task, reason=reason)
+        self._task_event("pool_task_available", task, reason=reason, notify=notify)
 
     def _set_status(
         self,
@@ -1337,6 +1358,7 @@ class Engine:
         *,
         reason: str | None = None,
         force: bool = False,
+        notify: bool = True,
     ) -> None:
         old = task.status
         if old is status and not force:
@@ -1345,7 +1367,9 @@ class Engine:
         task.finished_at = now if status in FINISHED else None
         if status is TaskStatus.OPEN:
             self._plan_reminder(task, now)
-        self._task_event("task_changed", task, old_status=old.value, reason=reason)
+        self._task_event(
+            "task_changed", task, old_status=old.value, reason=reason, notify=notify
+        )
 
     def _refresh_locks(self, now: datetime) -> None:
         """Notice tasks that became doable."""

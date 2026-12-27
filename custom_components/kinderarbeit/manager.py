@@ -27,6 +27,7 @@ from .const import (
     ATTR_CHILD_NAME,
     CONF_CURRENCY_ICON,
     CONF_CURRENCY_NAME,
+    CONF_CURRENCY_SINGULAR,
     CONF_PARENTS,
     CONF_PARENTS_NOTIFY,
     CONF_PHOTO_DAYS,
@@ -34,6 +35,7 @@ from .const import (
     CONF_REMINDER,
     DEFAULT_CURRENCY_ICON,
     DEFAULT_CURRENCY_NAMES,
+    DEFAULT_CURRENCY_SINGULARS,
     DEFAULT_PHOTO_DAYS,
     DEFAULT_POOL_LIMIT,
     DEFAULT_REMINDER,
@@ -124,6 +126,18 @@ class Manager:
             CONF_CURRENCY_NAME, default_currency_name(self.hass)
         )
         return name
+
+    @property
+    def currency_singular(self) -> str:
+        """Return what the family calls a single point."""
+        name = self.currency_name
+        singular: str = self.entry.options.get(CONF_CURRENCY_SINGULAR, "").strip()
+        return singular or DEFAULT_CURRENCY_SINGULARS.get(name, name)
+
+    def amount(self, points: int) -> str:
+        """Return points the way they are said."""
+        one = abs(points) == 1
+        return f"{points} {self.currency_singular if one else self.currency_name}"
 
     @property
     def currency_icon(self) -> str:

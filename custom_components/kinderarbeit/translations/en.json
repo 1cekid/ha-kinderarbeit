@@ -6,10 +6,12 @@
         "description": "Children do tasks and earn points. What should points be called?",
         "data": {
           "currency_name": "Name of the points",
+          "currency_singular": "Name of a single point",
           "currency_icon": "Icon of the points"
         },
         "data_description": {
-          "currency_name": "For example stars, coins or cookies.",
+          "currency_name": "More than one of them, for example stars, coins or cookies.",
+          "currency_singular": "For “1 coin” if the name is “coins”. Empty means the same as the name.",
           "currency_icon": "Shown next to every amount."
         }
       }
@@ -21,6 +23,7 @@
         "title": "Settings",
         "data": {
           "currency_name": "Name of the points",
+          "currency_singular": "Name of a single point",
           "currency_icon": "Icon of the points",
           "parents": "Parents without admin rights",
           "parents_notify": "Notify parents through",
@@ -29,7 +32,8 @@
           "reminder": "Reminder before the deadline"
         },
         "data_description": {
-          "currency_name": "For example stars, coins or cookies.",
+          "currency_name": "More than one of them, for example stars, coins or cookies.",
+          "currency_singular": "For “1 coin” if the name is “coins”. Empty means the same as the name.",
           "currency_icon": "Shown next to every amount.",
           "parents": "These users may manage and approve everything here. Administrators always can.",
           "parents_notify": "Gets every approval that waits for you. Any notify actions, also several.",
@@ -379,6 +383,10 @@
           "name": "Allow duplicates",
           "description": "Create the task even if one from the same template exists for that day."
         },
+        "notify": {
+          "name": "Notify child",
+          "description": "Whether children get a message now. Reminders before the deadline still come."
+        },
         "time_shift": {
           "name": "Time shift",
           "description": "Moves “Available from” and “Deadline”, e.g. 1 hour later or earlier."
@@ -408,6 +416,10 @@
         "allow_duplicate": {
           "name": "Allow duplicates",
           "description": "Create the task even if one from the same template exists for that day."
+        },
+        "notify": {
+          "name": "Notify child",
+          "description": "Whether children get a message now. Reminders before the deadline still come."
         },
         "time_shift": {
           "name": "Time shift",
@@ -522,6 +534,10 @@
         "pool": {
           "name": "Pool",
           "description": "Put it into the pool, where any child can take it."
+        },
+        "notify": {
+          "name": "Notify child",
+          "description": "Whether children get a message now. Reminders before the deadline still come."
         }
       }
     },

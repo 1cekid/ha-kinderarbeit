@@ -75,7 +75,11 @@ async def test_tasks(
     await act("save_child", device_id=anna, sound="magic", confetti="balloons")
     assert card.view["child"]["sound"] == "magic"
     assert card.view["child"]["confetti"] == "balloons"
-    assert card.view["currency"] == {"name": "Points", "icon": "mdi:star"}
+    assert card.view["currency"] == {
+        "name": "Points",
+        "singular": "Point",
+        "icon": "mdi:star",
+    }
     assert card.view["speech"] is None
 
     [room] = (await act("create_task", device_id=anna, title="Room"))["created"]
@@ -218,6 +222,8 @@ async def test_reload_and_delete(
     await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
     assert card.view["currency"]["name"] == "Stars"
+    # Better than a word that doesn't fit.
+    assert card.view["currency"]["singular"] == "Stars"
     await act("delete_child", device_id=anna)
     assert card.view == {"child": None}
 
