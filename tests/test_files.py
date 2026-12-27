@@ -69,9 +69,14 @@ async def test_triggers_are_described(hass: HomeAssistant) -> None:
 def test_notifications_have_a_text() -> None:
     """Every text a notification needs is translated, and none is left over."""
     source = (INTEGRATION / "messages.py").read_text("utf-8")
-    calls = re.findall(r"_text\(\s*([^(),]*)", source)
-    used = {key for call in calls for key in re.findall(r'"(\w+)"', call)}
-    assert used == ENGLISH["common"].keys()
+
+    def keys(pattern: str) -> set[str]:
+        found = re.findall(pattern, source)
+        return {key for part in found for key in re.findall(r'"(\w+)"', part)}
+
+    many = {f"{key}_many" for key in keys(r"_each\(\s*([^(),]*)")}
+    used = keys(r"_(?:text|what|each)\(\s*([^(),]*)") | keys(r"\bkey(?:, hint)? = (.*)")
+    assert used | many == ENGLISH["common"].keys()
 
 
 def test_errors_have_a_text() -> None:

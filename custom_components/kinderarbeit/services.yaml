@@ -107,6 +107,10 @@ create_task:
     allow_duplicate:
       selector:
         boolean:
+    notify:
+      default: true
+      selector:
+        boolean:
 
 create_group_tasks:
   fields:
@@ -134,6 +138,10 @@ create_group_tasks:
           enable_second: false
           mode: offset
     allow_duplicate:
+      selector:
+        boolean:
+    notify:
+      default: true
       selector:
         boolean:
 
@@ -246,6 +254,10 @@ assign_task:
             - integration: kinderarbeit
               model_id: child
     pool:
+      selector:
+        boolean:
+    notify:
+      default: true
       selector:
         boolean:
 
@@ -451,7 +463,9 @@ save_child:
           multiple: true
           options:
             - new_task
+            - unlocked
             - reminder
+            - missed
             - feedback
             - pool
 

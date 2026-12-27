@@ -56,3 +56,12 @@ export function number(points: number): string {
 export function signed(points: number): string {
   return points > 0 ? `+${points}` : number(points);
 }
+
+/** Points the way they are said: "1 coin", "−3 coins"; `show` may add a sign. */
+export function amount(
+  points: number,
+  { name, singular }: { name: string; singular: string },
+  show: (points: number) => string = number,
+): string {
+  return `${show(points)} ${Math.abs(points) === 1 ? singular : name}`;
+}

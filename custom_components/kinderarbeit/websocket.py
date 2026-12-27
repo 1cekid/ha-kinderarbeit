@@ -343,7 +343,11 @@ def _purchase_view(purchase: Purchase) -> dict[str, Any]:
 
 
 def _currency_view(manager: Manager) -> dict[str, str]:
-    return {"name": manager.currency_name, "icon": manager.currency_icon}
+    return {
+        "name": manager.currency_name,
+        "singular": manager.currency_singular,
+        "icon": manager.currency_icon,
+    }
 
 
 def _tasks_view(manager: Manager, child_id: str, now: datetime) -> list[dict[str, Any]]:

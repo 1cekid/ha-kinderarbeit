@@ -49,6 +49,7 @@ from .photos import async_drop_photo, async_keep_photo
 from .shop import async_script_works
 
 ATTR_ALLOW_DUPLICATE = "allow_duplicate"
+ATTR_NOTIFY = "notify"
 ATTR_AVAILABLE_FROM = "available_from"
 ATTR_DATE = "date"
 ATTR_DEADLINE = "deadline"
@@ -264,6 +265,7 @@ async def _create_task(caller: Caller) -> ServiceResponse:
                 changes={k: v for k, v in data.items() if k in fields},
                 time_shift=data[ATTR_TIME_SHIFT],
                 allow_duplicate=data[ATTR_ALLOW_DUPLICATE],
+                notify=data[ATTR_NOTIFY],
             )
             for child_id in targets
         ],
@@ -282,6 +284,7 @@ async def _create_group_tasks(caller: Caller) -> ServiceResponse:
                 day=data.get(ATTR_DATE),
                 time_shift=data[ATTR_TIME_SHIFT],
                 allow_duplicate=data[ATTR_ALLOW_DUPLICATE],
+                notify=data[ATTR_NOTIFY],
             )
             for child_id in caller.targets()
         ],
@@ -309,7 +312,10 @@ async def _assign_task(caller: Caller) -> ServiceResponse:
             translation_domain=DOMAIN, translation_key="target_required"
         )
     task = caller.run(
-        caller.manager.engine.assign_task, caller.data[ATTR_TASK_ID], child_id
+        caller.manager.engine.assign_task,
+        caller.data[ATTR_TASK_ID],
+        child_id,
+        notify=caller.data[ATTR_NOTIFY],
     )
     return _task_response(caller, task)
 
@@ -672,6 +678,7 @@ async def _get_config(caller: Caller) -> ServiceResponse:
     return {
         "currency": {
             "name": caller.manager.currency_name,
+            "singular": caller.manager.currency_singular,
             "icon": caller.manager.currency_icon,
         },
         "children": [
@@ -712,6 +719,7 @@ _PARENT_ACTIONS: list[tuple[str, _Handler, dict[Any, Any], SupportsResponse]] = 
             probatio.Optional(ATTR_DATE): cv.date,
             probatio.Optional(ATTR_TIME_SHIFT, default=timedelta): cv.time_period,
             probatio.Optional(ATTR_ALLOW_DUPLICATE, default=False): cv.boolean,
+            probatio.Optional(ATTR_NOTIFY, default=True): cv.boolean,
             **_TASK_SCHEMA,
             probatio.Optional(ATTR_AVAILABLE_FROM): probatio.Any(None, _MOMENT),
             probatio.Optional(ATTR_DEADLINE): probatio.Any(None, _MOMENT),
@@ -727,6 +735,7 @@ _PARENT_ACTIONS: list[tuple[str, _Handler, dict[Any, Any], SupportsResponse]] = 
             probatio.Optional(ATTR_DATE): cv.date,
             probatio.Optional(ATTR_TIME_SHIFT, default=timedelta): cv.time_period,
             probatio.Optional(ATTR_ALLOW_DUPLICATE, default=False): cv.boolean,
+            probatio.Optional(ATTR_NOTIFY, default=True): cv.boolean,
         },
         SupportsResponse.OPTIONAL,
     ),
@@ -749,6 +758,7 @@ _PARENT_ACTIONS: list[tuple[str, _Handler, dict[Any, Any], SupportsResponse]] = 
             **_TASK_ID,
             probatio.Exclusive(ATTR_DEVICE_ID, "target"): cv.string,
             probatio.Exclusive(ATTR_POOL, "target"): cv.boolean,
+            probatio.Optional(ATTR_NOTIFY, default=True): cv.boolean,
         },
         SupportsResponse.OPTIONAL,
     ),

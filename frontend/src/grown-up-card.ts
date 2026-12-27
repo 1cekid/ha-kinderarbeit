@@ -37,6 +37,7 @@ type Topic =
   | "reference"
   | "show_reference"
   | "notify_parents"
+  | "notify_child"
   | "reward_approval"
   | "script";
 type Face = Pick<ChildView["child"], "id" | "color" | "picture" | "name"> & {
@@ -79,6 +80,8 @@ export abstract class GrownUpCard<
   private _busy = false;
   private _unsubscribe?: () => void;
   private _releasePage?: () => void;
+  /** The dialog that was opened last. */
+  private _opened?: HTMLDialogElement;
 
   /** What sends the view. */
   protected abstract readonly _command: string;
@@ -152,7 +155,9 @@ export abstract class GrownUpCard<
     if (this.hass && !this._unsubscribe && this.isConnected) this._subscribe();
     if (changed.has("_sheet") && this._sheet) {
       const dialog = this.renderRoot.querySelector("dialog")!;
-      if (!dialog.open) {
+      // Once closed it stays closed, although it is still there for a moment.
+      if (dialog !== this._opened) {
+        this._opened = dialog;
         dialog.showModal();
         this._releasePage = holdPage();
       }

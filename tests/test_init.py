@@ -17,6 +17,7 @@ from custom_components.kinderarbeit.const import DOMAIN
 from custom_components.kinderarbeit.diagnostics import (
     async_get_config_entry_diagnostics,
 )
+from custom_components.kinderarbeit.model import Child, Data
 
 from .conftest import Act
 
@@ -61,6 +62,23 @@ async def test_remove(
     assert hass_storage[DOMAIN]["data"]["ledger"][0]["points"] == 1
     await hass.config_entries.async_remove(entry.entry_id)
     assert DOMAIN not in hass_storage
+
+
+async def test_new_notices(hass: HomeAssistant, hass_storage: dict[str, Any]) -> None:
+    """Who gets notifications also gets those that came with an update."""
+    data = Data(
+        children={
+            key: Child(id=key, name=key, notices=notices)
+            for key, notices in (("a", ["pool"]), ("b", []))
+        }
+    ).as_dict()
+    hass_storage[DOMAIN] = {"version": 1, "minor_version": 1, "data": data}
+    entry = MockConfigEntry(domain=DOMAIN)
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    children = entry.runtime_data.engine.data.children
+    assert children["a"].notices == ["pool", "unlocked", "missed"]
+    assert children["b"].notices == []
 
 
 async def test_remove_device(

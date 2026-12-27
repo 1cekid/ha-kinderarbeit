@@ -54,6 +54,7 @@ async def test_options(
         result["flow_id"],
         {
             "currency_name": "Cookies",
+            "currency_singular": "Cookie",
             "currency_icon": "mdi:cookie",
             "parents": [parent.id],
             "pool_limit": 1,
@@ -70,6 +71,7 @@ async def test_options(
     assert not manager.engine._reminder
     assert (await act("get_config"))["currency"] == {
         "name": "Cookies",
+        "singular": "Cookie",
         "icon": "mdi:cookie",
     }
     balance = hass.states.get("sensor.anna_balance")

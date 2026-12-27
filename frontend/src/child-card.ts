@@ -8,7 +8,7 @@ import { doneOf, progressMarks, progressStyles } from "./progress";
 import { styles } from "./child-card-styles";
 import { confetti } from "./confetti";
 import { loadFonts } from "./fonts";
-import { colorOf, initial, kidColor, number, signed, timeText } from "./format";
+import { amount, colorOf, initial, kidColor, number, signed, timeText } from "./format";
 import {
   type Hass,
   errorText,
@@ -107,6 +107,8 @@ export class ChildCard extends LitElement {
   /** Ends the current subscription, and with it everything that is still on its way. */
   private _unsubscribe?: () => void;
   private _releasePage?: () => void;
+  /** The dialog that was opened last. */
+  private _opened?: HTMLDialogElement;
 
   constructor() {
     super();
@@ -220,11 +222,13 @@ export class ChildCard extends LitElement {
       this._subscribe();
     if (this._sheet || this._shop) {
       const dialog = this.renderRoot.querySelector("dialog");
-      if (dialog && !dialog.open) {
+      // Once closed it stays closed, although it is still there for a moment.
+      if (dialog && dialog !== this._opened) {
+        this._opened = dialog;
         dialog.showModal();
         this._releasePage = holdPage();
       }
-    }
+    } else this._opened = undefined;
   }
 
   // Actions
@@ -461,6 +465,10 @@ export class ChildCard extends LitElement {
           : task.description,
       !task.lock_reason && this._due(task),
       !task.lock_reason && task.photo && this._t("with_photo"),
+      !task.lock_reason &&
+        task.points_mode === "fixed" &&
+        task.points &&
+        amount(task.points, this._view!.currency),
     ]
       .filter(Boolean)
       .join(". ");
@@ -536,7 +544,7 @@ export class ChildCard extends LitElement {
 
   /** The points, which are also the way into the shop. */
   private _points(view: ChildView) {
-    const label = `${view.balance} ${view.currency.name}`;
+    const label = amount(view.balance, view.currency);
     const look = classMap({ pts: true, debt: view.balance < 0 });
     if (!view.rewards.length && !view.purchases.length)
       return html`<span class=${look} aria-label=${label}>${this._amount(view.balance)}</span>`;
@@ -873,7 +881,7 @@ export class ChildCard extends LitElement {
     const note = [status, entry.note].filter(Boolean).join(": ");
     const worth =
       entry.points &&
-      `${quiet ? entry.points : signed(entry.points)} ${this._view!.currency.name}`;
+      amount(entry.points, this._view!.currency, quiet ? number : signed);
     return html`<div
       class=${classMap({
         line: true,
@@ -966,8 +974,8 @@ export class ChildCard extends LitElement {
     const spoken = [
       title,
       description,
-      `${price} ${view.currency.name}`,
-      missing > 0 && this._t("missing_points", { n: missing }),
+      amount(price, view.currency),
+      missing > 0 && this._t("missing_points", { n: amount(missing, view.currency) }),
     ];
     return html`<div
       class=${classMap({ offer: true, off: missing > 0 })}
@@ -980,7 +988,7 @@ export class ChildCard extends LitElement {
       <b>${title}</b>
       ${description ? html`<small>${description}</small>` : nothing}
       ${missing > 0
-        ? html`<span class="saved" role="img" aria-label=${this._t("missing_points", { n: missing })}
+        ? html`<span class="saved" role="img" aria-label=${this._t("missing_points", { n: amount(missing, view.currency) })}
             ><i style=${styleMap({ width: `${(100 * Math.max(0, view.balance)) / price}%` })}></i
             ><span>${this._t("missing_points", { n: missing })}</span></span
           >`
@@ -988,7 +996,7 @@ export class ChildCard extends LitElement {
       <button
         class="take"
         ?disabled=${missing > 0}
-        aria-label="${this._t("buy_for", { title })}: ${price} ${view.currency.name}"
+        aria-label="${this._t("buy_for", { title })}: ${amount(price, view.currency)}"
         @click=${() => {
           this._failure = undefined;
           this._shop = { offer };
@@ -1006,8 +1014,8 @@ export class ChildCard extends LitElement {
     // Points can also be taken away while the child is thinking.
     const left =
       rest < 0
-        ? this._t("missing_points", { n: `${-rest} ${view.currency.name}` })
-        : this._t("left_after", { n: `${rest} ${view.currency.name}` });
+        ? this._t("missing_points", { n: amount(-rest, view.currency) })
+        : this._t("left_after", { n: amount(rest, view.currency) });
     const agree = approval && this._t("parents_agree");
     return html`${this._dialogTop(title)}
       <div
@@ -1018,7 +1026,7 @@ export class ChildCard extends LitElement {
         ${this._sayButton(
           id,
           title,
-          [title, `${price} ${view.currency.name}`, left, agree].filter(Boolean).join(". "),
+          [title, amount(price, view.currency), left, agree].filter(Boolean).join(". "),
         )}
       </div>
       <p>${left}${agree ? html`<br />${agree}` : nothing}</p>

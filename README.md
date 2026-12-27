@@ -65,12 +65,13 @@ Unter **Einstellungen → Geräte & Dienste → Kinderarbeit → Konfigurieren**
 
 | Option | Bedeutung |
 |---|---|
-| Name und Symbol der Punkte | Wie eure Währung heißt und aussieht, z. B. Sterne, Münzen oder Kekse. Wird schon beim Einrichten abgefragt. |
+| Name, Einzahl und Symbol der Punkte | Wie eure Währung heißt und aussieht, z. B. „Münzen“ und „Münze“. So steht und klingt es überall. Wird schon beim Einrichten abgefragt. |
 | Eltern ohne Adminrechte | Benutzer, die verwalten und freigeben dürfen. Admins dürfen das immer. |
 | Pool-Aufgaben gleichzeitig | Wie viele Pool-Aufgaben ein Kind gleichzeitig haben kann (Standard 2) |
 | Fotos löschen nach | Tage nach eurer Entscheidung (Standard 7, höchstens 30) |
 | Stimme | Liest auf der Kinderkarte vor. Ohne Angabe die erste Sprachausgabe von Home Assistant |
 | Eltern benachrichtigen über | Notify-Dienste, an die jede Freigabe geht |
+| Verpasste Pflichtaufgaben melden | Ob auch ihr davon erfahrt |
 | Erinnerung vor Fristende | Minuten vor der Frist, Standard 30, 0 schaltet sie ab |
 
 ## Beispiele
@@ -111,8 +112,18 @@ actions:
 
 Die Integration verschickt sie selbst, über jeden Notify-Dienst (`notify.…`):
 
-- **Eltern** (Optionen der Integration): alles, was eine Freigabe braucht.
-- **Kinder** (Verwaltungskarte, je Kind): neue Aufgaben, Erinnerung vor Fristende, Rückmeldung der Eltern, Schwarzes Brett. Jedes davon lässt sich abschalten.
+- **Eltern** (Optionen der Integration): alles, was eine Freigabe braucht, Käufe zum Einlösen und verpasste Pflichtaufgaben.
+- **Kinder** (Verwaltungskarte, je Kind): neue Aufgaben, „Jetzt machbar“, Erinnerung vor Fristende, Verpasstes, Rückmeldung der Eltern, Schwarzes Brett. Jedes davon lässt sich abschalten.
+
+Alle sind gleich aufgebaut. Der Titel ist immer „Kinderarbeit“, im Text steht, was passiert ist, worum es geht, die Punkte mit Vorzeichen und warum oder bis wann:
+
+> Neue Aufgabe: Zimmer aufräumen · +5 Münzen · Pflicht, sonst −2 Münzen · bis 18:00
+>
+> Mia · Bitte freigeben: Zimmer aufräumen · +5 Münzen
+>
+> Genehmigt: Zimmer aufräumen · +5 Münzen · „Super!“ · Kontostand: 12 Münzen
+
+Beim Anlegen und Zuweisen lässt sich die Nachricht einzeln abschalten: in der Elternkarte mit „Kind benachrichtigen“, in Automationen mit `notify: false` bei `create_task`, `create_group_tasks` und `assign_task`. Eigene Automationen sehen das an `trigger.notify`. Eine Gruppe meldet sich nur einmal, mit allen Titeln.
 
 Knöpfe und das Verschwinden erledigter Nachrichten gibt es mit der Home-Assistant-App. Andere Dienste bekommen dieselben Daten (`tag`, `actions`) und können sie weiterreichen.
 

@@ -11,7 +11,9 @@ class Notice(StrEnum):
     """What a child gets a notification about."""
 
     NEW_TASK = "new_task"
+    UNLOCKED = "unlocked"
     REMINDER = "reminder"
+    MISSED = "missed"
     FEEDBACK = "feedback"
     POOL = "pool"
 

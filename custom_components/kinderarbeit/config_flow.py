@@ -17,7 +17,9 @@ import probatio
 from .const import (
     CONF_CURRENCY_ICON,
     CONF_CURRENCY_NAME,
+    CONF_CURRENCY_SINGULAR,
     CONF_PARENTS,
+    CONF_PARENTS_MISSED,
     CONF_PARENTS_NOTIFY,
     CONF_PHOTO_DAYS,
     CONF_POOL_LIMIT,
@@ -39,6 +41,11 @@ def _currency_schema(hass: HomeAssistant, options: Mapping[str, Any]) -> dict[An
         probatio.Required(
             CONF_CURRENCY_NAME,
             default=options.get(CONF_CURRENCY_NAME, default_currency_name(hass)),
+        ): selector.TextSelector(),
+        # A default would come back whenever somebody empties it.
+        probatio.Optional(
+            CONF_CURRENCY_SINGULAR,
+            description={"suggested_value": options.get(CONF_CURRENCY_SINGULAR)},
         ): selector.TextSelector(),
         probatio.Required(
             CONF_CURRENCY_ICON,
@@ -109,6 +116,10 @@ class KinderarbeitOptionsFlow(OptionsFlowWithReload):
                         mode=selector.SelectSelectorMode.DROPDOWN,
                     )
                 ),
+                probatio.Required(
+                    CONF_PARENTS_MISSED,
+                    default=options.get(CONF_PARENTS_MISSED, True),
+                ): selector.BooleanSelector(),
                 probatio.Required(
                     CONF_POOL_LIMIT,
                     default=options.get(CONF_POOL_LIMIT, DEFAULT_POOL_LIMIT),

@@ -99,8 +99,10 @@ async def test_approval(
             "mobile_app_mum_s_phone",
             "mobile_app_dad",
         ]
-        assert sent[0][1]["title"] == "Anna: Room"
-        assert sent[0][1]["message"] == "5 Points · „All of it“"
+        assert sent[0][1]["title"] == "Kinderarbeit"
+        assert sent[0][1]["message"] == (
+            "Anna · Bitte freigeben: Room · +5 Points · „All of it“"
+        )
         assert sent[0][1]["data"]["clickAction"] == "/parents"
         return [action["action"] for action in sent[0][1]["data"]["actions"]]
 
@@ -136,7 +138,7 @@ async def test_approval(
     # A request says enough by itself.
     phones.take()
     await act("request_points", device_id=anna, text="Cooked", points=0)
-    assert phones.take()[0][1]["message"] == "Bitte freigeben"
+    assert phones.take()[0][1]["message"] == "Anna · Bitte freigeben: Cooked"
     await tap(hass, "KINDERARBEIT_REJECT_unknown", parent.id)
 
 
@@ -148,8 +150,8 @@ async def test_notice_board(
     car = (await act("create_task", pool=True, title="Car", points=9))["created"][0]
     [(_, sent)] = phones.take()
     assert (sent["title"], sent["message"]) == (
-        "Neu am Schwarzen Brett",
-        "Car · 9 Points",
+        "Kinderarbeit",
+        "Neu am Schwarzen Brett: Car · +9 Points",
     )
     await act("claim_task", task_id=car["id"], device_id=anna)
     [(_, gone)] = phones.take()
@@ -157,7 +159,7 @@ async def test_notice_board(
     assert gone["data"]["tag"] == sent["data"]["tag"]
     await act("release_task", task_id=car["id"], device_id=anna)
     [(_, sent)] = phones.take()
-    assert sent["title"] == "Wieder am Schwarzen Brett"
+    assert sent["message"].startswith("Wieder am Schwarzen Brett: Car")
 
 
 @pytest.mark.parametrize("deductions", [True, False])
@@ -183,15 +185,18 @@ async def test_feedback(
     await act("add_points", device_id=anna, points=5, reason="Cooked")
     [(_, sent)] = phones.take()
     assert (sent["title"], sent["message"]) == (
-        "+5 Points",
-        "Cooked · Du hast jetzt 6.",
+        "Kinderarbeit",
+        "Cooked · +5 Points · Kontostand: 6",
     )
     await act("add_points", device_id=anna, points=-2, reason="Gift")
-    titles = [data["title"] for _, data in phones.take()]
-    assert titles == (["\N{MINUS SIGN}2 Points"] if deductions else [])
+    texts = [data["message"] for _, data in phones.take()]
+    assert texts == (
+        ["Gift · \N{MINUS SIGN}2 Points · Kontostand: 4"] if deductions else []
+    )
 
     request = await act("request_points", device_id=anna, text="Sang", points=1)
     await act("reject_submission", submission_id=request["id"])
     [(_, sent)] = phones.take()
-    assert sent["title"] == "Nicht angenommen: Sang"
-    assert sent["message"] == "Frag deine Eltern, was noch fehlt."
+    assert sent["message"] == (
+        "Nicht angenommen: Sang · Frag deine Eltern, was noch fehlt"
+    )

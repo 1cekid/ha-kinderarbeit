@@ -74,7 +74,7 @@ function filled(data: Record<string, unknown>): Record<string, unknown> {
     Object.entries(data).filter(([, value]) => value != null && value !== ""),
   );
 }
-const NOTICES = ["new_task", "reminder", "feedback", "pool"] as const;
+const NOTICES = ["new_task", "unlocked", "reminder", "missed", "feedback", "pool"] as const;
 const NEW_CHILD: Draft = {
   name: "",
   color: null,

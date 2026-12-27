@@ -6,10 +6,12 @@
         "description": "Children do tasks and earn points. What should points be called?",
         "data": {
           "currency_name": "Name of the points",
+          "currency_singular": "Name of a single point",
           "currency_icon": "Icon of the points"
         },
         "data_description": {
-          "currency_name": "For example stars, coins or cookies.",
+          "currency_name": "More than one of them, for example stars, coins or cookies.",
+          "currency_singular": "For “1 coin” if the name is “coins”. Empty means the same as the name.",
           "currency_icon": "Shown next to every amount."
         }
       }
@@ -21,18 +23,22 @@
         "title": "Settings",
         "data": {
           "currency_name": "Name of the points",
+          "currency_singular": "Name of a single point",
           "currency_icon": "Icon of the points",
           "parents": "Parents without admin rights",
           "parents_notify": "Notify parents through",
+          "parents_missed": "Report missed mandatory tasks",
           "pool_limit": "Tasks from the pool at a time",
           "photo_days": "Delete photos after",
           "reminder": "Reminder before the deadline"
         },
         "data_description": {
-          "currency_name": "For example stars, coins or cookies.",
+          "currency_name": "More than one of them, for example stars, coins or cookies.",
+          "currency_singular": "For “1 coin” if the name is “coins”. Empty means the same as the name.",
           "currency_icon": "Shown next to every amount.",
           "parents": "These users may manage and approve everything here. Administrators always can.",
-          "parents_notify": "Gets every approval that waits for you. Any notify actions, also several.",
+          "parents_notify": "Gets everything that waits for you. Any notify actions, also several.",
+          "parents_missed": "Whether you also hear what a child didn't get done in time.",
           "pool_limit": "How many tasks from the pool a child can hold at the same time.",
           "photo_days": "A photo disappears this many days after your decision.",
           "reminder": "How many minutes before the deadline a child is reminded of an open mandatory task. 0 turns that off."
@@ -268,7 +274,9 @@
     "notices": {
       "options": {
         "new_task": "New task",
+        "unlocked": "Can be done now",
         "reminder": "Reminder before the deadline",
+        "missed": "Missed",
         "feedback": "Feedback from the parents",
         "pool": "Notice board"
       }
@@ -379,6 +387,10 @@
           "name": "Allow duplicates",
           "description": "Create the task even if one from the same template exists for that day."
         },
+        "notify": {
+          "name": "Notify child",
+          "description": "Whether children get a message now. Reminders before the deadline still come."
+        },
         "time_shift": {
           "name": "Time shift",
           "description": "Moves “Available from” and “Deadline”, e.g. 1 hour later or earlier."
@@ -408,6 +420,10 @@
         "allow_duplicate": {
           "name": "Allow duplicates",
           "description": "Create the task even if one from the same template exists for that day."
+        },
+        "notify": {
+          "name": "Notify child",
+          "description": "Whether children get a message now. Reminders before the deadline still come."
         },
         "time_shift": {
           "name": "Time shift",
@@ -522,6 +538,10 @@
         "pool": {
           "name": "Pool",
           "description": "Put it into the pool, where any child can take it."
+        },
+        "notify": {
+          "name": "Notify child",
+          "description": "Whether children get a message now. Reminders before the deadline still come."
         }
       }
     },
@@ -1126,24 +1146,42 @@
     "by_deadline": "Handed in automatically",
     "please_decide": "Please decide",
     "new_task": "New task",
-    "new_tasks": "{count} new tasks",
-    "reminder": "Don't forget: {title}",
-    "time_until": "Time until {time}",
-    "approved": "Approved: {title}",
+    "reminder": "Don't forget",
+    "time_until": "until {time}",
+    "approved": "Approved",
     "well_done": "Well done!",
-    "again": "Once more, please: {title}",
-    "rejected": "Not accepted: {title}",
-    "ask_parents": "Ask your parents what is missing.",
-    "balance": "You have {balance} now.",
+    "again": "Once more, please",
+    "rejected": "Not accepted",
+    "ask_parents": "Ask your parents what is missing",
+    "balance": "Balance: {balance}",
     "pool": "New on the notice board",
     "pool_again": "Back on the notice board",
-    "wants_to_buy": "Please agree",
+    "wants_to_buy": "Please agree to buy",
     "hand_over": "Bought, please hand it over",
-    "script_failed": "The script failed, please hand it over or refund it",
+    "script_failed": "The script failed",
     "refuse": "Refuse",
     "why_not": "Why not?",
-    "refunded": "Refunded: {title}",
+    "refunded": "Refunded",
     "points_back": "{points} back",
-    "have_fun": "Have fun!"
+    "have_fun": "Have fun!",
+    "points_missing": "Points still to be set",
+    "proposed": "proposed",
+    "new_task_many": "{count} new tasks",
+    "unlocked": "You can do this now",
+    "unlocked_many": "You can do this now",
+    "missed": "Missed",
+    "mandatory": "Mandatory",
+    "mandatory_penalty": "Mandatory, or else {points}",
+    "you_propose": "you propose the points",
+    "from_time": "from {time}",
+    "after_tasks": "only after: {titles}",
+    "deadline_was": "Deadline was {time}",
+    "reopened": "Open again",
+    "bonus": "Bonus",
+    "deduction": "Deduction",
+    "taken_back": "Taken back",
+    "pool_many": "New on the notice board",
+    "pool_again_many": "Back on the notice board",
+    "do_it_yourself": "Please hand it over or refund it"
   }
 }
