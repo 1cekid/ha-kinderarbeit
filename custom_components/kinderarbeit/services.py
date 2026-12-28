@@ -64,6 +64,7 @@ ATTR_POOL = "pool"
 ATTR_PRICE = "price"
 ATTR_PURCHASE_ID = "purchase_id"
 ATTR_REASON = "reason"
+ATTR_UPDATE = "update_existing"
 ATTR_REWARD_ID = "reward_id"
 ATTR_PHOTO = "photo"
 ATTR_SCRIPT = "script"
@@ -111,6 +112,7 @@ _SPEC_SCHEMA: dict[Any, Any] = {
     probatio.Optional("penalty"): _POINTS,
     probatio.Optional("on_deadline"): probatio.Coerce(OnDeadline),
     probatio.Optional(ATTR_PHOTO): cv.boolean,
+    probatio.Optional("photo_hint"): probatio.Any(None, cv.string),
     probatio.Optional("reference"): probatio.Any(None, _MEDIA),
     probatio.Optional("show_reference"): cv.boolean,
     probatio.Optional("info"): cv.boolean,
@@ -120,6 +122,8 @@ _SPEC_SCHEMA: dict[Any, Any] = {
     probatio.Optional("max_rejections"): probatio.Any(
         None, probatio.All(probatio.Coerce(int), probatio.Range(min=1))
     ),
+    probatio.Optional("after_approval"): cv.boolean,
+    probatio.Optional("pool_time"): probatio.Any(None, _SECONDS),
     probatio.Optional("claim_timeout"): probatio.Any(None, _SECONDS),
 }
 _TASK_SCHEMA: dict[Any, Any] = {
@@ -220,7 +224,7 @@ async def _async_get_caller(call: ServiceCall, *, children: bool) -> Caller:
 def _task_response(caller: Caller, task: Task) -> dict[str, Any]:
     engine = caller.manager.engine
     now = dt_util.utcnow()
-    finished = task.status is TaskStatus.APPROVED
+    finished = engine.is_fulfilled(task)
     data = task.as_dict()
     if caller.role is Role.CHILD:
         # How it is checked is none of the children's business.
@@ -239,8 +243,11 @@ def _task_response(caller: Caller, task: Task) -> dict[str, Any]:
 
 
 def _submission_response(caller: Caller, submission: Submission) -> dict[str, Any]:
+    data = submission.as_dict()
+    if caller.role is Role.CHILD:
+        del data["doubt"]
     return {
-        **submission.as_dict(),
+        **data,
         "photo": submission.photo_path,
         "photo_media": submission.photo_media,
         "device_id": caller.manager.async_device_id(submission.child_id),
@@ -253,6 +260,7 @@ def _submission_response(caller: Caller, submission: Submission) -> dict[str, An
 def _create_response(caller: Caller, results: list[CreateResult]) -> ServiceResponse:
     return {
         "created": [_task_response(caller, t) for r in results for t in r.created],
+        "updated": [_task_response(caller, t) for r in results for t in r.updated],
         "skipped": [
             {"template": key, "reason": reason}
             for r in results
@@ -264,6 +272,13 @@ def _create_response(caller: Caller, results: list[CreateResult]) -> ServiceResp
             for task, key in r.dropped
         ],
     }
+
+
+def _with_end(values: dict[str, Any]) -> dict[str, Any]:
+    """Hand in what is for information only, unless something else is wanted."""
+    if values.get("info"):
+        values.setdefault("on_deadline", OnDeadline.SUBMIT)
+    return values
 
 
 async def _create_task(caller: Caller) -> ServiceResponse:
@@ -278,9 +293,10 @@ async def _create_task(caller: Caller) -> ServiceResponse:
                 template_key=data.get(ATTR_TEMPLATE),
                 child_id=child_id,
                 day=data.get(ATTR_DATE),
-                changes={k: v for k, v in data.items() if k in fields},
+                changes=_with_end({k: v for k, v in data.items() if k in fields}),
                 time_shift=data[ATTR_TIME_SHIFT],
                 notify=data[ATTR_NOTIFY],
+                refresh=data[ATTR_UPDATE],
             )
             for child_id in targets
         ],
@@ -299,6 +315,7 @@ async def _create_group_tasks(caller: Caller) -> ServiceResponse:
                 day=data.get(ATTR_DATE),
                 time_shift=data[ATTR_TIME_SHIFT],
                 notify=data[ATTR_NOTIFY],
+                refresh=data[ATTR_UPDATE],
             )
             for child_id in caller.targets()
         ],
@@ -306,7 +323,7 @@ async def _create_group_tasks(caller: Caller) -> ServiceResponse:
 
 
 async def _update_task(caller: Caller) -> ServiceResponse:
-    changes = {k: v for k, v in caller.data.items() if k != ATTR_TASK_ID}
+    changes = _with_end({k: v for k, v in caller.data.items() if k != ATTR_TASK_ID})
     task = caller.run(
         caller.manager.engine.update_task, caller.data[ATTR_TASK_ID], changes
     )
@@ -444,7 +461,13 @@ def _end_of_day_if_late(manager: Manager, submission_id: str) -> datetime | None
     data = manager.engine.data
     submission = data.submissions.get(submission_id)
     task = data.tasks.get(submission.task_id or "") if submission else None
-    if task is None or task.deadline is None or task.deadline > dt_util.utcnow():
+    if (
+        task is None
+        or task.deadline is None
+        or task.deadline > dt_util.utcnow()
+        # That gets its time again anyway.
+        or task.from_pool
+    ):
         return None
     return datetime.combine(dt_util.now().date(), time(23, 59, 59))
 
@@ -457,7 +480,9 @@ def _moment(value: datetime | time | None) -> datetime | None:
 
 async def _escalate_submission(caller: Caller) -> ServiceResponse:
     submission = caller.manager.async_run(
-        lambda engine, _: engine.escalate_submission(caller.data[ATTR_SUBMISSION_ID]),
+        lambda engine, _: engine.escalate_submission(
+            caller.data[ATTR_SUBMISSION_ID], reason=caller.data.get(ATTR_REASON)
+        ),
         caller.call.context,
     )
     return _submission_response(caller, submission)
@@ -606,7 +631,7 @@ async def _delete_child(caller: Caller) -> None:
 
 
 async def _save_template(caller: Caller) -> None:
-    values = dict(caller.data)
+    values = _with_end(dict(caller.data))
     template = Template(key=values.pop(ATTR_TEMPLATE), **values)
     caller.manager.async_run(
         lambda engine, _: engine.save_template(template), caller.call.context
@@ -725,6 +750,7 @@ _PARENT_ACTIONS: list[tuple[str, _Handler, dict[Any, Any], SupportsResponse]] = 
             probatio.Optional(ATTR_TEMPLATE): cv.slug,
             probatio.Optional(ATTR_DATE): cv.date,
             probatio.Optional(ATTR_TIME_SHIFT, default=timedelta): cv.time_period,
+            probatio.Optional(ATTR_UPDATE, default=True): cv.boolean,
             probatio.Optional(ATTR_NOTIFY, default=True): cv.boolean,
             **_TASK_SCHEMA,
             probatio.Optional(ATTR_AVAILABLE_FROM): probatio.Any(None, _MOMENT),
@@ -740,6 +766,7 @@ _PARENT_ACTIONS: list[tuple[str, _Handler, dict[Any, Any], SupportsResponse]] = 
             probatio.Required(ATTR_GROUP): cv.slug,
             probatio.Optional(ATTR_DATE): cv.date,
             probatio.Optional(ATTR_TIME_SHIFT, default=timedelta): cv.time_period,
+            probatio.Optional(ATTR_UPDATE, default=True): cv.boolean,
             probatio.Optional(ATTR_NOTIFY, default=True): cv.boolean,
         },
         SupportsResponse.OPTIONAL,
@@ -792,7 +819,7 @@ _PARENT_ACTIONS: list[tuple[str, _Handler, dict[Any, Any], SupportsResponse]] = 
     (
         "escalate_submission",
         _escalate_submission,
-        _SUBMISSION_ID,
+        {**_SUBMISSION_ID, probatio.Optional(ATTR_REASON): cv.string},
         SupportsResponse.OPTIONAL,
     ),
     (

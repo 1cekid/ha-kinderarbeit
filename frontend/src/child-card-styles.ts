@@ -588,6 +588,26 @@ export const styles = css`
     -webkit-mask: none;
     mask: none;
   }
+  .tile.info {
+    outline: 2px dashed var(--rule);
+    outline-offset: -4px;
+  }
+  .info-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 700;
+  }
+  .hint {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .hint p {
+    flex: 1;
+    margin: 0;
+    white-space: pre-line;
+  }
   .big.off .picture {
     background: var(--muted);
     color: var(--paper);

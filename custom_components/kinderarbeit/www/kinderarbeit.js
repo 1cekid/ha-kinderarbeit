@@ -1,6 +1,6 @@
-var fe=globalThis,ge=fe.ShadowRoot&&(fe.ShadyCSS===void 0||fe.ShadyCSS.nativeShadow)&&"adoptedStyleSheets"in Document.prototype&&"replace"in CSSStyleSheet.prototype,Qe=Symbol(),bt=new WeakMap,se=class{constructor(n,e,t){if(this._$cssResult$=!0,t!==Qe)throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");this.cssText=n,this.t=e}get styleSheet(){let n=this.o,e=this.t;if(ge&&n===void 0){let t=e!==void 0&&e.length===1;t&&(n=bt.get(e)),n===void 0&&((this.o=n=new CSSStyleSheet).replaceSync(this.cssText),t&&bt.set(e,n))}return n}toString(){return this.cssText}},vt=o=>new se(typeof o=="string"?o:o+"",void 0,Qe),S=(o,...n)=>{let e=o.length===1?o[0]:n.reduce((t,i,s)=>t+(a=>{if(a._$cssResult$===!0)return a.cssText;if(typeof a=="number")return a;throw Error("Value passed to 'css' function must be a 'css' function result: "+a+". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.")})(i)+o[s+1],o[0]);return new se(e,o,Qe)},yt=(o,n)=>{if(ge)o.adoptedStyleSheets=n.map(e=>e instanceof CSSStyleSheet?e:e.styleSheet);else for(let e of n){let t=document.createElement("style"),i=fe.litNonce;i!==void 0&&t.setAttribute("nonce",i),t.textContent=e.cssText,o.appendChild(t)}},Xe=ge?o=>o:o=>o instanceof CSSStyleSheet?(n=>{let e="";for(let t of n.cssRules)e+=t.cssText;return vt(e)})(o):o;var{is:vi,defineProperty:yi,getOwnPropertyDescriptor:xi,getOwnPropertyNames:ki,getOwnPropertySymbols:$i,getPrototypeOf:wi}=Object,be=globalThis,xt=be.trustedTypes,Si=xt?xt.emptyScript:"",Ti=be.reactiveElementPolyfillSupport,oe=(o,n)=>o,et={toAttribute(o,n){switch(n){case Boolean:o=o?Si:null;break;case Object:case Array:o=o==null?o:JSON.stringify(o)}return o},fromAttribute(o,n){let e=o;switch(n){case Boolean:e=o!==null;break;case Number:e=o===null?null:Number(o);break;case Object:case Array:try{e=JSON.parse(o)}catch{e=null}}return e}},$t=(o,n)=>!vi(o,n),kt={attribute:!0,type:String,converter:et,reflect:!1,useDefault:!1,hasChanged:$t};Symbol.metadata??=Symbol("metadata"),be.litPropertyMetadata??=new WeakMap;var z=class extends HTMLElement{static addInitializer(n){this._$Ei(),(this.l??=[]).push(n)}static get observedAttributes(){return this.finalize(),this._$Eh&&[...this._$Eh.keys()]}static createProperty(n,e=kt){if(e.state&&(e.attribute=!1),this._$Ei(),this.prototype.hasOwnProperty(n)&&((e=Object.create(e)).wrapped=!0),this.elementProperties.set(n,e),!e.noAccessor){let t=Symbol(),i=this.getPropertyDescriptor(n,t,e);i!==void 0&&yi(this.prototype,n,i)}}static getPropertyDescriptor(n,e,t){let{get:i,set:s}=xi(this.prototype,n)??{get(){return this[e]},set(a){this[e]=a}};return{get:i,set(a){let d=i?.call(this);s?.call(this,a),this.requestUpdate(n,d,t)},configurable:!0,enumerable:!0}}static getPropertyOptions(n){return this.elementProperties.get(n)??kt}static _$Ei(){if(this.hasOwnProperty(oe("elementProperties")))return;let n=wi(this);n.finalize(),n.l!==void 0&&(this.l=[...n.l]),this.elementProperties=new Map(n.elementProperties)}static finalize(){if(this.hasOwnProperty(oe("finalized")))return;if(this.finalized=!0,this._$Ei(),this.hasOwnProperty(oe("properties"))){let e=this.properties,t=[...ki(e),...$i(e)];for(let i of t)this.createProperty(i,e[i])}let n=this[Symbol.metadata];if(n!==null){let e=litPropertyMetadata.get(n);if(e!==void 0)for(let[t,i]of e)this.elementProperties.set(t,i)}this._$Eh=new Map;for(let[e,t]of this.elementProperties){let i=this._$Eu(e,t);i!==void 0&&this._$Eh.set(i,e)}this.elementStyles=this.finalizeStyles(this.styles)}static finalizeStyles(n){let e=[];if(Array.isArray(n)){let t=new Set(n.flat(1/0).reverse());for(let i of t)e.unshift(Xe(i))}else n!==void 0&&e.push(Xe(n));return e}static _$Eu(n,e){let t=e.attribute;return t===!1?void 0:typeof t=="string"?t:typeof n=="string"?n.toLowerCase():void 0}constructor(){super(),this._$Ep=void 0,this.isUpdatePending=!1,this.hasUpdated=!1,this._$Em=null,this._$Ev()}_$Ev(){this._$ES=new Promise(n=>this.enableUpdating=n),this._$AL=new Map,this._$E_(),this.requestUpdate(),this.constructor.l?.forEach(n=>n(this))}addController(n){(this._$EO??=new Set).add(n),this.renderRoot!==void 0&&this.isConnected&&n.hostConnected?.()}removeController(n){this._$EO?.delete(n)}_$E_(){let n=new Map,e=this.constructor.elementProperties;for(let t of e.keys())this.hasOwnProperty(t)&&(n.set(t,this[t]),delete this[t]);n.size>0&&(this._$Ep=n)}createRenderRoot(){let n=this.shadowRoot??this.attachShadow(this.constructor.shadowRootOptions);return yt(n,this.constructor.elementStyles),n}connectedCallback(){this.renderRoot??=this.createRenderRoot(),this.enableUpdating(!0),this._$EO?.forEach(n=>n.hostConnected?.())}enableUpdating(n){}disconnectedCallback(){this._$EO?.forEach(n=>n.hostDisconnected?.())}attributeChangedCallback(n,e,t){this._$AK(n,t)}_$ET(n,e){let t=this.constructor.elementProperties.get(n),i=this.constructor._$Eu(n,t);if(i!==void 0&&t.reflect===!0){let s=(t.converter?.toAttribute!==void 0?t.converter:et).toAttribute(e,t.type);this._$Em=n,s==null?this.removeAttribute(i):this.setAttribute(i,s),this._$Em=null}}_$AK(n,e){let t=this.constructor,i=t._$Eh.get(n);if(i!==void 0&&this._$Em!==i){let s=t.getPropertyOptions(i),a=typeof s.converter=="function"?{fromAttribute:s.converter}:s.converter?.fromAttribute!==void 0?s.converter:et;this._$Em=i;let d=a.fromAttribute(e,s.type);this[i]=d??this._$Ej?.get(i)??d,this._$Em=null}}requestUpdate(n,e,t,i=!1,s){if(n!==void 0){let a=this.constructor;if(i===!1&&(s=this[n]),t??=a.getPropertyOptions(n),!((t.hasChanged??$t)(s,e)||t.useDefault&&t.reflect&&s===this._$Ej?.get(n)&&!this.hasAttribute(a._$Eu(n,t))))return;this.C(n,e,t)}this.isUpdatePending===!1&&(this._$ES=this._$EP())}C(n,e,{useDefault:t,reflect:i,wrapped:s},a){t&&!(this._$Ej??=new Map).has(n)&&(this._$Ej.set(n,a??e??this[n]),s!==!0||a!==void 0)||(this._$AL.has(n)||(this.hasUpdated||t||(e=void 0),this._$AL.set(n,e)),i===!0&&this._$Em!==n&&(this._$Eq??=new Set).add(n))}async _$EP(){this.isUpdatePending=!0;try{await this._$ES}catch(e){Promise.reject(e)}let n=this.scheduleUpdate();return n!=null&&await n,!this.isUpdatePending}scheduleUpdate(){return this.performUpdate()}performUpdate(){if(!this.isUpdatePending)return;if(!this.hasUpdated){if(this.renderRoot??=this.createRenderRoot(),this._$Ep){for(let[i,s]of this._$Ep)this[i]=s;this._$Ep=void 0}let t=this.constructor.elementProperties;if(t.size>0)for(let[i,s]of t){let{wrapped:a}=s,d=this[i];a!==!0||this._$AL.has(i)||d===void 0||this.C(i,void 0,s,d)}}let n=!1,e=this._$AL;try{n=this.shouldUpdate(e),n?(this.willUpdate(e),this._$EO?.forEach(t=>t.hostUpdate?.()),this.update(e)):this._$EM()}catch(t){throw n=!1,this._$EM(),t}n&&this._$AE(e)}willUpdate(n){}_$AE(n){this._$EO?.forEach(e=>e.hostUpdated?.()),this.hasUpdated||(this.hasUpdated=!0,this.firstUpdated(n)),this.updated(n)}_$EM(){this._$AL=new Map,this.isUpdatePending=!1}get updateComplete(){return this.getUpdateComplete()}getUpdateComplete(){return this._$ES}shouldUpdate(n){return!0}update(n){this._$Eq&&=this._$Eq.forEach(e=>this._$ET(e,this[e])),this._$EM()}updated(n){}firstUpdated(n){}};z.elementStyles=[],z.shadowRootOptions={mode:"open"},z[oe("elementProperties")]=new Map,z[oe("finalized")]=new Map,Ti?.({ReactiveElement:z}),(be.reactiveElementVersions??=[]).push("2.1.2");var it=globalThis,wt=o=>o,ve=it.trustedTypes,St=ve?ve.createPolicy("lit-html",{createHTML:o=>o}):void 0,nt="$lit$",M=`lit$${Math.random().toFixed(9).slice(2)}$`,st="?"+M,Ai=`<${st}>`,I=document,re=()=>I.createComment(""),le=o=>o===null||typeof o!="object"&&typeof o!="function",ot=Array.isArray,Rt=o=>ot(o)||typeof o?.[Symbol.iterator]=="function",tt=`[ 	
-\f\r]`,ae=/<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g,Tt=/-->/g,At=/>/g,V=RegExp(`>|${tt}(?:([^\\s"'>=/]+)(${tt}*=${tt}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`,"g"),Et=/'/g,Ct=/"/g,zt=/^(?:script|style|textarea|title)$/i,at=o=>(n,...e)=>({_$litType$:o,strings:n,values:e}),r=at(1),tn=at(2),nn=at(3),v=Symbol.for("lit-noChange"),h=Symbol.for("lit-nothing"),Pt=new WeakMap,F=I.createTreeWalker(I,129);function Mt(o,n){if(!ot(o)||!o.hasOwnProperty("raw"))throw Error("invalid template strings array");return St!==void 0?St.createHTML(n):n}var Dt=(o,n)=>{let e=o.length-1,t=[],i,s=n===2?"<svg>":n===3?"<math>":"",a=ae;for(let d=0;d<e;d++){let c=o[d],l,u,p=-1,f=0;for(;f<c.length&&(a.lastIndex=f,u=a.exec(c),u!==null);)f=a.lastIndex,a===ae?u[1]==="!--"?a=Tt:u[1]!==void 0?a=At:u[2]!==void 0?(zt.test(u[2])&&(i=RegExp("</"+u[2],"g")),a=V):u[3]!==void 0&&(a=V):a===V?u[0]===">"?(a=i??ae,p=-1):u[1]===void 0?p=-2:(p=a.lastIndex-u[2].length,l=u[1],a=u[3]===void 0?V:u[3]==='"'?Ct:Et):a===Ct||a===Et?a=V:a===Tt||a===At?a=ae:(a=V,i=void 0);let _=a===V&&o[d+1].startsWith("/>")?" ":"";s+=a===ae?c+Ai:p>=0?(t.push(l),c.slice(0,p)+nt+c.slice(p)+M+_):c+M+(p===-2?d:_)}return[Mt(o,s+(o[e]||"<?>")+(n===2?"</svg>":n===3?"</math>":"")),t]},de=class o{constructor({strings:n,_$litType$:e},t){let i;this.parts=[];let s=0,a=0,d=n.length-1,c=this.parts,[l,u]=Dt(n,e);if(this.el=o.createElement(l,t),F.currentNode=this.el.content,e===2||e===3){let p=this.el.content.firstChild;p.replaceWith(...p.childNodes)}for(;(i=F.nextNode())!==null&&c.length<d;){if(i.nodeType===1){if(i.hasAttributes())for(let p of i.getAttributeNames())if(p.endsWith(nt)){let f=u[a++],_=i.getAttribute(p).split(M),m=/([.?@])?(.*)/.exec(f);c.push({type:1,index:s,name:m[2],strings:_,ctor:m[1]==="."?xe:m[1]==="?"?ke:m[1]==="@"?$e:q}),i.removeAttribute(p)}else p.startsWith(M)&&(c.push({type:6,index:s}),i.removeAttribute(p));if(zt.test(i.tagName)){let p=i.textContent.split(M),f=p.length-1;if(f>0){i.textContent=ve?ve.emptyScript:"";for(let _=0;_<f;_++)i.append(p[_],re()),F.nextNode(),c.push({type:2,index:++s});i.append(p[f],re())}}}else if(i.nodeType===8)if(i.data===st)c.push({type:2,index:s});else{let p=-1;for(;(p=i.data.indexOf(M,p+1))!==-1;)c.push({type:7,index:s}),p+=M.length-1}s++}}static createElement(n,e){let t=I.createElement("template");return t.innerHTML=n,t}};function K(o,n,e=o,t){if(n===v)return n;let i=t!==void 0?e._$Co?.[t]:e._$Cl,s=le(n)?void 0:n._$litDirective$;return i?.constructor!==s&&(i?._$AO?.(!1),s===void 0?i=void 0:(i=new s(o),i._$AT(o,e,t)),t!==void 0?(e._$Co??=[])[t]=i:e._$Cl=i),i!==void 0&&(n=K(o,i._$AS(o,n.values),i,t)),n}var ye=class{constructor(n,e){this._$AV=[],this._$AN=void 0,this._$AD=n,this._$AM=e}get parentNode(){return this._$AM.parentNode}get _$AU(){return this._$AM._$AU}u(n){let{el:{content:e},parts:t}=this._$AD,i=(n?.creationScope??I).importNode(e,!0);F.currentNode=i;let s=F.nextNode(),a=0,d=0,c=t[0];for(;c!==void 0;){if(a===c.index){let l;c.type===2?l=new Y(s,s.nextSibling,this,n):c.type===1?l=new c.ctor(s,c.name,c.strings,this,n):c.type===6&&(l=new we(s,this,n)),this._$AV.push(l),c=t[++d]}a!==c?.index&&(s=F.nextNode(),a++)}return F.currentNode=I,i}p(n){let e=0;for(let t of this._$AV)t!==void 0&&(t.strings!==void 0?(t._$AI(n,t,e),e+=t.strings.length-2):t._$AI(n[e])),e++}},Y=class o{get _$AU(){return this._$AM?._$AU??this._$Cv}constructor(n,e,t,i){this.type=2,this._$AH=h,this._$AN=void 0,this._$AA=n,this._$AB=e,this._$AM=t,this.options=i,this._$Cv=i?.isConnected??!0}get parentNode(){let n=this._$AA.parentNode,e=this._$AM;return e!==void 0&&n?.nodeType===11&&(n=e.parentNode),n}get startNode(){return this._$AA}get endNode(){return this._$AB}_$AI(n,e=this){n=K(this,n,e),le(n)?n===h||n==null||n===""?(this._$AH!==h&&this._$AR(),this._$AH=h):n!==this._$AH&&n!==v&&this._(n):n._$litType$!==void 0?this.$(n):n.nodeType!==void 0?this.T(n):Rt(n)?this.k(n):this._(n)}O(n){return this._$AA.parentNode.insertBefore(n,this._$AB)}T(n){this._$AH!==n&&(this._$AR(),this._$AH=this.O(n))}_(n){this._$AH!==h&&le(this._$AH)?this._$AA.nextSibling.data=n:this.T(I.createTextNode(n)),this._$AH=n}$(n){let{values:e,_$litType$:t}=n,i=typeof t=="number"?this._$AC(n):(t.el===void 0&&(t.el=de.createElement(Mt(t.h,t.h[0]),this.options)),t);if(this._$AH?._$AD===i)this._$AH.p(e);else{let s=new ye(i,this),a=s.u(this.options);s.p(e),this.T(a),this._$AH=s}}_$AC(n){let e=Pt.get(n.strings);return e===void 0&&Pt.set(n.strings,e=new de(n)),e}k(n){ot(this._$AH)||(this._$AH=[],this._$AR());let e=this._$AH,t,i=0;for(let s of n)i===e.length?e.push(t=new o(this.O(re()),this.O(re()),this,this.options)):t=e[i],t._$AI(s),i++;i<e.length&&(this._$AR(t&&t._$AB.nextSibling,i),e.length=i)}_$AR(n=this._$AA.nextSibling,e){for(this._$AP?.(!1,!0,e);n!==this._$AB;){let t=wt(n).nextSibling;wt(n).remove(),n=t}}setConnected(n){this._$AM===void 0&&(this._$Cv=n,this._$AP?.(n))}},q=class{get tagName(){return this.element.tagName}get _$AU(){return this._$AM._$AU}constructor(n,e,t,i,s){this.type=1,this._$AH=h,this._$AN=void 0,this.element=n,this.name=e,this._$AM=i,this.options=s,t.length>2||t[0]!==""||t[1]!==""?(this._$AH=Array(t.length-1).fill(new String),this.strings=t):this._$AH=h}_$AI(n,e=this,t,i){let s=this.strings,a=!1;if(s===void 0)n=K(this,n,e,0),a=!le(n)||n!==this._$AH&&n!==v,a&&(this._$AH=n);else{let d=n,c,l;for(n=s[0],c=0;c<s.length-1;c++)l=K(this,d[t+c],e,c),l===v&&(l=this._$AH[c]),a||=!le(l)||l!==this._$AH[c],l===h?n=h:n!==h&&(n+=(l??"")+s[c+1]),this._$AH[c]=l}a&&!i&&this.j(n)}j(n){n===h?this.element.removeAttribute(this.name):this.element.setAttribute(this.name,n??"")}},xe=class extends q{constructor(){super(...arguments),this.type=3}j(n){this.element[this.name]=n===h?void 0:n}},ke=class extends q{constructor(){super(...arguments),this.type=4}j(n){this.element.toggleAttribute(this.name,!!n&&n!==h)}},$e=class extends q{constructor(n,e,t,i,s){super(n,e,t,i,s),this.type=5}_$AI(n,e=this){if((n=K(this,n,e,0)??h)===v)return;let t=this._$AH,i=n===h&&t!==h||n.capture!==t.capture||n.once!==t.once||n.passive!==t.passive,s=n!==h&&(t===h||i);i&&this.element.removeEventListener(this.name,this,t),s&&this.element.addEventListener(this.name,this,n),this._$AH=n}handleEvent(n){typeof this._$AH=="function"?this._$AH.call(this.options?.host??this.element,n):this._$AH.handleEvent(n)}},we=class{constructor(n,e,t){this.element=n,this.type=6,this._$AN=void 0,this._$AM=e,this.options=t}get _$AU(){return this._$AM._$AU}_$AI(n){K(this,n)}},jt={M:nt,P:M,A:st,C:1,L:Dt,R:ye,D:Rt,V:K,I:Y,H:q,N:ke,U:$e,B:xe,F:we},Ei=it.litHtmlPolyfillSupport;Ei?.(de,Y),(it.litHtmlVersions??=[]).push("3.3.3");var Bt=(o,n,e)=>{let t=e?.renderBefore??n,i=t._$litPart$;if(i===void 0){let s=e?.renderBefore??null;t._$litPart$=i=new Y(n.insertBefore(re(),s),s,void 0,e??{})}return i._$AI(o),i};var rt=globalThis,x=class extends z{constructor(){super(...arguments),this.renderOptions={host:this},this._$Do=void 0}createRenderRoot(){let n=super.createRenderRoot();return this.renderOptions.renderBefore??=n.firstChild,n}update(n){let e=this.render();this.hasUpdated||(this.renderOptions.isConnected=this.isConnected),super.update(n),this._$Do=Bt(e,this.renderRoot,this.renderOptions)}connectedCallback(){super.connectedCallback(),this._$Do?.setConnected(!0)}disconnectedCallback(){super.disconnectedCallback(),this._$Do?.setConnected(!1)}render(){return v}};x._$litElement$=!0,x.finalized=!0,rt.litElementHydrateSupport?.({LitElement:x});var Ci=rt.litElementPolyfillSupport;Ci?.({LitElement:x});(rt.litElementVersions??=[]).push("4.2.2");var k={ATTRIBUTE:1,CHILD:2,PROPERTY:3,BOOLEAN_ATTRIBUTE:4,EVENT:5,ELEMENT:6},B=o=>(...n)=>({_$litDirective$:o,values:n}),C=class{constructor(n){}get _$AU(){return this._$AM._$AU}_$AT(n,e,t){this._$Ct=n,this._$AM=e,this._$Ci=t}_$AS(n,e){return this.update(n,e)}update(n,e){return this.render(...e)}};var Ot="important",Pi=" !"+Ot,y=B(class extends C{constructor(o){if(super(o),o.type!==k.ATTRIBUTE||o.name!=="style"||o.strings?.length>2)throw Error("The `styleMap` directive must be used in the `style` attribute and must be the only part in the attribute.")}render(o){return Object.keys(o).reduce((n,e)=>{let t=o[e];return t==null?n:n+`${e=e.includes("-")?e:e.replace(/(?:^(webkit|moz|ms|o)|)(?=[A-Z])/g,"-$&").toLowerCase()}:${t};`},"")}update(o,[n]){let{style:e}=o.element;if(this.ft===void 0)return this.ft=new Set(Object.keys(n)),this.render(n);for(let t of this.ft)n[t]==null&&(this.ft.delete(t),t.includes("-")?e.removeProperty(t):e[t]=null);for(let t in n){let i=n[t];if(i!=null){this.ft.add(t);let s=typeof i=="string"&&i.endsWith(Pi);t.includes("-")||s?e.setProperty(t,s?i.slice(0,-11):i,s?Ot:""):e[t]=i}}return v}});var{I:Ri}=jt,Nt=o=>o;var Lt=o=>o.strings===void 0,Ht=()=>document.createComment(""),J=(o,n,e)=>{let t=o._$AA.parentNode,i=n===void 0?o._$AB:n._$AA;if(e===void 0){let s=t.insertBefore(Ht(),i),a=t.insertBefore(Ht(),i);e=new Ri(s,a,o,o.options)}else{let s=e._$AB.nextSibling,a=e._$AM,d=a!==o;if(d){let c;e._$AQ?.(o),e._$AM=o,e._$AP!==void 0&&(c=o._$AU)!==a._$AU&&e._$AP(c)}if(s!==i||d){let c=e._$AA;for(;c!==s;){let l=Nt(c).nextSibling;Nt(t).insertBefore(c,i),c=l}}}return e},O=(o,n,e=o)=>(o._$AI(n,e),o),zi={},Se=(o,n=zi)=>o._$AH=n,Vt=o=>o._$AH,Te=o=>{o._$AR(),o._$AA.remove()};var Ft=(o,n,e)=>{let t=new Map;for(let i=n;i<=e;i++)t.set(o[i],i);return t},b=B(class extends C{constructor(o){if(super(o),o.type!==k.CHILD)throw Error("repeat() can only be used in text expressions")}dt(o,n,e){let t;e===void 0?e=n:n!==void 0&&(t=n);let i=[],s=[],a=0;for(let d of o)i[a]=t?t(d,a):a,s[a]=e(d,a),a++;return{values:s,keys:i}}render(o,n,e){return this.dt(o,n,e).values}update(o,[n,e,t]){let i=Vt(o),{values:s,keys:a}=this.dt(n,e,t);if(!Array.isArray(i))return this.ut=a,s;let d=this.ut??=[],c=[],l,u,p=0,f=i.length-1,_=0,m=s.length-1;for(;p<=f&&_<=m;)if(i[p]===null)p++;else if(i[f]===null)f--;else if(d[p]===a[_])c[_]=O(i[p],s[_]),p++,_++;else if(d[f]===a[m])c[m]=O(i[f],s[m]),f--,m--;else if(d[p]===a[m])c[m]=O(i[p],s[m]),J(o,c[m+1],i[p]),p++,m--;else if(d[f]===a[_])c[_]=O(i[f],s[_]),J(o,i[p],i[f]),f--,_++;else if(l===void 0&&(l=Ft(a,_,m),u=Ft(d,p,f)),l.has(d[p]))if(l.has(d[f])){let g=u.get(a[_]),T=g!==void 0?i[g]:null;if(T===null){let Z=J(o,i[p]);O(Z,s[_]),c[_]=Z}else c[_]=O(T,s[_]),J(o,i[p],T),i[g]=null;_++}else Te(i[f]),f--;else Te(i[p]),p++;for(;_<=m;){let g=J(o,c[m+1]);O(g,s[_]),c[_++]=g}for(;p<=f;){let g=i[p++];g!==null&&Te(g)}return this.ut=a,Se(o,c),v}});var It=S`
+var ge=globalThis,be=ge.ShadowRoot&&(ge.ShadyCSS===void 0||ge.ShadyCSS.nativeShadow)&&"adoptedStyleSheets"in Document.prototype&&"replace"in CSSStyleSheet.prototype,Xe=Symbol(),yt=new WeakMap,oe=class{constructor(n,e,t){if(this._$cssResult$=!0,t!==Xe)throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");this.cssText=n,this.t=e}get styleSheet(){let n=this.o,e=this.t;if(be&&n===void 0){let t=e!==void 0&&e.length===1;t&&(n=yt.get(e)),n===void 0&&((this.o=n=new CSSStyleSheet).replaceSync(this.cssText),t&&yt.set(e,n))}return n}toString(){return this.cssText}},xt=s=>new oe(typeof s=="string"?s:s+"",void 0,Xe),w=(s,...n)=>{let e=s.length===1?s[0]:n.reduce((t,i,o)=>t+(a=>{if(a._$cssResult$===!0)return a.cssText;if(typeof a=="number")return a;throw Error("Value passed to 'css' function must be a 'css' function result: "+a+". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.")})(i)+s[o+1],s[0]);return new oe(e,s,Xe)},kt=(s,n)=>{if(be)s.adoptedStyleSheets=n.map(e=>e instanceof CSSStyleSheet?e:e.styleSheet);else for(let e of n){let t=document.createElement("style"),i=ge.litNonce;i!==void 0&&t.setAttribute("nonce",i),t.textContent=e.cssText,s.appendChild(t)}},et=be?s=>s:s=>s instanceof CSSStyleSheet?(n=>{let e="";for(let t of n.cssRules)e+=t.cssText;return xt(e)})(s):s;var{is:xi,defineProperty:ki,getOwnPropertyDescriptor:$i,getOwnPropertyNames:wi,getOwnPropertySymbols:Ti,getPrototypeOf:Si}=Object,ve=globalThis,$t=ve.trustedTypes,Ai=$t?$t.emptyScript:"",Ei=ve.reactiveElementPolyfillSupport,se=(s,n)=>s,tt={toAttribute(s,n){switch(n){case Boolean:s=s?Ai:null;break;case Object:case Array:s=s==null?s:JSON.stringify(s)}return s},fromAttribute(s,n){let e=s;switch(n){case Boolean:e=s!==null;break;case Number:e=s===null?null:Number(s);break;case Object:case Array:try{e=JSON.parse(s)}catch{e=null}}return e}},Tt=(s,n)=>!xi(s,n),wt={attribute:!0,type:String,converter:tt,reflect:!1,useDefault:!1,hasChanged:Tt};Symbol.metadata??=Symbol("metadata"),ve.litPropertyMetadata??=new WeakMap;var R=class extends HTMLElement{static addInitializer(n){this._$Ei(),(this.l??=[]).push(n)}static get observedAttributes(){return this.finalize(),this._$Eh&&[...this._$Eh.keys()]}static createProperty(n,e=wt){if(e.state&&(e.attribute=!1),this._$Ei(),this.prototype.hasOwnProperty(n)&&((e=Object.create(e)).wrapped=!0),this.elementProperties.set(n,e),!e.noAccessor){let t=Symbol(),i=this.getPropertyDescriptor(n,t,e);i!==void 0&&ki(this.prototype,n,i)}}static getPropertyDescriptor(n,e,t){let{get:i,set:o}=$i(this.prototype,n)??{get(){return this[e]},set(a){this[e]=a}};return{get:i,set(a){let l=i?.call(this);o?.call(this,a),this.requestUpdate(n,l,t)},configurable:!0,enumerable:!0}}static getPropertyOptions(n){return this.elementProperties.get(n)??wt}static _$Ei(){if(this.hasOwnProperty(se("elementProperties")))return;let n=Si(this);n.finalize(),n.l!==void 0&&(this.l=[...n.l]),this.elementProperties=new Map(n.elementProperties)}static finalize(){if(this.hasOwnProperty(se("finalized")))return;if(this.finalized=!0,this._$Ei(),this.hasOwnProperty(se("properties"))){let e=this.properties,t=[...wi(e),...Ti(e)];for(let i of t)this.createProperty(i,e[i])}let n=this[Symbol.metadata];if(n!==null){let e=litPropertyMetadata.get(n);if(e!==void 0)for(let[t,i]of e)this.elementProperties.set(t,i)}this._$Eh=new Map;for(let[e,t]of this.elementProperties){let i=this._$Eu(e,t);i!==void 0&&this._$Eh.set(i,e)}this.elementStyles=this.finalizeStyles(this.styles)}static finalizeStyles(n){let e=[];if(Array.isArray(n)){let t=new Set(n.flat(1/0).reverse());for(let i of t)e.unshift(et(i))}else n!==void 0&&e.push(et(n));return e}static _$Eu(n,e){let t=e.attribute;return t===!1?void 0:typeof t=="string"?t:typeof n=="string"?n.toLowerCase():void 0}constructor(){super(),this._$Ep=void 0,this.isUpdatePending=!1,this.hasUpdated=!1,this._$Em=null,this._$Ev()}_$Ev(){this._$ES=new Promise(n=>this.enableUpdating=n),this._$AL=new Map,this._$E_(),this.requestUpdate(),this.constructor.l?.forEach(n=>n(this))}addController(n){(this._$EO??=new Set).add(n),this.renderRoot!==void 0&&this.isConnected&&n.hostConnected?.()}removeController(n){this._$EO?.delete(n)}_$E_(){let n=new Map,e=this.constructor.elementProperties;for(let t of e.keys())this.hasOwnProperty(t)&&(n.set(t,this[t]),delete this[t]);n.size>0&&(this._$Ep=n)}createRenderRoot(){let n=this.shadowRoot??this.attachShadow(this.constructor.shadowRootOptions);return kt(n,this.constructor.elementStyles),n}connectedCallback(){this.renderRoot??=this.createRenderRoot(),this.enableUpdating(!0),this._$EO?.forEach(n=>n.hostConnected?.())}enableUpdating(n){}disconnectedCallback(){this._$EO?.forEach(n=>n.hostDisconnected?.())}attributeChangedCallback(n,e,t){this._$AK(n,t)}_$ET(n,e){let t=this.constructor.elementProperties.get(n),i=this.constructor._$Eu(n,t);if(i!==void 0&&t.reflect===!0){let o=(t.converter?.toAttribute!==void 0?t.converter:tt).toAttribute(e,t.type);this._$Em=n,o==null?this.removeAttribute(i):this.setAttribute(i,o),this._$Em=null}}_$AK(n,e){let t=this.constructor,i=t._$Eh.get(n);if(i!==void 0&&this._$Em!==i){let o=t.getPropertyOptions(i),a=typeof o.converter=="function"?{fromAttribute:o.converter}:o.converter?.fromAttribute!==void 0?o.converter:tt;this._$Em=i;let l=a.fromAttribute(e,o.type);this[i]=l??this._$Ej?.get(i)??l,this._$Em=null}}requestUpdate(n,e,t,i=!1,o){if(n!==void 0){let a=this.constructor;if(i===!1&&(o=this[n]),t??=a.getPropertyOptions(n),!((t.hasChanged??Tt)(o,e)||t.useDefault&&t.reflect&&o===this._$Ej?.get(n)&&!this.hasAttribute(a._$Eu(n,t))))return;this.C(n,e,t)}this.isUpdatePending===!1&&(this._$ES=this._$EP())}C(n,e,{useDefault:t,reflect:i,wrapped:o},a){t&&!(this._$Ej??=new Map).has(n)&&(this._$Ej.set(n,a??e??this[n]),o!==!0||a!==void 0)||(this._$AL.has(n)||(this.hasUpdated||t||(e=void 0),this._$AL.set(n,e)),i===!0&&this._$Em!==n&&(this._$Eq??=new Set).add(n))}async _$EP(){this.isUpdatePending=!0;try{await this._$ES}catch(e){Promise.reject(e)}let n=this.scheduleUpdate();return n!=null&&await n,!this.isUpdatePending}scheduleUpdate(){return this.performUpdate()}performUpdate(){if(!this.isUpdatePending)return;if(!this.hasUpdated){if(this.renderRoot??=this.createRenderRoot(),this._$Ep){for(let[i,o]of this._$Ep)this[i]=o;this._$Ep=void 0}let t=this.constructor.elementProperties;if(t.size>0)for(let[i,o]of t){let{wrapped:a}=o,l=this[i];a!==!0||this._$AL.has(i)||l===void 0||this.C(i,void 0,o,l)}}let n=!1,e=this._$AL;try{n=this.shouldUpdate(e),n?(this.willUpdate(e),this._$EO?.forEach(t=>t.hostUpdate?.()),this.update(e)):this._$EM()}catch(t){throw n=!1,this._$EM(),t}n&&this._$AE(e)}willUpdate(n){}_$AE(n){this._$EO?.forEach(e=>e.hostUpdated?.()),this.hasUpdated||(this.hasUpdated=!0,this.firstUpdated(n)),this.updated(n)}_$EM(){this._$AL=new Map,this.isUpdatePending=!1}get updateComplete(){return this.getUpdateComplete()}getUpdateComplete(){return this._$ES}shouldUpdate(n){return!0}update(n){this._$Eq&&=this._$Eq.forEach(e=>this._$ET(e,this[e])),this._$EM()}updated(n){}firstUpdated(n){}};R.elementStyles=[],R.shadowRootOptions={mode:"open"},R[se("elementProperties")]=new Map,R[se("finalized")]=new Map,Ei?.({ReactiveElement:R}),(ve.reactiveElementVersions??=[]).push("2.1.2");var nt=globalThis,St=s=>s,ye=nt.trustedTypes,At=ye?ye.createPolicy("lit-html",{createHTML:s=>s}):void 0,ot="$lit$",M=`lit$${Math.random().toFixed(9).slice(2)}$`,st="?"+M,Ci=`<${st}>`,q=document,re=()=>q.createComment(""),le=s=>s===null||typeof s!="object"&&typeof s!="function",at=Array.isArray,Mt=s=>at(s)||typeof s?.[Symbol.iterator]=="function",it=`[ 	
+\f\r]`,ae=/<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g,Et=/-->/g,Ct=/>/g,I=RegExp(`>|${it}(?:([^\\s"'>=/]+)(${it}*=${it}*(?:[^ 	
+\f\r"'\`<>=]|("|')|))|$)`,"g"),Pt=/'/g,zt=/"/g,Dt=/^(?:script|style|textarea|title)$/i,rt=s=>(n,...e)=>({_$litType$:s,strings:n,values:e}),r=rt(1),sn=rt(2),an=rt(3),y=Symbol.for("lit-noChange"),h=Symbol.for("lit-nothing"),Rt=new WeakMap,K=q.createTreeWalker(q,129);function Bt(s,n){if(!at(s)||!s.hasOwnProperty("raw"))throw Error("invalid template strings array");return At!==void 0?At.createHTML(n):n}var jt=(s,n)=>{let e=s.length-1,t=[],i,o=n===2?"<svg>":n===3?"<math>":"",a=ae;for(let l=0;l<e;l++){let d=s[l],c,u,p=-1,_=0;for(;_<d.length&&(a.lastIndex=_,u=a.exec(d),u!==null);)_=a.lastIndex,a===ae?u[1]==="!--"?a=Et:u[1]!==void 0?a=Ct:u[2]!==void 0?(Dt.test(u[2])&&(i=RegExp("</"+u[2],"g")),a=I):u[3]!==void 0&&(a=I):a===I?u[0]===">"?(a=i??ae,p=-1):u[1]===void 0?p=-2:(p=a.lastIndex-u[2].length,c=u[1],a=u[3]===void 0?I:u[3]==='"'?zt:Pt):a===zt||a===Pt?a=I:a===Et||a===Ct?a=ae:(a=I,i=void 0);let f=a===I&&s[l+1].startsWith("/>")?" ":"";o+=a===ae?d+Ci:p>=0?(t.push(c),d.slice(0,p)+ot+d.slice(p)+M+f):d+M+(p===-2?l:f)}return[Bt(s,o+(s[e]||"<?>")+(n===2?"</svg>":n===3?"</math>":"")),t]},de=class s{constructor({strings:n,_$litType$:e},t){let i;this.parts=[];let o=0,a=0,l=n.length-1,d=this.parts,[c,u]=jt(n,e);if(this.el=s.createElement(c,t),K.currentNode=this.el.content,e===2||e===3){let p=this.el.content.firstChild;p.replaceWith(...p.childNodes)}for(;(i=K.nextNode())!==null&&d.length<l;){if(i.nodeType===1){if(i.hasAttributes())for(let p of i.getAttributeNames())if(p.endsWith(ot)){let _=u[a++],f=i.getAttribute(p).split(M),m=/([.?@])?(.*)/.exec(_);d.push({type:1,index:o,name:m[2],strings:f,ctor:m[1]==="."?ke:m[1]==="?"?$e:m[1]==="@"?we:W}),i.removeAttribute(p)}else p.startsWith(M)&&(d.push({type:6,index:o}),i.removeAttribute(p));if(Dt.test(i.tagName)){let p=i.textContent.split(M),_=p.length-1;if(_>0){i.textContent=ye?ye.emptyScript:"";for(let f=0;f<_;f++)i.append(p[f],re()),K.nextNode(),d.push({type:2,index:++o});i.append(p[_],re())}}}else if(i.nodeType===8)if(i.data===st)d.push({type:2,index:o});else{let p=-1;for(;(p=i.data.indexOf(M,p+1))!==-1;)d.push({type:7,index:o}),p+=M.length-1}o++}}static createElement(n,e){let t=q.createElement("template");return t.innerHTML=n,t}};function U(s,n,e=s,t){if(n===y)return n;let i=t!==void 0?e._$Co?.[t]:e._$Cl,o=le(n)?void 0:n._$litDirective$;return i?.constructor!==o&&(i?._$AO?.(!1),o===void 0?i=void 0:(i=new o(s),i._$AT(s,e,t)),t!==void 0?(e._$Co??=[])[t]=i:e._$Cl=i),i!==void 0&&(n=U(s,i._$AS(s,n.values),i,t)),n}var xe=class{constructor(n,e){this._$AV=[],this._$AN=void 0,this._$AD=n,this._$AM=e}get parentNode(){return this._$AM.parentNode}get _$AU(){return this._$AM._$AU}u(n){let{el:{content:e},parts:t}=this._$AD,i=(n?.creationScope??q).importNode(e,!0);K.currentNode=i;let o=K.nextNode(),a=0,l=0,d=t[0];for(;d!==void 0;){if(a===d.index){let c;d.type===2?c=new J(o,o.nextSibling,this,n):d.type===1?c=new d.ctor(o,d.name,d.strings,this,n):d.type===6&&(c=new Te(o,this,n)),this._$AV.push(c),d=t[++l]}a!==d?.index&&(o=K.nextNode(),a++)}return K.currentNode=q,i}p(n){let e=0;for(let t of this._$AV)t!==void 0&&(t.strings!==void 0?(t._$AI(n,t,e),e+=t.strings.length-2):t._$AI(n[e])),e++}},J=class s{get _$AU(){return this._$AM?._$AU??this._$Cv}constructor(n,e,t,i){this.type=2,this._$AH=h,this._$AN=void 0,this._$AA=n,this._$AB=e,this._$AM=t,this.options=i,this._$Cv=i?.isConnected??!0}get parentNode(){let n=this._$AA.parentNode,e=this._$AM;return e!==void 0&&n?.nodeType===11&&(n=e.parentNode),n}get startNode(){return this._$AA}get endNode(){return this._$AB}_$AI(n,e=this){n=U(this,n,e),le(n)?n===h||n==null||n===""?(this._$AH!==h&&this._$AR(),this._$AH=h):n!==this._$AH&&n!==y&&this._(n):n._$litType$!==void 0?this.$(n):n.nodeType!==void 0?this.T(n):Mt(n)?this.k(n):this._(n)}O(n){return this._$AA.parentNode.insertBefore(n,this._$AB)}T(n){this._$AH!==n&&(this._$AR(),this._$AH=this.O(n))}_(n){this._$AH!==h&&le(this._$AH)?this._$AA.nextSibling.data=n:this.T(q.createTextNode(n)),this._$AH=n}$(n){let{values:e,_$litType$:t}=n,i=typeof t=="number"?this._$AC(n):(t.el===void 0&&(t.el=de.createElement(Bt(t.h,t.h[0]),this.options)),t);if(this._$AH?._$AD===i)this._$AH.p(e);else{let o=new xe(i,this),a=o.u(this.options);o.p(e),this.T(a),this._$AH=o}}_$AC(n){let e=Rt.get(n.strings);return e===void 0&&Rt.set(n.strings,e=new de(n)),e}k(n){at(this._$AH)||(this._$AH=[],this._$AR());let e=this._$AH,t,i=0;for(let o of n)i===e.length?e.push(t=new s(this.O(re()),this.O(re()),this,this.options)):t=e[i],t._$AI(o),i++;i<e.length&&(this._$AR(t&&t._$AB.nextSibling,i),e.length=i)}_$AR(n=this._$AA.nextSibling,e){for(this._$AP?.(!1,!0,e);n!==this._$AB;){let t=St(n).nextSibling;St(n).remove(),n=t}}setConnected(n){this._$AM===void 0&&(this._$Cv=n,this._$AP?.(n))}},W=class{get tagName(){return this.element.tagName}get _$AU(){return this._$AM._$AU}constructor(n,e,t,i,o){this.type=1,this._$AH=h,this._$AN=void 0,this.element=n,this.name=e,this._$AM=i,this.options=o,t.length>2||t[0]!==""||t[1]!==""?(this._$AH=Array(t.length-1).fill(new String),this.strings=t):this._$AH=h}_$AI(n,e=this,t,i){let o=this.strings,a=!1;if(o===void 0)n=U(this,n,e,0),a=!le(n)||n!==this._$AH&&n!==y,a&&(this._$AH=n);else{let l=n,d,c;for(n=o[0],d=0;d<o.length-1;d++)c=U(this,l[t+d],e,d),c===y&&(c=this._$AH[d]),a||=!le(c)||c!==this._$AH[d],c===h?n=h:n!==h&&(n+=(c??"")+o[d+1]),this._$AH[d]=c}a&&!i&&this.j(n)}j(n){n===h?this.element.removeAttribute(this.name):this.element.setAttribute(this.name,n??"")}},ke=class extends W{constructor(){super(...arguments),this.type=3}j(n){this.element[this.name]=n===h?void 0:n}},$e=class extends W{constructor(){super(...arguments),this.type=4}j(n){this.element.toggleAttribute(this.name,!!n&&n!==h)}},we=class extends W{constructor(n,e,t,i,o){super(n,e,t,i,o),this.type=5}_$AI(n,e=this){if((n=U(this,n,e,0)??h)===y)return;let t=this._$AH,i=n===h&&t!==h||n.capture!==t.capture||n.once!==t.once||n.passive!==t.passive,o=n!==h&&(t===h||i);i&&this.element.removeEventListener(this.name,this,t),o&&this.element.addEventListener(this.name,this,n),this._$AH=n}handleEvent(n){typeof this._$AH=="function"?this._$AH.call(this.options?.host??this.element,n):this._$AH.handleEvent(n)}},Te=class{constructor(n,e,t){this.element=n,this.type=6,this._$AN=void 0,this._$AM=e,this.options=t}get _$AU(){return this._$AM._$AU}_$AI(n){U(this,n)}},Ot={M:ot,P:M,A:st,C:1,L:jt,R:xe,D:Mt,V:U,I:J,H:W,N:$e,U:we,B:ke,F:Te},Pi=nt.litHtmlPolyfillSupport;Pi?.(de,J),(nt.litHtmlVersions??=[]).push("3.3.3");var Nt=(s,n,e)=>{let t=e?.renderBefore??n,i=t._$litPart$;if(i===void 0){let o=e?.renderBefore??null;t._$litPart$=i=new J(n.insertBefore(re(),o),o,void 0,e??{})}return i._$AI(s),i};var lt=globalThis,x=class extends R{constructor(){super(...arguments),this.renderOptions={host:this},this._$Do=void 0}createRenderRoot(){let n=super.createRenderRoot();return this.renderOptions.renderBefore??=n.firstChild,n}update(n){let e=this.render();this.hasUpdated||(this.renderOptions.isConnected=this.isConnected),super.update(n),this._$Do=Nt(e,this.renderRoot,this.renderOptions)}connectedCallback(){super.connectedCallback(),this._$Do?.setConnected(!0)}disconnectedCallback(){super.disconnectedCallback(),this._$Do?.setConnected(!1)}render(){return y}};x._$litElement$=!0,x.finalized=!0,lt.litElementHydrateSupport?.({LitElement:x});var zi=lt.litElementPolyfillSupport;zi?.({LitElement:x});(lt.litElementVersions??=[]).push("4.2.2");var T={ATTRIBUTE:1,CHILD:2,PROPERTY:3,BOOLEAN_ATTRIBUTE:4,EVENT:5,ELEMENT:6},j=s=>(...n)=>({_$litDirective$:s,values:n}),C=class{constructor(n){}get _$AU(){return this._$AM._$AU}_$AT(n,e,t){this._$Ct=n,this._$AM=e,this._$Ci=t}_$AS(n,e){return this.update(n,e)}update(n,e){return this.render(...e)}};var Ht="important",Ri=" !"+Ht,k=j(class extends C{constructor(s){if(super(s),s.type!==T.ATTRIBUTE||s.name!=="style"||s.strings?.length>2)throw Error("The `styleMap` directive must be used in the `style` attribute and must be the only part in the attribute.")}render(s){return Object.keys(s).reduce((n,e)=>{let t=s[e];return t==null?n:n+`${e=e.includes("-")?e:e.replace(/(?:^(webkit|moz|ms|o)|)(?=[A-Z])/g,"-$&").toLowerCase()}:${t};`},"")}update(s,[n]){let{style:e}=s.element;if(this.ft===void 0)return this.ft=new Set(Object.keys(n)),this.render(n);for(let t of this.ft)n[t]==null&&(this.ft.delete(t),t.includes("-")?e.removeProperty(t):e[t]=null);for(let t in n){let i=n[t];if(i!=null){this.ft.add(t);let o=typeof i=="string"&&i.endsWith(Ri);t.includes("-")||o?e.setProperty(t,o?i.slice(0,-11):i,o?Ht:""):e[t]=i}}return y}});var{I:Mi}=Ot,Lt=s=>s;var Vt=s=>s.strings===void 0,Ft=()=>document.createComment(""),Q=(s,n,e)=>{let t=s._$AA.parentNode,i=n===void 0?s._$AB:n._$AA;if(e===void 0){let o=t.insertBefore(Ft(),i),a=t.insertBefore(Ft(),i);e=new Mi(o,a,s,s.options)}else{let o=e._$AB.nextSibling,a=e._$AM,l=a!==s;if(l){let d;e._$AQ?.(s),e._$AM=s,e._$AP!==void 0&&(d=s._$AU)!==a._$AU&&e._$AP(d)}if(o!==i||l){let d=e._$AA;for(;d!==o;){let c=Lt(d).nextSibling;Lt(t).insertBefore(d,i),d=c}}}return e},O=(s,n,e=s)=>(s._$AI(n,e),s),Di={},Se=(s,n=Di)=>s._$AH=n,It=s=>s._$AH,Ae=s=>{s._$AR(),s._$AA.remove()};var Kt=(s,n,e)=>{let t=new Map;for(let i=n;i<=e;i++)t.set(s[i],i);return t},b=j(class extends C{constructor(s){if(super(s),s.type!==T.CHILD)throw Error("repeat() can only be used in text expressions")}dt(s,n,e){let t;e===void 0?e=n:n!==void 0&&(t=n);let i=[],o=[],a=0;for(let l of s)i[a]=t?t(l,a):a,o[a]=e(l,a),a++;return{values:o,keys:i}}render(s,n,e){return this.dt(s,n,e).values}update(s,[n,e,t]){let i=It(s),{values:o,keys:a}=this.dt(n,e,t);if(!Array.isArray(i))return this.ut=a,o;let l=this.ut??=[],d=[],c,u,p=0,_=i.length-1,f=0,m=o.length-1;for(;p<=_&&f<=m;)if(i[p]===null)p++;else if(i[_]===null)_--;else if(l[p]===a[f])d[f]=O(i[p],o[f]),p++,f++;else if(l[_]===a[m])d[m]=O(i[_],o[m]),_--,m--;else if(l[p]===a[m])d[m]=O(i[p],o[m]),Q(s,d[m+1],i[p]),p++,m--;else if(l[_]===a[f])d[f]=O(i[_],o[f]),Q(s,i[p],i[_]),_--,f++;else if(c===void 0&&(c=Kt(a,f,m),u=Kt(l,p,_)),c.has(l[p]))if(c.has(l[_])){let g=u.get(a[f]),v=g!==void 0?i[g]:null;if(v===null){let V=Q(s,i[p]);O(V,o[f]),d[f]=V}else d[f]=O(v,o[f]),Q(s,i[p],v),i[g]=null;f++}else Ae(i[_]),_--;else Ae(i[p]),p++;for(;f<=m;){let g=Q(s,d[m+1]);O(g,o[f]),d[f++]=g}for(;p<=_;){let g=i[p++];g!==null&&Ae(g)}return this.ut=a,Se(s,d),y}});var qt=w`
   .tabs {
     display: flex;
     background: var(--band);
@@ -101,17 +101,17 @@ var fe=globalThis,ge=fe.ShadowRoot&&(fe.ShadyCSS===void 0||fe.ShadyCSS.nativeSha
     justify-content: space-between;
     padding: 0 4px;
   }
-`;var Q=()=>matchMedia("(prefers-reduced-motion: reduce)").matches,Ae=class{constructor(n){this._host=n;n.addController(this)}_elements(){return[...this._host.renderRoot?.querySelectorAll("[data-id]")??[]]}hostUpdate(){this._before=new Map(this._elements().map(n=>[n.dataset.id,n.getBoundingClientRect()]))}hostUpdated(){let n=this._before;if(!(!n?.size||Q()))for(let e of this._elements()){let t=n.get(e.dataset.id);if(!t){e.animate([{scale:.6,opacity:0},{scale:1,opacity:1}],{duration:320,easing:"cubic-bezier(.3,1.6,.5,1)"});continue}let i=e.getBoundingClientRect(),s=t.left-i.left,a=t.top-i.top;Math.abs(s)+Math.abs(a)<1||e.animate([{translate:`${s}px ${a}px`},{translate:"0 0"}],{duration:420,easing:"cubic-bezier(.3,1.4,.5,1)"})}}};var lt=["#f7c325","#ff7b6e","#f7f1e3","#5b95f5","#4fbf80"],Kt=["#f7c325","#ffe07a","#ffffff"],qt="M12,17.27L18.18,21L16.54,13.97L22,9.24L14.81,8.62L12,2L9.19,8.62L2,9.24L7.45,13.97L5.82,21L12,17.27Z",Mi="M13.16,12.74L14,14H12.5C12.35,16.71 12,19.41 11.5,22.08L10.5,21.92C11,19.3 11.34,16.66 11.5,14H10L10.84,12.74C8.64,11.79 7,8.36 7,6A5,5 0 0,1 12,1A5,5 0 0,1 17,6C17,8.36 15.36,11.79 13.16,12.74Z",A=(o,n)=>o+Math.random()*(n-o),Ee=(o,n)=>o[n%o.length],Ce=(o,n)=>Array.from({length:o},(e,t)=>n(t)),Wt=(o,n)=>({x:o,y:n,dx:A(-7.5,7.5),dy:A(-19,-3),gravity:.5,life:95,turn:A(0,6),spin:.14});function Ut(o,n,e,t,i){let s=new Path2D(t);return Ce(e,a=>({...Wt(o,n),shape:s,size:A(.8,1.8),color:Ee(i,a)}))}function Di(){return[0,1,2,3].flatMap(o=>{let n=innerWidth*A(.15,.85),e=innerHeight*A(.12,.5);return Ce(44,t=>{let i=t/44*2*Math.PI,s=A(3,7);return{x:n,y:e,dx:Math.cos(i)*s,dy:Math.sin(i)*s,gravity:.06,drag:.96,life:62,delay:o*13,shape:"spark",color:Ee(lt,o)}})})}function ji(){let o=new Path2D(Mi);return Ce(16,n=>({x:innerWidth*Math.random(),y:innerHeight+A(40,260),dx:A(-.6,.6),dy:A(-10,-6),life:190,shape:o,size:A(2.2,3.6),color:Ee(lt,n)}))}function Bi(o,n,e,t){switch(o){case"none":return[];case"stars":return Ut(n,e,45,qt,Kt);case"currency":return Ut(n,e,30,t??qt,Kt.slice(0,1));case"fireworks":return Di();case"balloons":return ji();default:return Ce(90,i=>({...Wt(n,e),color:Ee(lt,i)}))}}function Oi(o,n){let{shape:e,size:t=1}=n;o.save(),o.translate(n.x,n.y),o.rotate(n.turn??0),o.globalAlpha=Math.min(1,n.life/25),o.fillStyle=n.color,e==="spark"?(o.beginPath(),o.arc(0,0,3.4,0,2*Math.PI),o.fill()):e?(o.scale(t,t),o.translate(-12,-12),o.fill(e)):o.fillRect(-6,-3.5,12,7),o.restore()}function Pe(o,n,e){if(Q())return;let t=n.getBoundingClientRect(),i=Bi(o,t.x+t.width/2,t.y+t.height/2,e);if(!i.length)return;let s=document.createElement("canvas");s.width=innerWidth,s.height=innerHeight,s.style.cssText="position:fixed;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;background:none;pointer-events:none;z-index:9999",s.popover="manual",document.body.append(s),s.showPopover?.();let a=s.getContext("2d"),d,c=l=>{let u=Math.min((l-(d??l))/16.7,3);d=l,a.clearRect(0,0,s.width,s.height);for(let p of i){if(p.delay&&p.delay>0){p.delay-=u;continue}let f=(p.drag??1)**u;p.life-=u,p.dx*=f,p.dy=p.dy*f+(p.gravity??0)*u,p.x+=p.dx*u,p.y+=p.dy*u,p.turn=(p.turn??0)+(p.spin??0)*u,p.life>0&&Oi(a,p)}i=i.filter(p=>p.life>0),i.length?requestAnimationFrame(c):s.remove()};requestAnimationFrame(c)}var dt=["#10645f","#24479f","#8a3b1f","#6a2f7d","#7a2741","#3d5a1e"];function N(o,n){let e=0;for(let t of o)e=e*31+t.codePointAt(0)>>>0;return n[e%n.length]}function P(o){return o.color||N(o.id,dt)}function Re(o){return[...o][0]?.toUpperCase()}function X({language:o,config:n},e,t){return new Date(e).toLocaleString(o,{...t,timeZone:n.time_zone})}function ce(o,n,e){let t={day:"numeric",month:"numeric",year:"numeric"};return X(o,n,t)===X(o,e,t)}function ct(o,n){return X(o,n,{hour:"numeric",minute:"2-digit"})}function H(o,n){let e=ct(o,n);return ce(o,n,new Date)?e:`${X(o,n,{day:"numeric",month:"numeric"})} ${e}`}function E(o){return o<0?`−${-o}`:String(o)}function D(o){return o>0?`+${o}`:E(o)}function $(o,{name:n,singular:e},t=E){return`${t(o)} ${Math.abs(o)===1?e:n}`}function ze(o,n){customElements.get(o.type)||(customElements.define(o.type,n),(window.customCards??=[]).push(o))}function Me(o){return Object.values(o.devices??{}).filter(n=>!!n?.identifiers.some(([e,t])=>e==="kinderarbeit"&&t!==n.primary_config_entry))}async function Gt(){if(customElements.get("ha-icon-picker")&&customElements.get("ha-form"))return;await(await(await window.loadCardHelpers?.())?.createCardElement({type:"button"}))?.constructor?.getConfigElement?.()}function he(o){return o&&typeof o=="object"&&"message"in o?String(o.message):String(o)}async function De(o,n){let{translation_domain:e,translation_key:t,translation_placeholders:i}=n??{};if(e&&t&&o.loadBackendTranslation){let a=(await o.loadBackendTranslation("exceptions",e).catch(()=>{}))?.(`component.${e}.exceptions.${t}.message`,i);if(a)return a}return he(n)}function je(){let{style:o}=document.documentElement,n=o.overflow;return o.overflow="hidden",()=>{o.overflow=n}}function R(o,n){o.dispatchEvent(new CustomEvent("hass-notification",{detail:{message:n},bubbles:!0,composed:!0}))}function Be(o){return o.shadowRoot?.querySelector("ha-svg-icon")?.shadowRoot?.querySelector("path")?.getAttribute("d")??void 0}var U=512;function Zt(o,n){let e=o.toDataURL("image/jpeg",n),[t,i]=e.split(",");if(!t?.includes("jpeg")||!i)throw new Error("The photo is empty");let s=Uint8Array.from(atob(i),a=>a.charCodeAt(0));return{blob:new Blob([s],{type:"image/jpeg"}),url:e}}async function Yt(o,n){let e=await createImageBitmap(n,{imageOrientation:"from-image"}),t=Math.min(e.width,e.height),i=document.createElement("canvas");i.width=i.height=U;let s=i.getContext("2d");s.fillStyle="#fff",s.fillRect(0,0,U,U),s.drawImage(e,(e.width-t)/2,(e.height-t)/2,t,t,0,0,U,U),e.close();let{blob:a}=Zt(i,.85);return`/api/image/serve/${await Jt(o,a,"child.jpg")}/${U}x${U}`}async function Jt(o,n,e){let t=new FormData;t.append("file",n,e);let i=await o.fetchWithAuth("/api/image/upload",{method:"POST",body:t});if(!i.ok)throw new Error(i.statusText);return(await i.json()).id}async function Qt(o,n){return`media-source://image_upload/${await Jt(o,(await ht(n)).blob,"reference.jpg")}`}var Ni=1600;async function ht(o){let n=await createImageBitmap(o,{imageOrientation:"from-image"}),e=Math.min(1,Ni/Math.max(n.width,n.height)),t=document.createElement("canvas");return t.width=Math.round(n.width*e),t.height=Math.round(n.height*e),t.getContext("2d").drawImage(n,0,0,t.width,t.height),n.close(),Zt(t,.8)}async function Xt(o,n,e){let{auth:t}=o;t.expired&&await t.refreshAccessToken();let i=new FormData;return i.append("file",n,"photo.jpg"),new Promise((s,a)=>{let d=new XMLHttpRequest;d.open("POST","/api/file_upload"),d.setRequestHeader("Authorization",`Bearer ${t.accessToken}`),d.responseType="json",d.upload.onprogress=({loaded:c,total:l})=>e(l?c/l:0),d.onload=()=>{let c=d.response?.file_id;d.status===200&&c?s(c):a(new Error(d.statusText||String(d.status)))},d.onerror=()=>a(new Error("The connection was lost")),d.send(i)})}function pe(o,n){let e=n===void 0?void 0:Math.round(n*100);return r`<div class="status">
-    <span>${o}</span>
+`;var X=()=>matchMedia("(prefers-reduced-motion: reduce)").matches,Ee=class{constructor(n){this._host=n;n.addController(this)}_elements(){return[...this._host.renderRoot?.querySelectorAll("[data-id]")??[]]}hostUpdate(){this._before=new Map(this._elements().map(n=>[n.dataset.id,n.getBoundingClientRect()]))}hostUpdated(){let n=this._before;if(!(!n?.size||X()))for(let e of this._elements()){let t=n.get(e.dataset.id);if(!t){e.animate([{scale:.6,opacity:0},{scale:1,opacity:1}],{duration:320,easing:"cubic-bezier(.3,1.6,.5,1)"});continue}let i=e.getBoundingClientRect(),o=t.left-i.left,a=t.top-i.top;Math.abs(o)+Math.abs(a)<1||e.animate([{translate:`${o}px ${a}px`},{translate:"0 0"}],{duration:420,easing:"cubic-bezier(.3,1.4,.5,1)"})}}};var dt=["#f7c325","#ff7b6e","#f7f1e3","#5b95f5","#4fbf80"],Ut=["#f7c325","#ffe07a","#ffffff"],Wt="M12,17.27L18.18,21L16.54,13.97L22,9.24L14.81,8.62L12,2L9.19,8.62L2,9.24L7.45,13.97L5.82,21L12,17.27Z",Bi="M13.16,12.74L14,14H12.5C12.35,16.71 12,19.41 11.5,22.08L10.5,21.92C11,19.3 11.34,16.66 11.5,14H10L10.84,12.74C8.64,11.79 7,8.36 7,6A5,5 0 0,1 12,1A5,5 0 0,1 17,6C17,8.36 15.36,11.79 13.16,12.74Z",A=(s,n)=>s+Math.random()*(n-s),Ce=(s,n)=>s[n%s.length],Pe=(s,n)=>Array.from({length:s},(e,t)=>n(t)),Zt=(s,n)=>({x:s,y:n,dx:A(-7.5,7.5),dy:A(-19,-3),gravity:.5,life:95,turn:A(0,6),spin:.14});function Gt(s,n,e,t,i){let o=new Path2D(t);return Pe(e,a=>({...Zt(s,n),shape:o,size:A(.8,1.8),color:Ce(i,a)}))}function ji(){return[0,1,2,3].flatMap(s=>{let n=innerWidth*A(.15,.85),e=innerHeight*A(.12,.5);return Pe(44,t=>{let i=t/44*2*Math.PI,o=A(3,7);return{x:n,y:e,dx:Math.cos(i)*o,dy:Math.sin(i)*o,gravity:.06,drag:.96,life:62,delay:s*13,shape:"spark",color:Ce(dt,s)}})})}function Oi(){let s=new Path2D(Bi);return Pe(16,n=>({x:innerWidth*Math.random(),y:innerHeight+A(40,260),dx:A(-.6,.6),dy:A(-10,-6),life:190,shape:s,size:A(2.2,3.6),color:Ce(dt,n)}))}function Ni(s,n,e,t){switch(s){case"none":return[];case"stars":return Gt(n,e,45,Wt,Ut);case"currency":return Gt(n,e,30,t??Wt,Ut.slice(0,1));case"fireworks":return ji();case"balloons":return Oi();default:return Pe(90,i=>({...Zt(n,e),color:Ce(dt,i)}))}}function Hi(s,n){let{shape:e,size:t=1}=n;s.save(),s.translate(n.x,n.y),s.rotate(n.turn??0),s.globalAlpha=Math.min(1,n.life/25),s.fillStyle=n.color,e==="spark"?(s.beginPath(),s.arc(0,0,3.4,0,2*Math.PI),s.fill()):e?(s.scale(t,t),s.translate(-12,-12),s.fill(e)):s.fillRect(-6,-3.5,12,7),s.restore()}function ze(s,n,e){if(X())return;let t=n.getBoundingClientRect(),i=Ni(s,t.x+t.width/2,t.y+t.height/2,e);if(!i.length)return;let o=document.createElement("canvas");o.width=innerWidth,o.height=innerHeight,o.style.cssText="position:fixed;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;background:none;pointer-events:none;z-index:9999",o.popover="manual",document.body.append(o),o.showPopover?.();let a=o.getContext("2d"),l,d=c=>{let u=Math.min((c-(l??c))/16.7,3);l=c,a.clearRect(0,0,o.width,o.height);for(let p of i){if(p.delay&&p.delay>0){p.delay-=u;continue}let _=(p.drag??1)**u;p.life-=u,p.dx*=_,p.dy=p.dy*_+(p.gravity??0)*u,p.x+=p.dx*u,p.y+=p.dy*u,p.turn=(p.turn??0)+(p.spin??0)*u,p.life>0&&Hi(a,p)}i=i.filter(p=>p.life>0),i.length?requestAnimationFrame(d):o.remove()};requestAnimationFrame(d)}var ct=["#10645f","#24479f","#8a3b1f","#6a2f7d","#7a2741","#3d5a1e"];function N(s,n){let e=0;for(let t of s)e=e*31+t.codePointAt(0)>>>0;return n[e%n.length]}function P(s){return s.color||N(s.id,ct)}function Re(s){return[...s][0]?.toUpperCase()}function ee({language:s,config:n},e,t){return new Date(e).toLocaleString(s,{...t,timeZone:n.time_zone})}function ce(s,n,e){let t={day:"numeric",month:"numeric",year:"numeric"};return ee(s,n,t)===ee(s,e,t)}function ht(s,n){return ee(s,n,{hour:"numeric",minute:"2-digit"})}function H(s,n){let e=ht(s,n);return ce(s,n,new Date)?e:`${ee(s,n,{day:"numeric",month:"numeric"})} ${e}`}function E(s){return s<0?`−${-s}`:String(s)}function D(s){return s>0?`+${s}`:E(s)}function $(s,{name:n,singular:e},t=E){return`${t(s)} ${Math.abs(s)===1?e:n}`}function Me(s,n){customElements.get(s.type)||(customElements.define(s.type,n),(window.customCards??=[]).push(s))}function De(s){return Object.values(s.devices??{}).filter(n=>!!n?.identifiers.some(([e,t])=>e==="kinderarbeit"&&t!==n.primary_config_entry))}async function Yt(){if(customElements.get("ha-icon-picker")&&customElements.get("ha-form"))return;await(await(await window.loadCardHelpers?.())?.createCardElement({type:"button"}))?.constructor?.getConfigElement?.()}function he(s){return s&&typeof s=="object"&&"message"in s?String(s.message):String(s)}async function Be(s,n){let{translation_domain:e,translation_key:t,translation_placeholders:i}=n??{};if(e&&t&&s.loadBackendTranslation){let a=(await s.loadBackendTranslation("exceptions",e).catch(()=>{}))?.(`component.${e}.exceptions.${t}.message`,i);if(a)return a}return he(n)}function je(){let{style:s}=document.documentElement,n=s.overflow;return s.overflow="hidden",()=>{s.overflow=n}}function z(s,n){s.dispatchEvent(new CustomEvent("hass-notification",{detail:{message:n},bubbles:!0,composed:!0}))}function Oe(s){return s.shadowRoot?.querySelector("ha-svg-icon")?.shadowRoot?.querySelector("path")?.getAttribute("d")??void 0}var G=512;function Jt(s,n){let e=s.toDataURL("image/jpeg",n),[t,i]=e.split(",");if(!t?.includes("jpeg")||!i)throw new Error("The photo is empty");let o=Uint8Array.from(atob(i),a=>a.charCodeAt(0));return{blob:new Blob([o],{type:"image/jpeg"}),url:e}}async function Qt(s,n){let e=await createImageBitmap(n,{imageOrientation:"from-image"}),t=Math.min(e.width,e.height),i=document.createElement("canvas");i.width=i.height=G;let o=i.getContext("2d");o.fillStyle="#fff",o.fillRect(0,0,G,G),o.drawImage(e,(e.width-t)/2,(e.height-t)/2,t,t,0,0,G,G),e.close();let{blob:a}=Jt(i,.85);return`/api/image/serve/${await Xt(s,a,"child.jpg")}/${G}x${G}`}async function Xt(s,n,e){let t=new FormData;t.append("file",n,e);let i=await s.fetchWithAuth("/api/image/upload",{method:"POST",body:t});if(!i.ok)throw new Error(i.statusText);return(await i.json()).id}async function ei(s,n){return`media-source://image_upload/${await Xt(s,(await pt(n)).blob,"reference.jpg")}`}var Li=1600;async function pt(s){let n=await createImageBitmap(s,{imageOrientation:"from-image"}),e=Math.min(1,Li/Math.max(n.width,n.height)),t=document.createElement("canvas");return t.width=Math.round(n.width*e),t.height=Math.round(n.height*e),t.getContext("2d").drawImage(n,0,0,t.width,t.height),n.close(),Jt(t,.8)}async function ti(s,n,e){let{auth:t}=s;t.expired&&await t.refreshAccessToken();let i=new FormData;return i.append("file",n,"photo.jpg"),new Promise((o,a)=>{let l=new XMLHttpRequest;l.open("POST","/api/file_upload"),l.setRequestHeader("Authorization",`Bearer ${t.accessToken}`),l.responseType="json",l.upload.onprogress=({loaded:d,total:c})=>e(c?d/c:0),l.onload=()=>{let d=l.response?.file_id;l.status===200&&d?o(d):a(new Error(l.statusText||String(l.status)))},l.onerror=()=>a(new Error("The connection was lost")),l.send(i)})}function pe(s,n){let e=n===void 0?void 0:Math.round(n*100);return r`<div class="status">
+    <span>${s}</span>
     <div
       class="bar ${e===void 0?"endless":""}"
       role="progressbar"
-      aria-label=${o}
+      aria-label=${s}
       aria-valuenow=${e??h}
     >
       <i style="width: ${e??35}%"></i>
     </div>
-  </div>`}var Ne=S`
+  </div>`}var He=w`
   .status {
     display: grid;
     flex: 1;
@@ -141,7 +141,7 @@ var fe=globalThis,ge=fe.ShadowRoot&&(fe.ShadyCSS===void 0||fe.ShadyCSS.nativeSha
       translate: 186%;
     }
   }
-`,Oe=class extends x{constructor(){super(...arguments);this.path="";this.alt="";this._failed=!1}static{this.styles=S`
+`,Ne=class extends x{constructor(){super(...arguments);this.path="";this.alt="";this._failed=!1}static{this.styles=w`
     :host {
       display: block;
     }
@@ -163,8 +163,8 @@ var fe=globalThis,ge=fe.ShadowRoot&&(fe.ShadyCSS===void 0||fe.ShadyCSS.nativeSha
           src=${this._signed}
           alt=${this.alt}
           @error=${()=>{this._failed=!0}}
-        />`:h}};var ee=S`
-  ${Ne}
+        />`:h}};var te=w`
+  ${He}
   :host {
     --text: var(--primary-text-color, light-dark(#1c1c1c, #e4e4e4));
     --soft: var(--secondary-text-color, light-dark(#606060, #a8a8a8));
@@ -368,7 +368,7 @@ var fe=globalThis,ge=fe.ShadowRoot&&(fe.ShadyCSS===void 0||fe.ShadyCSS.nativeSha
     box-shadow: var(--shadow);
   }
   article .what {
-    flex: 1 1 150px;
+    flex: 1 1 130px;
   }
   article b {
     font-size: 17px;
@@ -377,6 +377,40 @@ var fe=globalThis,ge=fe.ShadowRoot&&(fe.ShadyCSS===void 0||fe.ShadyCSS.nativeSha
     display: block;
     margin-top: 4px;
     font-style: italic;
+  }
+  .doubt {
+    display: flex;
+    gap: 6px;
+    margin-top: 6px;
+    color: var(--text);
+    font-size: 15px;
+  }
+  .doubt ha-icon {
+    font-size: 20px;
+  }
+  .say {
+    display: grid;
+    flex: none;
+    align-self: start;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    color: var(--soft);
+  }
+  .say[aria-expanded="true"] {
+    color: var(--main);
+  }
+  .comment {
+    flex: 1 1 100%;
+    box-sizing: border-box;
+    min-width: 0;
+    height: 48px;
+    padding: 0 12px;
+    border: 1px solid var(--soft);
+    border-radius: 10px;
+    background: var(--back);
+    color: var(--text);
+    font: inherit;
   }
   .decide {
     display: flex;
@@ -736,6 +770,39 @@ var fe=globalThis,ge=fe.ShadowRoot&&(fe.ShadyCSS===void 0||fe.ShadyCSS.nativeSha
     font: inherit;
     font-size: 16px;
   }
+  details {
+    border: 1px solid var(--fill);
+    border-radius: 12px;
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 56px;
+    padding: 8px 12px;
+    border-radius: 11px;
+    background: var(--fill);
+    list-style: none;
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary:focus-visible {
+    outline: 2px solid var(--main);
+    outline-offset: 2px;
+  }
+  summary > ha-icon:first-child {
+    color: var(--main);
+  }
+  details[open] .chevron {
+    rotate: 180deg;
+  }
+  .part {
+    display: grid;
+    gap: 14px;
+    padding: 14px 12px;
+  }
   .field {
     display: grid;
     gap: 5px;
@@ -872,43 +939,47 @@ var fe=globalThis,ge=fe.ShadowRoot&&(fe.ShadyCSS===void 0||fe.ShadyCSS.nativeSha
       animation-duration: 3s;
     }
   }
-`;var ue,pt;async function ei(){if(ue??=new AudioContext,await Promise.race([ue.resume(),new Promise(o=>setTimeout(o,500))]),ue.state!=="running")throw new Error(`Audio ${ue.state}`);return ue}var ut=class{constructor(n){this._audio=n;this._now=n.currentTime,this._out=new DynamicsCompressorNode(n),this._out.connect(n.destination),this._noise=n.createBuffer(1,n.sampleRate*2,n.sampleRate);let e=this._noise.getChannelData(0);for(let t=0;t<e.length;t++)e[t]=Math.random()*2-1}_envelope(n,e,t,i){let s=this._audio.createGain();return s.gain.setValueAtTime(1e-4,n),s.gain.exponentialRampToValueAtTime(e,n+t),s.gain.exponentialRampToValueAtTime(1e-4,n+t+i),s.connect(this._out),s}tone(n,e,t,{type:i="triangle",volume:s=.3,attack:a=.01,to:d}={}){let c=this._now+e,l=this._audio.createOscillator();l.type=i,l.frequency.setValueAtTime(n,c),d&&l.frequency.exponentialRampToValueAtTime(d,c+t),l.connect(this._envelope(c,s,a,t)),l.start(c),l.stop(c+a+t+.05)}noise(n,e,{frequency:t,q:i=.8,volume:s=.5,filter:a="bandpass",to:d}){let c=this._now+n,l=new AudioBufferSourceNode(this._audio,{buffer:this._noise}),u=this._audio.createBiquadFilter();u.type=a,u.Q.value=i,u.frequency.setValueAtTime(t,c),d&&u.frequency.exponentialRampToValueAtTime(d,c+e),l.connect(u).connect(this._envelope(c,s,.002,e)),l.start(c,Math.random()),l.stop(c+e+.05)}bell(n,e,t=.7,i=.2){[1,2.76,5.4].forEach((s,a)=>this.tone(n*s,e,t/(a+1),{type:"sine",volume:i/(a*2+1)}))}brass(n,e,t){for(let i of n)this.tone(i,e,t,{type:"sawtooth",volume:.09,attack:.025}),this.tone(i*1.004,e,t,{type:"square",volume:.04,attack:.025})}claps(n,e){for(let t=0;t<n;t++){let i=Math.random()**.8*e;this.noise(i,.03+Math.random()*.03,{frequency:900+Math.random()*1300,q:1.4,volume:.5*(1-i/(e*1.2))})}}},He={cannon:{done:o=>{o.noise(0,.16,{frequency:900,to:200,volume:1.4,q:.5}),o.tone(260,0,.14,{type:"sine",volume:.9,to:60,attack:.002});for(let n=0;n<14;n++)o.bell(1300+Math.random()*2200,.12+n*.055+Math.random()*.03,.35,.09)},small:o=>{o.noise(0,.07,{frequency:1400,to:500,volume:.8}),[1568,2093,2637].forEach((n,e)=>o.bell(n,.06+e*.06,.3,.1))}},fanfare:{done:o=>{for(let n of[0,.15,.3])o.brass([392,523],n,.12);o.brass([523,659,784],.45,.75),o.noise(.45,.6,{frequency:7e3,filter:"highpass",volume:.12})},small:o=>{o.brass([392,523],0,.1),o.brass([523,659],.13,.3)}},level_up:{done:o=>[523,659,784,1047,784,1047,1319].forEach((n,e)=>o.tone(n,e*.075,e===6?.4:.09,{type:"square",volume:.22,attack:.004})),small:o=>[988,1319].forEach((n,e)=>o.tone(n,e*.08,e?.3:.08,{type:"square",volume:.2,attack:.004}))},cash_register:{done:o=>{o.noise(0,.05,{frequency:2500,volume:.8}),o.noise(.09,.05,{frequency:3200,volume:.7}),o.bell(1568,.17,1.1,.28),o.bell(2093,.2,1.1,.24)},small:o=>o.bell(2093,0,.6,.24)},applause:{done:o=>{o.claps(110,1.5);for(let n of[0,.12])o.tone(700,n,.35,{type:"sine",volume:.05,to:1500})},small:o=>o.claps(18,.4)},magic:{done:o=>[0,2,4,7,9,12,14,16,19,21,24].forEach((n,e)=>o.bell(784*2**(n/12),e*.05,.7,.13)),small:o=>[12,16,19,24].forEach((n,e)=>o.bell(784*2**(n/12),e*.05,.5,.12))},chime:{done:o=>[659,880,1318].forEach((n,e)=>o.tone(n,e*.09,.3)),small:o=>[880,1175].forEach((n,e)=>o.tone(n,e*.09,.3))},none:{done:()=>{},small:()=>{}}};function mt(o){ei().then(n=>o(new ut(n)),()=>{})}function te(o){mt((He[o]??He.cannon).done)}function _t(o){mt((He[o]??He.cannon).small)}function ti(){navigator.vibrate?.(40),mt(o=>{o.tone(170,0,.16,{type:"sine",volume:.9,to:45,attack:.002}),o.noise(0,.06,{frequency:500,volume:.6})})}async function ii(o,n,e,t){let i=await ei(),{path:s}=await o.callApi("POST","tts_get_url",{engine_id:n.engine_id,language:n.language??void 0,message:e}),a=await fetch(s);if(!a.ok)throw new Error(`TTS ${a.status}`);let d=await i.decodeAudioData(await a.arrayBuffer());if(!t())return;Le();let c=pt=i.createBufferSource();c.buffer=d,c.connect(i.destination),await new Promise(l=>{c.onended=()=>l(),c.start()})}function Le(){pt?.stop(),pt=void 0}var ie=B(class extends C{constructor(o){if(super(o),o.type!==k.PROPERTY&&o.type!==k.ATTRIBUTE&&o.type!==k.BOOLEAN_ATTRIBUTE)throw Error("The `live` directive is not allowed on child or event bindings");if(!Lt(o))throw Error("`live` bindings can only contain a single expression")}render(o){return o}update(o,[n]){if(n===v||n===h)return n;let e=o.element,t=o.name;if(o.type===k.PROPERTY){if(n===e[t])return v}else if(o.type===k.BOOLEAN_ATTRIBUTE){if(!!n===e.hasAttribute(t))return v}else if(o.type===k.ATTRIBUTE&&e.getAttribute(t)===n+"")return v;return Se(o),n}});var Hi={tasks:"Tasks",today:"Today",must:"Must do",until:"until {time}",from:"from {time}",first:"First: {titles}",missed:"Missed",again:"Once more",you_propose:"you propose",board:"Notice board",take:"I'll do it",time_left:"{time} to do it",hours:"{n} h",minutes:"{n} min",give_back:"Give back",locked:"Not now",all_done:"All done!",add:"I did something else",what_did_you_do:"What did you do?",details:"Tell us more",example_request:"e.g. helped grandma",example_task:"e.g. maths, page 14",hand_in:"Hand in",done:"Done",close:"Close",more:"more",less:"less",read_aloud:"Read aloud: {title}",waiting:"waiting for your parents",rejected:"not accepted",taken_back:"taken back",bonus:"Bonus",deduction:"Deduction",total:"Today's total",nothing_yet:"Nothing has happened yet",loading:"Loading …",choose_child:"Choose a child in the settings of this card.",child_gone:"This child is no longer available.",not_allowed:"You can't see this. Link your user to a child, or have it added as a parent in the options of Kinderarbeit.",no_voice:"The chosen voice isn't available.",voice_failed:"Reading aloud doesn't work right now.",card_child:"Child",card_child_help:"Not needed on a child's own device: they see themselves.",card_big_icons:"Big icons",card_tts:"Voice (optional)",card_tts_help:"With a voice, everything gets a button that reads it aloud.",parents:"Parents",nothing_to_do:"Nothing waits for you",approve:"Approve",approve_all:"Approve all {n}",reject:"Reject",points_missing:"Please set the points first.",by_deadline:"handed in automatically",suggested:"suggests {n}",original_points:"instead of {n}",children:"Children",no_children:"No children yet. Add them with the setup card.",no_children_yet:"No children yet.",no_tasks:"Nothing to do today",points:"Points",new_task:"New task",log:"Activity",show_more:"Show more",yesterday:"Yesterday",give:"Give",take_away:"Take away",reason:"Reason (optional)",example_reason:"e.g. set the table without being asked",book:"Book",points_for:"{points} for {name}",task_for:"New task",whom:"For whom?",from_template:"From a template",title:"What is to be done?",create:"Create",created:"Created: {titles}",reject_title:"Not yet: {title}",give_back_to_child:"Give back to child",back_to_child:"Do it again",no_second_try:"Reject for good",reject_final_title:"Reject: {title}",deadline_needed:"New deadline (the old one has passed)",kind_mandatory:"Must",kind_pool:"Board",kind_extra:"Extra",by:"by {name}",automation:"Automation",time:"Automatic",someone:"Unknown user",rework:"Change it",rework_why:"What should be different? (optional)",say_more:"Please tell us more",too_many:"That's too many points",goes_without_saying:"That goes without saying",not_agreed:"That wasn't agreed",not_done:"Not done",too_long:"Took too long",final_hint:"There is no second try. The task counts as missed.",reject_why:"What is missing? (optional)",again_until:"New deadline (optional)",revoke:"Take back approval",not_good:"Not quite done yet",do_again:"Please do it again",tick_off:"Tick off as done",delete:"Delete",assign:"Give to",reopen:"Open again",waits_automation:"Waiting for automation",deleted:"Deleted: {title}",icon:"Icon",setup:"Setup",templates:"Templates",groups:"Groups",add_child:"Add child",add_template:"New template",add_group:"New group",no_templates:"Templates are tasks that come up again and again. Parents create them with a tap, automations by their key.",no_groups:"A group creates several tasks at once, like everything for a school morning.",group_needs_templates:"Create a template first. A group consists of templates.",save:"Save",name:"Name",person:"User in Home Assistant",nobody:"None",person_hint:"Needed for the child to use its card on its own device. Only persons with a login are listed.",linked:"Linked to {name}",not_linked:"Without a login",picture:"Picture",choose_photo:"Choose photo",from_person:"From the person",remove:"Remove",photo_failed:"This picture can't be used.",color:"Color",own_color:"Own color",sound:"Sound",confetti:"Confetti",sound_cannon:"Confetti cannon",sound_fanfare:"Fanfare",sound_level_up:"Level up",sound_cash_register:"Cash register",sound_applause:"Applause",sound_magic:"Magic wand",sound_chime:"Chime",sound_none:"Only the stamp",confetti_paper:"Paper",confetti_stars:"Stars",confetti_currency:"Your currency",confetti_fireworks:"Fireworks",confetti_balloons:"Balloons",confetti_none:"None",ledger:"All bookings",ledger_of:"{points} of {name}",balance_now:"Balance",booking_reversal:"Taken back",booking_penalty:"Missed",booking_carry_over:"Older bookings",booking_manual:"Bonus",booking_task:"Task",booking_request:"Extra",who_decides:"Points",fixed:"Fixed",proposal:"Suggestion",max_points:"At most (optional)",from_time:"From (optional)",until_time:"Until (optional)",penalty:"Deduction if missed",description:"Description (optional)",after:"Only after",on_deadline:"When the time is up",deadline_miss:"Missed",deadline_submit:"Hand in",deadline_approve:"Approve",claim_timeout:"Minutes to do it once taken",no_limit:"No limit",key:"Key for automations",contains:"What belongs to it?",choose_one:"Choose at least one template.",delete_title:"Delete {title}?",delete_child:"All tasks and points of {name} will be gone. This can't be undone.",delete_template:"Tasks that were already created stay. Automations that use this template will fail.",delete_group:"Its templates stay. Automations that use this group will fail.",mandatory:"Mandatory task",notify_child:"Notify child",help_notify_child:`Off: the task appears without a message.
-Reminders before the deadline still come.`,help_for:"Help: {label}",help_mandatory:`If it isn't done in time, it stays on the card as missed and the deduction is booked. With notifications, the child gets a reminder shortly before.
-Other tasks just disappear when the time is up.`,help_from:"Before that, the child sees the task but can't tick it off yet.",help_until:`After that, the task can't be done anymore. Choose below what happens then: it is missed, handed in or approved.
+`;var ue,ut;async function ii(){if(ue??=new AudioContext,await Promise.race([ue.resume(),new Promise(s=>setTimeout(s,500))]),ue.state!=="running")throw new Error(`Audio ${ue.state}`);return ue}var mt=class{constructor(n){this._audio=n;this._now=n.currentTime,this._out=new DynamicsCompressorNode(n),this._out.connect(n.destination),this._noise=n.createBuffer(1,n.sampleRate*2,n.sampleRate);let e=this._noise.getChannelData(0);for(let t=0;t<e.length;t++)e[t]=Math.random()*2-1}_envelope(n,e,t,i){let o=this._audio.createGain();return o.gain.setValueAtTime(1e-4,n),o.gain.exponentialRampToValueAtTime(e,n+t),o.gain.exponentialRampToValueAtTime(1e-4,n+t+i),o.connect(this._out),o}tone(n,e,t,{type:i="triangle",volume:o=.3,attack:a=.01,to:l}={}){let d=this._now+e,c=this._audio.createOscillator();c.type=i,c.frequency.setValueAtTime(n,d),l&&c.frequency.exponentialRampToValueAtTime(l,d+t),c.connect(this._envelope(d,o,a,t)),c.start(d),c.stop(d+a+t+.05)}noise(n,e,{frequency:t,q:i=.8,volume:o=.5,filter:a="bandpass",to:l}){let d=this._now+n,c=new AudioBufferSourceNode(this._audio,{buffer:this._noise}),u=this._audio.createBiquadFilter();u.type=a,u.Q.value=i,u.frequency.setValueAtTime(t,d),l&&u.frequency.exponentialRampToValueAtTime(l,d+e),c.connect(u).connect(this._envelope(d,o,.002,e)),c.start(d,Math.random()),c.stop(d+e+.05)}bell(n,e,t=.7,i=.2){[1,2.76,5.4].forEach((o,a)=>this.tone(n*o,e,t/(a+1),{type:"sine",volume:i/(a*2+1)}))}brass(n,e,t){for(let i of n)this.tone(i,e,t,{type:"sawtooth",volume:.09,attack:.025}),this.tone(i*1.004,e,t,{type:"square",volume:.04,attack:.025})}claps(n,e){for(let t=0;t<n;t++){let i=Math.random()**.8*e;this.noise(i,.03+Math.random()*.03,{frequency:900+Math.random()*1300,q:1.4,volume:.5*(1-i/(e*1.2))})}}},Le={cannon:{done:s=>{s.noise(0,.16,{frequency:900,to:200,volume:1.4,q:.5}),s.tone(260,0,.14,{type:"sine",volume:.9,to:60,attack:.002});for(let n=0;n<14;n++)s.bell(1300+Math.random()*2200,.12+n*.055+Math.random()*.03,.35,.09)},small:s=>{s.noise(0,.07,{frequency:1400,to:500,volume:.8}),[1568,2093,2637].forEach((n,e)=>s.bell(n,.06+e*.06,.3,.1))}},fanfare:{done:s=>{for(let n of[0,.15,.3])s.brass([392,523],n,.12);s.brass([523,659,784],.45,.75),s.noise(.45,.6,{frequency:7e3,filter:"highpass",volume:.12})},small:s=>{s.brass([392,523],0,.1),s.brass([523,659],.13,.3)}},level_up:{done:s=>[523,659,784,1047,784,1047,1319].forEach((n,e)=>s.tone(n,e*.075,e===6?.4:.09,{type:"square",volume:.22,attack:.004})),small:s=>[988,1319].forEach((n,e)=>s.tone(n,e*.08,e?.3:.08,{type:"square",volume:.2,attack:.004}))},cash_register:{done:s=>{s.noise(0,.05,{frequency:2500,volume:.8}),s.noise(.09,.05,{frequency:3200,volume:.7}),s.bell(1568,.17,1.1,.28),s.bell(2093,.2,1.1,.24)},small:s=>s.bell(2093,0,.6,.24)},applause:{done:s=>{s.claps(110,1.5);for(let n of[0,.12])s.tone(700,n,.35,{type:"sine",volume:.05,to:1500})},small:s=>s.claps(18,.4)},magic:{done:s=>[0,2,4,7,9,12,14,16,19,21,24].forEach((n,e)=>s.bell(784*2**(n/12),e*.05,.7,.13)),small:s=>[12,16,19,24].forEach((n,e)=>s.bell(784*2**(n/12),e*.05,.5,.12))},chime:{done:s=>[659,880,1318].forEach((n,e)=>s.tone(n,e*.09,.3)),small:s=>[880,1175].forEach((n,e)=>s.tone(n,e*.09,.3))},none:{done:()=>{},small:()=>{}}};function _t(s){ii().then(n=>s(new mt(n)),()=>{})}function ie(s){_t((Le[s]??Le.cannon).done)}function ft(s){_t((Le[s]??Le.cannon).small)}function ni(){navigator.vibrate?.(40),_t(s=>{s.tone(170,0,.16,{type:"sine",volume:.9,to:45,attack:.002}),s.noise(0,.06,{frequency:500,volume:.6})})}async function oi(s,n,e,t){let i=await ii(),{path:o}=await s.callApi("POST","tts_get_url",{engine_id:n.engine_id,language:n.language??void 0,message:e}),a=await fetch(o);if(!a.ok)throw new Error(`TTS ${a.status}`);let l=await i.decodeAudioData(await a.arrayBuffer());if(!t())return;Fe();let d=ut=i.createBufferSource();d.buffer=l,d.connect(i.destination),await new Promise(c=>{d.onended=()=>c(),d.start()})}function Fe(){ut?.stop(),ut=void 0}var B=j(class extends C{constructor(s){if(super(s),s.type!==T.PROPERTY&&s.type!==T.ATTRIBUTE&&s.type!==T.BOOLEAN_ATTRIBUTE)throw Error("The `live` directive is not allowed on child or event bindings");if(!Vt(s))throw Error("`live` bindings can only contain a single expression")}render(s){return s}update(s,[n]){if(n===y||n===h)return n;let e=s.element,t=s.name;if(s.type===T.PROPERTY){if(n===e[t])return y}else if(s.type===T.BOOLEAN_ATTRIBUTE){if(!!n===e.hasAttribute(t))return y}else if(s.type===T.ATTRIBUTE&&e.getAttribute(t)===n+"")return y;return Se(s),n}});var Fi={tasks:"Tasks",today:"Today",must:"Must do",until:"until {time}",minutes_left:"Only {n} minutes left",minute_left:"Hardly any time left",from:"from {time}",first:"First: {titles}",missed:"Missed",again:"Once more",you_propose:"you propose",board:"Notice board",take:"I'll do it",time_left:"{time} to do it",hours:"{n} h",minutes:"{n} min",give_back:"Give back",locked:"Not now",all_done:"All done!",add:"I did something else",what_did_you_do:"What did you do?",details:"Tell us more",example_request:"e.g. helped grandma",example_task:"e.g. maths, page 14",hand_in:"Hand in",done:"Done",close:"Close",more:"more",less:"less",read_aloud:"Read aloud: {title}",waiting:"waiting for your parents",rejected:"not accepted",taken_back:"taken back",bonus:"Bonus",deduction:"Deduction",total:"Today's total",nothing_yet:"Nothing has happened yet",loading:"Loading …",choose_child:"Choose a child in the settings of this card.",child_gone:"This child is no longer available.",not_allowed:"You can't see this. Link your user to a child, or have it added as a parent in the options of Kinderarbeit.",no_voice:"The chosen voice isn't available.",voice_failed:"Reading aloud doesn't work right now.",card_child:"Child",card_child_help:"Not needed on a child's own device: they see themselves.",card_big_icons:"Big icons",card_tts:"Voice (optional)",card_tts_help:"With a voice, everything gets a button that reads it aloud.",parents:"Parents",nothing_to_do:"Nothing waits for you",approve:"Approve",approve_all:"Approve all {n}",reject:"Reject",points_missing:"Please set the points first.",by_deadline:"handed in automatically",suggested:"suggests {n}",original_points:"instead of {n}",children:"Children",no_children:"No children yet. Add them with the setup card.",no_children_yet:"No children yet.",no_tasks:"Nothing to do today",points:"Points",new_task:"New task",log:"Activity",show_more:"Show more",yesterday:"Yesterday",give:"Give",take_away:"Take away",reason:"Reason (optional)",example_reason:"e.g. set the table without being asked",book:"Book",points_for:"{points} for {name}",task_for:"New task",whom:"For whom?",from_template:"From a template",title:"What is to be done?",create:"Create",created:"Created: {titles}",reject_title:"Not yet: {title}",give_back_to_child:"Give back to child",back_to_child:"Do it again",no_second_try:"Reject for good",reject_final_title:"Reject: {title}",deadline_needed:"New deadline (the old one has passed)",kind_mandatory:"Must",kind_pool:"Board",kind_extra:"Extra",by:"by {name}",automation:"Automation",time:"Automatic",someone:"Unknown user",rework:"Change it",rework_why:"What should be different? (optional)",say_more:"Please tell us more",too_many:"That's too many points",goes_without_saying:"That goes without saying",not_agreed:"That wasn't agreed",not_done:"Not done",too_long:"Took too long",final_hint:"There is no second try. The task counts as missed.",reject_why:"What is missing? (optional)",again_until:"New deadline (optional)",revoke:"Take back approval",not_good:"Not quite done yet",do_again:"Please do it again",tick_off:"Tick off as done",delete:"Delete",assign:"Give to",reopen:"Open again",waits_automation:"Waiting for automation",deleted:"Deleted: {title}",icon:"Icon",setup:"Setup",templates:"Templates",groups:"Groups",add_child:"Add child",add_template:"New template",add_group:"New group",no_templates:"Templates are tasks that come up again and again. Parents create them with a tap, automations by their key.",no_groups:"A group creates several tasks at once, like everything for a school morning.",group_needs_templates:"Create a template first. A group consists of templates.",save:"Save",name:"Name",person:"User in Home Assistant",nobody:"None",person_hint:"Needed for the child to use its card on its own device. Only persons with a login are listed.",linked:"Linked to {name}",not_linked:"Without a login",picture:"Picture",choose_photo:"Choose photo",from_person:"From the person",remove:"Remove",photo_failed:"This picture can't be used.",color:"Color",own_color:"Own color",sound:"Sound",confetti:"Confetti",sound_cannon:"Confetti cannon",sound_fanfare:"Fanfare",sound_level_up:"Level up",sound_cash_register:"Cash register",sound_applause:"Applause",sound_magic:"Magic wand",sound_chime:"Chime",sound_none:"Only the stamp",confetti_paper:"Paper",confetti_stars:"Stars",confetti_currency:"Your currency",confetti_fireworks:"Fireworks",confetti_balloons:"Balloons",confetti_none:"None",ledger:"All bookings",ledger_of:"{points} of {name}",balance_now:"Balance",booking_reversal:"Taken back",booking_penalty:"Missed",booking_carry_over:"Older bookings",booking_manual:"Bonus",booking_task:"Task",booking_request:"Extra",who_decides:"Points",fixed:"Fixed",proposal:"Suggestion",max_points:"At most (optional)",from_time:"From (optional)",until_time:"Until (optional)",penalty:"Deduction if missed",description:"Description (optional)",after:"Only after",on_deadline:"When the time is up",deadline_miss:"Missed",deadline_submit:"Hand in for approval",claim_timeout:"Minutes once taken",no_limit:"No limit",key:"Key for automations",contains:"What belongs to it?",choose_one:"Choose at least one template.",delete_title:"Delete {title}?",delete_child:"All tasks and points of {name} will be gone. This can't be undone.",delete_template:"Tasks that were already created stay. Automations that use this template will fail.",delete_group:"Its templates stay. Automations that use this group will fail.",mandatory:"Mandatory task",notify_child:"Notify child",help_notify_child:`Off: the task appears without a message.
+Reminders before the deadline still come.`,help_for:"Help: {label}",help_mandatory:`If it isn't done by its time, or you reject it for good, it is missed and the deduction is booked.
+Without a time it is never missed: it stays open until it's done.`,help_from:"Before that, the child sees the task but can't tick it off yet.",help_until:`The child is reminded shortly before. After that, the task can't be done anymore. Choose below what happens then. If it needs a photo, it is always missed.
 Without a time it stays open until it's done.`,notify:"Notifications through",no_notifications:"No notifications",notice_new_task:"New task",notice_unlocked:"Can be done now",notice_missed:"Missed",notice_reminder:"Reminder before the deadline",notice_feedback:"Feedback from parents",notice_pool:"Notice board",why:"Reason",choose_target:"Choose who should do it.",cancel:"Cancel",family_settings:"More settings",shop:"Shop",back:"Back",buy:"Buy",buy_for:"Buy {title}",missing_points:"{n} to go",left_after:"Then you have {n} left.",parents_agree:"Your parents have to agree first.",bought_done:"It's yours!",bought_open:"Ask your parents for it.",bought_pending:"Now your parents have to agree.",great:"Great!",your_purchases:"Not there yet",to_redeem:"still to come",purchase:"Bought",refunded:"Refunded",empty_shop:"Nothing to buy right now",wants_to_buy:"wants to buy this",bought_this:"bought, please hand it over",script_failed:"The script failed. Hand it over yourself or refund it.",redeemed:"Redeemed",refund:"Refund",refund_title:"Refund: {title}",refund_hint:"{name} gets {n} back.",rewards:"Shop",add_reward:"New reward",no_rewards:"Rewards are what children can buy with their points. A child opens the shop with a tap on its points.",reward_name:"What can be bought?",price:"Price",for_whom:"For whom?",paused:"For nobody right now",script:"Script",no_script:"None, parents tick it off",filled_in:"Filled in with the purchase if left empty.",required:"This is needed.",reward_approval:"Needs approval",help_reward_approval:`On: a parent has to agree first. The points are taken right away and come back if you refuse.
 Off: the child gets it right away.`,help_script:`Home Assistant starts it with the purchase, for example to unlock the tablet. If it fails, the purchase shows up in the parents’ card.
 Without a script, the purchase waits there until you tick it off.
-If the script has fields, you can fill them in here. Text can contain {{ child }}, {{ price }} or {{ reward }}.`,delete_reward:"What was already bought stays.",booking_purchase:"Bought",booking_refund:"Refunded",duties:"Must: {done} of {total}",voluntary:"By choice: {done} of {total}",photo:"Only with a photo",help_photo:"The child has to take a photo to hand this in. You see it when you approve.",reference:"Example",help_reference:"A picture of what it looks like when it is done. An AI that checks photos compares with it. All users of Home Assistant can see it under Media.",show_reference:"Show it to the child",help_show_reference:"The child sees the picture in its card, and when handing in.",should_look:"This is how it should look",still_loading:"The picture is still being uploaded.",with_photo:"with a photo",take_photo:"Take a photo",retake_photo:"Take another photo",photo_unsent:"The photo could not be sent. Please try again.",see_photo:"See the photo",photo_of:"Photo: {title}",info:"For information only",help_info:`The child only sees the task and can’t hand it in. At the time you choose, it hands itself in. Below you decide who approves it then.
-Without approval it is done right away.`,info_time:"Hands itself in at",info_at:"for information · at {time}",who_approves:"Who approves it?",approval_parent:"Parents",approval_automatic:"Automation",approval_none:"Nobody",help_who_approves:`Parents: you get asked.
+If the script has fields, you can fill them in here. Text can contain {{ child }}, {{ price }} or {{ reward }}.`,delete_reward:"What was already bought stays.",booking_purchase:"Bought",booking_refund:"Refunded",duties:"Must: {done} of {total}",voluntary:"By choice: {done} of {total}",photo:"Only with a photo",help_photo:"The child has to take a photo to hand this in. You see it when you approve.",reference:"Example",help_reference:"A picture of what it looks like when it is done. An AI that checks photos compares with it. All users of Home Assistant can see it under Media.",show_reference:"Show it to the child",help_show_reference:"The child sees the picture in its card, and when handing in.",should_look:"This is how it should look",still_loading:"The picture is still being uploaded.",with_photo:"with a photo",take_photo:"Take a photo",retake_photo:"Take another photo",photo_unsent:"The photo could not be sent. Please try again.",see_photo:"See the photo",photo_of:"Photo: {title}",info:"For information only",help_info:"The child only sees the task and can’t hand it in. Choose what happens when the time is up: it is handed in, or it is missed.",info_time:"Until (needed)",who_approves:"Who approves it?",approval_parent:"Parents",approval_automatic:"Automation",approval_none:"Nobody",help_who_approves:`Parents: you get asked.
 Automation: a script checks it, for example with an AI or by where the child is. If it isn’t sure, you decide. You can always decide yourselves in the parents’ card.
 Nobody: points are booked right away.`,help_check_script:`Home Assistant starts it when the task is handed in, with everything there is to know: {{ submission.task.title }}, {{ submission.child.name }}, {{ submission.photo_media }} and more. If the script has fields, you can fill them in here, so one script fits many tasks.
 It answers with result (approved, rejected or unsure) and reason.
-Without a script, an automation of yours has to decide. Its trigger is “Something was handed in”.`,own_automation:"None, my own automation decides",max_rejections:"Attempts",max_rejections_hint:"After that many rejections, you decide.",refused_before:"already rejected: {n}",photo_preparing:"One moment …",photo_sending:"Sending: {n} %",photo_loading:"Loading the picture …"},Li={tasks:"Aufgaben",today:"Heute",must:"Muss",until:"bis {time}",from:"ab {time}",first:"Erst: {titles}",missed:"Verpasst",again:"Nochmal",you_propose:"du schlägst vor",board:"Schwarzes Brett",take:"Mach ich",time_left:"{time} Zeit",hours:"{n} Std.",minutes:"{n} Min.",give_back:"Zurückgeben",locked:"Geht gerade nicht",all_done:"Feierabend!",add:"Ich hab noch was gemacht",what_did_you_do:"Was hast du gemacht?",details:"Erzähl mal",example_request:"z. B. Oma geholfen",example_task:"z. B. Mathe Seite 14",hand_in:"Einreichen",done:"Fertig",close:"Schließen",more:"mehr",less:"weniger",read_aloud:"Vorlesen: {title}",waiting:"wartet auf deine Eltern",rejected:"nicht angenommen",taken_back:"zurückgenommen",bonus:"Bonus",deduction:"Abzug",total:"Tagessumme",nothing_yet:"Noch nichts passiert",loading:"Lädt …",choose_child:"Wähle in den Einstellungen der Karte ein Kind aus.",child_gone:"Dieses Kind ist nicht mehr verfügbar.",not_allowed:"Das kannst du nicht sehen. Verknüpfe deinen Benutzer mit einem Kind oder trage ihn in den Optionen von Kinderarbeit als Elternteil ein.",no_voice:"Die gewählte Stimme ist nicht verfügbar.",voice_failed:"Vorlesen klappt gerade nicht.",card_child:"Kind",card_child_help:"Auf dem Gerät des Kindes nicht nötig: Es sieht sich selbst.",card_big_icons:"Große Symbole",card_tts:"Stimme (optional)",card_tts_help:"Mit einer Stimme bekommt alles einen Knopf zum Vorlesen.",parents:"Eltern",nothing_to_do:"Nichts wartet auf dich",approve:"Genehmigen",approve_all:"Alle {n} genehmigen",reject:"Ablehnen",points_missing:"Bitte erst die Punkte festlegen.",by_deadline:"automatisch eingereicht",suggested:"schlägt {n} vor",original_points:"statt {n}",children:"Kinder",no_children:"Noch keine Kinder. Lege sie in der Verwaltungskarte an.",no_children_yet:"Noch keine Kinder.",no_tasks:"Heute nichts zu tun",points:"Punkte",new_task:"Neue Aufgabe",log:"Aktivität",show_more:"Mehr anzeigen",yesterday:"Gestern",give:"Geben",take_away:"Abziehen",reason:"Grund (optional)",example_reason:"z. B. ungefragt den Tisch gedeckt",book:"Buchen",points_for:"{points} für {name}",task_for:"Neue Aufgabe",whom:"Für wen?",from_template:"Aus einer Vorlage",title:"Was ist zu tun?",create:"Anlegen",created:"Angelegt: {titles}",reject_title:"Noch nicht: {title}",give_back_to_child:"Zurück ans Kind",back_to_child:"Nochmal machen",no_second_try:"Endgültig ablehnen",reject_final_title:"Ablehnen: {title}",deadline_needed:"Neue Frist (die alte ist vorbei)",kind_mandatory:"Pflicht",kind_pool:"Brett",kind_extra:"Extra",by:"von {name}",automation:"Automation",time:"Automatisch",someone:"Unbekannter Benutzer",rework:"Nachbessern",rework_why:"Was soll anders sein? (optional)",say_more:"Erzähl mal genauer",too_many:"Das sind zu viele Punkte",goes_without_saying:"Das gehört einfach dazu",not_agreed:"Das war so nicht abgemacht",not_done:"Wurde nicht gemacht",too_long:"Hat zu lange gedauert",final_hint:"Es gibt keinen zweiten Versuch. Die Aufgabe gilt dann als verpasst.",reject_why:"Was fehlt noch? (optional)",again_until:"Neue Frist (optional)",revoke:"Genehmigung zurücknehmen",not_good:"Noch nicht ganz fertig",do_again:"Bitte nochmal machen",tick_off:"Als erledigt abhaken",delete:"Löschen",assign:"Geben an",reopen:"Nochmal öffnen",waits_automation:"Wartet auf Automation",deleted:"Gelöscht: {title}",icon:"Symbol",setup:"Verwaltung",templates:"Vorlagen",groups:"Gruppen",add_child:"Kind hinzufügen",add_template:"Neue Vorlage",add_group:"Neue Gruppe",no_templates:"Vorlagen sind Aufgaben, die immer wieder vorkommen. Eltern legen sie mit einem Tippen an, Automationen über ihren Schlüssel.",no_groups:"Eine Gruppe legt mehrere Aufgaben auf einmal an, zum Beispiel alles für den Schulmorgen.",group_needs_templates:"Lege zuerst eine Vorlage an. Eine Gruppe besteht aus Vorlagen.",save:"Speichern",name:"Name",person:"Benutzer in Home Assistant",nobody:"Keine",person_hint:"Nötig, damit das Kind seine Karte am eigenen Gerät nutzen kann. Hier stehen nur Personen mit Benutzerkonto.",linked:"Verknüpft mit {name}",not_linked:"Ohne Benutzerkonto",picture:"Bild",choose_photo:"Foto wählen",from_person:"Von der Person",remove:"Entfernen",photo_failed:"Dieses Bild lässt sich nicht verwenden.",color:"Farbe",own_color:"Eigene Farbe",sound:"Klang",confetti:"Konfetti",sound_cannon:"Konfettikanone",sound_fanfare:"Fanfare",sound_level_up:"Level geschafft",sound_cash_register:"Kasse",sound_applause:"Applaus",sound_magic:"Zauberstab",sound_chime:"Glöckchen",sound_none:"Nur der Stempel",confetti_paper:"Papierschnipsel",confetti_stars:"Sterne",confetti_currency:"Eure Währung",confetti_fireworks:"Feuerwerk",confetti_balloons:"Luftballons",confetti_none:"Keins",ledger:"Alle Buchungen",ledger_of:"{points} von {name}",balance_now:"Stand",booking_reversal:"Zurückgenommen",booking_penalty:"Verpasst",booking_carry_over:"Ältere Buchungen",booking_manual:"Bonus",booking_task:"Aufgabe",booking_request:"Extra",who_decides:"Punkte",fixed:"Fest",proposal:"Vorschlag",max_points:"Höchstens (optional)",from_time:"Ab (optional)",until_time:"Bis (optional)",penalty:"Abzug, wenn verpasst",description:"Beschreibung (optional)",after:"Erst nach",on_deadline:"Wenn die Zeit um ist",deadline_miss:"Verpasst",deadline_submit:"Einreichen",deadline_approve:"Genehmigen",claim_timeout:"Minuten Zeit nach dem Schnappen",no_limit:"Unbegrenzt",key:"Schlüssel für Automationen",contains:"Was gehört dazu?",choose_one:"Wähle mindestens eine Vorlage aus.",delete_title:"{title} löschen?",delete_child:"Alle Aufgaben und Punkte von {name} sind dann weg. Das lässt sich nicht rückgängig machen.",delete_template:"Schon angelegte Aufgaben bleiben. Automationen mit dieser Vorlage schlagen dann fehl.",delete_group:"Die Vorlagen bleiben. Automationen mit dieser Gruppe schlagen dann fehl.",mandatory:"Pflichtaufgabe",notify_child:"Kind benachrichtigen",help_notify_child:`Aus: Die Aufgabe erscheint ohne Nachricht.
-Erinnerungen vor der Frist kommen trotzdem.`,help_for:"Hilfe: {label}",help_mandatory:`Wird sie nicht rechtzeitig erledigt, bleibt sie an dem Tag als verpasst stehen und der Abzug wird gebucht. Mit Benachrichtigungen wird das Kind kurz vorher erinnert.
-Andere Aufgaben verschwinden einfach, wenn die Zeit um ist.`,help_from:"Vorher sieht das Kind die Aufgabe schon, kann sie aber noch nicht abhaken.",help_until:`Danach geht die Aufgabe nicht mehr. Was dann passiert, wählst du darunter: Sie gilt als verpasst, wird eingereicht oder genehmigt.
+Without a script, an automation of yours has to decide. Its trigger is “Something was handed in”.`,own_automation:"None, my own automation decides",max_rejections:"Attempts",max_rejections_hint:"After that many rejections, you decide.",refused_before:"already rejected: {n}",photo_preparing:"One moment …",photo_sending:"Sending: {n} %",photo_loading:"Loading the picture …",after_handed_in:"once handed in",after_approved:"once approved",help_after:`Once handed in: goes on right away, good for routines.
+Once approved: the child waits until somebody decided. If the time runs out meanwhile, the task is missed.
+If the first task is rejected later, what was already done stays done.`,board_times_hint:"On the board only these times count. From, until and the order don’t.",help_board_times:`On the board: after that the task disappears.
+Once taken: that long a child has, with a reminder before. Then it is back on the board for the others, or gone if its time there is up. Nobody loses points for that.`,pool_time:"Minutes on the board",photo_hint:"How to take the photo (optional)",example_photo_hint:"From the door, the whole room",help_photo_hint:"The child sees this before taking the photo. A script that checks it gets it, too.",comment:"Comment",key_update:"If an automation uses this template again while its task is still open, that task gets the values of today instead of a second one. For mornings and evenings, make two templates.",part_duty:"Mandatory",part_times:"Times and order",part_approval:"Approval",part_photo:"Photo",yes:"Yes",no:"No",none:"None",or_else:"or else {points}",up_to:"{points} at most",any_time:"Any time",hangs:"{time} on the board",needed:"Needed",not_needed:"Not needed",with_hint:"with instructions",with_reference:"with an example"},Vi={tasks:"Aufgaben",today:"Heute",must:"Muss",until:"bis {time}",minutes_left:"Nur noch {n} Minuten",minute_left:"Die Zeit ist fast um",from:"ab {time}",first:"Erst: {titles}",missed:"Verpasst",again:"Nochmal",you_propose:"du schlägst vor",board:"Schwarzes Brett",take:"Mach ich",time_left:"{time} Zeit",hours:"{n} Std.",minutes:"{n} Min.",give_back:"Zurückgeben",locked:"Geht gerade nicht",all_done:"Feierabend!",add:"Ich hab noch was gemacht",what_did_you_do:"Was hast du gemacht?",details:"Erzähl mal",example_request:"z. B. Oma geholfen",example_task:"z. B. Mathe Seite 14",hand_in:"Einreichen",done:"Fertig",close:"Schließen",more:"mehr",less:"weniger",read_aloud:"Vorlesen: {title}",waiting:"wartet auf deine Eltern",rejected:"nicht angenommen",taken_back:"zurückgenommen",bonus:"Bonus",deduction:"Abzug",total:"Tagessumme",nothing_yet:"Noch nichts passiert",loading:"Lädt …",choose_child:"Wähle in den Einstellungen der Karte ein Kind aus.",child_gone:"Dieses Kind ist nicht mehr verfügbar.",not_allowed:"Das kannst du nicht sehen. Verknüpfe deinen Benutzer mit einem Kind oder trage ihn in den Optionen von Kinderarbeit als Elternteil ein.",no_voice:"Die gewählte Stimme ist nicht verfügbar.",voice_failed:"Vorlesen klappt gerade nicht.",card_child:"Kind",card_child_help:"Auf dem Gerät des Kindes nicht nötig: Es sieht sich selbst.",card_big_icons:"Große Symbole",card_tts:"Stimme (optional)",card_tts_help:"Mit einer Stimme bekommt alles einen Knopf zum Vorlesen.",parents:"Eltern",nothing_to_do:"Nichts wartet auf dich",approve:"Genehmigen",approve_all:"Alle {n} genehmigen",reject:"Ablehnen",points_missing:"Bitte erst die Punkte festlegen.",by_deadline:"automatisch eingereicht",suggested:"schlägt {n} vor",original_points:"statt {n}",children:"Kinder",no_children:"Noch keine Kinder. Lege sie in der Verwaltungskarte an.",no_children_yet:"Noch keine Kinder.",no_tasks:"Heute nichts zu tun",points:"Punkte",new_task:"Neue Aufgabe",log:"Aktivität",show_more:"Mehr anzeigen",yesterday:"Gestern",give:"Geben",take_away:"Abziehen",reason:"Grund (optional)",example_reason:"z. B. ungefragt den Tisch gedeckt",book:"Buchen",points_for:"{points} für {name}",task_for:"Neue Aufgabe",whom:"Für wen?",from_template:"Aus einer Vorlage",title:"Was ist zu tun?",create:"Anlegen",created:"Angelegt: {titles}",reject_title:"Noch nicht: {title}",give_back_to_child:"Zurück ans Kind",back_to_child:"Nochmal machen",no_second_try:"Endgültig ablehnen",reject_final_title:"Ablehnen: {title}",deadline_needed:"Neue Frist (die alte ist vorbei)",kind_mandatory:"Pflicht",kind_pool:"Brett",kind_extra:"Extra",by:"von {name}",automation:"Automation",time:"Automatisch",someone:"Unbekannter Benutzer",rework:"Nachbessern",rework_why:"Was soll anders sein? (optional)",say_more:"Erzähl mal genauer",too_many:"Das sind zu viele Punkte",goes_without_saying:"Das gehört einfach dazu",not_agreed:"Das war so nicht abgemacht",not_done:"Wurde nicht gemacht",too_long:"Hat zu lange gedauert",final_hint:"Es gibt keinen zweiten Versuch. Die Aufgabe gilt dann als verpasst.",reject_why:"Was fehlt noch? (optional)",again_until:"Neue Frist (optional)",revoke:"Genehmigung zurücknehmen",not_good:"Noch nicht ganz fertig",do_again:"Bitte nochmal machen",tick_off:"Als erledigt abhaken",delete:"Löschen",assign:"Geben an",reopen:"Nochmal öffnen",waits_automation:"Wartet auf Automation",deleted:"Gelöscht: {title}",icon:"Symbol",setup:"Verwaltung",templates:"Vorlagen",groups:"Gruppen",add_child:"Kind hinzufügen",add_template:"Neue Vorlage",add_group:"Neue Gruppe",no_templates:"Vorlagen sind Aufgaben, die immer wieder vorkommen. Eltern legen sie mit einem Tippen an, Automationen über ihren Schlüssel.",no_groups:"Eine Gruppe legt mehrere Aufgaben auf einmal an, zum Beispiel alles für den Schulmorgen.",group_needs_templates:"Lege zuerst eine Vorlage an. Eine Gruppe besteht aus Vorlagen.",save:"Speichern",name:"Name",person:"Benutzer in Home Assistant",nobody:"Keine",person_hint:"Nötig, damit das Kind seine Karte am eigenen Gerät nutzen kann. Hier stehen nur Personen mit Benutzerkonto.",linked:"Verknüpft mit {name}",not_linked:"Ohne Benutzerkonto",picture:"Bild",choose_photo:"Foto wählen",from_person:"Von der Person",remove:"Entfernen",photo_failed:"Dieses Bild lässt sich nicht verwenden.",color:"Farbe",own_color:"Eigene Farbe",sound:"Klang",confetti:"Konfetti",sound_cannon:"Konfettikanone",sound_fanfare:"Fanfare",sound_level_up:"Level geschafft",sound_cash_register:"Kasse",sound_applause:"Applaus",sound_magic:"Zauberstab",sound_chime:"Glöckchen",sound_none:"Nur der Stempel",confetti_paper:"Papierschnipsel",confetti_stars:"Sterne",confetti_currency:"Eure Währung",confetti_fireworks:"Feuerwerk",confetti_balloons:"Luftballons",confetti_none:"Keins",ledger:"Alle Buchungen",ledger_of:"{points} von {name}",balance_now:"Stand",booking_reversal:"Zurückgenommen",booking_penalty:"Verpasst",booking_carry_over:"Ältere Buchungen",booking_manual:"Bonus",booking_task:"Aufgabe",booking_request:"Extra",who_decides:"Punkte",fixed:"Fest",proposal:"Vorschlag",max_points:"Höchstens (optional)",from_time:"Ab (optional)",until_time:"Bis (optional)",penalty:"Abzug, wenn verpasst",description:"Beschreibung (optional)",after:"Erst nach",on_deadline:"Wenn die Zeit um ist",deadline_miss:"Verpasst",deadline_submit:"In die Freigabe",claim_timeout:"Minuten nach dem Schnappen",no_limit:"Unbegrenzt",key:"Schlüssel für Automationen",contains:"Was gehört dazu?",choose_one:"Wähle mindestens eine Vorlage aus.",delete_title:"{title} löschen?",delete_child:"Alle Aufgaben und Punkte von {name} sind dann weg. Das lässt sich nicht rückgängig machen.",delete_template:"Schon angelegte Aufgaben bleiben. Automationen mit dieser Vorlage schlagen dann fehl.",delete_group:"Die Vorlagen bleiben. Automationen mit dieser Gruppe schlagen dann fehl.",mandatory:"Pflichtaufgabe",notify_child:"Kind benachrichtigen",help_notify_child:`Aus: Die Aufgabe erscheint ohne Nachricht.
+Erinnerungen vor der Frist kommen trotzdem.`,help_for:"Hilfe: {label}",help_mandatory:`Wird sie bis zur Frist nicht erledigt oder lehnt ihr sie endgültig ab, gilt sie als verpasst und der Abzug wird gebucht.
+Ohne Frist wird sie nie verpasst: Sie bleibt offen, bis sie erledigt ist.`,help_from:"Vorher sieht das Kind die Aufgabe schon, kann sie aber noch nicht abhaken.",help_until:`Kurz vorher wird das Kind erinnert. Danach geht die Aufgabe nicht mehr. Was dann passiert, wählst du darunter. Mit Foto gilt sie immer als verpasst.
 Ohne Uhrzeit bleibt sie offen, bis sie erledigt ist.`,notify:"Benachrichtigungen über",no_notifications:"Keine Benachrichtigungen",notice_new_task:"Neue Aufgabe",notice_unlocked:"Jetzt machbar",notice_missed:"Verpasst",notice_reminder:"Erinnerung vor Fristende",notice_feedback:"Rückmeldung der Eltern",notice_pool:"Schwarzes Brett",why:"Grund",choose_target:"Wähle aus, wer das machen soll.",cancel:"Abbrechen",family_settings:"Weitere Einstellungen",shop:"Shop",back:"Zurück",buy:"Kaufen",buy_for:"{title} kaufen",missing_points:"noch {n}",left_after:"Danach hast du noch {n}.",parents_agree:"Deine Eltern müssen erst zustimmen.",bought_done:"Gehört dir!",bought_open:"Sag deinen Eltern Bescheid.",bought_pending:"Jetzt müssen deine Eltern noch zustimmen.",great:"Super!",your_purchases:"Schon gekauft",to_redeem:"kommt noch",purchase:"Gekauft",refunded:"Erstattet",empty_shop:"Gerade gibt es nichts zu kaufen",wants_to_buy:"möchte das kaufen",bought_this:"gekauft, bitte einlösen",script_failed:"Das Skript ist fehlgeschlagen. Löst es selbst ein oder erstattet es.",redeemed:"Eingelöst",refund:"Erstatten",refund_title:"Erstatten: {title}",refund_hint:"{name} bekommt {n} zurück.",rewards:"Shop",add_reward:"Neue Belohnung",no_rewards:"Belohnungen können Kinder mit ihren Punkten kaufen. Den Shop öffnen sie mit einem Tipp auf ihren Punktestand.",reward_name:"Was gibt es?",price:"Preis",for_whom:"Für wen?",paused:"Gerade für niemanden",script:"Skript",no_script:"Keins, Eltern haken ab",filled_in:"Leer wird es beim Kauf automatisch gefüllt.",required:"Das wird gebraucht.",reward_approval:"Erfordert Freigabe",help_reward_approval:`An: Ihr müsst erst zustimmen. Die Punkte sind sofort weg und kommen zurück, wenn ihr ablehnt.
 Aus: Das Kind bekommt die Belohnung sofort.`,help_script:`Home Assistant startet es beim Kauf, zum Beispiel um das Tablet freizuschalten. Schlägt es fehl, steht der Kauf in der Elternkarte.
 Ohne Skript steht er dort, bis ihr ihn abhakt.
-Hat das Skript Felder, könnt ihr sie hier ausfüllen. In Texten gehen auch {{ child }}, {{ price }} und {{ reward }}.`,delete_reward:"Schon Gekauftes bleibt.",booking_purchase:"Gekauft",booking_refund:"Erstattet",duties:"Pflicht: {done} von {total}",voluntary:"Freiwillig: {done} von {total}",photo:"Nur mit Foto",help_photo:"Das Kind kann nur mit einem Foto abgeben. Ihr seht es bei der Freigabe.",reference:"Vorbild",help_reference:"Ein Bild, wie es fertig aussieht. Prüft eine KI die Fotos, vergleicht sie damit. Alle Benutzer von Home Assistant können es unter Medien sehen.",show_reference:"Dem Kind zeigen",help_show_reference:"Das Kind sieht das Bild in seiner Karte und beim Abgeben.",should_look:"So soll es aussehen",still_loading:"Das Bild wird noch hochgeladen.",with_photo:"mit Foto",take_photo:"Foto machen",retake_photo:"Neues Foto",photo_unsent:"Das Foto kam nicht an. Bitte nochmal versuchen.",see_photo:"Siehe Foto",photo_of:"Foto: {title}",info:"Nur zur Info",help_info:`Das Kind sieht die Aufgabe nur und kann sie nicht abgeben. Zur gewählten Uhrzeit reicht sie sich selbst ein. Wer sie dann freigibt, wählst du unten.
-Ohne Freigabe ist sie sofort erledigt.`,info_time:"Reicht sich ein um",info_at:"zur Info · um {time}",who_approves:"Wer gibt frei?",approval_parent:"Eltern",approval_automatic:"Automatisierung",approval_none:"Niemand",help_who_approves:`Eltern: Ihr werdet gefragt.
+Hat das Skript Felder, könnt ihr sie hier ausfüllen. In Texten gehen auch {{ child }}, {{ price }} und {{ reward }}.`,delete_reward:"Schon Gekauftes bleibt.",booking_purchase:"Gekauft",booking_refund:"Erstattet",duties:"Pflicht: {done} von {total}",voluntary:"Freiwillig: {done} von {total}",photo:"Nur mit Foto",help_photo:"Das Kind kann nur mit einem Foto abgeben. Ihr seht es bei der Freigabe.",reference:"Vorbild",help_reference:"Ein Bild, wie es fertig aussieht. Prüft eine KI die Fotos, vergleicht sie damit. Alle Benutzer von Home Assistant können es unter Medien sehen.",show_reference:"Dem Kind zeigen",help_show_reference:"Das Kind sieht das Bild in seiner Karte und beim Abgeben.",should_look:"So soll es aussehen",still_loading:"Das Bild wird noch hochgeladen.",with_photo:"mit Foto",take_photo:"Foto machen",retake_photo:"Neues Foto",photo_unsent:"Das Foto kam nicht an. Bitte nochmal versuchen.",see_photo:"Siehe Foto",photo_of:"Foto: {title}",info:"Nur zur Info",help_info:"Das Kind sieht die Aufgabe nur und kann sie nicht abgeben. Wähle, was zur Frist passiert: Sie geht in die Freigabe oder gilt als verpasst.",info_time:"Bis (nötig)",who_approves:"Wer gibt frei?",approval_parent:"Eltern",approval_automatic:"Automatisierung",approval_none:"Niemand",help_who_approves:`Eltern: Ihr werdet gefragt.
 Automatisierung: Ein Skript prüft, zum Beispiel mit einer KI oder am Standort. Ist es unsicher, entscheidet ihr. In der Elternkarte könnt ihr immer selbst entscheiden.
 Niemand: Punkte gibt es sofort.`,help_check_script:`Home Assistant startet es beim Einreichen und gibt alles mit, was es zu wissen gibt: {{ submission.task.title }}, {{ submission.child.name }}, {{ submission.photo_media }} und mehr. Hat das Skript Felder, füllst du sie hier aus. So passt ein Skript für viele Aufgaben.
 Es antwortet mit result (approved, rejected oder unsure) und reason.
-Ohne Skript muss eine eigene Automation entscheiden. Ihr Auslöser heißt „Etwas wurde eingereicht“.`,own_automation:"Keins, eigene Automation entscheidet",max_rejections:"Versuche",max_rejections_hint:"Nach so vielen Ablehnungen entscheidet ihr.",refused_before:"schon {n}-mal abgelehnt",photo_preparing:"Einen Moment …",photo_sending:"Wird gesendet: {n} %",photo_loading:"Bild wird geladen …"};function L(o){let n=o.startsWith("de")?Li:Hi;return(e,t={})=>n[e].replace(/{(\w+)}/g,(i,s)=>String(t[s]))}function Ve({connection:o},n,e,t){let i=!0,s,a,d=async()=>{clearTimeout(s);try{let l=await o.subscribeMessage(u=>i&&e(u),n,{resubscribe:!1});i?a=l:l().catch(()=>{})}catch(l){if(!i)return;let{code:u,translation_key:p}=l;u==="unauthorized"?t("not_allowed"):p==="child_required"?t("choose_child"):p==="child_not_found"?t("child_gone"):s=window.setTimeout(d,5e3)}},c=()=>{d()};return o.addEventListener("ready",c),d(),()=>{i=!1,clearTimeout(s),o.removeEventListener("ready",c),a?.().catch(()=>{})}}var W=["#c8324a","#2f6fd6","#7a4fc0","#2f8f5b","#c9540a","#0f7f8c"];function Fe(o){let n=[];return o.deadline&&n.push(Date.parse(o.deadline)),o.claimed_at&&o.claim_timeout&&n.push(Date.parse(o.claimed_at)+o.claim_timeout*1e3),n.length?new Date(Math.min(...n)):void 0}function ni(o,n){return(Fe(o)?.getTime()??1/0)-(Fe(n)?.getTime()??1/0)||0}var Vi={mandatory:"mdi:exclamation-thick",pool:"mdi:pin",extra:"mdi:hand-heart"},Fi=350,si="mdi:broom",Ie=class extends x{constructor(){super(...arguments);this._missing=[];this._t=L("en");this._busy=!1}static{this.styles=ee}static{this.properties={hass:{attribute:!1},_view:{state:!0},_problem:{state:!0},_sheet:{state:!0},_failure:{state:!0},_help:{state:!0},_missing:{state:!0}}}static getStubConfig(){return{}}static getConfigForm(){return{schema:[]}}setConfig(){}getCardSize(){return 10}getGridOptions(){return{columns:12,min_columns:6,rows:"auto"}}connectedCallback(){super.connectedCallback(),Gt().catch(()=>{}),this.hass&&this._subscribe()}disconnectedCallback(){super.disconnectedCallback(),this._releasePage?.(),this._unsubscribe?.(),this._unsubscribe=void 0}_subscribe(){this._unsubscribe?.(),this._problem=void 0,this._unsubscribe=Ve(this.hass,{type:this._command},e=>{this._view=e.children?e:void 0,this._problem=e.children?void 0:this._t("not_allowed")},e=>{this._problem=this._t(e)})}shouldUpdate(e){if(!e.has("hass"))return!0;let t=e.get("hass");return e.size>1||t?.language!==this.hass?.language||t?.themes?.darkMode!==this.hass?.themes?.darkMode}willUpdate(){this.hass&&(this._t=L(this.hass.language),this.style.colorScheme=this.hass.themes?.darkMode?"dark":"light")}updated(e){if(this.hass&&!this._unsubscribe&&this.isConnected&&this._subscribe(),e.has("_sheet")&&this._sheet){let t=this.renderRoot.querySelector("dialog");t!==this._opened&&(this._opened=t,t.showModal(),this._releasePage=je());let i=e.get("_sheet");i&&i.kind!==this._sheet.kind&&(t.scrollTop=0)}e.has("_failure")&&this._failure&&this.renderRoot.querySelector(".failure")?.scrollIntoView({block:"nearest"})}async _call(e,t,i=!1){this._failure=void 0;try{return await this.hass.callService("kinderarbeit",e,t,void 0,!1,i)??{}}catch(s){let a=await De(this.hass,s);this._sheet?this._failure=a:R(this,a);return}}async _once(e){if(!this._busy){this._busy=!0;try{await e(),await new Promise(t=>setTimeout(t,Fi))}finally{this._busy=!1}}}_finish(e,t){this._once(async()=>{await this._call(e,t)&&this._close()})}_close(){this.renderRoot.querySelector("dialog")?.close()}render(){return this.hass?!this._view||this._problem?r`<ha-card class="empty">${this._problem??this._t("loading")}</ha-card>`:r`<ha-card>
+Ohne Skript muss eine eigene Automation entscheiden. Ihr Auslöser heißt „Etwas wurde eingereicht“.`,own_automation:"Keins, eigene Automation entscheidet",max_rejections:"Versuche",max_rejections_hint:"Nach so vielen Ablehnungen entscheidet ihr.",refused_before:"schon {n}-mal abgelehnt",photo_preparing:"Einen Moment …",photo_sending:"Wird gesendet: {n} %",photo_loading:"Bild wird geladen …",after_handed_in:"sobald eingereicht",after_approved:"sobald genehmigt",help_after:`Sobald eingereicht: Es geht gleich weiter, gut für Routinen.
+Sobald genehmigt: Das Kind wartet, bis jemand entschieden hat. Läuft dabei die Frist ab, gilt die Aufgabe als verpasst.
+Wird die erste später abgelehnt, bleibt schon Erledigtes erledigt.`,board_times_hint:"Am Brett zählen nur diese Zeiten. „Ab“, „Bis“ und „Erst nach“ gelten nicht.",help_board_times:`Am Brett: Danach verschwindet die Aufgabe.
+Nach dem Schnappen: So lange hat das Kind, es wird vorher erinnert. Danach hängt sie wieder am Brett für die anderen, oder sie ist weg, wenn ihre Zeit dort um ist. Abzug gibt es dafür nie.`,pool_time:"Minuten am Brett",photo_hint:"Anweisung für das Foto (optional)",example_photo_hint:"Von der Tür aus, das ganze Zimmer",help_photo_hint:"Das Kind sieht sie vor dem Foto. Ein prüfendes Skript bekommt sie auch.",comment:"Kommentar",key_update:"Legt eine Automation die Vorlage erneut an, während die Aufgabe noch offen ist, bekommt diese die heutigen Werte. Es kommt keine zweite dazu. Für morgens und abends brauchst du zwei Vorlagen.",part_duty:"Pflicht",part_times:"Zeiten und Reihenfolge",part_approval:"Freigabe",part_photo:"Foto",yes:"Ja",no:"Nein",none:"Keine",or_else:"sonst {points}",up_to:"höchstens {points}",any_time:"Jederzeit",hangs:"{time} am Brett",needed:"Nötig",not_needed:"Nicht nötig",with_hint:"mit Anweisung",with_reference:"mit Vorbild"};function L(s){let n=s.startsWith("de")?Vi:Fi;return(e,t={})=>n[e].replace(/{(\w+)}/g,(i,o)=>String(t[o]))}function Ve({connection:s},n,e,t){let i=!0,o,a,l=async()=>{clearTimeout(o);try{let c=await s.subscribeMessage(u=>i&&e(u),n,{resubscribe:!1});i?a=c:c().catch(()=>{})}catch(c){if(!i)return;let{code:u,translation_key:p}=c;u==="unauthorized"?t("not_allowed"):p==="child_required"?t("choose_child"):p==="child_not_found"?t("child_gone"):o=window.setTimeout(l,5e3)}},d=()=>{l()};return s.addEventListener("ready",d),l(),()=>{i=!1,clearTimeout(o),s.removeEventListener("ready",d),a?.().catch(()=>{})}}var Z=["#c8324a","#2f6fd6","#7a4fc0","#2f8f5b","#c9540a","#0f7f8c"];function si(s,n){let e=({deadline:t})=>t?Date.parse(t):1/0;return e(s)-e(n)||0}var Ii={mandatory:"mdi:exclamation-thick",pool:"mdi:pin",extra:"mdi:hand-heart"},Ki=350,ai="mdi:broom",Ie=class extends x{constructor(){super(...arguments);this._missing=[];this._t=L("en");this._busy=!1}static{this.styles=te}static{this.properties={hass:{attribute:!1},_view:{state:!0},_problem:{state:!0},_sheet:{state:!0},_failure:{state:!0},_help:{state:!0},_missing:{state:!0}}}static getStubConfig(){return{}}static getConfigForm(){return{schema:[]}}setConfig(){}getCardSize(){return 10}getGridOptions(){return{columns:12,min_columns:6,rows:"auto"}}connectedCallback(){super.connectedCallback(),Yt().catch(()=>{}),this.hass&&this._subscribe()}disconnectedCallback(){super.disconnectedCallback(),this._releasePage?.(),this._unsubscribe?.(),this._unsubscribe=void 0}_subscribe(){this._unsubscribe?.(),this._problem=void 0,this._unsubscribe=Ve(this.hass,{type:this._command},e=>{this._view=e.children?e:void 0,this._problem=e.children?void 0:this._t("not_allowed")},e=>{this._problem=this._t(e)})}shouldUpdate(e){if(!e.has("hass"))return!0;let t=e.get("hass");return e.size>1||t?.language!==this.hass?.language||t?.themes?.darkMode!==this.hass?.themes?.darkMode}willUpdate(){this.hass&&(this._t=L(this.hass.language),this.style.colorScheme=this.hass.themes?.darkMode?"dark":"light")}updated(e){if(this.hass&&!this._unsubscribe&&this.isConnected&&this._subscribe(),e.has("_sheet")&&this._sheet){let t=this.renderRoot.querySelector("dialog");t!==this._opened&&(this._opened=t,t.showModal(),this._releasePage=je());let i=e.get("_sheet");i&&i.kind!==this._sheet.kind&&(t.scrollTop=0)}e.has("_failure")&&this._failure&&this.renderRoot.querySelector(".failure")?.scrollIntoView({block:"nearest"})}async _call(e,t,i=!1){this._failure=void 0;try{return await this.hass.callService("kinderarbeit",e,t,void 0,!1,i)??{}}catch(o){let a=await Be(this.hass,o);this._sheet?this._failure=a:z(this,a);return}}async _once(e){if(!this._busy){this._busy=!0;try{await e(),await new Promise(t=>setTimeout(t,Ki))}finally{this._busy=!1}}}_finish(e,t){this._once(async()=>{await this._call(e,t)&&this._close()})}_close(){this.renderRoot.querySelector("dialog")?.close()}render(){return this.hass?!this._view||this._problem?r`<ha-card class="empty">${this._problem??this._t("loading")}</ha-card>`:r`<ha-card>
       ${this._content(this._view)} ${this._sheet?this._dialog(this._sheet):h}
     </ha-card>`:h}_amount(e){return r`<span class="amount"
       >${e}<ha-icon .icon=${this._view.currency.icon}></ha-icon
-    ></span>`}_tag(e){let t=e&&Vi[e];return t?r`<span class="tag ${e}"
+    ></span>`}_tag(e){let t=e&&Ii[e];return t?r`<span class="tag ${e}"
       ><ha-icon .icon=${t}></ha-icon>${this._t(`kind_${e}`)}</span
-    >`:h}_icon(e,t){return r`<span class="icon" style=${y({"--task":N(e||t,W)})}
+    >`:h}_icon(e,t){return r`<span class="icon" style=${k({"--task":N(e||t,Z)})}
       ><ha-icon .icon=${e}></ha-icon
-    ></span>`}_face(e){return e?r`<span class="face" style=${y({"--kid":P(e)})}
+    ></span>`}_face(e){return e?r`<span class="face" style=${k({"--kid":P(e)})}
       >${e.picture?r`<img src=${e.picture} alt="" />`:e.icon?r`<ha-icon .icon=${e.icon}></ha-icon>`:Re(e.name)}</span
-    >`:r`<span class="face"><ha-icon icon="mdi:bulletin-board"></ha-icon></span>`}_stepper(e,t,i){let s=a=>{let d=Math.max(t,Math.min(9999,Math.round(a)||0));return i(d),d};return r`<div
+    >`:r`<span class="face"><ha-icon icon="mdi:bulletin-board"></ha-icon></span>`}_stepper(e,t,i){let o=a=>{let l=Math.max(t,Math.min(9999,Math.round(a)||0));return i(l),l};return r`<div
       class="stepper"
       @mousedown=${a=>{a.target.closest("button")&&a.preventDefault()}}
     >
-      <button type="button" aria-label=${this._t("less")} @click=${()=>s(e-1)}>
+      <button type="button" aria-label=${this._t("less")} @click=${()=>o(e-1)}>
         <ha-icon icon="mdi:minus"></ha-icon>
       </button>
       <label class="amount">
@@ -918,10 +989,10 @@ Ohne Skript muss eine eigene Automation entscheiden. Ihr Auslöser heißt „Etw
           min=${t}
           aria-label=${this._view.currency.name}
           .value=${String(e)}
-          @change=${a=>{let d=a.target;d.value=String(s(Number(d.value)))}}
+          @change=${a=>{let l=a.target;l.value=String(o(Number(l.value)))}}
         /><ha-icon .icon=${this._view.currency.icon}></ha-icon>
       </label>
-      <button type="button" aria-label=${this._t("more")} @click=${()=>s(e+1)}>
+      <button type="button" aria-label=${this._t("more")} @click=${()=>o(e+1)}>
         <ha-icon icon="mdi:plus"></ha-icon>
       </button>
     </div>`}_choice(e,t,i){return r`<button type="button" class="chip" aria-pressed=${t} @click=${i}>
@@ -939,25 +1010,25 @@ Ohne Skript muss eine eigene Automation entscheiden. Ihr Auslöser heißt „Etw
       @click=${()=>{this._help=i?void 0:e}}
     >
       <ha-icon icon="mdi:help-circle-outline"></ha-icon>
-    </button>`}_explain(...e){return this._help&&e.includes(this._help)?r`<p class="explain" role="status">${this._t(`help_${this._help}`)}</p>`:h}_time(e,t,i,s){let a=s??this._t(`${e}_time`);return r`<div class="field">
+    </button>`}_explain(...e){return this._help&&e.includes(this._help)?r`<p class="explain" role="status">${this._t(`help_${this._help}`)}</p>`:h}_time(e,t,i,o){let a=o??this._t(`${e}_time`);return r`<div class="field">
       <span class="head"
         ><label for=${e}>${a}</label>${this._helpFor(e,a)}</span
       >
       <input
         type="time"
         id=${e}
-        ?required=${!!s}
-        .value=${ie(t?.slice(0,5)??"")}
-        @input=${d=>i(d.target.value||null)}
+        ?required=${!!o}
+        .value=${B(t?.slice(0,5)??"")}
+        @input=${l=>i(l.target.value||null)}
       />
-    </div>`}_check(e,t,i){let s=this._t(e);return r`<div class="head">
+    </div>`}_check(e,t,i){let o=this._t(e);return r`<div class="head">
         <label class="check"
           ><input
             type="checkbox"
             .checked=${t}
             @change=${a=>i(a.target.checked)}
-          />${s}</label
-        >${this._helpFor(e,s)}
+          />${o}</label
+        >${this._helpFor(e,o)}
       </div>
       ${this._explain(e)}`}_dialog(e){let[t,i]=this._form(e);return r`<dialog
       aria-label=${t}
@@ -973,82 +1044,114 @@ Ohne Skript muss eine eigene Automation entscheiden. Ihr Auslöser heißt „Etw
         ${i}
         ${this._failure?r`<p class="failure" role="alert">${this._failure}</p>`:h}
       </form>
-    </dialog>`}};var me={title:"",description:null,icon:si,mandatory:!1,points:1,points_mode:"fixed",max_points:null,penalty:0,on_deadline:"miss",photo:!1,reference:null,show_reference:!1,info:!1,approval:"parent",script:null,script_data:{},max_rejections:2,claim_timeout:null,available_from:null,deadline:null,depends_on:[]},G=(o,n)=>o.includes(n)?o.filter(e=>e!==n):[...o,n],oi=new Set(["submission"]);function ai(o){return Object.fromEntries(Object.entries(o).filter(([,n])=>n!=null&&n!==""))}var ne=class extends Ie{constructor(){super(...arguments);this._loading=!1}static{this.properties={_loading:{state:!0}}}_taskData(e){let t=e.photo&&!e.info,i=e.points_mode==="proposal"&&!e.info,s=e.approval==="automatic"?e.script:null;return{title:e.title.trim(),description:e.description?.trim()||null,icon:e.icon,mandatory:e.mandatory,points:e.points,points_mode:i?"proposal":"fixed",max_points:i?e.max_points:null,penalty:e.mandatory?e.penalty:0,info:e.info,approval:e.approval,script:s,script_data:s?e.script_data:{},max_rejections:e.max_rejections,claim_timeout:e.claim_timeout,photo:t,reference:t?e.reference:null,show_reference:t&&!!e.reference&&e.show_reference,available_from:e.available_from,deadline:e.deadline,on_deadline:e.deadline&&!t&&!e.info?e.on_deadline:"miss",depends_on:e.depends_on}}_taskFields(e,t,{after:i,pool:s,timeout:a}){this._change=t;let d=l=>l.target.value,c=e.info&&!s;return r`<label
+    </dialog>`}};var me={title:"",description:null,icon:ai,mandatory:!1,points:1,points_mode:"fixed",max_points:null,penalty:0,on_deadline:"miss",photo:!1,photo_hint:null,reference:null,show_reference:!1,info:!1,approval:"parent",script:null,script_data:{},max_rejections:2,after_approval:!1,pool_time:null,claim_timeout:null,available_from:null,deadline:null,depends_on:[]},Y=(s,n)=>s.includes(n)?s.filter(e=>e!==n):[...s,n],ri=new Set(["submission"]),qi={handleEvent:s=>{s.currentTarget.open=!0},capture:!0};function li(s){return Object.fromEntries(Object.entries(s).filter(([,n])=>n!=null&&n!==""))}var ne=class extends Ie{constructor(){super(...arguments);this._loading=!1}static{this.properties={_loading:{state:!0}}}_taskData(e){let t=e.photo&&!e.info,i=e.points_mode==="proposal"&&!e.info,o=e.approval==="automatic"?e.script:null;return{title:e.title.trim(),description:e.description?.trim()||null,icon:e.icon,mandatory:e.mandatory,points:e.points,points_mode:i?"proposal":"fixed",max_points:i?e.max_points:null,penalty:e.mandatory?e.penalty:0,info:e.info,approval:e.approval,script:o,script_data:o?e.script_data:{},max_rejections:e.max_rejections,pool_time:e.pool_time,claim_timeout:e.claim_timeout,photo:t,photo_hint:t&&e.photo_hint?.trim()||null,reference:t?e.reference:null,show_reference:t&&!!e.reference&&e.show_reference,available_from:e.available_from,deadline:e.deadline,on_deadline:e.deadline&&!t?e.on_deadline:"miss",depends_on:e.depends_on,after_approval:e.after_approval}}_taskFields(e,t,{after:i,board:o}){let a=o==="yes";this._change=t;let l=_=>_.target.value,d=e.info&&!a,{currency:c}=this._view,u=_=>$(_,c),p=_=>this._t("minutes",{n:Math.round(_/60)});return r`<label
         >${this._t("title")}
         <input
           name="title"
           maxlength="100"
           required
           pattern=".*\\S.*"
-          .value=${ie(e.title)}
-          @input=${l=>t({title:d(l)})}
+          .value=${B(e.title)}
+          @input=${_=>t({title:l(_)})}
         />
       </label>
       <label
         >${this._t("description")}
         <input
           name="description"
-          .value=${ie(e.description??"")}
-          @input=${l=>t({description:d(l)})}
+          .value=${B(e.description??"")}
+          @input=${_=>t({description:l(_)})}
         />
       </label>
-      ${this._iconPicker(e.icon,l=>t({icon:l}))}
-      ${s?h:this._check("info",e.info,l=>t({info:l}))}
-      <h4>${this._t("who_decides")}</h4>
-      ${c?h:r`<div class="chips two">
-            ${["fixed","proposal"].map(l=>this._choice(this._t(l),l===e.points_mode,()=>t({points_mode:l})))}
+      ${this._iconPicker(e.icon,_=>t({icon:_}))}
+      ${this._part("part_duty","mdi:exclamation-thick",e.mandatory?[this._t("yes"),e.penalty&&this._t("or_else",{points:u(-e.penalty)})]:[this._t("no")],r`${this._check("mandatory",e.mandatory,_=>t({mandatory:_}))}
+        ${e.mandatory?r`<h4>${this._t("penalty")}</h4>
+              ${this._stepper(e.penalty,0,_=>t({penalty:_}))}`:h}`)}
+      ${this._part("who_decides",c.icon,d||e.points_mode==="fixed"?[e.points?u(e.points):this._t("none")]:[this._t("proposal"),e.max_points&&this._t("up_to",{points:u(e.max_points)})],r`${d?h:r`<div class="chips two">
+            ${["fixed","proposal"].map(_=>this._choice(this._t(_),_===e.points_mode,()=>t({points_mode:_})))}
           </div>`}
-      ${c||e.points_mode==="fixed"?this._stepper(e.points,0,l=>t({points:l})):this._number("max_points",e.max_points,l=>t({max_points:l}))}
-      <div class="pair">
+      ${d||e.points_mode==="fixed"?this._stepper(e.points,0,_=>t({points:_})):this._number("max_points",e.max_points,_=>t({max_points:_}))}`)}
+      ${a?h:this._part("part_times","mdi:clock-outline",this._times(e,d,i),this._whenFields(e,t,d,i))}
+      ${o==="no"?h:this._part("board","mdi:bulletin-board",[e.pool_time&&this._t("hangs",{time:p(e.pool_time)}),e.claim_timeout&&this._t("time_left",{time:p(e.claim_timeout)})],this._boardFields(e,t),this._t("no_limit"))}
+      ${this._part("part_approval","mdi:account-check",[this._t(`approval_${e.approval}`),e.approval==="automatic"&&this._view.scripts.find(({entity_id:_})=>_===e.script)?.name],this._approvalFields(e,t))}
+      ${d?h:this._part("part_photo","mdi:camera",e.photo?[this._t("needed"),e.photo_hint?.trim()&&this._t("with_hint"),e.reference&&this._t("with_reference")]:[this._t("not_needed")],r`${this._check("photo",e.photo,_=>t({photo:_}))}
+            ${e.photo?r`${this._photoHint(e,t)}${this._reference(e)}`:h}`)}`}_part(e,t,i,o,a=""){return r`<details @invalid=${qi}>
+      <summary>
+        <ha-icon .icon=${t}></ha-icon>
+        <span class="what"
+          ><b>${this._t(e)}</b
+          ><small>${i.filter(Boolean).join(" · ")||a}</small></span
+        >
+        <ha-icon class="chevron" icon="mdi:chevron-down"></ha-icon>
+      </summary>
+      <div class="part">${o}</div>
+    </details>`}_times(e,t,i){let o=i.filter(({key:l})=>e.depends_on.includes(l)),a=[t&&this._t("info"),e.available_from&&this._t("from",{time:e.available_from.slice(0,5)}),e.deadline&&this._t("until",{time:e.deadline.slice(0,5)}),o.length>0&&this._t("first",{titles:o.map(({title:l})=>l).join(", ")})].filter(l=>typeof l=="string");return a.length?a:[this._t("any_time")]}_whenFields(e,t,i,o){let a=this._t("after");return r`<div class="pair">
         ${this._time("from",e.available_from,l=>t({available_from:l}))}
-        ${this._time("until",e.deadline,l=>t({deadline:l}),c?this._t("info_time"):void 0)}
+        ${this._time("until",e.deadline,l=>t({deadline:l}),i?this._t("info_time"):void 0)}
       </div>
       ${this._explain("from","until")}
-      ${e.deadline&&!e.photo&&!c?r`<h4>${this._t("on_deadline")}</h4>
-            <div class="chips">
-              ${["miss","submit","approve"].map(l=>this._choice(this._t(`deadline_${l}`),l===e.on_deadline,()=>t({on_deadline:l})))}
+      ${e.deadline&&(i||!e.photo)?r`<h4>${this._t("on_deadline")}</h4>
+            <div class="chips two">
+              ${["miss","submit"].map(l=>this._choice(this._t(`deadline_${l}`),l===e.on_deadline,()=>t({on_deadline:l})))}
             </div>`:h}
-      ${this._check("mandatory",e.mandatory,l=>t({mandatory:l}))}
-      ${e.mandatory?r`<h4>${this._t("penalty")}</h4>
-            ${this._stepper(e.penalty,0,l=>t({penalty:l}))}`:h}
-      ${c?h:this._check("photo",e.photo,l=>t({photo:l}))}
-      ${e.photo&&!c?this._reference(e):h}
-      ${this._approvalFields(e,t)}
-      ${i.length&&!s?r`<h4>${this._t("after")}</h4>
+      ${this._check("info",e.info,l=>t({info:l,on_deadline:l?"submit":"miss"}))}
+      ${o.length?r`<div class="head">
+              <h4>${a}</h4>
+              ${this._helpFor("after",a)}
+            </div>
+            ${this._explain("after")}
             <div class="chips scroll">
-              ${i.map(({key:l,title:u})=>this._choice(u,e.depends_on.includes(l),()=>t({depends_on:G(e.depends_on,l)})))}
-            </div>`:h}
-      ${a?this._number("claim_timeout",e.claim_timeout&&e.claim_timeout/60,l=>t({claim_timeout:l&&Math.round(l*60)}),this._t("no_limit")):h}`}_approvalFields(e,t){let i=this._t("who_approves");return r`<div class="head">
+              ${o.map(({key:l,title:d})=>this._choice(d,e.depends_on.includes(l),()=>t({depends_on:Y(e.depends_on,l)})))}
+            </div>
+            ${e.depends_on.length?r`<div class="chips two">
+                  ${[!1,!0].map(l=>this._choice(this._t(l?"after_approved":"after_handed_in"),l===e.after_approval,()=>t({after_approval:l})))}
+                </div>`:h}`:h}`}_boardFields(e,t){let i=o=>this._number(o,e[o]&&e[o]/60,a=>t({[o]:a&&Math.round(a*60)}),this._t("no_limit"));return r`<div class="head">
+        <small>${this._t("board_times_hint")}</small>
+        ${this._helpFor("board_times",this._t("board"))}
+      </div>
+      ${this._explain("board_times")}
+      <div class="pair">${i("pool_time")}${i("claim_timeout")}</div>`}_photoHint(e,t){let i=this._t("photo_hint");return r`<div class="field">
+        <span class="head"
+          ><label for="photo_hint">${i}</label>${this._helpFor("photo_hint",i)}</span
+        >
+        <input
+          id="photo_hint"
+          placeholder=${this._t("example_photo_hint")}
+          .value=${B(e.photo_hint??"")}
+          @input=${o=>t({photo_hint:o.target.value})}
+        />
+      </div>
+      ${this._explain("photo_hint")}`}_approvalFields(e,t){let i=this._t("who_approves");return r`<div class="head">
         <h4>${i}</h4>
         ${this._helpFor("who_approves",i)}
       </div>
       ${this._explain("who_approves")}
       <div class="chips" role="group" aria-label=${i}>
-        ${["parent","automatic","none"].map(s=>this._choice(this._t(`approval_${s}`),s===e.approval,()=>t({approval:s})))}
+        ${["parent","automatic","none"].map(o=>this._choice(this._t(`approval_${o}`),o===e.approval,()=>t({approval:o})))}
       </div>
-      ${e.approval==="automatic"?r`${this._scriptChoice(e,oi,"check_script","own_automation",t)}
-            ${this._number("max_rejections",e.max_rejections,s=>t({max_rejections:s}),this._t("no_limit"))}
-            <small>${this._t("max_rejections_hint")}</small>`:h}`}_scriptFields(e){let t=this._view.scripts.find(({entity_id:i})=>i===e)?.action;return t&&this.hass.services?.script?.[t]?.fields||{}}_ready(e){return e.approval!=="automatic"||this._complete(e)}_complete({script:e,script_data:t},i=oi){return this._missing=Object.entries(this._scriptFields(e)).filter(([s,{required:a}])=>a&&!(s in t)&&!i.has(s)).map(([s])=>s),this._missing.length?(this.updateComplete.then(()=>this.renderRoot.querySelector("ha-form")?.scrollIntoView({block:"center"})),!1):!0}_scriptChoice({script:e,script_data:t},i,s,a,d){let{scripts:c}=this._view,l=e&&!c.some(({entity_id:_})=>_===e)?[{entity_id:e,name:e,action:""},...c]:c,u=this._t("script"),p=this._scriptFields(e),f=Object.keys(p).filter(_=>_!=="submission");return r`<div class="field">
+      ${e.approval==="automatic"?r`${this._scriptChoice(e,ri,"check_script","own_automation",t)}
+            ${this._number("max_rejections",e.max_rejections,o=>t({max_rejections:o}),this._t("no_limit"))}
+            <small>${this._t("max_rejections_hint")}</small>`:h}`}_scriptFields(e){let t=this._view.scripts.find(({entity_id:i})=>i===e)?.action;return t&&this.hass.services?.script?.[t]?.fields||{}}_ready(e){return e.approval!=="automatic"||this._complete(e)}_complete({script:e,script_data:t},i=ri){return this._missing=Object.entries(this._scriptFields(e)).filter(([o,{required:a}])=>a&&!(o in t)&&!i.has(o)).map(([o])=>o),this._missing.length?(this.updateComplete.then(()=>{let o=this.renderRoot.querySelector("ha-form"),a=o?.closest("details");a&&(a.open=!0),o?.scrollIntoView({block:"center"})}),!1):!0}_scriptChoice({script:e,script_data:t},i,o,a,l){let{scripts:d}=this._view,c=e&&!d.some(({entity_id:f})=>f===e)?[{entity_id:e,name:e,action:""},...d]:d,u=this._t("script"),p=this._scriptFields(e),_=Object.keys(p).filter(f=>f!=="submission");return r`<div class="field">
         <span class="head"
-          ><label for="script">${u}</label>${this._helpFor(s,u)}</span
+          ><label for="script">${u}</label>${this._helpFor(o,u)}</span
         >
         <select
           id="script"
-          @change=${_=>{let m=_.target.value||null,g=Object.entries(this._scriptFields(m)).map(([T,Z])=>[T,Z.default]);d({script:m,script_data:ai(Object.fromEntries(g))})}}
+          @change=${f=>{let m=f.target.value||null,g=Object.entries(this._scriptFields(m)).map(([v,V])=>[v,V.default]);l({script:m,script_data:li(Object.fromEntries(g))})}}
         >
           <option value="" ?selected=${!e}>${this._t(a)}</option>
-          ${l.map(({entity_id:_,name:m})=>r`<option value=${_} ?selected=${_===e}>${m}</option>`)}
+          ${c.map(({entity_id:f,name:m})=>r`<option value=${f} ?selected=${f===e}>${m}</option>`)}
         </select>
       </div>
-      ${this._explain(s)}
-      ${f.length?r`<ha-form
+      ${this._explain(o)}
+      ${_.length?r`<ha-form
             .hass=${this.hass}
             .data=${t}
-            .schema=${f.map(_=>({name:_,required:!!p[_].required&&!i.has(_),selector:p[_].selector??{text:{}}}))}
-            .error=${Object.fromEntries(this._missing.filter(_=>!(_ in t)).map(_=>[_,this._t("required")]))}
-            .computeLabel=${({name:_})=>p[_]?.name||_}
-            .computeHelper=${({name:_})=>[p[_]?.description,i.has(_)&&this._t("filled_in")].filter(Boolean).join(" ")}
-            @value-changed=${_=>{_.stopPropagation(),d({script_data:ai(_.detail.value)})}}
+            .schema=${_.map(f=>({name:f,required:!!p[f].required&&!i.has(f),selector:p[f].selector??{text:{}}}))}
+            .error=${Object.fromEntries(this._missing.filter(f=>!(f in t)).map(f=>[f,this._t("required")]))}
+            .computeLabel=${({name:f})=>p[f]?.name||f}
+            .computeHelper=${({name:f})=>[p[f]?.description,i.has(f)&&this._t("filled_in")].filter(Boolean).join(" ")}
+            @value-changed=${f=>{f.stopPropagation(),l({script_data:li(f.detail.value)})}}
           ></ha-form>`:h}`}_reference({reference:e,show_reference:t}){let i=this._t("reference");return r`<div class="head">
         <h4>${i}</h4>
         ${this._helpFor("reference",i)}
@@ -1078,7 +1181,7 @@ Ohne Skript muss eine eigene Automation entscheiden. Ihr Auslöser heißt „Etw
         </div>
       </div>
       ${this._loading?pe(this._t("photo_loading")):h}
-      ${e?this._check("show_reference",t,s=>this._change?.({show_reference:s})):h}`}async _loadReference(e){let t=e.target,i=t.files?.[0];if(!(!i||this._loading)){this._loading=!0,this._failure=void 0,t.setCustomValidity(this._t("still_loading"));try{let s=await Qt(this.hass,i);t.isConnected&&this._change?.({reference:s})}catch{t.isConnected&&(this._failure=this._t("photo_failed"))}finally{this._loading=!1,t.setCustomValidity(""),t.value=""}}}_number(e,t,i,s=""){return r`<label
+      ${e?this._check("show_reference",t,o=>this._change?.({show_reference:o})):h}`}async _loadReference(e){let t=e.target,i=t.files?.[0];if(!(!i||this._loading)){this._loading=!0,this._failure=void 0,t.setCustomValidity(this._t("still_loading"));try{let o=await ei(this.hass,i);t.isConnected&&this._change?.({reference:o})}catch{t.isConnected&&(this._failure=this._t("photo_failed"))}finally{this._loading=!1,t.setCustomValidity(""),t.value=""}}}_number(e,t,i,o=""){return r`<label
       >${this._t(e)}
       <input
         class="number"
@@ -1086,16 +1189,16 @@ Ohne Skript muss eine eigene Automation entscheiden. Ihr Auslöser heißt „Etw
         inputmode="numeric"
         min="1"
         name=${e}
-        placeholder=${s}
-        .value=${ie(t?.toString()??"")}
+        placeholder=${o}
+        .value=${B(t?.toString()??"")}
         @input=${a=>i(Number(a.target.value)||null)}
       />
-    </label>`}};var Ii=["children","templates","groups","rewards"],Ki=["cannon","fanfare","level_up","cash_register","applause","magic","chime","none"],qi=["paper","stars","currency","fireworks","balloons","none"],ri="mdi:clipboard-check-outline",li="mdi:gift",di=new Set(["child","device_id","price","purchase_id","reward","reward_id"]),pi=["new_task","unlocked","reminder","missed","feedback","pool"],Ui={name:"",color:null,icon:null,picture:null,person:null,sound:"cannon",confetti:"paper",notify:null,notices:[...pi]},Wi={ä:"ae",ö:"oe",ü:"ue",ß:"ss"};function ci(o,n){let e=o.toLowerCase().replace(/[äöüß]/g,i=>Wi[i]).normalize("NFD").replace(/[^a-z0-9\s_-]/g,"").trim().replace(/[\s_-]+/g,"_").replace(/^_|_$/g,"")||"x",t=e;for(let i=2;n.some(s=>s.key===t);i++)t=`${e}_${i}`;return t}var hi=o=>o?.slice(0,5)??"",Ke=class extends ne{constructor(){super(...arguments);this._command="kinderarbeit/subscribe_admin";this._tab="children";this._uploading=!1}static{this.styles=[ee,It]}static{this.properties={_tab:{state:!0},_uploading:{state:!0}}}_deleteLater(e,t,i,s){this._sheet={kind:"delete",title:e,warning:t,action:i,data:s}}async _showLedger(e){this._sheet={kind:"ledger",child:e};let t=await this._call("get_ledger",{device_id:e.device_id,limit:200},!0);t?.response&&this._sheet?.kind==="ledger"&&(this._sheet={kind:"ledger",child:e,...t.response})}async _upload(e){let t=e.target,i=t.files?.[0];if(!i||this._uploading)return;let{child:s}=this._sheet;this._uploading=!0,this._failure=void 0;try{let a=await Yt(this.hass,i),d=this._sheet;d?.kind==="child"&&d.child===s&&(this._sheet={...d,draft:{...d.draft,picture:a,icon:null}})}catch{this._sheet&&(this._failure=this._t("photo_failed"))}finally{this._uploading=!1,t.value=""}}_submitSheet(e){e.preventDefault();let t=this._sheet,i=new FormData(e.target),s=c=>String(i.get(c)??"").trim(),{templates:a,groups:d}=this._view;if(t.kind==="child"){if(this._uploading)return;let{child:c,draft:l}=t,{name:u,person:p,color:f,icon:_,picture:m,sound:g,confetti:T,notify:Z,notices:bi}=l;this._finish("save_child",{name:u.trim(),color:f,icon:_,picture:m,sound:g,confetti:T,notify:Z,notices:bi,...c&&{device_id:c.device_id},...p!==(c?.person??null)&&{person:p}})}else if(t.kind==="template"){let{template:c,draft:l}=t;if(!this._ready(l))return;this._finish("save_template",{template:c?.key??ci(l.title,a),...this._taskData(l)})}else if(t.kind==="group"){if(!t.draft.length){this._failure=this._t("choose_one");return}let c=s("name");this._finish("save_group",{group:t.group?.key??ci(c,d),name:c,templates:t.draft})}else if(t.kind==="reward"){let{reward:c,draft:l}=t;if(!this._complete(l,di))return;this._finish("save_reward",{...c&&{reward_id:c.id},title:l.title.trim(),description:l.description?.trim()||null,icon:l.icon,price:l.price,script:l.script,script_data:l.script_data,approval:l.approval,device_id:this._view.children.filter(({id:u})=>l.children.includes(u)).map(u=>u.device_id)})}else t.kind==="delete"&&this._finish(t.action,t.data)}_content(e){return r`<header>
+    </label>`}};var Ui=["children","templates","groups","rewards"],Wi=["cannon","fanfare","level_up","cash_register","applause","magic","chime","none"],Gi=["paper","stars","currency","fireworks","balloons","none"],di="mdi:clipboard-check-outline",ci="mdi:gift",hi=new Set(["child","device_id","price","purchase_id","reward","reward_id"]),mi=["new_task","unlocked","reminder","missed","feedback","pool"],Zi={name:"",color:null,icon:null,picture:null,person:null,sound:"cannon",confetti:"paper",notify:null,notices:[...mi]},Yi={ä:"ae",ö:"oe",ü:"ue",ß:"ss"};function pi(s,n){let e=s.toLowerCase().replace(/[äöüß]/g,i=>Yi[i]).normalize("NFD").replace(/[^a-z0-9\s_-]/g,"").trim().replace(/[\s_-]+/g,"_").replace(/^_|_$/g,"")||"x",t=e;for(let i=2;n.some(o=>o.key===t);i++)t=`${e}_${i}`;return t}var ui=s=>s?.slice(0,5)??"",Ke=class extends ne{constructor(){super(...arguments);this._command="kinderarbeit/subscribe_admin";this._tab="children";this._uploading=!1}static{this.styles=[te,qt]}static{this.properties={_tab:{state:!0},_uploading:{state:!0}}}_deleteLater(e,t,i,o){this._sheet={kind:"delete",title:e,warning:t,action:i,data:o}}async _showLedger(e){this._sheet={kind:"ledger",child:e};let t=await this._call("get_ledger",{device_id:e.device_id,limit:200},!0);t?.response&&this._sheet?.kind==="ledger"&&(this._sheet={kind:"ledger",child:e,...t.response})}async _upload(e){let t=e.target,i=t.files?.[0];if(!i||this._uploading)return;let{child:o}=this._sheet;this._uploading=!0,this._failure=void 0;try{let a=await Qt(this.hass,i),l=this._sheet;l?.kind==="child"&&l.child===o&&(this._sheet={...l,draft:{...l.draft,picture:a,icon:null}})}catch{this._sheet&&(this._failure=this._t("photo_failed"))}finally{this._uploading=!1,t.value=""}}_submitSheet(e){e.preventDefault();let t=this._sheet,i=new FormData(e.target),o=d=>String(i.get(d)??"").trim(),{templates:a,groups:l}=this._view;if(t.kind==="child"){if(this._uploading)return;let{child:d,draft:c}=t,{name:u,person:p,color:_,icon:f,picture:m,sound:g,confetti:v,notify:V,notices:fe}=c;this._finish("save_child",{name:u.trim(),color:_,icon:f,picture:m,sound:g,confetti:v,notify:V,notices:fe,...d&&{device_id:d.device_id},...p!==(d?.person??null)&&{person:p}})}else if(t.kind==="template"){let{template:d,draft:c}=t;if(!this._ready(c))return;this._finish("save_template",{template:d?.key??pi(c.title,a),...this._taskData(c)})}else if(t.kind==="group"){if(!t.draft.length){this._failure=this._t("choose_one");return}let d=o("name");this._finish("save_group",{group:t.group?.key??pi(d,l),name:d,templates:t.draft})}else if(t.kind==="reward"){let{reward:d,draft:c}=t;if(!this._complete(c,hi))return;this._finish("save_reward",{...d&&{reward_id:d.id},title:c.title.trim(),description:c.description?.trim()||null,icon:c.icon,price:c.price,script:c.script,script_data:c.script_data,approval:c.approval,device_id:this._view.children.filter(({id:u})=>c.children.includes(u)).map(u=>u.device_id)})}else t.kind==="delete"&&this._finish(t.action,t.data)}_content(e){return r`<header>
         <ha-icon icon="mdi:cog"></ha-icon>
         <h2>${this._t("setup")}</h2>
       </header>
       <div class="tabs" role="tablist">
-        ${Ii.map(t=>r`<button
+        ${Ui.map(t=>r`<button
             role="tab"
             aria-selected=${t===this._tab}
             @click=${()=>{this._tab=t}}
@@ -1107,37 +1210,37 @@ Ohne Skript muss eine eigene Automation entscheiden. Ihr Auslöser heißt „Etw
         ${this._tab==="children"?this._children(e):this._tab==="templates"?this._templates(e):this._tab==="groups"?this._groups(e):this._rewards(e)}
       </section>`}_add(e,t){return r`<button class="wide" @click=${t}>
       <ha-icon icon="mdi:plus"></ha-icon>${e}
-    </button>`}_row(e,t,i,s,a,d){return r`<button
-      class=${d?"task colored":"task"}
-      style=${d?y({"--kid":P(d)}):h}
+    </button>`}_row(e,t,i,o,a,l){return r`<button
+      class=${l?"task colored":"task"}
+      style=${l?k({"--kid":P(l)}):h}
       @click=${a}
     >
-      ${e}<span class="what"><span>${t}</span>${i}</span>${s}<ha-icon
+      ${e}<span class="what"><span>${t}</span>${i}</span>${o}<ha-icon
         class="chevron"
         icon="mdi:chevron-right"
       ></ha-icon>
     </button>`}_children({children:e,persons:t}){return r`${e.length?r`<div class="tasks">
-          ${b(e,({id:i})=>i,i=>{let s=t.find(({entity_id:a})=>a===i.person);return this._row(this._face(i),i.name,r`<small
-                >${s?this._t("linked",{name:s.name}):this._t("not_linked")}</small
+          ${b(e,({id:i})=>i,i=>{let o=t.find(({entity_id:a})=>a===i.person);return this._row(this._face(i),i.name,r`<small
+                >${o?this._t("linked",{name:o.name}):this._t("not_linked")}</small
               >`,this._amount(E(i.balance)),()=>{this._sheet={kind:"child",child:i,draft:i}},i)})}
         </div>`:r`<p>${this._t("no_children_yet")}</p>`}
-    ${this._add(this._t("add_child"),()=>{this._sheet={kind:"child",draft:Ui}})}
+    ${this._add(this._t("add_child"),()=>{this._sheet={kind:"child",draft:Zi}})}
     ${this.hass.user?.is_admin?r`<a href="/config/integrations/integration/kinderarbeit">
           <ha-icon icon="mdi:tune"></ha-icon>${this._t("family_settings")}
         </a>`:h}`}_templates({templates:e}){return r`${e.length?r`<div class="tasks">
-          ${b(e,({key:t})=>t,t=>{let{icon:i,title:s,mandatory:a,points:d,points_mode:c}=t,l=[t.available_from&&this._t("from",{time:hi(t.available_from)}),t.deadline&&this._t("until",{time:hi(t.deadline)}),c==="proposal"&&this._t("proposal"),t.info&&this._t("info")].filter(Boolean);return this._row(this._icon(i??ri,s),s,a||l.length?r`<small
-                    >${this._tag(a?"mandatory":null)}${l.join(" · ")}</small
-                  >`:h,c==="fixed"&&d?this._amount(d):h,()=>{this._sheet={kind:"template",template:t,draft:t}})})}
+          ${b(e,({key:t})=>t,t=>{let{icon:i,title:o,mandatory:a,points:l,points_mode:d}=t,c=[t.available_from&&this._t("from",{time:ui(t.available_from)}),t.deadline&&this._t("until",{time:ui(t.deadline)}),d==="proposal"&&this._t("proposal"),t.info&&this._t("info")].filter(Boolean);return this._row(this._icon(i??di,o),o,a||c.length?r`<small
+                    >${this._tag(a?"mandatory":null)}${c.join(" · ")}</small
+                  >`:h,d==="fixed"&&l?this._amount(l):h,()=>{this._sheet={kind:"template",template:t,draft:t}})})}
         </div>`:r`<p>${this._t("no_templates")}</p>`}
-    ${this._add(this._t("add_template"),()=>{this._sheet={kind:"template",draft:me}})}`}_groups({groups:e,templates:t}){let i=new Map(t.map(({key:s,title:a})=>[s,a]));return r`${e.length?r`<div class="tasks">
-          ${b(e,({key:s})=>s,s=>this._row(this._icon("mdi:playlist-star",s.name),s.name,r`<small
-                >${s.templates.map(a=>i.get(a)??a).join(", ")}</small
-              >`,h,()=>{this._sheet={kind:"group",group:s,draft:s.templates}}))}
+    ${this._add(this._t("add_template"),()=>{this._sheet={kind:"template",draft:me}})}`}_groups({groups:e,templates:t}){let i=new Map(t.map(({key:o,title:a})=>[o,a]));return r`${e.length?r`<div class="tasks">
+          ${b(e,({key:o})=>o,o=>this._row(this._icon("mdi:playlist-star",o.name),o.name,r`<small
+                >${o.templates.map(a=>i.get(a)??a).join(", ")}</small
+              >`,h,()=>{this._sheet={kind:"group",group:o,draft:o.templates}}))}
         </div>`:r`<p>${this._t(t.length?"no_groups":"group_needs_templates")}</p>`}
     ${t.length?this._add(this._t("add_group"),()=>{this._sheet={kind:"group",draft:[]}}):h}`}_rewards({rewards:e,children:t}){return r`${e.length?r`<div class="tasks">
-          ${b(e,({id:i})=>i,i=>{let s=t.filter(({id:a})=>i.children.includes(a)).map(({name:a})=>a);return this._row(this._icon(i.icon??li,i.title),i.title,r`<small>${s.join(", ")||this._t("paused")}</small>`,this._amount(E(i.price)),()=>{this._sheet={kind:"reward",reward:i,draft:i}})})}
+          ${b(e,({id:i})=>i,i=>{let o=t.filter(({id:a})=>i.children.includes(a)).map(({name:a})=>a);return this._row(this._icon(i.icon??ci,i.title),i.title,r`<small>${o.join(", ")||this._t("paused")}</small>`,this._amount(E(i.price)),()=>{this._sheet={kind:"reward",reward:i,draft:i}})})}
         </div>`:r`<p>${this._t("no_rewards")}</p>`}
-    ${this._add(this._t("add_reward"),()=>{this._sheet={kind:"reward",draft:{title:"",description:null,icon:li,price:10,children:t.map(({id:i})=>i),script:null,script_data:{},approval:!1}}})}`}_form(e){switch(e.kind){case"child":return this._childForm(e);case"template":return this._templateForm(e);case"group":return this._groupForm(e);case"reward":return this._rewardForm(e);case"ledger":return this._ledger(e);default:return[this._t("delete_title",{title:e.title}),r`<p>${e.warning}</p>
+    ${this._add(this._t("add_reward"),()=>{this._sheet={kind:"reward",draft:{title:"",description:null,icon:ci,price:10,children:t.map(({id:i})=>i),script:null,script_data:{},approval:!1}}})}`}_form(e){switch(e.kind){case"child":return this._childForm(e);case"template":return this._templateForm(e);case"group":return this._groupForm(e);case"reward":return this._rewardForm(e);case"ledger":return this._ledger(e);default:return[this._t("delete_title",{title:e.title}),r`<p>${e.warning}</p>
             <div class="pair">
               <button type="button" class="wide" @click=${this._close}>
                 ${this._t("cancel")}
@@ -1145,13 +1248,13 @@ Ohne Skript muss eine eigene Automation entscheiden. Ihr Auslöser heißt „Etw
               <button class="solid danger">${this._t("delete")}</button>
             </div>`]}}_deleteButton(e){return r`<button type="button" class="wide danger" @click=${e}>
       <ha-icon icon="mdi:delete"></ha-icon>${this._t("delete")}
-    </button>`}_keyHint(e){return e?r`<small class="key">${this._t("key")}: <code>${e}</code></small>`:h}_childForm(e){let{child:t,draft:i}=e,{children:s,persons:a,currency:d,notify_targets:c}=this._view,l=m=>{this._sheet={...e,draft:{...i,...m}}},u=a.find(({entity_id:m})=>m===i.person),p=m=>{let g=a.find(({entity_id:T})=>T===m);l({person:g?.entity_id??null,...g&&(!i.name.trim()||i.name===u?.name)&&{name:g.name},...g&&!i.icon&&(!i.picture||i.picture===u?.picture)&&{picture:g.picture}})},f=s.filter(({id:m})=>m!==t?.id).map(m=>m.person),_=t?P({id:t.id,color:i.color}):i.color;return[t?.name??this._t("add_child"),r`<label
+    </button>`}_keyHint(e){return e?r`<small class="key">${this._t("key")}: <code>${e}</code></small>`:h}_childForm(e){let{child:t,draft:i}=e,{children:o,persons:a,currency:l,notify_targets:d}=this._view,c=m=>{this._sheet={...e,draft:{...i,...m}}},u=a.find(({entity_id:m})=>m===i.person),p=m=>{let g=a.find(({entity_id:v})=>v===m);c({person:g?.entity_id??null,...g&&(!i.name.trim()||i.name===u?.name)&&{name:g.name},...g&&!i.icon&&(!i.picture||i.picture===u?.picture)&&{picture:g.picture}})},_=o.filter(({id:m})=>m!==t?.id).map(m=>m.person),f=t?P({id:t.id,color:i.color}):i.color;return[t?.name??this._t("add_child"),r`<label
           >${this._t("person")}
           <select
             @change=${m=>p(m.target.value)}
           >
             <option value="" ?selected=${!u}>${this._t("nobody")}</option>
-            ${a.filter(({entity_id:m})=>!f.includes(m)).map(({entity_id:m,name:g})=>r`<option value=${m} ?selected=${m===i.person}>${g}</option>`)}
+            ${a.filter(({entity_id:m})=>!_.includes(m)).map(({entity_id:m,name:g})=>r`<option value=${m} ?selected=${m===i.person}>${g}</option>`)}
           </select>
           <small>${this._t("person_hint")}</small>
         </label>
@@ -1162,12 +1265,12 @@ Ohne Skript muss eine eigene Automation entscheiden. Ihr Auslöser heißt „Etw
             required
             pattern=".*\\S.*"
             .value=${i.name}
-            @input=${m=>l({name:m.target.value})}
+            @input=${m=>c({name:m.target.value})}
           />
         </label>
         <h4>${this._t("picture")}</h4>
         <div class="photo" aria-busy=${this._uploading}>
-          ${this._face({...i,id:t?.id??"",name:i.name||"?",color:_})}
+          ${this._face({...i,id:t?.id??"",name:i.name||"?",color:f})}
           <div class="chips">
             <label class="chip"
               ><input type="file" accept="image/*" @change=${this._upload} /><ha-icon
@@ -1175,68 +1278,69 @@ Ohne Skript muss eine eigene Automation entscheiden. Ihr Auslöser heißt „Etw
               ></ha-icon
               >${this._t("choose_photo")}</label
             >
-            ${u?.picture&&u.picture!==i.picture?this._option(this._t("from_person"),()=>l({picture:u.picture,icon:null})):h}
-            ${i.picture?this._option(this._t("remove"),()=>l({picture:null})):h}
+            ${u?.picture&&u.picture!==i.picture?this._option(this._t("from_person"),()=>c({picture:u.picture,icon:null})):h}
+            ${i.picture?this._option(this._t("remove"),()=>c({picture:null})):h}
           </div>
         </div>
-        ${this._iconPicker(i.icon,m=>l(m?{icon:m,picture:null}:{icon:m}))}
+        ${this._iconPicker(i.icon,m=>c(m?{icon:m,picture:null}:{icon:m}))}
         <h4>${this._t("color")}</h4>
         <div class="colors">
-          ${dt.map(m=>r`<button
+          ${ct.map(m=>r`<button
               type="button"
               style="background: ${m}"
               aria-label=${m}
-              aria-pressed=${m===_}
-              @click=${()=>l({color:m})}
+              aria-pressed=${m===f}
+              @click=${()=>c({color:m})}
             ></button>`)}
           <input
             type="color"
             aria-label=${this._t("own_color")}
-            .value=${_??"#6b7280"}
-            @change=${m=>l({color:m.target.value})}
+            .value=${f??"#6b7280"}
+            @change=${m=>c({color:m.target.value})}
           />
         </div>
         <h4>${this._t("sound")}</h4>
         <div class="chips">
-          ${Ki.map(m=>this._choice(this._t(`sound_${m}`),m===i.sound,()=>{te(m),l({sound:m})}))}
+          ${Wi.map(m=>this._choice(this._t(`sound_${m}`),m===i.sound,()=>{ie(m),c({sound:m})}))}
         </div>
         <h4>${this._t("confetti")}</h4>
         <div class="chips confetti">
-          ${qi.map(m=>this._choice(m==="currency"?r`<ha-icon .icon=${d.icon}></ha-icon>${this._t("confetti_currency")}`:this._t(`confetti_${m}`),m===i.confetti,()=>{let g=this.renderRoot.querySelector(".confetti"),T=g.querySelector("ha-icon");m!=="none"&&Pe(m,g,Be(T)),l({confetti:m})}))}
+          ${Gi.map(m=>this._choice(m==="currency"?r`<ha-icon .icon=${l.icon}></ha-icon>${this._t("confetti_currency")}`:this._t(`confetti_${m}`),m===i.confetti,()=>{let g=this.renderRoot.querySelector(".confetti"),v=g.querySelector("ha-icon");m!=="none"&&ze(m,g,Oe(v)),c({confetti:m})}))}
         </div>
         <label
           >${this._t("notify")}
           <select
-            @change=${m=>l({notify:m.target.value||null})}
+            @change=${m=>c({notify:m.target.value||null})}
           >
             <option value="" ?selected=${!i.notify}>${this._t("no_notifications")}</option>
-            ${[...new Set([...t?.notify?[t.notify]:[],...c])].map(m=>r`<option value=${m} ?selected=${m===i.notify}>
+            ${[...new Set([...t?.notify?[t.notify]:[],...d])].map(m=>r`<option value=${m} ?selected=${m===i.notify}>
                   ${m}
                 </option>`)}
           </select>
         </label>
         ${i.notify?r`<div class="chips" role="group" aria-label=${this._t("notify")}>
-              ${pi.map(m=>this._choice(this._t(`notice_${m}`),i.notices.includes(m),()=>l({notices:G(i.notices,m)})))}
+              ${mi.map(m=>this._choice(this._t(`notice_${m}`),i.notices.includes(m),()=>c({notices:Y(i.notices,m)})))}
             </div>`:h}
         <button class="solid" ?disabled=${this._uploading}>${this._t("save")}</button>
         ${t?r`<button type="button" class="wide" @click=${()=>this._showLedger(t)}>
                 <ha-icon icon="mdi:format-list-bulleted"></ha-icon>${this._t("ledger")}
               </button>
-              ${this._deleteButton(()=>this._deleteLater(t.name,this._t("delete_child",{name:t.name}),"delete_child",{device_id:t.device_id}))}`:h}`]}_option(e,t){return r`<button type="button" class="chip" @click=${t}>${e}</button>`}_ledger(e){let{child:t,balance:i,entries:s}=e,a=this._view.currency.name;return[this._t("ledger_of",{points:a,name:t.name}),s?r`<div class="total">
+              ${this._deleteButton(()=>this._deleteLater(t.name,this._t("delete_child",{name:t.name}),"delete_child",{device_id:t.device_id}))}`:h}`]}_option(e,t){return r`<button type="button" class="chip" @click=${t}>${e}</button>`}_ledger(e){let{child:t,balance:i,entries:o}=e,a=this._view.currency.name;return[this._t("ledger_of",{points:a,name:t.name}),o?r`<div class="total">
               <span>${this._t("balance_now")}</span>
               <span class="balance ${i<0?"debt":""}"
                 >${this._amount(E(i))}</span
               >
             </div>
-            ${s.length?r`<div class="tasks">${s.map(d=>this._booking(d))}</div>`:r`<p>${this._t("nothing_yet")}</p>`}`:r`<p>${this._t("loading")}</p>`]}_booking({points:e,kind:t,created_at:i,title:s,reason:a}){let d=t==="manual"&&e<0?this._t("deduction"):this._t(`booking_${t}`),c=s??a??d,l=[H(this.hass,i),c!==d&&t!=="task"&&d,s&&a];return r`<div class="task">
+            ${o.length?r`<div class="tasks">${o.map(l=>this._booking(l))}</div>`:r`<p>${this._t("nothing_yet")}</p>`}`:r`<p>${this._t("loading")}</p>`]}_booking({points:e,kind:t,created_at:i,title:o,reason:a}){let l=t==="manual"&&e<0?this._t("deduction"):this._t(`booking_${t}`),d=o??a??l,c=[H(this.hass,i),d!==l&&t!=="task"&&l,o&&a];return r`<div class="task">
       <span class="what"
-        ><span>${c}</span><small>${l.filter(Boolean).join(" · ")}</small></span
+        ><span>${d}</span><small>${c.filter(Boolean).join(" · ")}</small></span
       >
       <span class=${e<0?"minus":""}>${this._amount(D(e))}</span>
-    </div>`}_templateForm(e){let{template:t,draft:i}=e,s=d=>{this._sheet={...e,draft:{...i,...d}}},a=this._view.templates.filter(({key:d})=>d!==t?.key);return[t?.title??this._t("add_template"),r`${this._taskFields(i,s,{after:a,pool:!1,timeout:!!t?.claim_timeout})}
+    </div>`}_templateForm(e){let{template:t,draft:i}=e,o=l=>{this._sheet={...e,draft:{...i,...l}}},a=this._view.templates.filter(({key:l})=>l!==t?.key);return[t?.title??this._t("add_template"),r`${this._taskFields(i,o,{after:a,board:"maybe"})}
         <button class="solid">${this._t("save")}</button>
         ${this._keyHint(t?.key)}
-        ${t?this._deleteButton(()=>this._deleteLater(t.title,this._t("delete_template"),"delete_template",{template:t.key})):h}`]}_rewardForm(e){let{reward:t,draft:i}=e,{children:s}=this._view,a=c=>{this._sheet={...e,draft:{...i,...c}}},d=c=>c.target.value;return[t?.title??this._t("add_reward"),r`<label
+        ${t?r`<small>${this._t("key_update")}</small>`:h}
+        ${t?this._deleteButton(()=>this._deleteLater(t.title,this._t("delete_template"),"delete_template",{template:t.key})):h}`]}_rewardForm(e){let{reward:t,draft:i}=e,{children:o}=this._view,a=d=>{this._sheet={...e,draft:{...i,...d}}},l=d=>d.target.value;return[t?.title??this._t("add_reward"),r`<label
           >${this._t("reward_name")}
           <input
             name="title"
@@ -1244,7 +1348,7 @@ Ohne Skript muss eine eigene Automation entscheiden. Ihr Auslöser heißt „Etw
             required
             pattern=".*\\S.*"
             .value=${i.title}
-            @input=${c=>a({title:d(c)})}
+            @input=${d=>a({title:l(d)})}
           />
         </label>
         <label
@@ -1252,19 +1356,19 @@ Ohne Skript muss eine eigene Automation entscheiden. Ihr Auslöser heißt „Etw
           <input
             name="description"
             .value=${i.description??""}
-            @input=${c=>a({description:d(c)})}
+            @input=${d=>a({description:l(d)})}
           />
         </label>
-        ${this._iconPicker(i.icon,c=>a({icon:c}))}
+        ${this._iconPicker(i.icon,d=>a({icon:d}))}
         <h4>${this._t("price")}</h4>
-        ${this._stepper(i.price,1,c=>a({price:c}))}
+        ${this._stepper(i.price,1,d=>a({price:d}))}
         <h4>${this._t("for_whom")}</h4>
         <div class="chips">
-          ${s.map(c=>this._choice(r`${this._face(c)}${c.name}`,i.children.includes(c.id),()=>a({children:G(i.children,c.id)})))}
+          ${o.map(d=>this._choice(r`${this._face(d)}${d.name}`,i.children.includes(d.id),()=>a({children:Y(i.children,d.id)})))}
         </div>
         ${i.children.length?h:r`<small>${this._t("paused")}</small>`}
-        ${this._scriptChoice(i,di,"script","no_script",a)}
-        ${this._check("reward_approval",i.approval,c=>a({approval:c}))}
+        ${this._scriptChoice(i,hi,"script","no_script",a)}
+        ${this._check("reward_approval",i.approval,d=>a({approval:d}))}
         <button class="solid">${this._t("save")}</button>
         ${t?this._deleteButton(()=>this._deleteLater(t.title,this._t("delete_reward"),"delete_reward",{reward_id:t.id})):h}`]}_groupForm(e){let{group:t,draft:i}=e;return[t?.name??this._t("add_group"),r`<label
           >${this._t("name")}
@@ -1278,18 +1382,50 @@ Ohne Skript muss eine eigene Automation entscheiden. Ihr Auslöser heißt „Etw
         </label>
         <h4>${this._t("contains")}</h4>
         <div class="chips">
-          ${this._view.templates.map(({key:s,title:a,icon:d})=>this._choice(r`<ha-icon .icon=${d??ri}></ha-icon>${a}`,i.includes(s),()=>{this._sheet={...e,draft:G(i,s)}}))}
+          ${this._view.templates.map(({key:o,title:a,icon:l})=>this._choice(r`<ha-icon .icon=${l??di}></ha-icon>${a}`,i.includes(o),()=>{this._sheet={...e,draft:Y(i,o)}}))}
         </div>
         <button class="solid">${this._t("save")}</button>
         ${this._keyHint(t?.key)}
-        ${t?this._deleteButton(()=>this._deleteLater(t.name,this._t("delete_group"),"delete_group",{group:t.key})):h}`]}};var w=B(class extends C{constructor(o){if(super(o),o.type!==k.ATTRIBUTE||o.name!=="class"||o.strings?.length>2)throw Error("`classMap()` can only be used in the `class` attribute and must be the only part in the attribute.")}render(o){return" "+Object.keys(o).filter(n=>o[n]).join(" ")+" "}update(o,[n]){if(this.st===void 0){this.st=new Set,o.strings!==void 0&&(this.nt=new Set(o.strings.join(" ").split(/\s/).filter(t=>t!=="")));for(let t in n)n[t]&&!this.nt?.has(t)&&this.st.add(t);return this.render(n)}let e=o.element.classList;for(let t of this.st)t in n||(e.remove(t),this.st.delete(t));for(let t in n){let i=!!n[t];i===this.st.has(t)||this.nt?.has(t)||(i?(e.add(t),this.st.add(t)):(e.remove(t),this.st.delete(t)))}return v}});var Gi=8,qe=o=>o.filter(n=>n==="done").length;function ft(o,{mandatory:n,optional:e}){let t=(i,s)=>s.length&&o(i,{done:qe(s),total:s.length});return[t("duties",n),t("voluntary",e)].filter(Boolean).join(" · ")}function Ue(o,n){let{mandatory:e,optional:t}=n;if(!e.length&&!t.length)return h;let i=d=>r`<i class=${d}></i>`,s=d=>r`<ha-icon
-      class=${d}
-      icon=${d==="done"?"mdi:star":"mdi:star-outline"}
-    ></ha-icon>`,a=(d,c)=>d.length?r`<span
-          >${d.length>Gi?r`${c("done")}<b>${qe(d)}/${d.length}</b>`:d.map(c)}</span
-        >`:h;return r`<span class="marks" role="img" aria-label=${ft(o,n)}
-    >${a(e,i)}${a(t,s)}</span
-  >`}var We=S`
+        ${t?this._deleteButton(()=>this._deleteLater(t.name,this._t("delete_group"),"delete_group",{group:t.key})):h}`]}};var _i=10*6e4;function gt(s){let n=Date.parse(s)-Date.now();return n<=_i?Math.max(0,n):void 0}var qe=class extends x{constructor(){super(...arguments);this.until=""}static{this.styles=w`
+    :host {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      width: fit-content;
+      padding: 2px 9px 2px 6px;
+      border-radius: 99px;
+      background: #c4261c;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    :host([hidden]) {
+      display: none;
+    }
+    ha-icon {
+      --mdc-icon-size: 18px;
+      display: flex;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      :host([last]) {
+        animation: hurry 1s ease-in-out infinite;
+      }
+    }
+    @keyframes hurry {
+      50% {
+        scale: 1.08;
+      }
+    }
+  `}static{this.properties={until:{}}}connectedCallback(){super.connectedCallback(),this.setAttribute("role","timer"),this.requestUpdate()}disconnectedCallback(){super.disconnectedCallback(),clearTimeout(this._timer)}render(){clearTimeout(this._timer);let e=gt(this.until);if(this.hidden=e===void 0,this.toggleAttribute("last",e!==void 0&&e<=6e4),e!==0&&this.isConnected){let i=e===void 0?Date.parse(this.until)-Date.now()-_i:e%1e3;this._timer=setTimeout(()=>this.requestUpdate(),Math.min(i+5,864e5))}if(e===void 0)return h;let t=Math.ceil(e/1e3);return r`<ha-icon icon="mdi:timer-outline"></ha-icon
+      >${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}`}};var S=j(class extends C{constructor(s){if(super(s),s.type!==T.ATTRIBUTE||s.name!=="class"||s.strings?.length>2)throw Error("`classMap()` can only be used in the `class` attribute and must be the only part in the attribute.")}render(s){return" "+Object.keys(s).filter(n=>s[n]).join(" ")+" "}update(s,[n]){if(this.st===void 0){this.st=new Set,s.strings!==void 0&&(this.nt=new Set(s.strings.join(" ").split(/\s/).filter(t=>t!=="")));for(let t in n)n[t]&&!this.nt?.has(t)&&this.st.add(t);return this.render(n)}let e=s.element.classList;for(let t of this.st)t in n||(e.remove(t),this.st.delete(t));for(let t in n){let i=!!n[t];i===this.st.has(t)||this.nt?.has(t)||(i?(e.add(t),this.st.add(t)):(e.remove(t),this.st.delete(t)))}return y}});var Ji=8,Ue=s=>s.filter(n=>n==="done").length;function bt(s,{mandatory:n,optional:e}){let t=(i,o)=>o.length&&s(i,{done:Ue(o),total:o.length});return[t("duties",n),t("voluntary",e)].filter(Boolean).join(" · ")}function We(s,n){let{mandatory:e,optional:t}=n;if(!e.length&&!t.length)return h;let i=l=>r`<i class=${l}></i>`,o=l=>r`<ha-icon
+      class=${l}
+      icon=${l==="done"?"mdi:star":"mdi:star-outline"}
+    ></ha-icon>`,a=(l,d)=>l.length?r`<span
+          >${l.length>Ji?r`${d("done")}<b>${Ue(l)}/${l.length}</b>`:l.map(d)}</span
+        >`:h;return r`<span class="marks" role="img" aria-label=${bt(s,n)}
+    >${a(e,i)}${a(t,o)}</span
+  >`}var Ge=w`
   .marks {
     --mdc-icon-size: 21px;
     display: flex;
@@ -1329,7 +1465,7 @@ Ohne Skript muss eine eigene Automation entscheiden. Ihr Auslöser heißt „Etw
     border-color: var(--mark-missed, var(--mark-open));
     border-style: dotted;
   }
-`;var ui=S`
+`;var fi=w`
   :host {
     --ink: light-dark(#1d2b3f, #f3efe4);
     --paper: light-dark(#fffdf6, #2c394c);
@@ -1917,6 +2053,26 @@ Ohne Skript muss eine eigene Automation entscheiden. Ihr Auslöser heißt „Etw
     -webkit-mask: none;
     mask: none;
   }
+  .tile.info {
+    outline: 2px dashed var(--rule);
+    outline-offset: -4px;
+  }
+  .info-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 700;
+  }
+  .hint {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .hint p {
+    flex: 1;
+    margin: 0;
+    white-space: pre-line;
+  }
   .big.off .picture {
     background: var(--muted);
     color: var(--paper);
@@ -2405,8 +2561,8 @@ Ohne Skript muss eine eigene Automation entscheiden. Ihr Auslöser heißt „Etw
       animation: pass 3s linear infinite alternate !important;
     }
   }
-`;var Zi=[["Grandstander","800","grandstander-latin-800-normal"],["Rubik","500","rubik-latin-500-normal"],["Rubik","700","rubik-latin-700-normal"]],mi=!1;function _i(){if(!mi){mi=!0;for(let[o,n,e]of Zi){let t=new URL(`fonts/${e}.woff2`,import.meta.url).href;document.fonts.add(new FontFace(`Kinderarbeit ${o}`,`url("${t}")`,{weight:n,display:"swap"}))}}}var Yi=950,Ge="mdi:gift",fi=o=>new Promise(n=>setTimeout(n,o)),Ze=class extends x{constructor(){super();this._tab="tasks";this._busy=!1;this._t=L("en");this._refresh=()=>{document.hidden||requestAnimationFrame(()=>this.requestUpdate())};new Ae(this)}static{this.styles=[ui,We,Ne]}static{this.properties={hass:{attribute:!1},_config:{state:!0},_view:{state:!0},_problem:{state:!0},_tab:{state:!0},_selected:{state:!0},_stamped:{state:!0},_busy:{state:!0},_sheet:{state:!0},_shop:{state:!0},_failure:{state:!0},_sent:{state:!0},_speech:{state:!0}}}static getStubConfig(e){let t=Me(e)[0]?.id;return t?{device_id:t}:{}}static getConfigElement(){return document.createElement("kinderarbeit-child-card-editor")}setConfig(e){let t=this._config;this._config=e,this._unsubscribe&&(t?.device_id!==e.device_id||t?.tts_engine!==e.tts_engine)&&this._subscribe()}getCardSize(){return 10}getGridOptions(){return{columns:12,min_columns:6,rows:"auto"}}connectedCallback(){super.connectedCallback(),_i(),this.hass&&this._config&&this._subscribe(),document.addEventListener("visibilitychange",this._refresh)}disconnectedCallback(){super.disconnectedCallback(),document.removeEventListener("visibilitychange",this._refresh),this._releasePage?.(),this._unsubscribe?.(),this._unsubscribe=void 0,Le()}_subscribe(){this._unsubscribe?.(),this._problem=void 0;let{device_id:e,tts_engine:t}=this._config;this._unsubscribe=Ve(this.hass,{type:"kinderarbeit/subscribe_child",...e&&{device_id:e},...t&&{tts_engine:t}},i=>this._receive(i),i=>{this._problem=this._t(i)})}_receive(e){if(!e.child){this._view=this._nextView=void 0,this._problem=this._t("child_gone");return}this._problem=void 0,this._stamped?this._nextView=e:this._show(e)}_show(e){let t=this._view;this._view=e,!(t?.child.id!==e.child.id||e.balance<=t.balance)&&e.today.entries[0]?.type!=="refund"&&this.updateComplete.then(()=>{let i=this.renderRoot.querySelector(".pts");i&&(Q()||i.animate([{scale:1.3},{scale:1}],{duration:400,easing:"ease-out"}),this._throwConfetti(i),_t(e.child.sound))})}_throwConfetti(e){let t=this.renderRoot.querySelector(".pts ha-icon");Pe(this._view.child.confetti,e,t?Be(t):void 0)}shouldUpdate(e){if(!e.has("hass"))return!0;let t=e.get("hass");return e.size>1||t?.language!==this.hass?.language||t?.themes?.darkMode!==this.hass?.themes?.darkMode}willUpdate(){this.hass&&(this._t=L(this.hass.language),this.style.colorScheme=this.hass.themes?.darkMode?"dark":"light")}updated(e){if(this.hass&&this._config&&!this._unsubscribe&&this.isConnected&&this._subscribe(),this._sheet||this._shop){let t=this.renderRoot.querySelector("dialog");t&&t!==this._opened&&(this._opened=t,t.showModal(),this._releasePage=je())}else this._opened=void 0}async _call(e,t,i=!1){this._failure=void 0;try{return await this.hass.callService("kinderarbeit",e,t,void 0,!1,i)??{}}catch(s){let a=await De(this.hass,s);this._sheet||this._shop?this._failure=a:R(this,a);return}}async _once(e){if(!this._busy){this._busy=!0;try{await e()}finally{this._busy=!1}}}_finish(e){if(e.points_mode==="proposal"||e.photo){this._sheet={task:e,points:Math.min(e.points||3,e.max_points??9999)};return}this._once(()=>this._stamp(e))}async _stamp(e){this._stamped=e.id,ti();let t=fi(Yi),[i]=await Promise.all([this._call("submit_task",{task_id:e.id,device_id:this._view.child.device_id}),fi(150)]);if(i){let a=this.renderRoot.querySelector(".go .seal");a&&this._throwConfetti(a),te(this._view.child.sound),await t}this._stamped=void 0;let s=this._nextView;this._nextView=void 0,s&&this._show(s)}_take(e){this._once(async()=>{let t={task_id:e.id,device_id:this._view.child.device_id};await this._call("claim_task",t)&&(this._selected=e.id,_t(this._view.child.sound))})}_giveBack(e){this._once(()=>this._call("release_task",{task_id:e.id,device_id:this._view.child.device_id}))}_select(e){this._selected=e.id,this.updateComplete.then(()=>this.renderRoot.querySelector(".big")?.scrollIntoView({block:"nearest",behavior:Q()?"auto":"smooth"}))}_handIn(e){e.preventDefault();let{task:t,points:i,proof:s}=this._sheet,a=new FormData(e.target),d=String(a.get("text")??"").trim(),c=e.target.querySelector(".press");this._once(async()=>{let l=this._view.child.device_id;this._failure=void 0;let u;try{s&&(this._sent=0,u=await Xt(this.hass,s.blob,f=>{this._sent=f}))}catch(f){console.warn("Kinderarbeit:",he(f)),this._failure=this._t("photo_unsent"),this._sent=void 0;return}let p=t?await this._call("submit_task",{task_id:t.id,device_id:l,...d&&{text:d},...u&&{photo:u},...t.points_mode==="proposal"&&{points:i}}):await this._call("request_points",{device_id:l,text:d||this._t("see_photo"),points:i,...u&&{photo:u}});this._sent=void 0,p&&(t&&c&&this._throwConfetti(c),te(this._view.child.sound),this._closeSheet())})}async _photograph(e){let t=e.target,i=t.files?.[0];if(t.value="",!i||!this._sheet||this._sheet.preparing)return;let{task:s}=this._sheet,a=d=>{this._sheet?.preparing&&this._sheet.task===s&&(this._sheet={...this._sheet,preparing:!1,...d})};this._failure=void 0,this._sheet={...this._sheet,preparing:!0};try{a({proof:await ht(i)})}catch(d){console.warn("Kinderarbeit:",he(d)),this._sheet?.preparing&&(this._failure=this._t("photo_failed")),a({})}}_buy(e){this._once(async()=>{let t=await this._call("buy_reward",{reward_id:e.id,device_id:this._view.child.device_id},!0);if(!t?.response||!this._shop)return;this._shop={offer:e,bought:t.response.status},te(this._view.child.sound),await this.updateComplete;let i=this.renderRoot.querySelector("dialog .picture");i&&this._throwConfetti(i)})}_closeSheet(){this.renderRoot.querySelector("dialog")?.close()}_keepFocus(e){e.target.closest("button")&&e.preventDefault()}_setPoints(e){let{task:t}=this._sheet,i=t?.max_points??9999;this._sheet={...this._sheet,points:Math.max(1,Math.min(i,Math.round(e)||1))}}async _read(e,t){let i=this._speech?.id===e;if(i&&this._speech.loading||(Le(),this._speech=void 0,i))return;let s=this._view?.speech;if(!s)return R(this,this._t("no_voice"));let a={id:e,loading:!0};this._speech=a;try{await ii(this.hass,s,t,()=>this._speech!==a?!1:(this._speech=a={id:e,loading:!1},!0))}catch(d){if(this._speech!==a)return;console.warn("Kinderarbeit:",he(d)),R(this,this._t("voice_failed"))}finally{this._speech===a&&(this._speech=void 0)}}_spoken(e){return[e.title,e.lock_reason?this._why(e):e.rejected?this._again(e):e.description,!e.lock_reason&&this._due(e),!e.lock_reason&&e.photo&&this._t("with_photo"),!e.lock_reason&&e.points_mode==="fixed"&&e.points&&$(e.points,this._view.currency)].filter(Boolean).join(". ")}_again(e){return[this._t("again"),e.rejection_reason].filter(Boolean).join(": ")}_due(e){let t=Fe(e);return t&&e.info?this._t("info_at",{time:this._time(t)}):t&&this._t("until",{time:this._time(t)})}_why(e){return e.lock_reason==="missed"?this._t("missed"):e.lock_reason==="dependencies"?this._t("first",{titles:e.waits_for.join(", ")}):this._t("from",{time:this._time(e.available_from)})}_time(e){return H(this.hass,e)}_duration(e){return e>=3600?this._t("hours",{n:Math.round(e/360)/10}):this._t("minutes",{n:Math.round(e/60)})}render(){if(!this.hass)return h;let e=this._view;if(!e||this._problem)return r`<ha-card class="empty">${this._problem??this._t("loading")}</ha-card>`;let{child:t}=e;return r`<ha-card
-      style=${y({"--kid":P(t)})}
+`;var Qi=[["Grandstander","800","grandstander-latin-800-normal"],["Rubik","500","rubik-latin-500-normal"],["Rubik","700","rubik-latin-700-normal"]],gi=!1;function bi(){if(!gi){gi=!0;for(let[s,n,e]of Qi){let t=new URL(`fonts/${e}.woff2`,import.meta.url).href;document.fonts.add(new FontFace(`Kinderarbeit ${s}`,`url("${t}")`,{weight:n,display:"swap"}))}}}var Xi=950,Ze="mdi:gift",vi=s=>new Promise(n=>setTimeout(n,s)),Ye=class extends x{constructor(){super();this._tab="tasks";this._busy=!1;this._t=L("en");this._refresh=()=>{document.hidden||requestAnimationFrame(()=>this.requestUpdate())};new Ee(this)}static{this.styles=[fi,Ge,He]}static{this.properties={hass:{attribute:!1},_config:{state:!0},_view:{state:!0},_problem:{state:!0},_tab:{state:!0},_selected:{state:!0},_stamped:{state:!0},_busy:{state:!0},_sheet:{state:!0},_shop:{state:!0},_failure:{state:!0},_sent:{state:!0},_speech:{state:!0}}}static getStubConfig(e){let t=De(e)[0]?.id;return t?{device_id:t}:{}}static getConfigElement(){return document.createElement("kinderarbeit-child-card-editor")}setConfig(e){let t=this._config;this._config=e,this._unsubscribe&&(t?.device_id!==e.device_id||t?.tts_engine!==e.tts_engine)&&this._subscribe()}getCardSize(){return 10}getGridOptions(){return{columns:12,min_columns:6,rows:"auto"}}connectedCallback(){super.connectedCallback(),bi(),this.hass&&this._config&&this._subscribe(),document.addEventListener("visibilitychange",this._refresh)}disconnectedCallback(){super.disconnectedCallback(),document.removeEventListener("visibilitychange",this._refresh),this._releasePage?.(),this._unsubscribe?.(),this._unsubscribe=void 0,Fe()}_subscribe(){this._unsubscribe?.(),this._problem=void 0;let{device_id:e,tts_engine:t}=this._config;this._unsubscribe=Ve(this.hass,{type:"kinderarbeit/subscribe_child",...e&&{device_id:e},...t&&{tts_engine:t}},i=>this._receive(i),i=>{this._problem=this._t(i)})}_receive(e){if(!e.child){this._view=this._nextView=void 0,this._problem=this._t("child_gone");return}this._problem=void 0,this._stamped?this._nextView=e:this._show(e)}_show(e){let t=this._view;this._view=e,!(t?.child.id!==e.child.id||e.balance<=t.balance)&&e.today.entries[0]?.type!=="refund"&&this.updateComplete.then(()=>{let i=this.renderRoot.querySelector(".pts");i&&(X()||i.animate([{scale:1.3},{scale:1}],{duration:400,easing:"ease-out"}),this._throwConfetti(i),ft(e.child.sound))})}_throwConfetti(e){let t=this.renderRoot.querySelector(".pts ha-icon");ze(this._view.child.confetti,e,t?Oe(t):void 0)}shouldUpdate(e){if(!e.has("hass"))return!0;let t=e.get("hass");return e.size>1||t?.language!==this.hass?.language||t?.themes?.darkMode!==this.hass?.themes?.darkMode}willUpdate(){this.hass&&(this._t=L(this.hass.language),this.style.colorScheme=this.hass.themes?.darkMode?"dark":"light")}updated(e){if(this.hass&&this._config&&!this._unsubscribe&&this.isConnected&&this._subscribe(),this._sheet||this._shop){let t=this.renderRoot.querySelector("dialog");t&&t!==this._opened&&(this._opened=t,t.showModal(),this._releasePage=je())}else this._opened=void 0}async _call(e,t,i=!1){this._failure=void 0;try{return await this.hass.callService("kinderarbeit",e,t,void 0,!1,i)??{}}catch(o){let a=await Be(this.hass,o);this._sheet||this._shop?this._failure=a:z(this,a);return}}async _once(e){if(!this._busy){this._busy=!0;try{await e()}finally{this._busy=!1}}}_finish(e){if(e.points_mode==="proposal"||e.photo){this._sheet={task:e,points:Math.min(e.points||3,e.max_points??9999)};return}this._once(()=>this._stamp(e))}async _stamp(e){this._stamped=e.id,ni();let t=vi(Xi),[i]=await Promise.all([this._call("submit_task",{task_id:e.id,device_id:this._view.child.device_id}),vi(150)]);if(i){let a=this.renderRoot.querySelector(".go .seal");a&&this._throwConfetti(a),ie(this._view.child.sound),await t}this._stamped=void 0;let o=this._nextView;this._nextView=void 0,o&&this._show(o)}_take(e){this._once(async()=>{let t={task_id:e.id,device_id:this._view.child.device_id};await this._call("claim_task",t)&&(this._selected=e.id,ft(this._view.child.sound))})}_giveBack(e){this._once(()=>this._call("release_task",{task_id:e.id,device_id:this._view.child.device_id}))}_select(e){this._selected=e.id,this.updateComplete.then(()=>this.renderRoot.querySelector(".big")?.scrollIntoView({block:"nearest",behavior:X()?"auto":"smooth"}))}_handIn(e){e.preventDefault();let{task:t,points:i,proof:o}=this._sheet,a=new FormData(e.target),l=String(a.get("text")??"").trim(),d=e.target.querySelector(".press");this._once(async()=>{let c=this._view.child.device_id;this._failure=void 0;let u;try{o&&(this._sent=0,u=await ti(this.hass,o.blob,_=>{this._sent=_}))}catch(_){console.warn("Kinderarbeit:",he(_)),this._failure=this._t("photo_unsent"),this._sent=void 0;return}let p=t?await this._call("submit_task",{task_id:t.id,device_id:c,...l&&{text:l},...u&&{photo:u},...t.points_mode==="proposal"&&{points:i}}):await this._call("request_points",{device_id:c,text:l||this._t("see_photo"),points:i,...u&&{photo:u}});this._sent=void 0,p&&(t&&d&&this._throwConfetti(d),ie(this._view.child.sound),this._closeSheet())})}async _photograph(e){let t=e.target,i=t.files?.[0];if(t.value="",!i||!this._sheet||this._sheet.preparing)return;let{task:o}=this._sheet,a=l=>{this._sheet?.preparing&&this._sheet.task===o&&(this._sheet={...this._sheet,preparing:!1,...l})};this._failure=void 0,this._sheet={...this._sheet,preparing:!0};try{a({proof:await pt(i)})}catch(l){console.warn("Kinderarbeit:",he(l)),this._sheet?.preparing&&(this._failure=this._t("photo_failed")),a({})}}_buy(e){this._once(async()=>{let t=await this._call("buy_reward",{reward_id:e.id,device_id:this._view.child.device_id},!0);if(!t?.response||!this._shop)return;this._shop={offer:e,bought:t.response.status},ie(this._view.child.sound),await this.updateComplete;let i=this.renderRoot.querySelector("dialog .picture");i&&this._throwConfetti(i)})}_closeSheet(){this.renderRoot.querySelector("dialog")?.close()}_keepFocus(e){e.target.closest("button")&&e.preventDefault()}_setPoints(e){let{task:t}=this._sheet,i=t?.max_points??9999;this._sheet={...this._sheet,points:Math.max(1,Math.min(i,Math.round(e)||1))}}async _read(e,t){let i=this._speech?.id===e;if(i&&this._speech.loading||(Fe(),this._speech=void 0,i))return;let o=this._view?.speech;if(!o)return z(this,this._t("no_voice"));let a={id:e,loading:!0};this._speech=a;try{await oi(this.hass,o,t,()=>this._speech!==a?!1:(this._speech=a={id:e,loading:!1},!0))}catch(l){if(this._speech!==a)return;console.warn("Kinderarbeit:",he(l)),z(this,this._t("voice_failed"))}finally{this._speech===a&&(this._speech=void 0)}}_spoken(e){return[e.title,e.info&&this._t("info"),e.lock_reason?this._why(e):e.rejected?this._again(e):e.description,!e.lock_reason&&(this._hurry(e)??this._due(e)),!e.lock_reason&&e.photo&&this._t("with_photo"),!e.lock_reason&&e.points_mode==="fixed"&&e.points&&$(e.points,this._view.currency)].filter(Boolean).join(". ")}_again(e){return[this._t("again"),e.rejection_reason].filter(Boolean).join(": ")}_hurry(e){let t=e.deadline??e.pool_until,i=t&&!e.info?gt(t):void 0;if(i===void 0)return;let o=Math.floor(i/6e4);return o>1?this._t("minutes_left",{n:o}):this._t("minute_left")}_due(e){let t=e.deadline;if(t)return this._t("until",{time:this._time(t)})}_why(e){return e.lock_reason==="missed"?this._t("missed"):e.lock_reason==="dependencies"?this._t("first",{titles:e.waits_for.join(", ")}):this._t("from",{time:this._time(e.available_from)})}_time(e){return H(this.hass,e)}_duration(e){return e>=3600?this._t("hours",{n:Math.round(e/360)/10}):this._t("minutes",{n:Math.round(e/60)})}render(){if(!this.hass)return h;let e=this._view;if(!e||this._problem)return r`<ha-card class="empty">${this._problem??this._t("loading")}</ha-card>`;let{child:t}=e;return r`<ha-card
+      style=${k({"--kid":P(t)})}
     >
       <header>
         <span class="badge">
@@ -2414,7 +2570,7 @@ Ohne Skript muss eine eigene Automation entscheiden. Ihr Auslöser heißt „Etw
         </span>
         <div class="who">
           <h2>${t.name}</h2>
-          ${Ue(this._t,e.progress)}
+          ${We(this._t,e.progress)}
         </div>
         ${this._points(e)}
       </header>
@@ -2426,7 +2582,7 @@ Ohne Skript muss eine eigene Automation entscheiden. Ihr Auslöser heißt „Etw
         ${this._tab==="today"?this._today(e.today):this._tasks(e)}
       </div>
       ${this._shop?this._shopDialog(e,this._shop):this._sheet?this._dialog(this._sheet):h}
-    </ha-card>`}_points(e){let t=$(e.balance,e.currency),i=w({pts:!0,debt:e.balance<0});return!e.rewards.length&&!e.purchases.length?r`<span class=${i} aria-label=${t}>${this._amount(e.balance)}</span>`:r`<button
+    </ha-card>`}_points(e){let t=$(e.balance,e.currency),i=S({pts:!0,debt:e.balance<0});return!e.rewards.length&&!e.purchases.length?r`<span class=${i} aria-label=${t}>${this._amount(e.balance)}</span>`:r`<button
       class=${i}
       aria-label="${t}, ${this._t("shop")}"
       @click=${()=>{this._shop={}}}
@@ -2445,23 +2601,23 @@ Ohne Skript muss eine eigene Automation entscheiden. Ihr Auslöser heißt „Etw
       <ha-icon .icon=${t}></ha-icon>${this._t(e)}
     </button>`}_icon(e){return r`<ha-icon .icon=${e.icon??"mdi:clipboard-check-outline"}></ha-icon>`}_seal(){return r`<span class="seal" aria-hidden="true"
       ><ha-icon icon="mdi:check-bold"></ha-icon>${this._t("done")}</span
-    >`}_color(e){return y({"--task":N(e.icon??e.title,W)})}_split(e){let t=[...e.tasks].sort(ni);return{open:t.filter(i=>!i.lock_reason),locked:t.filter(i=>i.lock_reason)}}_allDone(e){return r`<div class="none">
-      <ha-icon .icon=${Object.values(e.progress).some(qe)?"mdi:party-popper":"mdi:sofa"}></ha-icon>
+    >`}_color(e){return k({"--task":N(e.icon??e.title,Z)})}_split(e){let t=[...e.tasks].sort(si);return{open:t.filter(i=>!i.lock_reason),locked:t.filter(i=>i.lock_reason)}}_allDone(e){return r`<div class="none">
+      <ha-icon .icon=${Object.values(e.progress).some(Ue)?"mdi:party-popper":"mdi:sofa"}></ha-icon>
       ${this._t("all_done")}
-    </div>`}_tasks(e){let{open:t,locked:i}=this._split(e),s=this._config?.big_icons?[...t,...i].find(a=>a.id===this._selected)??t[0]:void 0;return r`
-      ${s?this._bigTicket(s):h}
-      ${t.length?this._list(t,s):this._allDone(e)}
+    </div>`}_tasks(e){let{open:t,locked:i}=this._split(e),o=this._config?.big_icons?[...t,...i].find(a=>a.id===this._selected)??t[0]:void 0;return r`
+      ${o?this._bigTicket(o):h}
+      ${t.length?this._list(t,o):this._allDone(e)}
       ${e.pool.length?r`<section class="board">
             <h3>${this._t("board")}</h3>
             <div>${b(e.pool,a=>a.id,a=>this._note(a))}</div>
           </section>`:h}
-      ${i.some(a=>a!==s)?r`<h3>${this._t("locked")}</h3>
-            ${this._list(i,s)}`:h}
+      ${i.some(a=>a!==o)?r`<h3>${this._t("locked")}</h3>
+            ${this._list(i,o)}`:h}
       ${this._addButton()}
-    `}_list(e,t){if(!this._config?.big_icons)return b(e,s=>s.id,s=>this._ticket(s));let i=e.filter(s=>s!==t);return i.length?r`<div class="grid">
-          ${b(i,s=>s.id,s=>this._tile(s))}
-        </div>`:h}_sayButton(e,t,i){if(!this._config?.tts_engine)return h;let s=this._speech?.id===e?this._speech:void 0,a=!!s?.loading;return r`<button
-      class=${w({say:!0,speaking:!!s&&!a})}
+    `}_list(e,t){if(!this._config?.big_icons)return b(e,o=>o.id,o=>this._ticket(o));let i=e.filter(o=>o!==t);return i.length?r`<div class="grid">
+          ${b(i,o=>o.id,o=>this._tile(o))}
+        </div>`:h}_sayButton(e,t,i){if(!this._config?.tts_engine)return h;let o=this._speech?.id===e?this._speech:void 0,a=!!o?.loading;return r`<button
+      class=${S({say:!0,speaking:!!o&&!a})}
       aria-busy=${a}
       aria-label=${this._t("read_aloud",{title:t})}
       @click=${()=>this._read(e,i)}
@@ -2471,10 +2627,13 @@ Ohne Skript muss eine eigene Automation entscheiden. Ihr Auslöser heißt „Etw
     </button>`}_sayTask(e){return this._sayButton(e.id,e.title,this._spoken(e))}_worth(e){return e.lock_reason?h:e.points_mode==="proposal"?this._amount("?"):e.points?this._amount(e.points):h}_details(e,t=!0){if(e.lock_reason)return r`<small
         ><ha-icon .icon=${this._lockIcon(e)}></ha-icon><span>${this._why(e)}</span></small
       >`;let i=[t&&this._due(e),e.points_mode==="proposal"&&this._t("you_propose"),e.photo&&this._t("with_photo")].filter(Boolean);return r`${e.rejected?r`<small class="again">${this._again(e)}</small>`:e.description?r`<small class="how">${e.description}</small>`:h}
+    ${e.info?this._infoTag():this._countdown(e.deadline)}
     ${e.mandatory&&!e.info||i.length?r`<small
           >${e.mandatory&&!e.info?r`<em>${this._t("must")}</em>`:h}
           ${i.join(" · ")}</small
-        >`:h}`}_backButton(e){return e.from_pool&&!e.lock_reason?r`<button class="back" @click=${()=>this._giveBack(e)}>
+        >`:h}`}_countdown(e){return e?r`<kinderarbeit-countdown .until=${e}></kinderarbeit-countdown>`:h}_infoTag(){return r`<small class="info-tag"
+      ><ha-icon icon="mdi:information"></ha-icon>${this._t("info")}</small
+    >`}_backButton(e){return e.from_pool&&!e.lock_reason?r`<button class="back" @click=${()=>this._giveBack(e)}>
           <ha-icon icon="mdi:undo-variant"></ha-icon>${this._t("give_back")}
         </button>`:h}_addButton(){return r`<button
       class="add"
@@ -2482,20 +2641,21 @@ Ohne Skript muss eine eigene Automation entscheiden. Ihr Auslöser heißt „Etw
     >
       <ha-icon icon="mdi:plus-thick"></ha-icon>${this._t("add")}
     </button>`}_tile(e){let t=!!e.lock_reason;return r`<button
-      class=${w({tile:!0,off:t})}
+      class=${S({tile:!0,off:t,info:e.info})}
       data-id=${e.id}
       style=${t?h:this._color(e)}
       @click=${()=>this._select(e)}
     >
       ${this._icon(e)}
       <span class="name">${e.title}</span>
-      ${this._worth(e)}
+      ${e.info?this._infoTag():this._worth(e)}
+      ${t||e.info?h:this._countdown(e.deadline)}
       ${t?r`<span class="why"
             ><ha-icon .icon=${this._lockIcon(e)}></ha-icon>${this._why(e)}</span
           >`:h}
     </button>`}_ticket(e){let t=!!e.lock_reason,i=this._worth(e);return r`<div data-id=${e.id}>
       <div
-        class=${w({ticket:!0,info:e.info,off:t,missed:e.lock_reason==="missed",go:this._stamped===e.id})}
+        class=${S({ticket:!0,info:e.info,off:t,missed:e.lock_reason==="missed",go:this._stamped===e.id})}
         style=${t?h:this._color(e)}
       >
         <span class="icon">${this._icon(e)}</span>
@@ -2521,8 +2681,9 @@ Ohne Skript muss eine eigene Automation entscheiden. Ihr Auslöser heißt „Etw
       ${this._icon(e)}
       <b>${e.title}</b>
       <small
-        >${[e.claim_timeout&&this._t("time_left",{time:this._duration(e.claim_timeout)}),e.deadline&&this._t("until",{time:this._time(e.deadline)})].filter(Boolean).join(" · ")}</small
+        >${[e.claim_timeout&&this._t("time_left",{time:this._duration(e.claim_timeout)}),e.pool_until&&this._t("until",{time:this._time(e.pool_until)})].filter(Boolean).join(" · ")}</small
       >
+      ${this._countdown(e.pool_until)}
       <button
         class="take"
         ?disabled=${!!e.lock_reason}
@@ -2531,7 +2692,7 @@ Ohne Skript muss eine eigene Automation entscheiden. Ihr Auslöser heißt „Etw
       </button>
     </div>`}_bigTicket(e){let t=!!e.lock_reason;return r`<div>
       <div
-        class=${w({big:!0,off:t,go:this._stamped===e.id})}
+        class=${S({big:!0,off:t,go:this._stamped===e.id})}
         style=${this._color(e)}
       >
         <div class="picture">
@@ -2564,20 +2725,20 @@ Ohne Skript muss eine eigene Automation entscheiden. Ihr Auslöser heißt „Etw
       <div class="sum"><span>${this._t("total")}</span>${this._amount(D(e))}</div>
     </div>`:r`<div class="none">
         <ha-icon icon="mdi:weather-sunset-up"></ha-icon>${this._t("nothing_yet")}
-      </div>`}_line(e){let t=e.points<0?"deduction":"bonus",i={task:"mdi:check-bold",request:"mdi:hand-heart",manual:e.points<0?"mdi:minus-thick":"mdi:gift",penalty:"mdi:close-thick",missed:"mdi:close-thick",reversal:"mdi:undo-variant",waiting:"mdi:timer-sand",rejected:"mdi:thumb-down",purchase:"mdi:shopping",refund:"mdi:undo-variant"}[e.type],s={task:void 0,request:void 0,manual:e.title?this._t(t):void 0,penalty:this._t("missed"),missed:this._t("missed"),reversal:this._t("taken_back"),waiting:this._t("waiting"),rejected:this._t("rejected"),purchase:e.status==="pending"||e.status==="open"?this._purchaseStatus(e.status):this._t("purchase"),refund:this._t("refunded")}[e.type],a=e.type==="waiting"||!e.points,d=e.title??this._t(t),c=[s,e.note].filter(Boolean).join(": "),l=e.points&&$(e.points,this._view.currency,a?E:D);return r`<div
-      class=${w({line:!0,quiet:e.type==="waiting",minus:e.points<0&&e.type!=="purchase"})}
+      </div>`}_line(e){let t=e.points<0?"deduction":"bonus",i={task:"mdi:check-bold",request:"mdi:hand-heart",manual:e.points<0?"mdi:minus-thick":"mdi:gift",penalty:"mdi:close-thick",missed:"mdi:close-thick",reversal:"mdi:undo-variant",waiting:"mdi:timer-sand",rejected:"mdi:thumb-down",purchase:"mdi:shopping",refund:"mdi:undo-variant"}[e.type],o={task:void 0,request:void 0,manual:e.title?this._t(t):void 0,penalty:this._t("missed"),missed:this._t("missed"),reversal:this._t("taken_back"),waiting:this._t("waiting"),rejected:this._t("rejected"),purchase:e.status==="pending"||e.status==="open"?this._purchaseStatus(e.status):this._t("purchase"),refund:this._t("refunded")}[e.type],a=e.type==="waiting"||!e.points,l=e.title??this._t(t),d=[o,e.note].filter(Boolean).join(": "),c=e.points&&$(e.points,this._view.currency,a?E:D);return r`<div
+      class=${S({line:!0,quiet:e.type==="waiting",minus:e.points<0&&e.type!=="purchase"})}
     >
       <time>${this._time(e.at)}</time>
       <ha-icon .icon=${e.icon??i}></ha-icon>
       <span>
-        ${d} ${c?r`<small>${c}</small>`:h}
+        ${l} ${d?r`<small>${d}</small>`:h}
       </span>
       <b
         >${e.points?a?`(${e.points})`:D(e.points):r`<ha-icon
               .icon=${e.type==="task"?"mdi:check-bold":i}
             ></ha-icon>`}</b
       >
-      ${this._sayButton(e.id,d,[d,c,l].filter(Boolean).join(". "))}
+      ${this._sayButton(e.id,l,[l,d,c].filter(Boolean).join(". "))}
     </div>`}_dialogTop(e,t=h){return r`<div class="top">
       <h3>${e}</h3>
       ${t}
@@ -2594,63 +2755,63 @@ Ohne Skript muss eine eigene Automation entscheiden. Ihr Auslöser heißt „Etw
             ${b(e.rewards,({id:t})=>t,t=>this._offer(e,t))}
           </div>`:r`<p>${this._t("empty_shop")}</p>`}
       ${e.purchases.length?r`<h3>${this._t("your_purchases")}</h3>
-            ${b(e.purchases,({id:t})=>t,({id:t,title:i,icon:s,status:a})=>r`<div class="bought">
-                <ha-icon .icon=${s??Ge}></ha-icon>
+            ${b(e.purchases,({id:t})=>t,({id:t,title:i,icon:o,status:a})=>r`<div class="bought">
+                <ha-icon .icon=${o??Ze}></ha-icon>
                 <span><b>${i}</b><small>${this._purchaseStatus(a)}</small></span>
                 ${this._sayButton(t,i,`${i}. ${this._purchaseStatus(a)}`)}
-              </div>`)}`:h}`}_offer(e,t){let{id:i,title:s,description:a,icon:d,price:c}=t,l=c-e.balance,u=[s,a,$(c,e.currency),l>0&&this._t("missing_points",{n:$(l,e.currency)})];return r`<div
-      class=${w({offer:!0,off:l>0})}
-      style=${y({"--task":N(d??s,W)})}
+              </div>`)}`:h}`}_offer(e,t){let{id:i,title:o,description:a,icon:l,price:d}=t,c=d-e.balance,u=[o,a,$(d,e.currency),c>0&&this._t("missing_points",{n:$(c,e.currency)})];return r`<div
+      class=${S({offer:!0,off:c>0})}
+      style=${k({"--task":N(l??o,Z)})}
     >
       <div class="picture">
-        <ha-icon .icon=${d??Ge}></ha-icon>
-        ${this._sayButton(i,s,u.filter(Boolean).join(". "))}
+        <ha-icon .icon=${l??Ze}></ha-icon>
+        ${this._sayButton(i,o,u.filter(Boolean).join(". "))}
       </div>
-      <b>${s}</b>
+      <b>${o}</b>
       ${a?r`<small>${a}</small>`:h}
-      ${l>0?r`<span class="saved" role="img" aria-label=${this._t("missing_points",{n:$(l,e.currency)})}
-            ><i style=${y({width:`${100*Math.max(0,e.balance)/c}%`})}></i
-            ><span>${this._t("missing_points",{n:l})}</span></span
+      ${c>0?r`<span class="saved" role="img" aria-label=${this._t("missing_points",{n:$(c,e.currency)})}
+            ><i style=${k({width:`${100*Math.max(0,e.balance)/d}%`})}></i
+            ><span>${this._t("missing_points",{n:c})}</span></span
           >`:h}
       <button
         class="take"
-        ?disabled=${l>0}
-        aria-label="${this._t("buy_for",{title:s})}: ${$(c,e.currency)}"
+        ?disabled=${c>0}
+        aria-label="${this._t("buy_for",{title:o})}: ${$(d,e.currency)}"
         @click=${()=>{this._failure=void 0,this._shop={offer:t}}}
       >
-        ${this._amount(c)}
+        ${this._amount(d)}
       </button>
-    </div>`}_checkout(e,t){let{id:i,title:s,icon:a,price:d,approval:c}=t,l=e.balance-d,u=l<0?this._t("missing_points",{n:$(-l,e.currency)}):this._t("left_after",{n:$(l,e.currency)}),p=c&&this._t("parents_agree");return r`${this._dialogTop(s)}
+    </div>`}_checkout(e,t){let{id:i,title:o,icon:a,price:l,approval:d}=t,c=e.balance-l,u=c<0?this._t("missing_points",{n:$(-c,e.currency)}):this._t("left_after",{n:$(c,e.currency)}),p=d&&this._t("parents_agree");return r`${this._dialogTop(o)}
       <div
         class="picture"
-        style=${y({"--task":N(a??s,W)})}
+        style=${k({"--task":N(a??o,Z)})}
       >
-        <ha-icon .icon=${a??Ge}></ha-icon>
-        ${this._sayButton(i,s,[s,$(d,e.currency),u,p].filter(Boolean).join(". "))}
+        <ha-icon .icon=${a??Ze}></ha-icon>
+        ${this._sayButton(i,o,[o,$(l,e.currency),u,p].filter(Boolean).join(". "))}
       </div>
       <p>${u}${p?r`<br />${p}`:h}</p>
       <button
         class="press"
-        ?disabled=${this._busy||l<0}
+        ?disabled=${this._busy||c<0}
         @click=${()=>this._buy(t)}
       >
-        ${this._t("buy")} ${this._amount(d)}
+        ${this._t("buy")} ${this._amount(l)}
       </button>
       <button
         class="back"
         @click=${()=>{this._failure=void 0,this._shop={}}}
       >
         <ha-icon icon="mdi:arrow-left"></ha-icon>${this._t("back")}
-      </button>`}_bought({id:e,title:t,icon:i},s){let a=this._t(`bought_${s}`);return r`${this._dialogTop(t)}
+      </button>`}_bought({id:e,title:t,icon:i},o){let a=this._t(`bought_${o}`);return r`${this._dialogTop(t)}
       <div
         class="picture"
-        style=${y({"--task":N(i??t,W)})}
+        style=${k({"--task":N(i??t,Z)})}
       >
-        <ha-icon .icon=${i??Ge}></ha-icon>
+        <ha-icon .icon=${i??Ze}></ha-icon>
         ${this._sayButton(e,t,`${t}. ${a}`)}
       </div>
       <p>${a}</p>
-      <button class="press" @click=${this._closeSheet}>${this._t("great")}</button>`}_camera({proof:e,preparing:t}){return r`<label class=${w({camera:!0,taken:!!e})}>
+      <button class="press" @click=${this._closeSheet}>${this._t("great")}</button>`}_camera({proof:e,preparing:t}){return r`<label class=${S({camera:!0,taken:!!e})}>
       <input
         type="file"
         accept="image/*"
@@ -2663,12 +2824,12 @@ Ohne Skript muss eine eigene Automation entscheiden. Ihr Auslöser heißt „Etw
               ><ha-icon .icon=${e?"mdi:camera-retake":"mdi:camera"}></ha-icon
               >${this._t(e?"retake_photo":"take_photo")}</span
             >`}
-    </label>`}_dialog(e){let{task:t,points:i,proof:s,preparing:a}=e,d=t?.title??this._t("what_did_you_do"),c=!t||t.points_mode==="proposal";return r`<dialog
-      aria-label=${d}
+    </label>`}_dialog(e){let{task:t,points:i,proof:o,preparing:a}=e,l=t?.title??this._t("what_did_you_do"),d=!t||t.points_mode==="proposal";return r`<dialog
+      aria-label=${l}
       @close=${this._closed}
     >
       <form @submit=${this._handIn}>
-        ${this._dialogTop(d)}
+        ${this._dialogTop(l)}
         ${t?.reference?r`<figure>
               <figcaption>${this._t("should_look")}</figcaption>
               <kinderarbeit-photo
@@ -2677,16 +2838,20 @@ Ohne Skript muss eine eigene Automation entscheiden. Ihr Auslöser heißt „Etw
                 .alt=${this._t("should_look")}
               ></kinderarbeit-photo>
             </figure>`:h}
+        ${t?.photo&&t.photo_hint?r`<div class="hint">
+              <p>${t.photo_hint}</p>
+              ${this._sayButton(`hint-${t.id}`,l,t.photo_hint)}
+            </div>`:h}
         ${!t||t.photo||t.kind==="extra"?this._camera(e):h}
-        ${c?r`<textarea
+        ${d?r`<textarea
               name="text"
               rows="2"
               maxlength="500"
-              ?required=${!t&&!s}
+              ?required=${!t&&!o}
               aria-label=${this._t("details")}
               placeholder=${this._t(t?"example_task":"example_request")}
             ></textarea>`:h}
-        ${c?r`<div class="steps" @mousedown=${this._keepFocus}>
+        ${d?r`<div class="steps" @mousedown=${this._keepFocus}>
               <button
                 type="button"
                 aria-label=${this._t("less")}
@@ -2702,7 +2867,7 @@ Ohne Skript muss eine eigene Automation entscheiden. Ihr Auslöser heißt „Etw
                   max=${t?.max_points??h}
                   aria-label=${this._view.currency.name}
                   .value=${String(i)}
-                  @change=${l=>this._setPoints(Number(l.target.value))}
+                  @change=${c=>this._setPoints(Number(c.target.value))}
                 /><ha-icon .icon=${this._view.currency.icon}></ha-icon>
               </label>
               <button
@@ -2713,19 +2878,19 @@ Ohne Skript muss eine eigene Automation entscheiden. Ihr Auslöser heißt „Etw
                 <ha-icon icon="mdi:plus-thick"></ha-icon>
               </button>
             </div>`:h}
-        <button class="press" ?disabled=${this._busy||a||t?.photo&&!s}>
+        <button class="press" ?disabled=${this._busy||a||t?.photo&&!o}>
           ${this._t("hand_in")}
         </button>
         ${this._problemLine()}
       </form>
-    </dialog>`}};var Ye=class extends x{static{this.properties={hass:{attribute:!1},_config:{state:!0}}}setConfig(n){this._config=n}render(){if(!this.hass||!this._config)return h;let n=L(this.hass.language),e=[{name:"device_id",selector:{select:{mode:"dropdown",options:Me(this.hass).map(s=>({value:s.id,label:s.name_by_user??s.name??"?"}))}}},{name:"big_icons",selector:{boolean:{}}},{name:"tts_engine",selector:{entity:{domain:"tts"}}}],t={device_id:n("card_child"),big_icons:n("card_big_icons"),tts_engine:n("card_tts")},i={device_id:n("card_child_help"),tts_engine:n("card_tts_help")};return r`<ha-form
+    </dialog>`}};var Je=class extends x{static{this.properties={hass:{attribute:!1},_config:{state:!0}}}setConfig(n){this._config=n}render(){if(!this.hass||!this._config)return h;let n=L(this.hass.language),e=[{name:"device_id",selector:{select:{mode:"dropdown",options:De(this.hass).map(o=>({value:o.id,label:o.name_by_user??o.name??"?"}))}}},{name:"big_icons",selector:{boolean:{}}},{name:"tts_engine",selector:{entity:{domain:"tts"}}}],t={device_id:n("card_child"),big_icons:n("card_big_icons"),tts_engine:n("card_tts")},i={device_id:n("card_child_help"),tts_engine:n("card_tts_help")};return r`<ha-form
       .hass=${this.hass}
       .data=${this._config}
       .schema=${e}
-      .computeLabel=${s=>t[s.name]}
-      .computeHelper=${s=>i[s.name]}
-      @value-changed=${s=>{s.stopPropagation(),this.dispatchEvent(new CustomEvent("config-changed",{detail:{config:s.detail.value},bubbles:!0,composed:!0}))}}
-    ></ha-form>`}};var j="pool",gi="mdi:clipboard-check-outline",gt=8,Je=class extends ne{constructor(){super(...arguments);this._command="kinderarbeit/subscribe_parent";this._logOpen=!1;this._shown=gt;this._changed={}}static{this.styles=[ee,We]}static{this.properties={_open:{state:!0},_logOpen:{state:!0},_shown:{state:!0},_changed:{state:!0}}}_approve(e){this._once(async()=>{for(let{id:t,points:i}of e){let s=this._changed[t];if(s===void 0&&i===null){R(this,this._t("points_missing"));continue}await this._call("approve_submission",{submission_id:t,...s!==void 0&&{points:s}})}})}_reject(e,t,{work:i,deadline:s,canRepeat:a,revoke:d}){let c=!!s&&Date.parse(s)<=Date.now();this._sheet={kind:"reject",id:e,title:t,work:i,revoke:d,canRepeat:a,late:c,final:!1}}_tickOff(e){this._once(async()=>{let t=await this._call("submit_task",{task_id:e.id,...e.points_mode==="proposal"&&{points:e.points}},!0);t?.response&&(t.response.status==="pending"&&await this._call("approve_submission",{submission_id:t.response.id}),this._close())})}_delete(e){this._once(async()=>{await this._call("delete_task",{task_id:e.id})&&(this._close(),R(this,this._t("deleted",{title:e.title})))})}_shared(e){let[t,...i]=this._view.children.filter(s=>e.includes(s.device_id)).map(s=>new Map(s.tasks.filter(a=>a.lock_reason!=="missed").map(a=>[a.template??a.id,a.title])));return[...t??[]].filter(([s])=>i.every(a=>a.has(s))).map(([s,a])=>({key:s,title:a}))}_create(e){let{targets:t,template:i,draft:s,notify:a}=e;if(!t.length){this._failure=this._t("choose_target");return}if(!this._ready(s))return;let d=t.includes(j),c=d?[]:this._shared(t).map(({key:u})=>u),l=t.length===1?this._view.children.find(u=>u.device_id===t[0])?.tasks:void 0;this._once(async()=>{(await this._call("create_task",{...this._taskData({...s,info:s.info&&!d,claim_timeout:d?s.claim_timeout:null,depends_on:s.depends_on.filter(p=>c.includes(p)).map(p=>l?.find(f=>f.template===p)?.id??p)}),...i&&{template:i},notify:a,...d?{pool:d}:{device_id:t}},!0))?.response&&(this._close(),R(this,this._t("created",{titles:s.title})))})}_submitSheet(e){e.preventDefault();let t=this._sheet,i=new FormData(e.target),s=d=>String(i.get(d)??"").trim(),a=(d,c=d)=>s(d)&&{[c]:s(d)};t.kind==="points"?this._finish("add_points",{device_id:t.kid.device_id,points:t.take?-t.points:t.points,reason:s("reason")}):t.kind==="reject"?this._finish("reject_submission",{submission_id:t.id,...a("reason"),...a("deadline","new_deadline"),...t.final&&{final:!0}}):t.kind==="photo"?this._close():t.kind==="refund"?this._finish("refund_purchase",{purchase_id:t.id,...a("reason")}):t.kind==="new"?this._create(t):this._finish("update_task",{task_id:t.task.id,deadline:s("deadline")})}_content(e){let t=e.approvals.filter(s=>s.asked),i=t.length+e.purchases.length;return r`<header>
+      .computeLabel=${o=>t[o.name]}
+      .computeHelper=${o=>i[o.name]}
+      @value-changed=${o=>{o.stopPropagation(),this.dispatchEvent(new CustomEvent("config-changed",{detail:{config:o.detail.value},bubbles:!0,composed:!0}))}}
+    ></ha-form>`}};var F="pool",yi="mdi:clipboard-check-outline",vt=8,Qe=class extends ne{constructor(){super(...arguments);this._command="kinderarbeit/subscribe_parent";this._logOpen=!1;this._shown=vt;this._changed={};this._comments={}}static{this.styles=[te,Ge]}static{this.properties={_open:{state:!0},_logOpen:{state:!0},_shown:{state:!0},_changed:{state:!0},_comments:{state:!0}}}_approve(e){this._once(async()=>{for(let{id:t,points:i}of e){let o=this._changed[t];if(o===void 0&&i===null){z(this,this._t("points_missing"));continue}await this._call("approve_submission",{submission_id:t,...o!==void 0&&{points:o},...this._comments[t]?.trim()&&{reason:this._comments[t].trim()}})}})}_reject(e,t,{work:i,deadline:o,canRepeat:a,revoke:l}){let d=!!o&&Date.parse(o)<=Date.now();this._sheet={kind:"reject",id:e,title:t,work:i,revoke:l,canRepeat:a,late:d,final:!1}}_tickOff(e){this._once(async()=>{let t=await this._call("submit_task",{task_id:e.id,...e.points_mode==="proposal"&&{points:e.points}},!0);t?.response&&(t.response.status==="pending"&&await this._call("approve_submission",{submission_id:t.response.id}),this._close())})}_delete(e){this._once(async()=>{await this._call("delete_task",{task_id:e.id})&&(this._close(),z(this,this._t("deleted",{title:e.title})))})}_shared(e){let[t,...i]=this._view.children.filter(o=>e.includes(o.device_id)).map(o=>new Map(o.tasks.filter(a=>a.lock_reason!=="missed").map(a=>[a.template??a.id,a.title])));return[...t??[]].filter(([o])=>i.every(a=>a.has(o))).map(([o,a])=>({key:o,title:a}))}_create(e){let{targets:t,template:i,draft:o,notify:a}=e;if(!t.length){this._failure=this._t("choose_target");return}if(!this._ready(o))return;let l=t.includes(F),d=l?[]:this._shared(t).map(({key:u})=>u),c=t.length===1?this._view.children.find(u=>u.device_id===t[0])?.tasks:void 0;this._once(async()=>{(await this._call("create_task",{...this._taskData({...o,info:o.info&&!l,...l?{available_from:null,deadline:null}:{pool_time:null,claim_timeout:null},depends_on:o.depends_on.filter(p=>d.includes(p)).map(p=>c?.find(_=>_.template===p)?.id??p)}),...i&&{template:i,update_existing:!1},notify:a,...l?{pool:l}:{device_id:t}},!0))?.response&&(this._close(),z(this,this._t("created",{titles:o.title})))})}_submitSheet(e){e.preventDefault();let t=this._sheet,i=new FormData(e.target),o=l=>String(i.get(l)??"").trim(),a=(l,d=l)=>o(l)&&{[d]:o(l)};t.kind==="points"?this._finish("add_points",{device_id:t.kid.device_id,points:t.take?-t.points:t.points,reason:o("reason")}):t.kind==="reject"?this._finish("reject_submission",{submission_id:t.id,...a("reason"),...a("deadline","new_deadline"),...t.final&&{final:!0}}):t.kind==="photo"?this._close():t.kind==="refund"?this._finish("refund_purchase",{purchase_id:t.id,...a("reason")}):t.kind==="new"?this._create(t):this._finish("update_task",{task_id:t.task.id,deadline:o("deadline")})}_content(e){let t=e.approvals.filter(o=>o.asked),i=t.length+e.purchases.length;return r`<header>
         <ha-icon icon="mdi:shield-account"></ha-icon>
         <h2>${this._t("parents")}</h2>
         ${i?r`<span class="count">${i}</span>`:h}
@@ -2734,16 +2899,16 @@ Ohne Skript muss eine eigene Automation entscheiden. Ihr Auslöser heißt „Etw
         ${i?h:r`<p class="calm">
               <ha-icon icon="mdi:check-circle"></ha-icon>${this._t("nothing_to_do")}
             </p>`}
-        ${b(t,({id:s})=>s,s=>this._approval(s))}
+        ${b(t,({id:o})=>o,o=>this._approval(o))}
         ${t.length>1?r`<button class="wide" @click=${()=>this._approve(t)}>
               <ha-icon icon="mdi:check-all"></ha-icon>${this._t("approve_all",{n:t.length})}
             </button>`:h}
-        ${b(e.purchases,({id:s})=>s,s=>this._purchase(s))}
-        ${b(e.approvals.filter(s=>!s.asked),({id:s})=>s,s=>this._approval(s))}
+        ${b(e.purchases,({id:o})=>o,o=>this._purchase(o))}
+        ${b(e.approvals.filter(o=>!o.asked),({id:o})=>o,o=>this._approval(o))}
       </section>
       <section>
         <h3>${this._t("children")}</h3>
-        ${e.children.length?b(e.children,({id:s})=>s,s=>this._kid(s)):r`<p>${this._t("no_children")}</p>`}
+        ${e.children.length?b(e.children,({id:o})=>o,o=>this._kid(o)):r`<p>${this._t("no_children")}</p>`}
         ${e.children.length?r`${this._board(e.pool)}
               <button class="wide" @click=${this._newTask}>
                 <ha-icon icon="mdi:playlist-plus"></ha-icon>${this._t("new_task")}
@@ -2753,25 +2918,36 @@ Ohne Skript muss eine eigene Automation entscheiden. Ihr Auslöser heißt „Etw
         <button
           class="fold"
           aria-expanded=${this._logOpen}
-          @click=${()=>{this._logOpen=!this._logOpen,this._shown=gt}}
+          @click=${()=>{this._logOpen=!this._logOpen,this._shown=vt}}
         >
           <h3>${this._t("log")}</h3>
           <ha-icon class="chevron" icon="mdi:chevron-down"></ha-icon>
         </button>
         ${this._logOpen?e.log.length?this._log(e.log):r`<p>${this._t("nothing_yet")}</p>`:h}
       </section>
-`}_kidOf(e){return this._view.children.find(t=>t.id===e)}_tint(e){return e?y({"--kid":P(e)}):h}_approval(e){let{id:t,title:i,text:s,photo:a,points:d,proposed:c,automatic:l,at:u}=e,p=this._kidOf(e.child_id),f=this._changed[t]??d,_=[p?.name,H(this.hass,u),l&&this._t("by_deadline"),e.rejections>0&&this._t("refused_before",{n:e.rejections}),d!==null&&(c?this._t("suggested",{n:d}):f!==d&&this._t("original_points",{n:d}))].filter(Boolean);return r`<article style=${this._tint(p)}>
+`}_kidOf(e){return this._view.children.find(t=>t.id===e)}_tint(e){return e?k({"--kid":P(e)}):h}_approval(e){let{id:t,title:i,text:o,photo:a,points:l,proposed:d,automatic:c,at:u}=e,p=this._kidOf(e.child_id),_=this._changed[t]??l,f=this._comments[t],m=v=>{let{[t]:V,...fe}=this._comments;this._comments=v===void 0?fe:{...fe,[t]:v}},g=[p?.name,H(this.hass,u),c&&this._t("by_deadline"),e.rejections>0&&this._t("refused_before",{n:e.rejections}),l!==null&&(d?this._t("suggested",{n:l}):_!==l&&this._t("original_points",{n:l}))].filter(Boolean);return r`<article style=${this._tint(p)}>
       ${this._face(p)}
       <div class="what">
         <b>${i}</b>
-        <small>${this._tag(e.kind)}${_.join(" · ")}</small>
+        <small>${this._tag(e.kind)}${g.join(" · ")}</small>
         ${e.asked?h:r`<small
               ><span class="tag robot"
                 ><ha-icon icon="mdi:timer-sand"></ha-icon>${this._t("waits_automation")}</span
               ></small
             >`}
-        ${s?r`<q>${s}</q>`:h}
+        ${o?r`<q>${o}</q>`:h}
+        ${e.doubt?r`<p class="doubt"
+              ><ha-icon icon="mdi:robot"></ha-icon><span>${e.doubt}</span></p
+            >`:h}
       </div>
+      <button
+        class="say"
+        aria-label="${this._t("comment")}: ${i}"
+        aria-expanded=${f!==void 0}
+        @click=${()=>{m(f===void 0?"":void 0),f===void 0&&this.updateComplete.then(()=>this.renderRoot.querySelector(`[id="comment-${t}"]`)?.focus())}}
+      >
+        <ha-icon icon="mdi:comment-text-outline"></ha-icon>
+      </button>
       ${a?r`<button
             class="proof"
             aria-label=${this._t("photo_of",{title:i})}
@@ -2779,8 +2955,17 @@ Ohne Skript muss eine eigene Automation entscheiden. Ihr Auslöser heißt „Etw
           >
             <kinderarbeit-photo .hass=${this.hass} .path=${a}></kinderarbeit-photo>
           </button>`:h}
+      ${f===void 0?h:r`<input
+            class="comment"
+            id="comment-${t}"
+            maxlength="200"
+            aria-label=${this._t("comment")}
+            placeholder=${this._t("comment")}
+            .value=${B(f)}
+            @input=${v=>m(v.target.value)}
+          />`}
       <div class="decide">
-        ${this._stepper(f??0,0,m=>{this._changed={...this._changed,[t]:m}})}
+        ${this._stepper(_??0,0,v=>{this._changed={...this._changed,[t]:v}})}
         <button
           class="no"
           aria-label="${this._t("reject")}: ${i}"
@@ -2796,25 +2981,25 @@ Ohne Skript muss eine eigene Automation entscheiden. Ihr Auslöser heißt „Etw
           <ha-icon icon="mdi:check-bold"></ha-icon>${this._t("approve")}
         </button>
       </div>
-    </article>`}_showPhoto(e,t){this._sheet={kind:"photo",title:e,path:t}}_purchase({id:e,child_id:t,title:i,icon:s,price:a,status:d,failed:c,at:l}){let u=this._kidOf(t),p=d==="pending",f=m=>{this._once(()=>this._call(m,{purchase_id:e}))},_=this._t(p?"reject":"refund");return r`<article style=${this._tint(u)}>
+    </article>`}_showPhoto(e,t){this._sheet={kind:"photo",title:e,path:t}}_purchase({id:e,child_id:t,title:i,icon:o,price:a,status:l,failed:d,at:c}){let u=this._kidOf(t),p=l==="pending",_=m=>{this._once(()=>this._call(m,{purchase_id:e}))},f=this._t(p?"reject":"refund");return r`<article style=${this._tint(u)}>
       ${this._face(u)}
       <div class="what">
         <b>${i}</b>
         <small
           ><span class="tag"
-            ><ha-icon .icon=${s??"mdi:shopping"}></ha-icon>${this._t("shop")}</span
-          >${[u?.name,H(this.hass,l)].filter(Boolean).join(" · ")}</small
+            ><ha-icon .icon=${o??"mdi:shopping"}></ha-icon>${this._t("shop")}</span
+          >${[u?.name,H(this.hass,c)].filter(Boolean).join(" · ")}</small
         >
         <small
-          >${this._t(c?"script_failed":p?"wants_to_buy":"bought_this")}</small
+          >${this._t(d?"script_failed":p?"wants_to_buy":"bought_this")}</small
         >
       </div>
       ${this._amount(a)}
       <div class="decide">
         <button
           class="no"
-          title=${_}
-          aria-label="${_}: ${i}"
+          title=${f}
+          aria-label="${f}: ${i}"
           @click=${()=>{this._sheet={kind:"refund",id:e,title:i,price:a,kid:u,pending:p}}}
         >
           <ha-icon .icon=${p?"mdi:close-thick":"mdi:undo-variant"}></ha-icon>
@@ -2822,12 +3007,12 @@ Ohne Skript muss eine eigene Automation entscheiden. Ihr Auslöser heißt „Etw
         <button
           class="yes"
           aria-label="${this._t(p?"approve":"redeemed")}: ${i}"
-          @click=${()=>f(p?"approve_purchase":"redeem_purchase")}
+          @click=${()=>_(p?"approve_purchase":"redeem_purchase")}
         >
           <ha-icon icon="mdi:check-bold"></ha-icon>${this._t(p?"approve":"redeemed")}
         </button>
       </div>
-    </article>`}_toggle(e){this._open=this._open===e?void 0:e}_kid(e){let t=this._open===e.id;return r`<div class="kid" style=${y({"--kid":P(e)})}>
+    </article>`}_toggle(e){this._open=this._open===e?void 0:e}_kid(e){let t=this._open===e.id;return r`<div class="kid" style=${k({"--kid":P(e)})}>
       <button
         class="row colored"
         aria-expanded=${t}
@@ -2836,10 +3021,10 @@ Ohne Skript muss eine eigene Automation entscheiden. Ihr Auslöser heißt „Etw
         ${this._face(e)}
         <span class="what">
           <b>${e.name}</b>
-          <small>${ft(this._t,e.progress)||this._t("no_tasks")}</small>
-          ${Ue(this._t,e.progress)}
+          <small>${bt(this._t,e.progress)||this._t("no_tasks")}</small>
+          ${We(this._t,e.progress)}
         </span>
-        <span class=${w({balance:!0,debt:e.balance<0})}
+        <span class=${S({balance:!0,debt:e.balance<0})}
           >${this._amount(E(e.balance))}</span
         >
         <ha-icon class="chevron" icon="mdi:chevron-down"></ha-icon>
@@ -2852,12 +3037,12 @@ Ohne Skript muss eine eigene Automation entscheiden. Ihr Auslöser heißt „Etw
           <ha-icon icon="mdi:plus-minus-variant"></ha-icon>${this._view.currency.name}
         </button>
       </div>
-    </div>`}_newTask(){let{children:e}=this._view;this._sheet={kind:"new",targets:e.length===1?[e[0].device_id]:[],draft:me,notify:!0}}_board(e){let t=this._open===j;return r`<div class="kid board">
+    </div>`}_newTask(){let{children:e}=this._view;this._sheet={kind:"new",targets:e.length===1?[e[0].device_id]:[],draft:me,notify:!0}}_board(e){let t=this._open===F;return r`<div class="kid board">
       <button
         class="row colored"
         aria-expanded=${t}
         ?disabled=${!e.length}
-        @click=${()=>this._toggle(j)}
+        @click=${()=>this._toggle(F)}
       >
         ${this._face()}
         <span class="what"><b>${this._t("board")}</b></span>
@@ -2867,23 +3052,25 @@ Ohne Skript muss eine eigene Automation entscheiden. Ihr Auslöser heißt „Etw
       ${t?this._tasks(e):h}
     </div>`}_tasks(e,t){return e.length?r`<div class="tasks">
       ${b(e,({id:i})=>i,i=>r`<button
-          class=${w({task:!0,off:!!i.lock_reason})}
+          class=${S({task:!0,off:!!i.lock_reason})}
           @click=${()=>{this._sheet={kind:"task",task:i,kid:t}}}
         >
-          ${this._icon(i.icon??gi,i.title)}
+          ${this._icon(i.icon??yi,i.title)}
           <span class="what">
             <span>${i.title}</span>
             ${this._facts(i,t)}
           </span>
           ${i.points?this._amount(i.points):h}
         </button>`)}
-    </div>`:r`<p class="tasks">${this._t("all_done")}</p>`}_facts(e,t){let i=d=>H(this.hass,d),s=[e.info&&this._t("info_at",{time:i(e.deadline)}),e.lock_reason==="missed"&&this._t("missed"),e.lock_reason==="dependencies"&&this._t("first",{titles:e.waits_for.join(", ")}),e.lock_reason==="not_yet_available"&&this._t("from",{time:i(e.available_from)}),e.deadline&&!e.info&&e.lock_reason!=="missed"&&this._t("until",{time:i(e.deadline)})].filter(Boolean),a=e.kind==="pool"&&!t?h:this._tag(e.kind);return s.length||a!==h?r`<small>${a}${s.join(" · ")}</small>`:h}_log(e){let t=this.hass,i=e.slice(0,this._shown);return r`${b(i,({id:s})=>s,(s,a)=>r`${a&&ce(t,s.at,i[a-1].at)?h:r`<h4>${this._day(s.at)}</h4>`}${this._line(s)}`)}
+    </div>`:r`<p class="tasks">${this._t("all_done")}</p>`}_facts(e,t){let i=l=>H(this.hass,l),o=[e.lock_reason==="missed"&&this._t("missed"),e.lock_reason==="dependencies"&&this._t("first",{titles:e.waits_for.join(", ")}),e.lock_reason==="not_yet_available"&&this._t("from",{time:i(e.available_from)}),e.deadline&&e.lock_reason!=="missed"&&this._t("until",{time:i(e.deadline)}),e.pool_until&&!t&&this._t("until",{time:i(e.pool_until)})].filter(Boolean),a=e.info?r`<span class="tag"
+          ><ha-icon icon="mdi:information"></ha-icon>${this._t("info")}</span
+        >`:e.kind==="pool"&&!t?h:this._tag(e.kind);return o.length||a!==h?r`<small>${a}${o.join(" · ")}</small>`:h}_log(e){let t=this.hass,i=e.slice(0,this._shown);return r`${b(i,({id:o})=>o,(o,a)=>r`${a&&ce(t,o.at,i[a-1].at)?h:r`<h4>${this._day(o.at)}</h4>`}${this._line(o)}`)}
     ${e.length>i.length?r`<button
           class="wide"
-          @click=${()=>{this._shown+=3*gt}}
+          @click=${()=>{this._shown+=3*vt}}
         >
           ${this._t("show_more")}
-        </button>`:h}`}_day(e){let t=this.hass,i=Date.now();return ce(t,e,new Date(i))?this._t("today"):ce(t,e,new Date(i-864e5))?this._t("yesterday"):X(t,e,{weekday:"long",day:"numeric",month:"long"})}_line(e){let t=this._kidOf(e.child_id),i=this._t(e.points<0?"deduction":"bonus"),s={task:void 0,request:void 0,manual:e.title?i:void 0,penalty:this._t("missed"),missed:this._t("missed"),reversal:this._t("taken_back"),rejected:this._t("rejected"),purchase:this._t("purchase"),refund:this._t("refunded")}[e.type],a={task:"mdi:check-bold",request:"mdi:check-bold",manual:e.points<0?"mdi:minus-thick":"mdi:gift",penalty:"mdi:clock-alert",missed:"mdi:clock-alert",reversal:"mdi:undo-variant",rejected:"mdi:close-thick",purchase:"mdi:shopping",refund:"mdi:undo-variant"}[e.type],{purchase_id:d,title:c}=e,u=e.type==="purchase"||["task","request","manual"].includes(e.type)&&e.points>=0?"good":"bad",p=[s,e.note].filter(Boolean).join(": ");return r`<div class="line" style=${this._tint(t)}>
+        </button>`:h}`}_day(e){let t=this.hass,i=Date.now();return ce(t,e,new Date(i))?this._t("today"):ce(t,e,new Date(i-864e5))?this._t("yesterday"):ee(t,e,{weekday:"long",day:"numeric",month:"long"})}_line(e){let t=this._kidOf(e.child_id),i=this._t(e.points<0?"deduction":"bonus"),o={task:void 0,request:void 0,manual:e.title?i:void 0,penalty:this._t("missed"),missed:this._t("missed"),reversal:this._t("taken_back"),rejected:this._t("rejected"),purchase:this._t("purchase"),refund:this._t("refunded")}[e.type],a={task:"mdi:check-bold",request:"mdi:check-bold",manual:e.points<0?"mdi:minus-thick":"mdi:gift",penalty:"mdi:clock-alert",missed:"mdi:clock-alert",reversal:"mdi:undo-variant",rejected:"mdi:close-thick",purchase:"mdi:shopping",refund:"mdi:undo-variant"}[e.type],{purchase_id:l,title:d}=e,u=e.type==="purchase"||["task","request","manual"].includes(e.type)&&e.points>=0?"good":"bad",p=[o,e.note].filter(Boolean).join(": ");return r`<div class="line" style=${this._tint(t)}>
       <span class="type ${u}"
         ><ha-icon .icon=${a}></ha-icon
       ></span>
@@ -2891,19 +3078,19 @@ Ohne Skript muss eine eigene Automation entscheiden. Ihr Auslöser heißt „Etw
         <span>${e.title??i}</span>
         <small class="facts"
           >${this._tag(e.kind)}<span
-            >${[t?.name,ct(this.hass,e.at)].filter(Boolean).join(" · ")}</span
+            >${[t?.name,ht(this.hass,e.at)].filter(Boolean).join(" · ")}</span
           >${e.actor?this._actor(e.actor,t):h}</small
         >
         ${p?r`<small>${p}</small>`:h}
       </span>
-      ${e.points?r`<span class=${w({minus:e.points<0})}
+      ${e.points?r`<span class=${S({minus:e.points<0})}
             >${this._amount(D(e.points))}</span
           >`:h}
       ${e.photo?r`<button
             class="undo"
-            aria-label=${this._t("photo_of",{title:c??""})}
-            title=${this._t("photo_of",{title:c??""})}
-            @click=${()=>this._showPhoto(c??"",e.photo)}
+            aria-label=${this._t("photo_of",{title:d??""})}
+            title=${this._t("photo_of",{title:d??""})}
+            @click=${()=>this._showPhoto(d??"",e.photo)}
           >
             <ha-icon icon="mdi:image"></ha-icon>
           </button>`:h}
@@ -2915,18 +3102,18 @@ Ohne Skript muss eine eigene Automation entscheiden. Ihr Auslöser heißt „Etw
           >
             <ha-icon icon="mdi:undo-variant"></ha-icon>
           </button>`:h}
-      ${d&&e.status!=="refunded"?r`<button
+      ${l&&e.status!=="refunded"?r`<button
             class="undo"
-            aria-label="${this._t("refund")}: ${c}"
+            aria-label="${this._t("refund")}: ${d}"
             title=${this._t("refund")}
-            @click=${()=>{this._sheet={kind:"refund",id:d,title:c??"",price:-e.points,kid:t,pending:e.status==="pending"}}}
+            @click=${()=>{this._sheet={kind:"refund",id:l,title:d??"",price:-e.points,kid:t,pending:e.status==="pending"}}}
           >
             <ha-icon icon="mdi:undo-variant"></ha-icon>
           </button>`:h}
-    </div>`}_actor(e,t){let i=e.type==="user",s=e.name??this._t(i?"someone":e.type),a=i?this._face({...e,name:s}):r`<ha-icon
+    </div>`}_actor(e,t){let i=e.type==="user",o=e.name??this._t(i?"someone":e.type),a=i?this._face({...e,name:o}):r`<ha-icon
           .icon=${e.type==="time"?"mdi:clock-outline":"mdi:robot"}
-        ></ha-icon>`,d=i&&e.id===t?.id;return r`<span class="actor" role="img" aria-label=${this._t("by",{name:s})}
-      >${a}${d?h:s}</span
+        ></ha-icon>`,l=i&&e.id===t?.id;return r`<span class="actor" role="img" aria-label=${this._t("by",{name:o})}
+      >${a}${l?h:o}</span
     >`}_form(e){switch(e.kind){case"points":return this._pointsForm(e);case"new":return this._newForm(e);case"task":return this._taskForm(e);case"photo":return[e.title,r`<kinderarbeit-photo
             class="full"
             .hass=${this.hass}
@@ -2953,17 +3140,17 @@ Ohne Skript muss eine eigene Automation entscheiden. Ihr Auslöser heißt „Etw
         <button class="solid">
           ${this._t("book")}
           ${this._amount(D(e.take?-e.points:e.points))}
-        </button>`]}_newForm(e){let{children:t,templates:i}=this._view,{targets:s,draft:a}=e,d=l=>{this._failure=void 0,this._sheet={...e,...l}},c=s.filter(l=>l!==j);return[this._t("task_for"),r`<div class="chips" role="group" aria-label=${this._t("whom")}>
-          ${t.map(l=>this._choice(r`${this._face(l)}${l.name}`,s.includes(l.device_id),()=>d({targets:G(c,l.device_id)})))}
-          ${this._choice(r`${this._face()}${this._t("board")}`,s.includes(j),()=>d({targets:s.includes(j)?[]:[j]}))}
+        </button>`]}_newForm(e){let{children:t,templates:i}=this._view,{targets:o,draft:a}=e,l=c=>{this._failure=void 0,this._sheet={...e,...c}},d=o.filter(c=>c!==F);return[this._t("task_for"),r`<div class="chips" role="group" aria-label=${this._t("whom")}>
+          ${t.map(c=>this._choice(r`${this._face(c)}${c.name}`,o.includes(c.device_id),()=>l({targets:Y(d,c.device_id)})))}
+          ${this._choice(r`${this._face()}${this._t("board")}`,o.includes(F),()=>l({targets:o.includes(F)?[]:[F]}))}
         </div>
         ${i.length?r`<h4>${this._t("from_template")}</h4>
               <div class="chips scroll">
-                ${i.map(({key:l,...u})=>{let p=l===e.template;return this._choice(r`<ha-icon .icon=${u.icon??gi}></ha-icon>${u.title}`,p,()=>d(p?{template:void 0,draft:me}:{template:l,draft:u}))})}
+                ${i.map(({key:c,...u})=>{let p=c===e.template;return this._choice(r`<ha-icon .icon=${u.icon??yi}></ha-icon>${u.title}`,p,()=>l(p?{template:void 0,draft:me}:{template:c,draft:u}))})}
               </div>`:h}
-        ${this._taskFields(a,l=>d({draft:{...a,...l}}),{after:this._shared(s),pool:s.includes(j),timeout:s.includes(j)})}
-        ${this._check("notify_child",e.notify,l=>d({notify:l}))}
-        <button class="solid">${this._t("create")}</button>`]}_taskForm(e){let{task:t,kid:i,notify:s=!0}=e,a=t.lock_reason==="missed",d=this._view.children.filter(l=>l.id!==i?.id),c=l=>this._finish("assign_task",{task_id:t.id,notify:s,...l});return[t.title,r`${t.description?r`<p>${t.description}</p>`:h}
+        ${this._taskFields(a,c=>l({draft:{...a,...c}}),{after:this._shared(o),board:o.includes(F)?"yes":"no"})}
+        ${this._check("notify_child",e.notify,c=>l({notify:c}))}
+        <button class="solid">${this._t("create")}</button>`]}_taskForm(e){let{task:t,kid:i,notify:o=!0}=e,a=t.lock_reason==="missed",l=this._view.children.filter(c=>c.id!==i?.id),d=c=>this._finish("assign_task",{task_id:t.id,notify:o,...c});return[t.title,r`${t.description?r`<p>${t.description}</p>`:h}
         ${this._facts(t,i)}
         ${a?r`<label
                 >${this._t("again_until")}<input type="time" name="deadline" required
@@ -2977,50 +3164,50 @@ Ohne Skript muss eine eigene Automation entscheiden. Ihr Auslöser heißt „Etw
                   </button>`:h}
               <h4>${this._t("assign")}</h4>
               <div class="chips">
-                ${d.map(l=>r`<button
+                ${l.map(c=>r`<button
                     type="button"
                     class="chip"
-                    @click=${()=>c({device_id:l.device_id})}
+                    @click=${()=>d({device_id:c.device_id})}
                   >
-                    ${this._face(l)}${l.name}
+                    ${this._face(c)}${c.name}
                   </button>`)}
                 ${i?r`<button
                       type="button"
                       class="chip"
-                      @click=${()=>c({pool:!0})}
+                      @click=${()=>d({pool:!0})}
                     >
                       ${this._face()}${this._t("board")}
                     </button>`:h}
               </div>
-              ${this._check("notify_child",s,l=>{this._sheet={...e,notify:l}})}`}
+              ${this._check("notify_child",o,c=>{this._sheet={...e,notify:c}})}`}
         <button type="button" class="wide danger" @click=${()=>this._delete(t)}>
           <ha-icon icon="mdi:delete"></ha-icon>${this._t("delete")}
-        </button>`]}_refundForm(e){let{title:t,price:i,kid:s,pending:a}=e;return[this._t(a?"reject_final_title":"refund_title",{title:t}),r`<p>
-          ${this._t("refund_hint",{name:s?.name??"",n:$(i,this._view.currency)})}
+        </button>`]}_refundForm(e){let{title:t,price:i,kid:o,pending:a}=e;return[this._t(a?"reject_final_title":"refund_title",{title:t}),r`<p>
+          ${this._t("refund_hint",{name:o?.name??"",n:$(i,this._view.currency)})}
         </p>
         <label>${this._t("reason")}<input name="reason" maxlength="200" /></label>
-        <button class="solid danger">${this._t(a?"reject":"refund")}</button>`]}_rejectForm(e){let t=l=>r`<button
+        <button class="solid danger">${this._t(a?"reject":"refund")}</button>`]}_rejectForm(e){let t=c=>r`<button
         type="button"
         class="chip"
-        @click=${()=>{this.renderRoot.querySelector("[name=reason]").value=l}}
+        @click=${()=>{this.renderRoot.querySelector("[name=reason]").value=c}}
       >
-        ${l}
-      </button>`,i=e.work==="extra",s=e.canRepeat&&!e.final,a=l=>{this._sheet={...e,final:l}},d=i?s?["say_more","too_many"]:["goes_without_saying","not_agreed"]:s?["not_good","do_again"]:["not_done","too_long"],c=s?"give_back_to_child":e.revoke?"revoke":"reject";return[this._t(s?"reject_title":"reject_final_title",{title:e.title}),r`${e.canRepeat?r`<div class="chips two">
-              ${this._choice(this._t(i?"rework":"back_to_child"),s,()=>a(!1))}
-              ${this._choice(this._t("no_second_try"),!s,()=>a(!0))}
+        ${c}
+      </button>`,i=e.work==="extra",o=e.canRepeat&&!e.final,a=c=>{this._sheet={...e,final:c}},l=i?o?["say_more","too_many"]:["goes_without_saying","not_agreed"]:o?["not_good","do_again"]:["not_done","too_long"],d=o?"give_back_to_child":e.revoke?"revoke":"reject";return[this._t(o?"reject_title":"reject_final_title",{title:e.title}),r`${e.canRepeat?r`<div class="chips two">
+              ${this._choice(this._t(i?"rework":"back_to_child"),o,()=>a(!1))}
+              ${this._choice(this._t("no_second_try"),!o,()=>a(!0))}
             </div>`:h}
         <label
-          >${this._t(s?i?"rework_why":"reject_why":"reason")}<input name="reason" maxlength="200" />
+          >${this._t(o?i?"rework_why":"reject_why":"reason")}<input name="reason" maxlength="200" />
         </label>
         <div class="chips">
-          ${d.map(l=>t(this._t(l)))}
+          ${l.map(c=>t(this._t(c)))}
         </div>
-        ${s&&!i?r`<label
+        ${o&&!i?r`<label
               >${this._t(e.late?"deadline_needed":"again_until")}
               <input type="time" name="deadline" ?required=${e.late} />
             </label>`:h}
-        ${e.canRepeat&&!s&&!i?r`<small>${this._t("final_hint")}</small>`:h}
-        <button class=${s?"solid":"solid danger"}>${this._t(c)}</button>`]}};var _e=navigator.language.startsWith("de");customElements.get("kinderarbeit-child-card-editor")||customElements.define("kinderarbeit-child-card-editor",Ye);customElements.get("kinderarbeit-photo")||customElements.define("kinderarbeit-photo",Oe);ze({type:"kinderarbeit-child-card",name:"Kinderarbeit",description:_e?"Die Stempelkarte eines Kindes: Aufgaben, Schwarzes Brett und der Tag.":"A child's punch card: tasks, notice board and the day.",preview:!0,documentationURL:"https://github.com/1cekid/ha-kinderarbeit"},Ze);ze({type:"kinderarbeit-parent-card",name:_e?"Kinderarbeit für Eltern":"Kinderarbeit for parents",description:_e?"Freigaben, alle Kinder auf einen Blick und was passiert ist.":"Approvals, all children at a glance and what happened.",preview:!0,documentationURL:"https://github.com/1cekid/ha-kinderarbeit"},Je);ze({type:"kinderarbeit-admin-card",name:_e?"Kinderarbeit Verwaltung":"Kinderarbeit setup",description:_e?"Kinder, Vorlagen und Gruppen einrichten.":"Set up children, templates and groups.",preview:!0,documentationURL:"https://github.com/1cekid/ha-kinderarbeit"},Ke);
+        ${e.canRepeat&&!o&&!i?r`<small>${this._t("final_hint")}</small>`:h}
+        <button class=${o?"solid":"solid danger"}>${this._t(d)}</button>`]}};var _e=navigator.language.startsWith("de");customElements.get("kinderarbeit-child-card-editor")||customElements.define("kinderarbeit-child-card-editor",Je);customElements.get("kinderarbeit-photo")||customElements.define("kinderarbeit-photo",Ne);customElements.get("kinderarbeit-countdown")||customElements.define("kinderarbeit-countdown",qe);Me({type:"kinderarbeit-child-card",name:"Kinderarbeit",description:_e?"Die Stempelkarte eines Kindes: Aufgaben, Schwarzes Brett und der Tag.":"A child's punch card: tasks, notice board and the day.",preview:!0,documentationURL:"https://github.com/1cekid/ha-kinderarbeit"},Ye);Me({type:"kinderarbeit-parent-card",name:_e?"Kinderarbeit für Eltern":"Kinderarbeit for parents",description:_e?"Freigaben, alle Kinder auf einen Blick und was passiert ist.":"Approvals, all children at a glance and what happened.",preview:!0,documentationURL:"https://github.com/1cekid/ha-kinderarbeit"},Qe);Me({type:"kinderarbeit-admin-card",name:_e?"Kinderarbeit Verwaltung":"Kinderarbeit setup",description:_e?"Kinder, Vorlagen und Gruppen einrichten.":"Set up children, templates and groups.",preview:!0,documentationURL:"https://github.com/1cekid/ha-kinderarbeit"},Ke);
 /*! Bundled license information:
 
 @lit/reactive-element/css-tag.js:

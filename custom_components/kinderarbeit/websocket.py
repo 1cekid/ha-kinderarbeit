@@ -167,7 +167,12 @@ def _child_view(manager: Manager, child_id: str) -> dict[str, Any]:
         "balance": engine.balance(child_id),
         "progress": progress(engine, child_id, now),
         "tasks": _tasks_view(manager, child_id, now),
-        "pool": [_task_view(manager, task, now) for task in engine.pool_tasks()],
+        "pool": [
+            _task_view(manager, task, now)
+            for task in engine.pool_tasks()
+            # Who had it and didn't do it can't have it again.
+            if child_id not in task.lapsed
+        ],
         "today": activity(engine, child_id, now),
         "rewards": [
             {
@@ -329,9 +334,13 @@ def _approval_view(manager: Manager, submission: Submission) -> dict[str, Any]:
         "proposed": submission.proposed_points is not None,
         # Nobody was asked yet: an automation is supposed to decide.
         "asked": submission.escalated,
+        "doubt": submission.doubt,
         "rejections": engine.rejections(task) if task else 0,
         "can_repeat": task is not None or submission.task_id is None,
-        "deadline": task.deadline.isoformat() if task and task.deadline else None,
+        # Who took it from the notice board gets the same time again.
+        "deadline": task.deadline.isoformat()
+        if task and task.deadline and not task.from_pool
+        else None,
     }
 
 
@@ -370,7 +379,7 @@ def _tasks_view(manager: Manager, child_id: str, now: datetime) -> list[dict[str
 def _task_view(manager: Manager, task: Task, now: datetime) -> dict[str, Any]:
     engine = manager.engine
     last = max(
-        (s for s in engine.data.submissions.values() if s.task_id == task.id),
+        (s for s in engine.attempts(task) if s.child_id == task.child_id),
         key=lambda submission: submission.created_at,
         default=None,
     )
@@ -389,11 +398,12 @@ def _task_view(manager: Manager, task: Task, now: datetime) -> dict[str, Any]:
             "points_mode",
             "max_points",
             "photo",
+            "photo_hint",
             "info",
             "from_pool",
             "available_from",
             "deadline",
-            "claimed_at",
+            "pool_until",
             "claim_timeout",
         )
     } | {

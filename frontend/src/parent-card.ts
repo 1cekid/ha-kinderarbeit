@@ -1,5 +1,6 @@
 import { html, nothing } from "lit";
 import { classMap } from "lit/directives/class-map.js";
+import { live } from "lit/directives/live.js";
 import { repeat } from "lit/directives/repeat.js";
 import { styleMap } from "lit/directives/style-map.js";
 import { amount, format, isSameDay, kidColor, number, signed, timeOfDay, timeText } from "./format";
@@ -68,6 +69,7 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
     _logOpen: { state: true },
     _shown: { state: true },
     _changed: { state: true },
+    _comments: { state: true },
   };
 
   protected readonly _command = "kinderarbeit/subscribe_parent";
@@ -77,6 +79,8 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
   private _shown = LOG_STEP;
   /** Points a parent chose instead of the usual ones, by submission. */
   private _changed: Record<string, number> = {};
+  /** What a parent wants to say with an approval, by submission. */
+  private _comments: Record<string, string> = {};
 
   // Actions
 
@@ -91,6 +95,7 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
         await this._call("approve_submission", {
           submission_id: id,
           ...(changed !== undefined && { points: changed }),
+          ...(this._comments[id]?.trim() && { reason: this._comments[id].trim() }),
         });
       }
     });
@@ -181,12 +186,16 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
           ...this._taskData({
             ...draft,
             info: draft.info && !pool,
-            claim_timeout: pool ? draft.claim_timeout : null,
+            // Each has times of its own.
+            ...(pool
+              ? { available_from: null, deadline: null }
+              : { pool_time: null, claim_timeout: null }),
             depends_on: draft.depends_on
               .filter((key) => after.includes(key))
               .map((key) => tasks?.find((task) => task.template === key)?.id ?? key),
           }),
-          ...(template && { template }),
+          // Made by hand, so what is still open stays as it is.
+          ...(template && { template, update_existing: false }),
           notify,
           ...(pool ? { pool } : { device_id: targets }),
         },
@@ -305,6 +314,11 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
     const { id, title, text, photo, points, proposed, automatic, at } = approval;
     const kid = this._kidOf(approval.child_id);
     const now = this._changed[id] ?? points;
+    const comment = this._comments[id];
+    const say = (text?: string) => {
+      const { [id]: _, ...others } = this._comments;
+      this._comments = text === undefined ? others : { ...others, [id]: text };
+    };
     const facts = [
       kid?.name,
       timeText(this.hass!, at),
@@ -328,7 +342,26 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
               ></small
             >`}
         ${text ? html`<q>${text}</q>` : nothing}
+        ${approval.doubt
+          ? html`<p class="doubt"
+              ><ha-icon icon="mdi:robot"></ha-icon><span>${approval.doubt}</span></p
+            >`
+          : nothing}
       </div>
+      <button
+        class="say"
+        aria-label="${this._t("comment")}: ${title}"
+        aria-expanded=${comment !== undefined}
+        @click=${() => {
+          say(comment === undefined ? "" : undefined);
+          if (comment === undefined)
+            void this.updateComplete.then(() =>
+              this.renderRoot.querySelector<HTMLElement>(`[id="comment-${id}"]`)?.focus(),
+            );
+        }}
+      >
+        <ha-icon icon="mdi:comment-text-outline"></ha-icon>
+      </button>
       ${photo
         ? html`<button
             class="proof"
@@ -338,6 +371,17 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
             <kinderarbeit-photo .hass=${this.hass} .path=${photo}></kinderarbeit-photo>
           </button>`
         : nothing}
+      ${comment === undefined
+        ? nothing
+        : html`<input
+            class="comment"
+            id="comment-${id}"
+            maxlength="200"
+            aria-label=${this._t("comment")}
+            placeholder=${this._t("comment")}
+            .value=${live(comment)}
+            @input=${(event: Event) => say((event.target as HTMLInputElement).value)}
+          />`}
       <div class="decide">
         ${this._stepper(now ?? 0, 0, (value) => {
           this._changed = { ...this._changed, [id]: value };
@@ -505,19 +549,24 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
   private _facts(task: Task, kid?: Kid) {
     const time = (value: string) => timeText(this.hass!, value);
     const facts = [
-      task.info && this._t("info_at", { time: time(task.deadline!) }),
       task.lock_reason === "missed" && this._t("missed"),
       task.lock_reason === "dependencies" &&
         this._t("first", { titles: task.waits_for.join(", ") }),
       task.lock_reason === "not_yet_available" &&
         this._t("from", { time: time(task.available_from!) }),
       task.deadline &&
-        !task.info &&
         task.lock_reason !== "missed" &&
         this._t("until", { time: time(task.deadline) }),
+      task.pool_until && !kid && this._t("until", { time: time(task.pool_until) }),
     ].filter(Boolean);
     // On the notice board itself everything is from there.
-    const tag = task.kind === "pool" && !kid ? nothing : this._tag(task.kind);
+    const tag = task.info
+      ? html`<span class="tag"
+          ><ha-icon icon="mdi:information"></ha-icon>${this._t("info")}</span
+        >`
+      : task.kind === "pool" && !kid
+        ? nothing
+        : this._tag(task.kind);
     return facts.length || tag !== nothing
       ? html`<small>${tag}${facts.join(" · ")}</small>`
       : nothing;
@@ -771,7 +820,7 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
         ${this._taskFields(
           draft,
           (change) => set({ draft: { ...draft, ...change } }),
-          { after: this._shared(targets), pool: targets.includes(POOL), timeout: targets.includes(POOL) },
+          { after: this._shared(targets), board: targets.includes(POOL) ? "yes" : "no" },
         )}
         ${this._check("notify_child", sheet.notify, (notify) => set({ notify }))}
         <button class="solid">${this._t("create")}</button>`,

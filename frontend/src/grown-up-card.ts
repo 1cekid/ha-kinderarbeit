@@ -38,6 +38,9 @@ type Topic =
   | "who_approves"
   | "check_script"
   | "info"
+  | "after"
+  | "board_times"
+  | "photo_hint"
   | "notify_child"
   | "reward_approval"
   | "script";
@@ -366,7 +369,7 @@ export abstract class GrownUpCard<
 
   /** A box to tick, with an explanation. */
   protected _check(
-    topic: Exclude<Topic, "from" | "until" | "script" | "who_approves" | "check_script">,
+    topic: Exclude<Topic, "from" | "until" | "script" | "after" | "board_times" | "photo_hint" | "who_approves" | "check_script">,
     on: boolean,
     set: (on: boolean) => void,
   ) {

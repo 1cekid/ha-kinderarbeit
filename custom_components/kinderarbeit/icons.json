@@ -25,13 +25,30 @@
   },
   "services": {
     "create_task": {
-      "service": "mdi:playlist-plus"
+      "service": "mdi:playlist-plus",
+      "sections": {
+        "duty": "mdi:exclamation-thick",
+        "reward": "mdi:star",
+        "times": "mdi:clock-outline",
+        "board": "mdi:bulletin-board",
+        "review": "mdi:account-check",
+        "proof": "mdi:camera",
+        "creation": "mdi:bell-outline"
+      }
     },
     "create_group_tasks": {
       "service": "mdi:playlist-star"
     },
     "update_task": {
-      "service": "mdi:playlist-edit"
+      "service": "mdi:playlist-edit",
+      "sections": {
+        "duty": "mdi:exclamation-thick",
+        "reward": "mdi:star",
+        "times": "mdi:clock-outline",
+        "board": "mdi:bulletin-board",
+        "review": "mdi:account-check",
+        "proof": "mdi:camera"
+      }
     },
     "delete_task": {
       "service": "mdi:playlist-remove"
@@ -70,7 +87,15 @@
       "service": "mdi:account-remove"
     },
     "save_template": {
-      "service": "mdi:content-save"
+      "service": "mdi:content-save",
+      "sections": {
+        "duty": "mdi:exclamation-thick",
+        "reward": "mdi:star",
+        "times": "mdi:clock-outline",
+        "board": "mdi:bulletin-board",
+        "review": "mdi:account-check",
+        "proof": "mdi:camera"
+      }
     },
     "delete_template": {
       "service": "mdi:delete"

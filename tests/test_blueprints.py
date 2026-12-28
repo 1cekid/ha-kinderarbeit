@@ -141,6 +141,16 @@ async def test_approval(
     assert phones.take()[0][1]["message"] == "Anna · Bitte freigeben: Cooked"
     await tap(hass, "KINDERARBEIT_REJECT_unknown", parent.id)
 
+    # An automation says why it asks.
+    unsure = await act(
+        "create_task", device_id=anna, title="Desk", approval="automatic"
+    )
+    sent = await act("submit_task", task_id=unsure["created"][0]["id"])
+    await act("escalate_submission", submission_id=sent["id"], reason="Too dark")
+    assert phones.take()[0][1]["message"] == (
+        "Anna · Bitte freigeben: Desk · Hinweis: Too dark"
+    )
+
 
 async def test_notice_board(
     hass: HomeAssistant, act: Act, anna: str, phones: Phones

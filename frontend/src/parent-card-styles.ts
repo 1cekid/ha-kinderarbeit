@@ -207,7 +207,7 @@ export const styles = css`
     box-shadow: var(--shadow);
   }
   article .what {
-    flex: 1 1 150px;
+    flex: 1 1 130px;
   }
   article b {
     font-size: 17px;
@@ -216,6 +216,40 @@ export const styles = css`
     display: block;
     margin-top: 4px;
     font-style: italic;
+  }
+  .doubt {
+    display: flex;
+    gap: 6px;
+    margin-top: 6px;
+    color: var(--text);
+    font-size: 15px;
+  }
+  .doubt ha-icon {
+    font-size: 20px;
+  }
+  .say {
+    display: grid;
+    flex: none;
+    align-self: start;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    color: var(--soft);
+  }
+  .say[aria-expanded="true"] {
+    color: var(--main);
+  }
+  .comment {
+    flex: 1 1 100%;
+    box-sizing: border-box;
+    min-width: 0;
+    height: 48px;
+    padding: 0 12px;
+    border: 1px solid var(--soft);
+    border-radius: 10px;
+    background: var(--back);
+    color: var(--text);
+    font: inherit;
   }
   .decide {
     display: flex;
@@ -574,6 +608,39 @@ export const styles = css`
     color: var(--text);
     font: inherit;
     font-size: 16px;
+  }
+  details {
+    border: 1px solid var(--fill);
+    border-radius: 12px;
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 56px;
+    padding: 8px 12px;
+    border-radius: 11px;
+    background: var(--fill);
+    list-style: none;
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary:focus-visible {
+    outline: 2px solid var(--main);
+    outline-offset: 2px;
+  }
+  summary > ha-icon:first-child {
+    color: var(--main);
+  }
+  details[open] .chevron {
+    rotate: 180deg;
+  }
+  .part {
+    display: grid;
+    gap: 14px;
+    padding: 14px 12px;
   }
   .field {
     display: grid;

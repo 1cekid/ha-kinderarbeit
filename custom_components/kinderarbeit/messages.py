@@ -180,8 +180,8 @@ class Messenger:
             self._text("after_tasks", titles=", ".join(t.title for t in waits_for))
             if waits_for
             else None,
-            self._text("time_until", time=self._time(task.deadline))
-            if task.deadline
+            self._text("time_until", time=self._time(until))
+            if (until := task.deadline or task.pool_until)
             else None,
         )
 
@@ -283,6 +283,7 @@ class Messenger:
                 else None,
                 self._text("proposed") if data["proposed_points"] else None,
                 _quote(data["text"]) if data["text"] != data["title"] else None,
+                self._text("doubt", text=data["reason"]) if data["reason"] else None,
                 self._text("by_deadline") if data["automatic"] else None,
                 self._text("refused_before", count=data["rejections"])
                 if data["rejections"]
@@ -523,8 +524,6 @@ class Messenger:
             points = event.data["points"]
             if event.data["kind"] == LedgerKind.MANUAL:
                 key = "bonus" if points > 0 else "deduction"
-            elif event.data["kind"] == LedgerKind.REVERSAL:
-                key = "taken_back"
             else:
                 # Has a message of its own, or the child did it itself.
                 continue
@@ -568,7 +567,9 @@ class Messenger:
         # Who gave a task back knows about it.
         if child.user_id is not None and child.user_id == self._manager.engine.actor:
             return
-        tasks = self._shown_today(events)
+        tasks = [
+            task for task in self._shown_today(events) if child.id not in task.lapsed
+        ]
         if not tasks:
             return
         ids = [task.id for task in tasks]

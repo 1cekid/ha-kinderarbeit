@@ -89,6 +89,10 @@ sequence:
 
         Anweisung der Eltern zu dieser Aufgabe: {{ anweisung | default(none) or 'keine' }}
 
+        {% if submission.task.photo_hint | default(none) %}
+        So sollte das Kind das Foto aufnehmen: {{ submission.task.photo_hint }}
+        {% endif %}
+
         Allgemeine Hinweise der Eltern: {{ hints or 'keine' }}
 
         {% if submission.text %}

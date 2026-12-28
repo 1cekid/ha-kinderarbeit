@@ -1,3 +1,4 @@
+import { leftUntil } from "./countdown";
 import { LitElement, type PropertyValues, html, nothing } from "lit";
 import { classMap } from "lit/directives/class-map.js";
 import { repeat } from "lit/directives/repeat.js";
@@ -36,7 +37,6 @@ import {
   type Task,
   TASK_COLORS,
   byDueTime,
-  dueAt,
 } from "./view";
 
 /** A form to hand something in; without a task it is a request for points. */
@@ -477,12 +477,13 @@ export class ChildCard extends LitElement {
   private _spoken(task: Task): string {
     return [
       task.title,
+      task.info && this._t("info"),
       task.lock_reason
         ? this._why(task)
         : task.rejected
           ? this._again(task)
           : task.description,
-      !task.lock_reason && this._due(task),
+      !task.lock_reason && (this._hurry(task) ?? this._due(task)),
       !task.lock_reason && task.photo && this._t("with_photo"),
       !task.lock_reason &&
         task.points_mode === "fixed" &&
@@ -497,10 +498,18 @@ export class ChildCard extends LitElement {
     return [this._t("again"), task.rejection_reason].filter(Boolean).join(": ");
   }
 
+  /** What to say when there is little time left. */
+  private _hurry(task: Task): string | undefined {
+    const until = task.deadline ?? task.pool_until;
+    const left = until && !task.info ? leftUntil(until) : undefined;
+    if (left === undefined) return;
+    const n = Math.floor(left / 60_000);
+    return n > 1 ? this._t("minutes_left", { n }) : this._t("minute_left");
+  }
+
   private _due(task: Task): string | undefined {
-    const due = dueAt(task);
-    if (due && task.info) return this._t("info_at", { time: this._time(due) });
-    return due && this._t("until", { time: this._time(due) });
+    const due = task.deadline;
+    if (due) return this._t("until", { time: this._time(due) });
   }
 
   private _why(task: Task): string {
@@ -705,12 +714,26 @@ export class ChildCard extends LitElement {
       : task.description
         ? html`<small class="how">${task.description}</small>`
         : nothing}
+    ${task.info ? this._infoTag() : this._countdown(task.deadline)}
     ${(task.mandatory && !task.info) || facts.length
       ? html`<small
           >${task.mandatory && !task.info ? html`<em>${this._t("must")}</em>` : nothing}
           ${facts.join(" · ")}</small
         >`
       : nothing}`;
+  }
+
+  /** Shows itself when it is time to hurry. */
+  private _countdown(until: string | null) {
+    return until
+      ? html`<kinderarbeit-countdown .until=${until}></kinderarbeit-countdown>`
+      : nothing;
+  }
+
+  private _infoTag() {
+    return html`<small class="info-tag"
+      ><ha-icon icon="mdi:information"></ha-icon>${this._t("info")}</small
+    >`;
   }
 
   private _backButton(task: Task) {
@@ -736,14 +759,15 @@ export class ChildCard extends LitElement {
   private _tile(task: Task) {
     const locked = !!task.lock_reason;
     return html`<button
-      class=${classMap({ tile: true, off: locked })}
+      class=${classMap({ tile: true, off: locked, info: task.info })}
       data-id=${task.id}
       style=${locked ? nothing : this._color(task)}
       @click=${() => this._select(task)}
     >
       ${this._icon(task)}
       <span class="name">${task.title}</span>
-      ${this._worth(task)}
+      ${task.info ? this._infoTag() : this._worth(task)}
+      ${locked || task.info ? nothing : this._countdown(task.deadline)}
       ${locked
         ? html`<span class="why"
             ><ha-icon .icon=${this._lockIcon(task)}></ha-icon>${this._why(task)}</span
@@ -811,11 +835,12 @@ export class ChildCard extends LitElement {
         >${[
           task.claim_timeout &&
             this._t("time_left", { time: this._duration(task.claim_timeout) }),
-          task.deadline && this._t("until", { time: this._time(task.deadline) }),
+          task.pool_until && this._t("until", { time: this._time(task.pool_until) }),
         ]
           .filter(Boolean)
           .join(" · ")}</small
       >
+      ${this._countdown(task.pool_until)}
       <button
         class="take"
         ?disabled=${!!task.lock_reason}
@@ -1137,6 +1162,12 @@ export class ChildCard extends LitElement {
                 .alt=${this._t("should_look")}
               ></kinderarbeit-photo>
             </figure>`
+          : nothing}
+        ${task?.photo && task.photo_hint
+          ? html`<div class="hint">
+              <p>${task.photo_hint}</p>
+              ${this._sayButton(`hint-${task.id}`, title, task.photo_hint)}
+            </div>`
           : nothing}
         ${!task || task.photo || task.kind === "extra" ? this._camera(sheet) : nothing}
         ${proposal

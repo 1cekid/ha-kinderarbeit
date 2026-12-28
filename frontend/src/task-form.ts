@@ -1,6 +1,7 @@
 import { type PropertyDeclarations, html, nothing } from "lit";
 import { live } from "lit/directives/live.js";
 import { FIRST_ICON, GrownUpCard } from "./grown-up-card";
+import { amount } from "./format";
 import { statusBar, uploadReference } from "./photo";
 import type { ActionField } from "./ha";
 import type { ParentView, Script, TaskDraft } from "./view";
@@ -16,6 +17,7 @@ export const NEW_TASK: TaskDraft = {
   penalty: 0,
   on_deadline: "miss",
   photo: false,
+  photo_hint: null,
   reference: null,
   show_reference: false,
   info: false,
@@ -23,6 +25,8 @@ export const NEW_TASK: TaskDraft = {
   script: null,
   script_data: {},
   max_rejections: 2,
+  after_approval: false,
+  pool_time: null,
   claim_timeout: null,
   available_from: null,
   deadline: null,
@@ -34,6 +38,14 @@ export const toggled = <T>(list: T[], item: T) =>
 
 /** What every script gets with something that was handed in. */
 const SUBMISSION = new Set(["submission"]);
+
+/** What is missing has to be seen. The event doesn't bubble. */
+const OPEN = {
+  handleEvent: (event: Event) => {
+    (event.currentTarget as HTMLDetailsElement).open = true;
+  },
+  capture: true,
+};
 
 /** Leave out what is empty. */
 function filled(data: Record<string, unknown>): Record<string, unknown> {
@@ -48,10 +60,8 @@ type Start = Pick<TaskDraft, "script" | "script_data">;
 interface Surroundings {
   /** What may have to be done first. */
   after: { key: string; title: string }[];
-  /** It goes to the notice board. */
-  pool: boolean;
-  /** Show the time to do it once taken. */
-  timeout: boolean;
+  /** It goes to the notice board; a template may be used for that, too. */
+  board: "yes" | "no" | "maybe";
 }
 
 /** A card that edits tasks: templates, or the tasks themselves. */
@@ -88,27 +98,34 @@ export abstract class TaskFormCard<
       script,
       script_data: script ? draft.script_data : {},
       max_rejections: draft.max_rejections,
+      pool_time: draft.pool_time,
       claim_timeout: draft.claim_timeout,
       photo,
+      photo_hint: (photo && draft.photo_hint?.trim()) || null,
       reference: photo ? draft.reference : null,
       show_reference: photo && !!draft.reference && draft.show_reference,
       available_from: draft.available_from,
       deadline: draft.deadline,
       // Without the child there is no photo.
-      on_deadline: draft.deadline && !photo && !draft.info ? draft.on_deadline : "miss",
+      on_deadline: draft.deadline && !photo ? draft.on_deadline : "miss",
       depends_on: draft.depends_on,
+      after_approval: draft.after_approval,
     };
   }
 
   protected _taskFields(
     draft: TaskDraft,
     set: (change: Partial<TaskDraft>) => void,
-    { after, pool, timeout }: Surroundings,
+    { after, board }: Surroundings,
   ) {
+    const pool = board === "yes";
     this._change = set;
     const typed = (event: Event) => (event.target as HTMLInputElement).value;
     // On the notice board, somebody has to do it.
     const info = draft.info && !pool;
+    const { currency } = this._view!;
+    const worth = (points: number) => amount(points, currency);
+    const minutes = (seconds: number) => this._t("minutes", { n: Math.round(seconds / 60) });
     return html`<label
         >${this._t("title")}
         <input
@@ -129,9 +146,31 @@ export abstract class TaskFormCard<
         />
       </label>
       ${this._iconPicker(draft.icon, (icon) => set({ icon }))}
-      ${pool ? nothing : this._check("info", draft.info, (on) => set({ info: on }))}
-      <h4>${this._t("who_decides")}</h4>
-      ${info
+      ${this._part(
+        "part_duty",
+        "mdi:exclamation-thick",
+        draft.mandatory
+          ? [
+              this._t("yes"),
+              draft.penalty && this._t("or_else", { points: worth(-draft.penalty) }),
+            ]
+          : [this._t("no")],
+        html`${this._check("mandatory", draft.mandatory, (mandatory) => set({ mandatory }))}
+        ${draft.mandatory
+          ? html`<h4>${this._t("penalty")}</h4>
+              ${this._stepper(draft.penalty, 0, (penalty) => set({ penalty }))}`
+          : nothing}`,
+      )}
+      ${this._part(
+        "who_decides",
+        currency.icon,
+        info || draft.points_mode === "fixed"
+          ? [draft.points ? worth(draft.points) : this._t("none")]
+          : [
+              this._t("proposal"),
+              draft.max_points && this._t("up_to", { points: worth(draft.max_points) }),
+            ],
+        html`${info
         ? nothing
         : html`<div class="chips two">
             ${(["fixed", "proposal"] as const).map((mode) =>
@@ -142,8 +181,100 @@ export abstract class TaskFormCard<
           </div>`}
       ${info || draft.points_mode === "fixed"
         ? this._stepper(draft.points, 0, (points) => set({ points }))
-        : this._number("max_points", draft.max_points, (max_points) => set({ max_points }))}
-      <div class="pair">
+        : this._number("max_points", draft.max_points, (max_points) => set({ max_points }))}`,
+      )}
+      ${pool
+        ? nothing
+        : this._part(
+            "part_times",
+            "mdi:clock-outline",
+            this._times(draft, info, after),
+            this._whenFields(draft, set, info, after),
+          )}
+      ${board === "no"
+        ? nothing
+        : this._part(
+            "board",
+            "mdi:bulletin-board",
+            [
+              draft.pool_time && this._t("hangs", { time: minutes(draft.pool_time) }),
+              draft.claim_timeout &&
+                this._t("time_left", { time: minutes(draft.claim_timeout) }),
+            ],
+            this._boardFields(draft, set),
+            this._t("no_limit"),
+          )}
+      ${this._part(
+        "part_approval",
+        "mdi:account-check",
+        [
+          this._t(`approval_${draft.approval}`),
+          draft.approval === "automatic" &&
+            this._view!.scripts.find(({ entity_id: id }) => id === draft.script)?.name,
+        ],
+        this._approvalFields(draft, set),
+      )}
+      ${info
+        ? nothing
+        : this._part(
+            "part_photo",
+            "mdi:camera",
+            draft.photo
+              ? [
+                  this._t("needed"),
+                  draft.photo_hint?.trim() && this._t("with_hint"),
+                  draft.reference && this._t("with_reference"),
+                ]
+              : [this._t("not_needed")],
+            html`${this._check("photo", draft.photo, (photo) => set({ photo }))}
+            ${draft.photo
+              ? html`${this._photoHint(draft, set)}${this._reference(draft)}`
+              : nothing}`,
+          )}`;
+  }
+
+  /** A part of the form that says in short what it holds, and opens with a tap. */
+  private _part(
+    title: "part_duty" | "who_decides" | "part_times" | "board" | "part_approval" | "part_photo",
+    icon: string,
+    summary: unknown[],
+    content: unknown,
+    empty = "",
+  ) {
+    return html`<details @invalid=${OPEN}>
+      <summary>
+        <ha-icon .icon=${icon}></ha-icon>
+        <span class="what"
+          ><b>${this._t(title)}</b
+          ><small>${summary.filter(Boolean).join(" · ") || empty}</small></span
+        >
+        <ha-icon class="chevron" icon="mdi:chevron-down"></ha-icon>
+      </summary>
+      <div class="part">${content}</div>
+    </details>`;
+  }
+
+  /** When it can be done, in short. */
+  private _times(draft: TaskDraft, info: boolean, after: Surroundings["after"]): string[] {
+    const first = after.filter(({ key }) => draft.depends_on.includes(key));
+    const facts = [
+      info && this._t("info"),
+      draft.available_from && this._t("from", { time: draft.available_from.slice(0, 5) }),
+      draft.deadline && this._t("until", { time: draft.deadline.slice(0, 5) }),
+      first.length > 0 && this._t("first", { titles: first.map(({ title }) => title).join(", ") }),
+    ].filter((fact) => typeof fact === "string");
+    return facts.length ? facts : [this._t("any_time")];
+  }
+
+  /** When it can be done, and what comes first. */
+  private _whenFields(
+    draft: TaskDraft,
+    set: (change: Partial<TaskDraft>) => void,
+    info: boolean,
+    after: Surroundings["after"],
+  ) {
+    const label = this._t("after");
+    return html`<div class="pair">
         ${this._time("from", draft.available_from, (available_from) =>
           set({ available_from }),
         )}
@@ -155,42 +286,81 @@ export abstract class TaskFormCard<
         )}
       </div>
       ${this._explain("from", "until")}
-      ${draft.deadline && !draft.photo && !info
+      ${draft.deadline && (info || !draft.photo)
         ? html`<h4>${this._t("on_deadline")}</h4>
-            <div class="chips">
-              ${(["miss", "submit", "approve"] as const).map((end) =>
+            <div class="chips two">
+              ${(["miss", "submit"] as const).map((end) =>
                 this._choice(this._t(`deadline_${end}`), end === draft.on_deadline, () =>
                   set({ on_deadline: end }),
                 ),
               )}
             </div>`
         : nothing}
-      ${this._check("mandatory", draft.mandatory, (mandatory) => set({ mandatory }))}
-      ${draft.mandatory
-        ? html`<h4>${this._t("penalty")}</h4>
-            ${this._stepper(draft.penalty, 0, (penalty) => set({ penalty }))}`
-        : nothing}
-      ${info ? nothing : this._check("photo", draft.photo, (photo) => set({ photo }))}
-      ${draft.photo && !info ? this._reference(draft) : nothing}
-      ${this._approvalFields(draft, set)}
-      ${after.length && !pool
-        ? html`<h4>${this._t("after")}</h4>
+      ${this._check("info", draft.info, (on) =>
+        set({ info: on, on_deadline: on ? "submit" : "miss" }),
+      )}
+      ${after.length
+        ? html`<div class="head">
+              <h4>${label}</h4>
+              ${this._helpFor("after", label)}
+            </div>
+            ${this._explain("after")}
             <div class="chips scroll">
               ${after.map(({ key, title }) =>
                 this._choice(title, draft.depends_on.includes(key), () =>
                   set({ depends_on: toggled(draft.depends_on, key) }),
                 ),
               )}
-            </div>`
-        : nothing}
-      ${timeout
-        ? this._number(
-            "claim_timeout",
-            draft.claim_timeout && draft.claim_timeout / 60,
-            (minutes) => set({ claim_timeout: minutes && Math.round(minutes * 60) }),
-            this._t("no_limit"),
-          )
+            </div>
+            ${draft.depends_on.length
+              ? html`<div class="chips two">
+                  ${([false, true] as const).map((approved) =>
+                    this._choice(
+                      this._t(approved ? "after_approved" : "after_handed_in"),
+                      approved === draft.after_approval,
+                      () => set({ after_approval: approved }),
+                    ),
+                  )}
+                </div>`
+              : nothing}`
         : nothing}`;
+  }
+
+  /** The notice board has times of its own. */
+  private _boardFields(
+    draft: TaskDraft,
+    set: (change: Partial<TaskDraft>) => void,
+  ) {
+    const minutes = (name: "pool_time" | "claim_timeout") =>
+      this._number(
+        name,
+        draft[name] && draft[name] / 60,
+        (value) => set({ [name]: value && Math.round(value * 60) }),
+        this._t("no_limit"),
+      );
+    return html`<div class="head">
+        <small>${this._t("board_times_hint")}</small>
+        ${this._helpFor("board_times", this._t("board"))}
+      </div>
+      ${this._explain("board_times")}
+      <div class="pair">${minutes("pool_time")}${minutes("claim_timeout")}</div>`;
+  }
+
+  private _photoHint(draft: TaskDraft, set: (change: Partial<TaskDraft>) => void) {
+    const label = this._t("photo_hint");
+    return html`<div class="field">
+        <span class="head"
+          ><label for="photo_hint">${label}</label>${this._helpFor("photo_hint", label)}</span
+        >
+        <input
+          id="photo_hint"
+          placeholder=${this._t("example_photo_hint")}
+          .value=${live(draft.photo_hint ?? "")}
+          @input=${(event: Event) =>
+            set({ photo_hint: (event.target as HTMLInputElement).value })}
+        />
+      </div>
+      ${this._explain("photo_hint")}`;
   }
 
   /** Who decides whether it was done. */
@@ -237,9 +407,12 @@ export abstract class TaskFormCard<
       .filter(([key, { required }]) => required && !(key in data) && !known.has(key))
       .map(([key]) => key);
     if (!this._missing.length) return true;
-    void this.updateComplete.then(() =>
-      this.renderRoot.querySelector("ha-form")?.scrollIntoView({ block: "center" }),
-    );
+    void this.updateComplete.then(() => {
+      const form = this.renderRoot.querySelector("ha-form");
+      const part = form?.closest("details");
+      if (part) part.open = true;
+      form?.scrollIntoView({ block: "center" });
+    });
     return false;
   }
 
@@ -376,7 +549,7 @@ export abstract class TaskFormCard<
   }
 
   private _number(
-    name: "max_points" | "claim_timeout" | "max_rejections",
+    name: "max_points" | "pool_time" | "claim_timeout" | "max_rejections",
     value: number | null,
     set: (value: number | null) => void,
     empty = "",

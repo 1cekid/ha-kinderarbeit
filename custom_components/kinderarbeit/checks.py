@@ -71,7 +71,7 @@ def _describe(
                 "reason": other.reason,
                 "reviewed_at": _time(other.reviewed_at),
             }
-            for other in engine.submissions_of(task)
+            for other in engine.attempts(task)
             if other.id != submission.id
         ],
         "task": {
@@ -89,6 +89,7 @@ def _describe(
             "max_points": task.max_points,
             "penalty": task.penalty,
             "needs_photo": task.photo,
+            "photo_hint": task.photo_hint,
             "reference": task.reference,
             "day": task.day.isoformat(),
             "created_at": _time(task.created_at),
@@ -162,7 +163,8 @@ def _decide(
     except HomeAssistantError as err:
         _LOGGER.warning("%s couldn't decide on %s: %s", script, submission_id, err)
     manager.async_run(
-        lambda engine, _: engine.escalate_submission(submission_id), actor=script
+        lambda engine, _: engine.escalate_submission(submission_id, reason=reason),
+        actor=script,
     )
 
 

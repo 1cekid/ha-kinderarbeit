@@ -59,6 +59,7 @@ actions:
                   'Vorschlag' if trigger.proposed_points else none,
                   '„' ~ trigger.text ~ '“'
                     if trigger.text and trigger.text != trigger.title else none,
+                  'Hinweis: ' ~ trigger.reason if trigger.reason else none,
                   'Automatisch eingereicht' if trigger.automatic else none,
                 ] | select('string') | join(' · ') }}
           - repeat:

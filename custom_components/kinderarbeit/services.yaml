@@ -17,15 +17,6 @@ create_task:
     title:
       selector:
         text:
-    date:
-      selector:
-        date:
-    available_from:
-      selector:
-        datetime:
-    deadline:
-      selector:
-        datetime:
     description:
       selector:
         text:
@@ -33,94 +24,137 @@ create_task:
     icon:
       selector:
         icon:
-    mandatory:
-      selector:
-        boolean:
-    points:
-      selector:
-        number:
-          min: 0
-          max: 1000
-          mode: box
-    points_mode:
-      selector:
-        select:
-          translation_key: points_mode
-          options:
-            - fixed
-            - proposal
-    max_points:
-      selector:
-        number:
-          min: 0
-          max: 1000
-          mode: box
-    penalty:
-      selector:
-        number:
-          min: 0
-          max: 1000
-          mode: box
-    on_deadline:
-      selector:
-        select:
-          translation_key: on_deadline
-          options:
-            - miss
-            - submit
-            - approve
-    depends_on:
-      selector:
-        text:
-          multiple: true
-    photo:
-      selector:
-        boolean:
-    reference:
-      selector:
-        media:
-          accept:
-            - image/*
-          image_upload: true
-    show_reference:
-      selector:
-        boolean:
-    info:
-      selector:
-        boolean:
-    approval:
-      selector:
-        select:
-          translation_key: approval
-          options:
-            - parent
-            - automatic
-            - none
-    script:
-      selector:
-        entity:
-          domain: script
-    script_data:
-      selector:
-        object:
-    max_rejections:
-      selector:
-        number:
-          min: 1
-          max: 20
-          mode: box
-    claim_timeout:
-      selector:
-        duration:
-    time_shift:
-      selector:
-        duration:
-          enable_second: false
-          mode: offset
-    notify:
-      default: true
-      selector:
-        boolean:
+    duty:
+      collapsed: true
+      fields:
+        mandatory:
+          selector:
+            boolean:
+        penalty:
+          selector:
+            number:
+              min: 0
+              max: 1000
+              mode: box
+    reward:
+      collapsed: true
+      fields:
+        points:
+          selector:
+            number:
+              min: 0
+              max: 1000
+              mode: box
+        points_mode:
+          selector:
+            select:
+              translation_key: points_mode
+              options:
+                - fixed
+                - proposal
+        max_points:
+          selector:
+            number:
+              min: 0
+              max: 1000
+              mode: box
+    times:
+      collapsed: true
+      fields:
+        date:
+          selector:
+            date:
+        available_from:
+          selector:
+            datetime:
+        deadline:
+          selector:
+            datetime:
+        on_deadline:
+          selector:
+            select:
+              translation_key: on_deadline
+              options:
+                - miss
+                - submit
+        info:
+          selector:
+            boolean:
+        depends_on:
+          selector:
+            text:
+              multiple: true
+        after_approval:
+          selector:
+            boolean:
+        time_shift:
+          selector:
+            duration:
+              enable_second: false
+              mode: offset
+    board:
+      collapsed: true
+      fields:
+        pool_time:
+          selector:
+            duration:
+        claim_timeout:
+          selector:
+            duration:
+    review:
+      collapsed: true
+      fields:
+        approval:
+          selector:
+            select:
+              translation_key: approval
+              options:
+                - parent
+                - automatic
+                - none
+        script:
+          selector:
+            entity:
+              domain: script
+        script_data:
+          selector:
+            object:
+        max_rejections:
+          selector:
+            number:
+              min: 1
+              max: 20
+              mode: box
+    proof:
+      collapsed: true
+      fields:
+        photo:
+          selector:
+            boolean:
+        photo_hint:
+          selector:
+            text:
+              multiline: true
+        reference:
+          selector:
+            media:
+              accept:
+                - image/*
+              image_upload: true
+        show_reference:
+          selector:
+            boolean:
+    creation:
+      collapsed: true
+      fields:
+        update_existing:
+          default: true
+          selector:
+            boolean:
+        notify:
+          default: true
+          selector:
+            boolean:
 
 create_group_tasks:
   fields:
@@ -147,6 +181,10 @@ create_group_tasks:
         duration:
           enable_second: false
           mode: offset
+    update_existing:
+      default: true
+      selector:
+        boolean:
     notify:
       default: true
       selector:
@@ -161,12 +199,6 @@ update_task:
     title:
       selector:
         text:
-    available_from:
-      selector:
-        datetime:
-    deadline:
-      selector:
-        datetime:
     description:
       selector:
         text:
@@ -174,85 +206,118 @@ update_task:
     icon:
       selector:
         icon:
-    mandatory:
-      selector:
-        boolean:
-    points:
-      selector:
-        number:
-          min: 0
-          max: 1000
-          mode: box
-    points_mode:
-      selector:
-        select:
-          translation_key: points_mode
-          options:
-            - fixed
-            - proposal
-    max_points:
-      selector:
-        number:
-          min: 0
-          max: 1000
-          mode: box
-    penalty:
-      selector:
-        number:
-          min: 0
-          max: 1000
-          mode: box
-    on_deadline:
-      selector:
-        select:
-          translation_key: on_deadline
-          options:
-            - miss
-            - submit
-            - approve
-    depends_on:
-      selector:
-        text:
-          multiple: true
-    photo:
-      selector:
-        boolean:
-    reference:
-      selector:
-        media:
-          accept:
-            - image/*
-          image_upload: true
-    show_reference:
-      selector:
-        boolean:
-    info:
-      selector:
-        boolean:
-    approval:
-      selector:
-        select:
-          translation_key: approval
-          options:
-            - parent
-            - automatic
-            - none
-    script:
-      selector:
-        entity:
-          domain: script
-    script_data:
-      selector:
-        object:
-    max_rejections:
-      selector:
-        number:
-          min: 1
-          max: 20
-          mode: box
-    claim_timeout:
-      selector:
-        duration:
+    duty:
+      collapsed: true
+      fields:
+        mandatory:
+          selector:
+            boolean:
+        penalty:
+          selector:
+            number:
+              min: 0
+              max: 1000
+              mode: box
+    reward:
+      collapsed: true
+      fields:
+        points:
+          selector:
+            number:
+              min: 0
+              max: 1000
+              mode: box
+        points_mode:
+          selector:
+            select:
+              translation_key: points_mode
+              options:
+                - fixed
+                - proposal
+        max_points:
+          selector:
+            number:
+              min: 0
+              max: 1000
+              mode: box
+    times:
+      collapsed: true
+      fields:
+        available_from:
+          selector:
+            datetime:
+        deadline:
+          selector:
+            datetime:
+        on_deadline:
+          selector:
+            select:
+              translation_key: on_deadline
+              options:
+                - miss
+                - submit
+        info:
+          selector:
+            boolean:
+        depends_on:
+          selector:
+            text:
+              multiple: true
+        after_approval:
+          selector:
+            boolean:
+    board:
+      collapsed: true
+      fields:
+        pool_time:
+          selector:
+            duration:
+        claim_timeout:
+          selector:
+            duration:
+    review:
+      collapsed: true
+      fields:
+        approval:
+          selector:
+            select:
+              translation_key: approval
+              options:
+                - parent
+                - automatic
+                - none
+        script:
+          selector:
+            entity:
+              domain: script
+        script_data:
+          selector:
+            object:
+        max_rejections:
+          selector:
+            number:
+              min: 1
+              max: 20
+              mode: box
+    proof:
+      collapsed: true
+      fields:
+        photo:
+          selector:
+            boolean:
+        photo_hint:
+          selector:
+            text:
+              multiline: true
+        reference:
+          selector:
+            media:
+              accept:
+                - image/*
+              image_upload: true
+        show_reference:
+          selector:
+            boolean:
 
 delete_task:
   fields:
@@ -402,6 +467,9 @@ escalate_submission:
       required: true
       selector:
         text:
+    reason:
+      selector:
+        text:
 
 add_points:
   fields:
@@ -510,12 +578,6 @@ save_template:
       required: true
       selector:
         text:
-    available_from:
-      selector:
-        time:
-    deadline:
-      selector:
-        time:
     description:
       selector:
         text:
@@ -523,85 +585,118 @@ save_template:
     icon:
       selector:
         icon:
-    mandatory:
-      selector:
-        boolean:
-    points:
-      selector:
-        number:
-          min: 0
-          max: 1000
-          mode: box
-    points_mode:
-      selector:
-        select:
-          translation_key: points_mode
-          options:
-            - fixed
-            - proposal
-    max_points:
-      selector:
-        number:
-          min: 0
-          max: 1000
-          mode: box
-    penalty:
-      selector:
-        number:
-          min: 0
-          max: 1000
-          mode: box
-    on_deadline:
-      selector:
-        select:
-          translation_key: on_deadline
-          options:
-            - miss
-            - submit
-            - approve
-    depends_on:
-      selector:
-        text:
-          multiple: true
-    photo:
-      selector:
-        boolean:
-    reference:
-      selector:
-        media:
-          accept:
-            - image/*
-          image_upload: true
-    show_reference:
-      selector:
-        boolean:
-    info:
-      selector:
-        boolean:
-    approval:
-      selector:
-        select:
-          translation_key: approval
-          options:
-            - parent
-            - automatic
-            - none
-    script:
-      selector:
-        entity:
-          domain: script
-    script_data:
-      selector:
-        object:
-    max_rejections:
-      selector:
-        number:
-          min: 1
-          max: 20
-          mode: box
-    claim_timeout:
-      selector:
-        duration:
+    duty:
+      collapsed: true
+      fields:
+        mandatory:
+          selector:
+            boolean:
+        penalty:
+          selector:
+            number:
+              min: 0
+              max: 1000
+              mode: box
+    reward:
+      collapsed: true
+      fields:
+        points:
+          selector:
+            number:
+              min: 0
+              max: 1000
+              mode: box
+        points_mode:
+          selector:
+            select:
+              translation_key: points_mode
+              options:
+                - fixed
+                - proposal
+        max_points:
+          selector:
+            number:
+              min: 0
+              max: 1000
+              mode: box
+    times:
+      collapsed: true
+      fields:
+        available_from:
+          selector:
+            time:
+        deadline:
+          selector:
+            time:
+        on_deadline:
+          selector:
+            select:
+              translation_key: on_deadline
+              options:
+                - miss
+                - submit
+        info:
+          selector:
+            boolean:
+        depends_on:
+          selector:
+            text:
+              multiple: true
+        after_approval:
+          selector:
+            boolean:
+    board:
+      collapsed: true
+      fields:
+        pool_time:
+          selector:
+            duration:
+        claim_timeout:
+          selector:
+            duration:
+    review:
+      collapsed: true
+      fields:
+        approval:
+          selector:
+            select:
+              translation_key: approval
+              options:
+                - parent
+                - automatic
+                - none
+        script:
+          selector:
+            entity:
+              domain: script
+        script_data:
+          selector:
+            object:
+        max_rejections:
+          selector:
+            number:
+              min: 1
+              max: 20
+              mode: box
+    proof:
+      collapsed: true
+      fields:
+        photo:
+          selector:
+            boolean:
+        photo_hint:
+          selector:
+            text:
+              multiline: true
+        reference:
+          selector:
+            media:
+              accept:
+                - image/*
+              image_upload: true
+        show_reference:
+          selector:
+            boolean:
 
 delete_template:
   fields:

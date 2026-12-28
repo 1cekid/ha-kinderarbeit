@@ -78,14 +78,17 @@ export interface Task {
   max_points: number | null;
   /** It can only be handed in with a photo. */
   photo: boolean;
-  /** The child only sees it; it hands itself in at its deadline. */
+  /** How to take it. */
+  photo_hint: string | null;
+  /** The child only sees it and can't hand it in. */
   info: boolean;
   /** What it should look like, if the child may see it; a media source. */
   reference: string | null;
   from_pool: boolean;
   available_from: string | null;
   deadline: string | null;
-  claimed_at: string | null;
+  /** When it is no longer up for grabs. */
+  pool_until: string | null;
   claim_timeout: number | null;
   kind: Kind;
   lock_reason: "missed" | "not_yet_available" | "dependencies" | null;
@@ -160,6 +163,8 @@ export interface Approval {
   proposed: boolean;
   /** Otherwise an automation should decide, but parents can, too. */
   asked: boolean;
+  /** Why the automation wasn't sure. */
+  doubt: string | null;
   /** How often it was turned down before. */
   rejections: number;
   can_repeat: boolean;
@@ -238,12 +243,14 @@ export interface TaskDraft {
   points_mode: "fixed" | "proposal";
   max_points: number | null;
   penalty: number;
-  on_deadline: "miss" | "submit" | "approve";
+  on_deadline: "miss" | "submit";
   photo: boolean;
+  /** How to take it. */
+  photo_hint: string | null;
   /** A media source that shows what it looks like when it is done. */
   reference: string | null;
   show_reference: boolean;
-  /** The child only sees it; it hands itself in at its deadline. */
+  /** The child only sees it and can't hand it in. */
   info: boolean;
   approval: "parent" | "automatic" | "none";
   /** Decides if it's automatic; otherwise an automation has to. */
@@ -251,7 +258,10 @@ export interface TaskDraft {
   script_data: Record<string, unknown>;
   /** After that many the parents decide. */
   max_rejections: number | null;
-  /** Seconds. */
+  /** What has to be done first has to be approved, too. */
+  after_approval: boolean;
+  /** Seconds on the notice board, and seconds once taken. */
+  pool_time: number | null;
   claim_timeout: number | null;
   available_from: string | null;
   deadline: string | null;
@@ -278,16 +288,8 @@ export interface Booking {
   reason: string | null;
 }
 
-/** When a task has to be done: by its deadline, or before it goes back. */
-export function dueAt(task: Task): Date | undefined {
-  const times: number[] = [];
-  if (task.deadline) times.push(Date.parse(task.deadline));
-  if (task.claimed_at && task.claim_timeout)
-    times.push(Date.parse(task.claimed_at) + task.claim_timeout * 1000);
-  return times.length ? new Date(Math.min(...times)) : undefined;
-}
-
 /** What comes first: whatever is due first. */
 export function byDueTime(a: Task, b: Task): number {
-  return (dueAt(a)?.getTime() ?? Infinity) - (dueAt(b)?.getTime() ?? Infinity) || 0;
+  const due = ({ deadline }: Task) => (deadline ? Date.parse(deadline) : Infinity);
+  return due(a) - due(b) || 0;
 }

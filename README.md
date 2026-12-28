@@ -25,6 +25,8 @@ Füge einem Dashboard für Eltern die Karte **Kinderarbeit Verwaltung** hinzu (Y
 - **Shop:** Belohnungen, die Kinder mit ihren Punkten kaufen, siehe [Shop](#shop).
 - **Gruppen:** Mehrere Vorlagen, die auf einmal angelegt werden, z. B. für den Schulmorgen.
 
+Das Formular einer Aufgabe ist in Abschnitte geteilt: Pflicht, Punkte, Zeiten und Reihenfolge, Schwarzes Brett, Freigabe und Foto. Zugeklappt zeigt jeder kurz, was eingestellt ist. Die Aktionen im Automationseditor sind genauso gegliedert, in YAML bleibt alles auf einer Ebene.
+
 Große Symbole und Vorlesen stellst du beim Platzieren der Kinderkarte ein.
 
 Dasselbe geht über Aktionen:
@@ -72,7 +74,7 @@ Unter **Einstellungen → Geräte & Dienste → Kinderarbeit → Konfigurieren**
 | Stimme | Liest auf der Kinderkarte vor. Ohne Angabe die erste Sprachausgabe von Home Assistant |
 | Eltern benachrichtigen über | Notify-Dienste, an die jede Freigabe geht |
 | Verpasste Pflichtaufgaben melden | Ob auch ihr davon erfahrt |
-| Erinnerung vor Fristende | Minuten vor der Frist, Standard 30, 0 schaltet sie ab |
+| Erinnerung vor Fristende | Minuten vor jeder Frist, Standard 30, 0 schaltet sie ab. Ist am Schwarzen Brett weniger Zeit, kommt sie zur Hälfte |
 
 ## Beispiele
 
@@ -94,7 +96,9 @@ actions:
       time_shift: "01:00"   # optional: alle Zeiten 1 Stunde später, "-00:30" ist früher
 ```
 
-Bus erwischt? Genehmigt nur, wenn das Kind weg ist. Sonst steht es in der Elternkarte als „Wartet auf Automation“, und Eltern können selbst entscheiden. Mit `escalate_submission` fragt eine Automation die Eltern aktiv.
+Ist aus derselben Vorlage noch eine Aufgabe offen, bekommt sie die heutigen Werte, statt dass eine zweite dazukommt (in der Antwort unter `updated`). Das Kind hört davon nichts. Für morgens und abends brauchst du deshalb zwei Vorlagen. Mit `update_existing: false` kommt immer eine neue. Was ihr in der Elternkarte anlegt, wird nie aktualisiert.
+
+Bus erwischt? Genehmigt nur, wenn das Kind weg ist. Sonst steht es in der Elternkarte als „Wartet auf Automation“, und Eltern können selbst entscheiden. Mit `escalate_submission` fragt eine Automation die Eltern aktiv, auf Wunsch mit Begründung (`reason`).
 
 ```yaml
 triggers:
@@ -225,6 +229,7 @@ Bei „Automatisierung“ gibt es **Versuche** (Standard: 2). Nach so vielen Abl
 2. Wähle es an der Aufgabe unter „Automatisierung“ aus und schreib dort die **Anweisung** für genau diese Aufgabe, z. B. „Boden frei, Bett gemacht“. So reicht ein Skript für alle Aufgaben.
 
 - Hilfreich ist ein **Vorbild** unter „Nur mit Foto“: ein Bild, wie es fertig aussieht, am besten vom selben Standpunkt aus. Alle Benutzer von Home Assistant können Vorbilder unter Medien sehen.
+- Die **Anweisung für das Foto** sieht das Kind vor der Aufnahme, z. B. „Von der Tür aus, das ganze Zimmer“. Das Skript bekommt sie auch.
 - Mit **Dem Kind zeigen** sieht auch das Kind das Vorbild: beim Abgeben und bei großen Symbolen gleich an der Aufgabe.
 - Schlägt das Kind die Punkte selbst vor, genehmigt ihr. Zurückgeben kann die KI auch dann.
 - Bei einer Cloud-KI geht das Foto an den Anbieter. Mit einer lokalen KI, z. B. Ollama, bleibt es im Haus.
@@ -245,13 +250,13 @@ Das Skript bekommt beim Einreichen eine Variable: `submission`. Was es nicht gib
 | `photo_media`, `photo` | Foto als Medienquelle (für KI) und als Adresse (für Benachrichtigungen) |
 | `attempt`, `attempts_left` | der wievielte Versuch, und wie viele danach noch bleiben |
 | `previous` | frühere Versuche: `id`, `created_at`, `text`, `photo_media`, `proposed_points`, `status`, `reason`, `reviewed_at` |
-| `task.…` | `id`, `template`, `title`, `description`, `icon`, `kind`, `mandatory`, `info`, `from_pool`, `points`, `points_mode`, `max_points`, `penalty`, `needs_photo`, `reference` (Vorbild), `day`, `created_at`, `available_from`, `deadline`, `claimed_at`, `depends_on` (Titel), `max_rejections` |
+| `task.…` | `id`, `template`, `title`, `description`, `icon`, `kind`, `mandatory`, `info`, `from_pool`, `points`, `points_mode`, `max_points`, `penalty`, `needs_photo`, `photo_hint` (Anweisung für das Foto), `reference` (Vorbild), `day`, `created_at`, `available_from`, `deadline`, `claimed_at`, `depends_on` (Titel), `max_rejections` |
 | `child.…` | `name`, `device_id`, `person` (Entität), `color`, `icon`, `notify`, `balance`, `today` (z. B. `today.mandatory.open`; außerdem `optional`, `done`, `missed`) |
 | `currency.…` | `name`, `singular`, `icon` |
 
 Dazu kommen die **Felder** des Skripts, die du an der Aufgabe ausfüllst. In Texten gehen auch Vorlagen wie `{{ submission.child.name }}`. Ein anderes Skript bekommt alles mit `submission: "{{ submission }}"`.
 
-Es antwortet mit `result` (`approved`, `rejected` oder `unsure`) und auf Wunsch `reason`. Es darf auch lange warten. Nach einem Neustart von Home Assistant beginnt es von vorn.
+Es antwortet mit `result` (`approved`, `rejected` oder `unsure`) und auf Wunsch `reason`. Bei `unsure` seht nur ihr die Begründung: in der Elternkarte und in der Benachrichtigung. Es darf auch lange warten. Nach einem Neustart von Home Assistant beginnt es von vorn.
 
 Dieses Skript wartet auf den Standort, wenn an der Aufgabe eine Zone steht. Sonst fragt es die KI:
 
@@ -292,11 +297,29 @@ script:
         response_variable: antwort
 ```
 
-Ohne Skript entscheidet eine eigene Automation: Auslöser „Etwas wurde eingereicht“, dann `approve_submission`, `reject_submission` oder `escalate_submission`.
+Ohne Skript entscheidet eine eigene Automation: Auslöser „Etwas wurde eingereicht“, dann `approve_submission`, `reject_submission` oder `escalate_submission`. Alle drei nehmen `reason` an.
+
+## Schwarzes Brett
+
+Hier gelten eigene Zeiten. Start, Frist und Reihenfolge aus einer Vorlage zählen nicht.
+
+- **Minuten am Brett** (`pool_time`): Danach verschwindet die Aufgabe.
+- **Minuten nach dem Schnappen** (`claim_timeout`): So lange hat das Kind. Danach hängt sie wieder am Brett, solange sie dort noch Zeit hat. Wer sie hatte, kann sie nicht noch einmal nehmen, aber ihr könnt sie zuweisen.
+
+Abzug gibt es dafür nie.
+
+In den letzten 10 Minuten läuft auf der Kinderkarte ein Countdown, am Brett und bei jeder Aufgabe mit Frist.
+
+## Umstieg auf 0.24
+
+- `on_deadline: approve` gibt es nicht mehr. Nimm `submit` zusammen mit `approval: none`. Gespeichertes ist schon umgestellt.
+- Mit `pool: true` sind `available_from` und `deadline` nicht mehr erlaubt.
+- Automationen, die eine Vorlage anlegen, aktualisieren jetzt offene Aufgaben (siehe [Beispiele](#beispiele)).
+- Importiere den KI-Blueprint neu, wenn die KI die Anweisung für das Foto kennen soll.
 
 ## Nur zur Info
 
-Solche Aufgaben sieht das Kind, kann sie aber nicht abgeben. Zur gewählten Uhrzeit reichen sie sich selbst ein. Was dann passiert, bestimmt „Wer gibt frei?“. Am Schwarzen Brett und mit Foto geht das nicht.
+Solche Aufgaben sieht das Kind, kann sie aber nicht abgeben. Zur Frist gehen sie in die Freigabe oder gelten als verpasst, je nachdem, was ihr wählt. Am Schwarzen Brett und mit Foto geht das nicht.
 
 ## Shop
 

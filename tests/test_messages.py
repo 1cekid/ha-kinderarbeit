@@ -91,8 +91,8 @@ async def test_do_not_ask_parents(act: Act, anna: str, phones: Phones) -> None:
     task_id = result["created"][0]["id"]
     submission = await act("submit_task", task_id=task_id, points=0)
     assert phones.take("proxy") == []
-    await act("escalate_submission", submission_id=submission["id"])
-    assert phones.texts("proxy") == ["Anna · Please decide: Bus"]
+    await act("escalate_submission", submission_id=submission["id"], reason="No signal")
+    assert phones.texts("proxy") == ["Anna · Please decide: Bus · Note: No signal"]
 
 
 async def test_points_have_to_be_set(
@@ -314,28 +314,6 @@ async def test_unlocked(
     await act("save_child", device_id=anna, person="person.anna")
     await act("submit_task", user.id, task_id=bed["id"])
     assert "You can do this now: Play" not in phones.texts("mobile_app_anna")
-
-
-async def test_taken_back(act: Act, anna: str, phones: Phones) -> None:
-    """Every change of the points is explained."""
-    [bed] = (await act("create_task", device_id=anna, title="Bed"))["created"]
-    [play] = (
-        await act(
-            "create_task",
-            device_id=anna,
-            title="Play",
-            points=3,
-            approval="none",
-            depends_on=bed["id"],
-        )
-    )["created"]
-    first = await act("submit_task", task_id=bed["id"], device_id=anna)
-    await act("submit_task", task_id=play["id"], device_id=anna)
-    phones.take("mobile_app_anna")
-    await act("reject_submission", submission_id=first["id"], reason="Pillow")
-    texts = phones.texts("mobile_app_anna")
-    assert "Once more, please: Bed · „Pillow“" in texts
-    assert "Taken back: Play · \N{MINUS SIGN}3 Points · Balance: 0 Points" in texts
 
 
 async def test_releasing_is_no_news(
