@@ -356,51 +356,16 @@ def test_approve_on_deadline(engine: Engine) -> None:
     assert "approval_required" not in names(engine)
 
 
-def test_repeatable(engine: Engine) -> None:
-    """A repeatable task can be handed in until its deadline."""
-    task = add(
-        engine,
-        "Homework",
-        repeatable=True,
-        mandatory=True,
-        points_mode=PointsMode.PROPOSAL,
-        max_points=10,
-        deadline=at(18),
-    )
-    follow_up = add(engine, depends_on=[task.id])
+def test_proposal(engine: Engine) -> None:
+    """A child proposes points, up to a limit."""
+    task = add(engine, points_mode=PointsMode.PROPOSAL, max_points=10)
     with error("proposal_required"):
         engine.submit_task(NOW, task.id, "anna")
     with error("proposal_too_high"):
         engine.submit_task(NOW, task.id, "anna", points=11)
-    maths = engine.submit_task(NOW, task.id, "anna", text="Maths", points=5)
-    art = engine.submit_task(NOW, task.id, "anna", text="Art", points=9)
-    assert task.status is TaskStatus.OPEN
-    assert engine.mandatory_done("anna", NOW)
-    assert engine.lock_reason(follow_up, NOW) is None
-
-    engine.approve_submission(NOW, maths.id)
-    engine.reject_submission(NOW, art.id)
+    submission = engine.submit_task(NOW, task.id, "anna", points=5)
+    engine.approve_submission(NOW, submission.id)
     assert engine.balance("anna") == 5
-    engine.process(at(18))
-    assert task.status is TaskStatus.APPROVED
-
-    engine.reject_submission(at(19), maths.id)
-    assert task.status is TaskStatus.MISSED
-    assert engine.balance("anna") == 0
-
-
-def test_repeatable_without_submission(engine: Engine) -> None:
-    """Without a submission the deadline does what it always does."""
-    missed = add(engine, repeatable=True, deadline=at(18))
-    handed_in = add(
-        engine, repeatable=True, deadline=at(18), on_deadline=OnDeadline.SUBMIT
-    )
-    engine.process(at(18))
-    assert missed.status is TaskStatus.MISSED
-    assert handed_in.status is TaskStatus.APPROVED
-    [submission] = engine.pending_approvals()
-    engine.reject_submission(at(19), submission.id)
-    assert handed_in.status is TaskStatus.MISSED
 
 
 def test_proposal_rules(engine: Engine) -> None:
@@ -461,8 +426,6 @@ def test_pool(engine: Engine) -> None:
     assert (event.name, event.data["reason"]) == ("pool_task_available", "released")
     with error("task_not_from_pool"):
         engine.release_task(NOW, add(engine).id, "anna")
-    with error("pool_task_repeatable"):
-        add(engine, child=None, repeatable=True)
 
 
 def test_pool_claim_timeout(engine: Engine) -> None:
@@ -511,7 +474,7 @@ def test_assign(engine: Engine) -> None:
 
 def test_delete_task(engine: Engine) -> None:
     """Deleting frees what depends on the task."""
-    first = add(engine, "First", approval=Approval.AUTOMATIC, repeatable=True)
+    first = add(engine, "First", approval=Approval.AUTOMATIC)
     second = add(engine, "Second", depends_on=[first.id])
     assert second.locked
     submission = engine.submit_task(NOW, first.id, "anna")
@@ -536,7 +499,7 @@ def _school_morning(engine: Engine) -> None:
 
 
 def test_group(engine: Engine) -> None:
-    """A group creates its tasks once, linked to each other."""
+    """A group creates its tasks, linked to each other."""
     _school_morning(engine)
     result = engine.create_group(NOW, group_key="school", child_id="anna")
     bus, pack, wake_up = result.created
@@ -545,16 +508,11 @@ def test_group(engine: Engine) -> None:
     assert bus.deadline == at(7, 30)
     assert result.skipped == result.dropped == []
 
+    # A second time they are linked among themselves.
     again = engine.create_group(NOW, group_key="school", child_id="anna")
-    assert again.created == []
-    assert {reason for _, reason in again.skipped} == {"exists"}
-    assert (
-        len(engine.create_group(NOW, group_key="school", child_id="ben").created) == 3
-    )
-    forced = engine.create_group(
-        NOW, group_key="school", child_id="anna", allow_duplicate=True
-    )
-    assert forced.created[0].depends_on == [forced.created[1].id]
+    assert again.skipped == []
+    assert again.created[0].depends_on == [again.created[1].id]
+    assert again.created[1].depends_on == [again.created[2].id]
 
 
 def test_group_later(engine: Engine) -> None:
@@ -596,8 +554,10 @@ def test_create_from_template(engine: Engine) -> None:
         changes={"title": "Extra", "depends_on": ["pack"]},
     ).created
     assert extra.depends_on == [pack.id]
-    result = engine.create_task(NOW, template_key="pack", child_id="anna", changes={})
-    assert result.skipped == [("pack", "exists")]
+    [again] = engine.create_task(
+        NOW, template_key="pack", child_id="anna", changes={}
+    ).created
+    assert again.id != pack.id
 
 
 def test_create_errors(engine: Engine) -> None:
@@ -728,12 +688,6 @@ def test_final_rejection(engine: Engine) -> None:
     engine.reject_submission(NOW, submission.id, final=True)
     assert task.status is TaskStatus.MISSED
     assert engine.balance("anna") == -2
-
-    # Only this one attempt is lost.
-    task = add(engine, repeatable=True)
-    submission = engine.submit_task(NOW, task.id, "anna")
-    engine.reject_submission(NOW, submission.id, final=True)
-    assert task.status is TaskStatus.OPEN
 
 
 def test_rejected_request_can_be_done_again(engine: Engine) -> None:

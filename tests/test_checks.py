@@ -226,7 +226,6 @@ async def test_other_script(act: Act, anna: str) -> None:
             device_id=anna,
             template="room",
             script="script.b",
-            allow_duplicate=True,
         )
     )["created"]
     assert task["script_data"] == {}
@@ -327,7 +326,6 @@ async def test_info(
     for wrong in (
         {},
         {"deadline": "08:00", "photo": True},
-        {"deadline": "08:00", "repeatable": True},
         {"deadline": "08:00", "points_mode": "proposal"},
     ):
         with pytest.raises(ServiceValidationError, match="For information only"):

@@ -117,10 +117,8 @@ async def test_templates_and_groups(act: Act, anna: str) -> None:
     result = await act("create_task", template="play", pool=True)
     assert result["dropped_dependencies"][0]["template"] == "room"
     result = await act("create_group_tasks", group="noon", device_id=anna)
-    assert result["skipped"] == [
-        {"template": "room", "reason": "exists"},
-        {"template": "play", "reason": "exists"},
-    ]
+    assert len(result["created"]) == 2
+    assert result["skipped"] == []
     config = await act("get_config")
     assert [t["key"] for t in config["templates"]] == ["room", "play"]
     assert config["children"][0]["device_id"] == anna

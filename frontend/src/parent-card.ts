@@ -28,8 +28,6 @@ type Sheet =
       /** The template that filled in the form. */
       template?: string;
       draft: TaskDraft;
-      /** There is one from this template already, and it was said. */
-      again?: boolean;
       /** Children get a message. */
       notify: boolean;
     }
@@ -163,7 +161,7 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
   }
 
   private _create(sheet: Sheet & { kind: "new" }): void {
-    const { targets, template, draft, again, notify } = sheet;
+    const { targets, template, draft, notify } = sheet;
     if (!targets.length) {
       this._failure = this._t("choose_target");
       return;
@@ -182,7 +180,6 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
         {
           ...this._taskData({
             ...draft,
-            repeatable: draft.repeatable && !pool,
             info: draft.info && !pool,
             claim_timeout: pool ? draft.claim_timeout : null,
             depends_on: draft.depends_on
@@ -190,18 +187,12 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
               .map((key) => tasks?.find((task) => task.template === key)?.id ?? key),
           }),
           ...(template && { template }),
-          ...(again && { allow_duplicate: true }),
           notify,
           ...(pool ? { pool } : { device_id: targets }),
         },
         true,
       );
       if (!result?.response) return;
-      if (!result.response.created.length) {
-        this._failure = this._t("exists", { title: draft.title });
-        this._sheet = { ...sheet, again: true };
-        return;
-      }
       this._close();
       showToast(this, this._t("created", { titles: draft.title }));
     });
@@ -740,7 +731,7 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
     const { targets, draft } = sheet;
     const set = (change: Partial<typeof sheet>) => {
       this._failure = undefined;
-      this._sheet = { ...sheet, again: false, ...change };
+      this._sheet = { ...sheet, ...change };
     };
     const kids = targets.filter((target) => target !== POOL);
     return [
@@ -783,7 +774,7 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
           { after: this._shared(targets), pool: targets.includes(POOL), timeout: targets.includes(POOL) },
         )}
         ${this._check("notify_child", sheet.notify, (notify) => set({ notify }))}
-        <button class="solid">${this._t(sheet.again ? "create_anyway" : "create")}</button>`,
+        <button class="solid">${this._t("create")}</button>`,
     ];
   }
 
@@ -822,7 +813,7 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
                     ${this._face(other)}${other.name}
                   </button>`,
                 )}
-                ${kid && !task.repeatable
+                ${kid
                   ? html`<button
                       type="button"
                       class="chip"

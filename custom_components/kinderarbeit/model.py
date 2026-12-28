@@ -213,7 +213,6 @@ class TaskSpec(Record):
     max_points: int | None = None
     penalty: int = 0
     on_deadline: OnDeadline = OnDeadline.MISS
-    repeatable: bool = False
     # It can only be handed in with a photo.
     photo: bool = False
     # A media source that shows what it looks like when it is done.
