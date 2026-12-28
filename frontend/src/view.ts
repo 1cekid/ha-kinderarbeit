@@ -59,6 +59,9 @@ export interface Purchase {
 
 export type PurchaseStatus = "pending" | "open" | "done" | "refunded";
 
+/** What tasks are drawn in, all dark enough for white. */
+export const TASK_COLORS = ["#c8324a", "#2f6fd6", "#7a4fc0", "#2f8f5b", "#c9540a", "#0f7f8c"];
+
 /** What sort of work it is; an extra was done without being asked. */
 export type Kind = "task" | "mandatory" | "pool" | "extra";
 
@@ -76,6 +79,8 @@ export interface Task {
   repeatable: boolean;
   /** It can only be handed in with a photo. */
   photo: boolean;
+  /** The child only sees it; it hands itself in at its deadline. */
+  info: boolean;
   /** What it should look like, if the child may see it; a media source. */
   reference: string | null;
   from_pool: boolean;
@@ -126,6 +131,14 @@ export interface ParentView {
   pool: Task[];
   log: LogEntry[];
   templates: Template[];
+  scripts: Script[];
+}
+
+/** A script of Home Assistant, with the action that starts it. */
+export interface Script {
+  entity_id: string;
+  name: string;
+  action: string;
 }
 
 export interface Kid
@@ -148,6 +161,8 @@ export interface Approval {
   proposed: boolean;
   /** Otherwise an automation should decide, but parents can, too. */
   asked: boolean;
+  /** How often it was turned down before. */
+  rejections: number;
   can_repeat: boolean;
   deadline: string | null;
 }
@@ -185,8 +200,7 @@ export interface AdminView {
   templates: Template[];
   groups: Group[];
   rewards: Reward[];
-  /** With the action that starts them. */
-  scripts: { entity_id: string; name: string; action: string }[];
+  scripts: Script[];
 }
 
 export interface Reward extends Offer {
@@ -231,7 +245,14 @@ export interface TaskDraft {
   /** A media source that shows what it looks like when it is done. */
   reference: string | null;
   show_reference: boolean;
+  /** The child only sees it; it hands itself in at its deadline. */
+  info: boolean;
   approval: "parent" | "automatic" | "none";
+  /** Decides if it's automatic; otherwise an automation has to. */
+  script: string | null;
+  script_data: Record<string, unknown>;
+  /** After that many the parents decide. */
+  max_rejections: number | null;
   /** Seconds. */
   claim_timeout: number | null;
   available_from: string | null;

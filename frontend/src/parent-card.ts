@@ -168,6 +168,7 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
       this._failure = this._t("choose_target");
       return;
     }
+    if (!this._ready(draft)) return;
     const pool = targets.includes(POOL);
     const after = pool ? [] : this._shared(targets).map(({ key }) => key);
     // A task from an earlier day is only found by its id.
@@ -182,6 +183,7 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
           ...this._taskData({
             ...draft,
             repeatable: draft.repeatable && !pool,
+            info: draft.info && !pool,
             claim_timeout: pool ? draft.claim_timeout : null,
             depends_on: draft.depends_on
               .filter((key) => after.includes(key))
@@ -304,6 +306,10 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
     return this._view!.children.find((kid) => kid.id === id);
   }
 
+  private _tint(kid?: Kid) {
+    return kid ? styleMap({ "--kid": kidColor(kid) }) : nothing;
+  }
+
   private _approval(approval: Approval) {
     const { id, title, text, photo, points, proposed, automatic, at } = approval;
     const kid = this._kidOf(approval.child_id);
@@ -312,12 +318,13 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
       kid?.name,
       timeText(this.hass!, at),
       automatic && this._t("by_deadline"),
+      approval.rejections > 0 && this._t("refused_before", { n: approval.rejections }),
       points !== null &&
         (proposed
           ? this._t("suggested", { n: points })
           : now !== points && this._t("original_points", { n: points })),
     ].filter(Boolean);
-    return html`<article>
+    return html`<article style=${this._tint(kid)}>
       ${this._face(kid)}
       <div class="what">
         <b>${title}</b>
@@ -378,7 +385,7 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
     const decide = (action: string) =>
       void this._once(() => this._call(action, { purchase_id: id }));
     const refund = this._t(pending ? "reject" : "refund");
-    return html`<article>
+    return html`<article style=${this._tint(kid)}>
       ${this._face(kid)}
       <div class="what">
         <b>${title}</b>
@@ -423,7 +430,11 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
   private _kid(kid: Kid) {
     const open = this._open === kid.id;
     return html`<div class="kid" style=${styleMap({ "--kid": kidColor(kid) })}>
-      <button class="row" aria-expanded=${open} @click=${() => this._toggle(kid.id)}>
+      <button
+        class="row colored"
+        aria-expanded=${open}
+        @click=${() => this._toggle(kid.id)}
+      >
         ${this._face(kid)}
         <span class="what">
           <b>${kid.name}</b>
@@ -463,7 +474,7 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
     const open = this._open === POOL;
     return html`<div class="kid board">
       <button
-        class="row"
+        class="row colored"
         aria-expanded=${open}
         ?disabled=${!pool.length}
         @click=${() => this._toggle(POOL)}
@@ -489,7 +500,7 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
             this._sheet = { kind: "task", task, kid };
           }}
         >
-          <ha-icon .icon=${task.icon ?? NO_ICON}></ha-icon>
+          ${this._icon(task.icon ?? NO_ICON, task.title)}
           <span class="what">
             <span>${task.title}</span>
             ${this._facts(task, kid)}
@@ -503,12 +514,14 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
   private _facts(task: Task, kid?: Kid) {
     const time = (value: string) => timeText(this.hass!, value);
     const facts = [
+      task.info && this._t("info_at", { time: time(task.deadline!) }),
       task.lock_reason === "missed" && this._t("missed"),
       task.lock_reason === "dependencies" &&
         this._t("first", { titles: task.waits_for.join(", ") }),
       task.lock_reason === "not_yet_available" &&
         this._t("from", { time: time(task.available_from!) }),
       task.deadline &&
+        !task.info &&
         task.lock_reason !== "missed" &&
         this._t("until", { time: time(task.deadline) }),
     ].filter(Boolean);
@@ -578,7 +591,7 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
     const good = entry.type === "purchase" || ["task", "request", "manual"].includes(entry.type) && entry.points >= 0;
     const tone = good ? "good" : "bad";
     const details = [status, entry.note].filter(Boolean).join(": ");
-    return html`<div class="line">
+    return html`<div class="line" style=${this._tint(kid)}>
       <span class="type ${tone}"
         ><ha-icon .icon=${type}></ha-icon
       ></span>
@@ -789,7 +802,7 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
                 >${this._t("again_until")}<input type="time" name="deadline" required
               /></label>
               <button class="solid">${this._t("reopen")}</button>`
-          : html`${kid && !task.lock_reason
+          : html`${kid && !task.lock_reason && !task.info
                 ? html`<button
                     type="button"
                     class="solid"

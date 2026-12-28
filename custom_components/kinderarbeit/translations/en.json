@@ -209,6 +209,15 @@
     },
     "photo_by_deadline": {
       "message": "A task that needs a photo can’t hand itself in at the deadline."
+    },
+    "task_info": {
+      "message": "“{title}” is for information only and hands itself in."
+    },
+    "info_deadline": {
+      "message": "“For information only” needs a deadline."
+    },
+    "info_not_possible": {
+      "message": "“For information only” doesn't go together with a photo, repeating, proposed points or the notice board."
     }
   },
   "selector": {
@@ -228,7 +237,7 @@
     "approval": {
       "options": {
         "parent": "Parents",
-        "automatic": "Parents, but without a notification",
+        "automatic": "Automation",
         "none": "Not needed"
       }
     },
@@ -375,9 +384,25 @@
           "name": "Show the example to the child",
           "description": "The child sees the example in its card."
         },
+        "info": {
+          "name": "For information only",
+          "description": "The child only sees the task. It hands itself in at the deadline."
+        },
         "approval": {
           "name": "Approval",
-          "description": "If parents have to approve the task. Without a notification an automation can decide."
+          "description": "Who approves the task: parents, a script or an automation, or nobody."
+        },
+        "script": {
+          "name": "Script",
+          "description": "Decides on the approval with “Automation”. Without a script, an automation of yours decides."
+        },
+        "script_data": {
+          "name": "Values for the script",
+          "description": "What the script gets besides the submission. Templates are possible."
+        },
+        "max_rejections": {
+          "name": "Attempts",
+          "description": "After that many rejections the parents decide. Empty means never."
         },
         "claim_timeout": {
           "name": "Time after taking",
@@ -503,9 +528,25 @@
           "name": "Show the example to the child",
           "description": "The child sees the example in its card."
         },
+        "info": {
+          "name": "For information only",
+          "description": "The child only sees the task. It hands itself in at the deadline."
+        },
         "approval": {
           "name": "Approval",
-          "description": "If parents have to approve the task. Without a notification an automation can decide."
+          "description": "Who approves the task: parents, a script or an automation, or nobody."
+        },
+        "script": {
+          "name": "Script",
+          "description": "Decides on the approval with “Automation”. Without a script, an automation of yours decides."
+        },
+        "script_data": {
+          "name": "Values for the script",
+          "description": "What the script gets besides the submission. Templates are possible."
+        },
+        "max_rejections": {
+          "name": "Attempts",
+          "description": "After that many rejections the parents decide. Empty means never."
         },
         "claim_timeout": {
           "name": "Time after taking",
@@ -821,9 +862,25 @@
           "name": "Show the example to the child",
           "description": "The child sees the example in its card."
         },
+        "info": {
+          "name": "For information only",
+          "description": "The child only sees the task. It hands itself in at the deadline."
+        },
         "approval": {
           "name": "Approval",
-          "description": "If parents have to approve the task. Without a notification an automation can decide."
+          "description": "Who approves the task: parents, a script or an automation, or nobody."
+        },
+        "script": {
+          "name": "Script",
+          "description": "Decides on the approval with “Automation”. Without a script, an automation of yours decides."
+        },
+        "script_data": {
+          "name": "Values for the script",
+          "description": "What the script gets besides the submission. Templates are possible."
+        },
+        "max_rejections": {
+          "name": "Attempts",
+          "description": "After that many rejections the parents decide. Empty means never."
         },
         "claim_timeout": {
           "name": "Time after taking",
@@ -1182,6 +1239,8 @@
     "taken_back": "Taken back",
     "pool_many": "New on the notice board",
     "pool_again_many": "Back on the notice board",
-    "do_it_yourself": "Please hand it over or refund it"
+    "do_it_yourself": "Please hand it over or refund it",
+    "refused_before": "earlier rejections: {count}",
+    "info": "For information"
   }
 }

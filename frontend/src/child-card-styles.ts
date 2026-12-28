@@ -583,6 +583,11 @@ export const styles = css`
     border-radius: 50%;
     animation: turn 0.8s linear infinite;
   }
+  .ticket.info {
+    border: 2px dashed var(--rule);
+    -webkit-mask: none;
+    mask: none;
+  }
   .big.off .picture {
     background: var(--muted);
     color: var(--paper);
@@ -972,6 +977,15 @@ export const styles = css`
   .camera.taken {
     border: 0;
   }
+  .camera .status {
+    --bar: #c4322a;
+    padding: 14px 18px;
+  }
+  .camera .status span {
+    display: block;
+    padding: 0;
+    font-size: 17px;
+  }
   .camera img {
     width: 100%;
     max-height: 42vh;
@@ -1057,6 +1071,9 @@ export const styles = css`
     /* Still has to show that something is going on. */
     .ring {
       animation: turn 3s linear infinite !important;
+    }
+    .endless i {
+      animation: pass 3s linear infinite alternate !important;
     }
   }
 `;

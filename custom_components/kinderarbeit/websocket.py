@@ -217,6 +217,7 @@ def _parent_view(hass: HomeAssistant, manager: Manager) -> dict[str, Any]:
             {**entry, "actor": _actor_view(hass, manager, entry["actor"])}
             for entry in family_log(engine, now)
         ],
+        "scripts": _scripts_view(hass),
         "templates": [item.as_dict() for item in engine.data.templates.values()],
     }
 
@@ -254,18 +255,22 @@ def _admin_view(hass: HomeAssistant, manager: Manager) -> dict[str, Any]:
         "templates": [item.as_dict() for item in engine.data.templates.values()],
         "groups": [item.as_dict() for item in engine.data.groups.values()],
         "rewards": [item.as_dict() for item in engine.data.rewards.values()],
-        "scripts": sorted(
-            (
-                {
-                    "entity_id": state.entity_id,
-                    "name": state.name,
-                    "action": async_script_action(hass, state.entity_id),
-                }
-                for state in hass.states.async_all("script")
-            ),
-            key=lambda script: str(script["name"]).casefold(),
-        ),
+        "scripts": _scripts_view(hass),
     }
+
+
+def _scripts_view(hass: HomeAssistant) -> list[dict[str, str]]:
+    return sorted(
+        (
+            {
+                "entity_id": state.entity_id,
+                "name": state.name,
+                "action": async_script_action(hass, state.entity_id),
+            }
+            for state in hass.states.async_all("script")
+        ),
+        key=lambda script: script["name"].casefold(),
+    )
 
 
 def _actor_view(
@@ -276,7 +281,7 @@ def _actor_view(
         return None
     if actor == ACTOR_TIME:
         return {"type": "time", "name": None}
-    if actor == ACTOR_AUTOMATION or actor.startswith("automation."):
+    if actor == ACTOR_AUTOMATION or actor.startswith(("automation.", "script.")):
         state = hass.states.get(actor) if actor != ACTOR_AUTOMATION else None
         return {"type": "automation", "name": state.name if state else None}
     if (child_id := manager.child_of_user(actor)) is not None:
@@ -324,6 +329,7 @@ def _approval_view(manager: Manager, submission: Submission) -> dict[str, Any]:
         "proposed": submission.proposed_points is not None,
         # Nobody was asked yet: an automation is supposed to decide.
         "asked": submission.escalated,
+        "rejections": engine.rejections(task) if task else 0,
         "can_repeat": task is not None or submission.task_id is None,
         "deadline": task.deadline.isoformat() if task and task.deadline else None,
     }
@@ -384,6 +390,7 @@ def _task_view(manager: Manager, task: Task, now: datetime) -> dict[str, Any]:
             "max_points",
             "repeatable",
             "photo",
+            "info",
             "from_pool",
             "available_from",
             "deadline",

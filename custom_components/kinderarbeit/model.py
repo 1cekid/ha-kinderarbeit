@@ -6,6 +6,9 @@ from datetime import date, datetime, time
 from enum import StrEnum
 from typing import Any, Self
 
+# So that nobody makes a sport of fooling an AI.
+DEFAULT_MAX_REJECTIONS = 2
+
 
 class Notice(StrEnum):
     """What a child gets a notification about."""
@@ -85,7 +88,8 @@ class OnDeadline(StrEnum):
 class Approval(StrEnum):
     """Who approves a submission.
 
-    With ``AUTOMATIC`` parents can decide, too, but aren't asked to.
+    With ``AUTOMATIC`` a script or an automation decides. Parents can, too, but
+    aren't asked to.
     """
 
     PARENT = "parent"
@@ -216,7 +220,15 @@ class TaskSpec(Record):
     reference: str | None = None
     # Whether the child sees it, too.
     show_reference: bool = False
+    # The child only sees it; it is handed in at its deadline.
+    info: bool = False
     approval: Approval = Approval.PARENT
+    # Decides with ``AUTOMATIC``; None leaves that to an automation.
+    script: str | None = None
+    # What the script is started with, besides the submission; may be templates.
+    script_data: dict[str, Any] = field(default_factory=dict)
+    # After that many the parents decide; None means never.
+    max_rejections: int | None = DEFAULT_MAX_REJECTIONS
     # Seconds; None means no timeout.
     claim_timeout: int | None = None
 

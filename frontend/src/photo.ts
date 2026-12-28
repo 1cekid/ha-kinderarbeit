@@ -4,6 +4,24 @@ import type { Hass } from "./ha";
 /** What the pictures of children are shown in at most, on any screen. */
 const SIZE = 512;
 
+/** A photo to send, and as an address to show it. */
+export interface Picture {
+  blob: Blob;
+  url: string;
+}
+
+/**
+ * Not with `toBlob`, which waits for the browser to be idle. While the camera
+ * is in front of the page, that can take until something is tapped again.
+ */
+function jpeg(canvas: HTMLCanvasElement, quality: number): Picture {
+  const url = canvas.toDataURL("image/jpeg", quality);
+  const [type, data] = url.split(",");
+  if (!type?.includes("jpeg") || !data) throw new Error("The photo is empty");
+  const bytes = Uint8Array.from(atob(data), (char) => char.charCodeAt(0));
+  return { blob: new Blob([bytes], { type: "image/jpeg" }), url };
+}
+
 /** Cut the middle out of a photo and store it in Home Assistant. */
 export async function uploadFace(hass: Hass, file: File): Promise<string> {
   const photo = await createImageBitmap(file, { imageOrientation: "from-image" });
@@ -26,10 +44,8 @@ export async function uploadFace(hass: Hass, file: File): Promise<string> {
     SIZE,
   );
   photo.close();
-  const blob = await new Promise<Blob | null>((resolve) =>
-    canvas.toBlob(resolve, "image/jpeg", 0.85),
-  );
-  return `/api/image/serve/${await store(hass, blob!, "child.jpg")}/${SIZE}x${SIZE}`;
+  const { blob } = jpeg(canvas, 0.85);
+  return `/api/image/serve/${await store(hass, blob, "child.jpg")}/${SIZE}x${SIZE}`;
 }
 
 /** Add a picture to those of Home Assistant; returns its id. */
@@ -43,7 +59,7 @@ async function store(hass: Hass, picture: Blob, name: string): Promise<string> {
 
 /** Store what a task looks like when it is done; returns the media source. */
 export async function uploadReference(hass: Hass, file: File): Promise<string> {
-  const id = await store(hass, await shrink(file), "reference.jpg");
+  const id = await store(hass, (await shrink(file)).blob, "reference.jpg");
   return `media-source://image_upload/${id}`;
 }
 
@@ -51,7 +67,7 @@ export async function uploadReference(hass: Hass, file: File): Promise<string> {
 const PROOF_SIZE = 1600;
 
 /** Shrink a photo, so it is sent quickly and doesn't fill the disk. */
-export async function shrink(file: Blob): Promise<Blob> {
+export async function shrink(file: Blob): Promise<Picture> {
   const photo = await createImageBitmap(file, { imageOrientation: "from-image" });
   const scale = Math.min(1, PROOF_SIZE / Math.max(photo.width, photo.height));
   const canvas = document.createElement("canvas");
@@ -59,23 +75,83 @@ export async function shrink(file: Blob): Promise<Blob> {
   canvas.height = Math.round(photo.height * scale);
   canvas.getContext("2d")!.drawImage(photo, 0, 0, canvas.width, canvas.height);
   photo.close();
-  return new Promise((resolve, reject) =>
-    canvas.toBlob(
-      (blob) => (blob ? resolve(blob) : reject(new Error("The photo is empty"))),
-      "image/jpeg",
-      0.8,
-    ),
-  );
+  return jpeg(canvas, 0.8);
 }
 
 /** Upload a photo for an action; returns the id it is handed over with. */
-export async function uploadProof(hass: Hass, photo: Blob): Promise<string> {
+export async function uploadProof(
+  hass: Hass,
+  photo: Blob,
+  progress: (done: number) => void,
+): Promise<string> {
+  const { auth } = hass;
+  if (auth.expired) await auth.refreshAccessToken();
   const body = new FormData();
   body.append("file", photo, "photo.jpg");
-  const answer = await hass.fetchWithAuth("/api/file_upload", { method: "POST", body });
-  if (!answer.ok) throw new Error(answer.statusText);
-  return ((await answer.json()) as { file_id: string }).file_id;
+  return new Promise((resolve, reject) => {
+    // Unlike `fetch`, it tells how far it is.
+    const request = new XMLHttpRequest();
+    request.open("POST", "/api/file_upload");
+    request.setRequestHeader("Authorization", `Bearer ${auth.accessToken}`);
+    request.responseType = "json";
+    request.upload.onprogress = ({ loaded, total }) => progress(total ? loaded / total : 0);
+    request.onload = () => {
+      const id = (request.response as { file_id?: string } | null)?.file_id;
+      if (request.status === 200 && id) resolve(id);
+      else reject(new Error(request.statusText || String(request.status)));
+    };
+    request.onerror = () => reject(new Error("The connection was lost"));
+    request.send(body);
+  });
 }
+
+/** Shows that something is on its way, and how far, if that is known. */
+export function statusBar(label: string, done?: number) {
+  const percent = done === undefined ? undefined : Math.round(done * 100);
+  return html`<div class="status">
+    <span>${label}</span>
+    <div
+      class="bar ${percent === undefined ? "endless" : ""}"
+      role="progressbar"
+      aria-label=${label}
+      aria-valuenow=${percent ?? nothing}
+    >
+      <i style="width: ${percent ?? 35}%"></i>
+    </div>
+  </div>`;
+}
+
+export const statusStyles = css`
+  .status {
+    display: grid;
+    flex: 1;
+    gap: 6px;
+    font-size: 15px;
+    font-weight: 600;
+    text-align: center;
+  }
+  .bar {
+    overflow: hidden;
+    height: 10px;
+    border-radius: 5px;
+    background: #8884;
+  }
+  .bar i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--bar);
+    transition: width 0.2s;
+  }
+  .endless i {
+    animation: pass 1.1s ease-in-out infinite alternate;
+  }
+  @keyframes pass {
+    to {
+      translate: 186%;
+    }
+  }
+`;
 
 /**
  * Shows a photo that only the family may see, or an image of a media source.

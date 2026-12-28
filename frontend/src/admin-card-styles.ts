@@ -4,7 +4,8 @@ import { css } from "lit";
 export const adminStyles = css`
   .tabs {
     display: flex;
-    border-bottom: 1px solid var(--line);
+    background: var(--band);
+    color: #fff;
   }
   .tabs button {
     display: flex;
@@ -14,21 +15,30 @@ export const adminStyles = css`
     gap: 6px;
     min-height: 48px;
     padding: 0 6px;
-    color: var(--soft);
     font-weight: 600;
   }
   .tabs [aria-selected="true"] {
-    box-shadow: inset 0 -3px var(--main);
-    color: var(--text);
+    border-radius: 12px 12px 0 0;
+    background: var(--page);
+    color: var(--main);
   }
   .tabs small {
+    color: inherit;
     font-weight: 400;
   }
-  .tasks > :first-child {
-    border-top: 0;
+  /* Not those in a dialog. */
+  section > .tasks {
+    gap: 8px;
   }
-  button.task {
-    min-height: 60px;
+  section button.task {
+    min-height: 62px;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+  }
+  section button.task:not(.colored) {
+    background: var(--back);
   }
   .task .minus .amount ha-icon {
     color: inherit;
@@ -43,17 +53,6 @@ export const adminStyles = css`
     text-decoration: none;
   }
 
-  form select {
-    width: 100%;
-    height: 48px;
-    padding: 0 12px;
-    border: 1px solid var(--soft);
-    border-radius: 10px;
-    background: var(--back);
-    color: var(--text);
-    font: inherit;
-    font-size: 16px;
-  }
   :disabled {
     opacity: 0.5;
   }

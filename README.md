@@ -206,27 +206,92 @@ Ob eine Aufgabe ein Foto braucht, stellst du an der Vorlage oder Aufgabe ein (�
 - Sehen können sie nur Eltern und das Kind selbst, jeweils angemeldet.
 - Zur Frist kann sich so eine Aufgabe nicht selbst einreichen. Ohne Foto gilt sie als verpasst.
 
+## Wer gibt frei?
+
+An jeder Vorlage und Aufgabe wählst du:
+
+- **Eltern:** Ihr werdet gefragt.
+- **Automatisierung:** Ein Skript prüft, z. B. mit einer KI oder am Standort. Ist es unsicher, schlägt es fehl oder antwortet es nicht, werdet ihr gefragt.
+- **Niemand:** Punkte gibt es sofort.
+
+Bei „Automatisierung“ gibt es **Versuche** (Standard: 2). Nach so vielen Ablehnungen geht die Aufgabe nur noch an euch.
+
 ### Freigabe durch KI
 
-Mit diesem Blueprint schaut sich eine KI das Foto an. Sie genehmigt oder gibt die Aufgabe mit Begründung zurück. Ist sie unsicher oder nicht erreichbar, entscheidet ihr.
+1. Importiere diesen Skript-Blueprint und lege daraus **ein** Skript an. Du brauchst eine KI-Integration mit „KI-Aufgaben“, die Bilder versteht.
 
-[![Importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2F1cekid%2Fha-kinderarbeit%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fkinderarbeit%2Fki_freigabe.yaml)
+   [![Importieren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2F1cekid%2Fha-kinderarbeit%2Fblob%2Fmain%2Fblueprints%2Fscript%2Fkinderarbeit%2Fki_pruefung.yaml)
 
-- Du brauchst eine KI-Integration mit „KI-Aufgaben“, die Bilder versteht.
-- Schalte bei der Aufgabe „Eltern benachrichtigen“ aus, sonst werdet ihr gleichzeitig gefragt.
-- Gib der Vorlage oder Aufgabe unter „Nur mit Foto“ ein **Vorbild**: ein Bild, wie es fertig aussieht, am besten vom selben Standpunkt aus. Die KI vergleicht das Foto damit. Alle Benutzer von Home Assistant können Vorbilder unter Medien sehen.
+2. Wähle es an der Aufgabe unter „Automatisierung“ aus und schreib dort die **Anweisung** für genau diese Aufgabe, z. B. „Boden frei, Bett gemacht“. So reicht ein Skript für alle Aufgaben.
+
+- Hilfreich ist ein **Vorbild** unter „Nur mit Foto“: ein Bild, wie es fertig aussieht, am besten vom selben Standpunkt aus. Alle Benutzer von Home Assistant können Vorbilder unter Medien sehen.
 - Mit **Dem Kind zeigen** sieht auch das Kind das Vorbild: beim Abgeben und bei großen Symbolen gleich an der Aufgabe.
-- Beschreib die Aufgabe genau, z. B. „Bett gemacht, Boden frei“. Daran misst die KI das Foto.
 - Schlägt das Kind die Punkte selbst vor, genehmigt ihr. Zurückgeben kann die KI auch dann.
 - Bei einer Cloud-KI geht das Foto an den Anbieter. Mit einer lokalen KI, z. B. Ollama, bleibt es im Haus.
 
-In eigenen Automationen gibst du das Foto so weiter. Das Vorbild steht in `trigger.reference`, falls es eins gibt:
+**Umstieg von 0.19:** Der alte Blueprint „KI prüft Fotos“ war eine Automation. Schalte sie ab, sonst prüfen beide.
+
+### Eigene Skripte
+
+Das Skript bekommt beim Einreichen:
+
+| Variable | Inhalt |
+| --- | --- |
+| `title`, `description`, `template_key`, `task_id` | die Aufgabe |
+| `mandatory`, `deadline`, `points` | Pflicht, Frist, Punkte bei Freigabe |
+| `child`, `device_id`, `person` | Name, Gerät und Personen-Entität des Kindes |
+| `text`, `proposed_points` | was das Kind dazu geschrieben und vorgeschlagen hat |
+| `photo_media`, `reference` | Foto und Vorbild als Medienquelle |
+| `photo` | Adresse des Fotos, z. B. für Benachrichtigungen |
+| `submission_id`, `attempt`, `automatic` | die Einreichung, der wievielte Versuch, zur Frist von selbst eingereicht |
+| `submission` | alles davon in einem, zum Weiterreichen an ein anderes Skript |
+
+Dazu kommen die **Felder** des Skripts, die du an der Aufgabe ausfüllst. In Texten gehen auch Vorlagen wie `{{ child }}`.
+
+Es antwortet mit `result` (`approved`, `rejected` oder `unsure`) und auf Wunsch `reason`. Es darf auch lange warten. Nach einem Neustart von Home Assistant beginnt es von vorn.
+
+Dieses Skript wartet auf den Standort, wenn an der Aufgabe eine Zone steht. Sonst fragt es die KI:
 
 ```yaml
-attachments:
-  media_content_id: "{{ trigger.photo_media }}"
-  media_content_type: image/jpeg
+script:
+  aufgabe_pruefen:
+    alias: Aufgabe prüfen
+    mode: parallel # sonst geht eine zweite Einreichung direkt an euch
+    fields:
+      zone:
+        name: Muss hier sein
+        selector:
+          entity:
+            domain: zone
+      anweisung:
+        name: Anweisung für die KI
+        selector:
+          text:
+    sequence:
+      - variables:
+          antwort:
+            result: unsure
+      - if: "{{ zone is defined }}"
+        then:
+          - wait_template: "{{ person in state_attr(zone, 'persons') }}"
+            timeout: "00:30:00"
+          - variables:
+              antwort:
+                result: "{{ 'approved' if wait.completed else 'rejected' }}"
+                reason: "{{ '' if wait.completed else 'Du warst nicht da.' }}"
+        else:
+          - action: script.ki_pruefung
+            data: "{{ dict(submission, anweisung=anweisung | default('')) }}"
+            response_variable: antwort
+      - stop: Fertig
+        response_variable: antwort
 ```
+
+Ohne Skript entscheidet eine eigene Automation: Auslöser „Etwas wurde eingereicht“, dann `approve_submission`, `reject_submission` oder `escalate_submission`.
+
+## Nur zur Info
+
+Solche Aufgaben sieht das Kind, kann sie aber nicht abgeben. Zur gewählten Uhrzeit reichen sie sich selbst ein. Was dann passiert, bestimmt „Wer gibt frei?“. Am Schwarzen Brett und mit Foto geht das nicht.
 
 ## Shop
 

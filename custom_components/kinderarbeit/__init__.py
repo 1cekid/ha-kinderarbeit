@@ -6,6 +6,7 @@ from homeassistant.helpers import config_validation as cv, device_registry as dr
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.typing import ConfigType
 
+from .checks import async_setup_checks
 from .const import DOMAIN, SIGNAL_CHANGED
 from .frontend import (
     async_load_cards,
@@ -43,6 +44,7 @@ async def async_setup_entry(
     await manager.async_load()
     async_setup_notifications(hass, entry)
     async_setup_shop(hass, entry)
+    async_setup_checks(hass, entry)
     await async_setup_messages(hass, entry)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     await async_load_cards(hass)

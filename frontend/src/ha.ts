@@ -13,6 +13,7 @@ export interface Hass {
     category: string,
     integration: string,
   ): Promise<(key: string, values?: Record<string, string>) => string>;
+  auth: { accessToken: string; expired: boolean; refreshAccessToken(): Promise<void> };
   fetchWithAuth(path: string, init?: RequestInit): Promise<Response>;
   callApi<T>(method: string, path: string, data?: unknown): Promise<T>;
   callService(
