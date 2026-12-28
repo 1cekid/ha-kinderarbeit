@@ -50,7 +50,16 @@ async def test_actions_are_described(hass: HomeAssistant) -> None:
     assert actions.keys() == ICONS["services"].keys()
     for name, action in actions.items():
         fields = {str(key) for key in action.schema.schema}
-        assert fields == set((described[name] or {}).get("fields", {})), name
+        shown: set[str] = set()
+        sections = set()
+        for key, field in (described[name] or {}).get("fields", {}).items():
+            if "fields" in field:
+                sections.add(key)
+                shown |= set(field["fields"])
+            else:
+                shown.add(key)
+        assert fields == shown, name
+        assert sections == set(ENGLISH["services"][name].get("sections", {})), name
         assert fields == set(ENGLISH["services"][name].get("fields", {})), name
 
 

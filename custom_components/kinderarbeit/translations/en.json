@@ -427,6 +427,36 @@
           "name": "Update an open task",
           "description": "If a task from the same template is still open, it gets the values of today. Off means there is always a new one."
         }
+      },
+      "sections": {
+        "duty": {
+          "name": "Mandatory",
+          "description": "Whether the child has to do it, and what missing it costs."
+        },
+        "reward": {
+          "name": "Points",
+          "description": "What it is worth."
+        },
+        "times": {
+          "name": "Times and order",
+          "description": "From when, until when and after what. Doesn't apply to the notice board."
+        },
+        "board": {
+          "name": "Notice board",
+          "description": "Times that only apply in the pool."
+        },
+        "review": {
+          "name": "Approval",
+          "description": "Who decides whether it is done."
+        },
+        "proof": {
+          "name": "Photo",
+          "description": "Whether a photo is needed, and what it should look like."
+        },
+        "creation": {
+          "name": "When creating",
+          "description": "The message to the child, and what happens to tasks that are still open."
+        }
       }
     },
     "create_group_tasks": {
@@ -566,6 +596,32 @@
         "claim_timeout": {
           "name": "Time once taken",
           "description": "How long a child then has. After that the task is back on the notice board, if it has time left there. This child can't take it again."
+        }
+      },
+      "sections": {
+        "duty": {
+          "name": "Mandatory",
+          "description": "Whether the child has to do it, and what missing it costs."
+        },
+        "reward": {
+          "name": "Points",
+          "description": "What it is worth."
+        },
+        "times": {
+          "name": "Times and order",
+          "description": "From when, until when and after what. Doesn't apply to the notice board."
+        },
+        "board": {
+          "name": "Notice board",
+          "description": "Times that only apply in the pool."
+        },
+        "review": {
+          "name": "Approval",
+          "description": "Who decides whether it is done."
+        },
+        "proof": {
+          "name": "Photo",
+          "description": "Whether a photo is needed, and what it should look like."
         }
       }
     },
@@ -912,6 +968,32 @@
         "claim_timeout": {
           "name": "Time once taken",
           "description": "How long a child then has. After that the task is back on the notice board, if it has time left there. This child can't take it again."
+        }
+      },
+      "sections": {
+        "duty": {
+          "name": "Mandatory",
+          "description": "Whether the child has to do it, and what missing it costs."
+        },
+        "reward": {
+          "name": "Points",
+          "description": "What it is worth."
+        },
+        "times": {
+          "name": "Times and order",
+          "description": "From when, until when and after what. Doesn't apply to the notice board."
+        },
+        "board": {
+          "name": "Notice board",
+          "description": "Times that only apply in the pool."
+        },
+        "review": {
+          "name": "Approval",
+          "description": "Who decides whether it is done."
+        },
+        "proof": {
+          "name": "Photo",
+          "description": "Whether a photo is needed, and what it should look like."
         }
       }
     },

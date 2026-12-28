@@ -609,6 +609,39 @@ export const styles = css`
     font: inherit;
     font-size: 16px;
   }
+  details {
+    border: 1px solid var(--fill);
+    border-radius: 12px;
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 56px;
+    padding: 8px 12px;
+    border-radius: 11px;
+    background: var(--fill);
+    list-style: none;
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary:focus-visible {
+    outline: 2px solid var(--main);
+    outline-offset: 2px;
+  }
+  summary > ha-icon:first-child {
+    color: var(--main);
+  }
+  details[open] .chevron {
+    rotate: 180deg;
+  }
+  .part {
+    display: grid;
+    gap: 14px;
+    padding: 14px 12px;
+  }
   .field {
     display: grid;
     gap: 5px;

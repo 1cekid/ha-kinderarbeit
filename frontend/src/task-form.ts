@@ -1,6 +1,7 @@
 import { type PropertyDeclarations, html, nothing } from "lit";
 import { live } from "lit/directives/live.js";
 import { FIRST_ICON, GrownUpCard } from "./grown-up-card";
+import { amount } from "./format";
 import { statusBar, uploadReference } from "./photo";
 import type { ActionField } from "./ha";
 import type { ParentView, Script, TaskDraft } from "./view";
@@ -37,6 +38,14 @@ export const toggled = <T>(list: T[], item: T) =>
 
 /** What every script gets with something that was handed in. */
 const SUBMISSION = new Set(["submission"]);
+
+/** What is missing has to be seen. The event doesn't bubble. */
+const OPEN = {
+  handleEvent: (event: Event) => {
+    (event.currentTarget as HTMLDetailsElement).open = true;
+  },
+  capture: true,
+};
 
 /** Leave out what is empty. */
 function filled(data: Record<string, unknown>): Record<string, unknown> {
@@ -114,6 +123,9 @@ export abstract class TaskFormCard<
     const typed = (event: Event) => (event.target as HTMLInputElement).value;
     // On the notice board, somebody has to do it.
     const info = draft.info && !pool;
+    const { currency } = this._view!;
+    const worth = (points: number) => amount(points, currency);
+    const minutes = (seconds: number) => this._t("minutes", { n: Math.round(seconds / 60) });
     return html`<label
         >${this._t("title")}
         <input
@@ -134,13 +146,31 @@ export abstract class TaskFormCard<
         />
       </label>
       ${this._iconPicker(draft.icon, (icon) => set({ icon }))}
-      ${this._check("mandatory", draft.mandatory, (mandatory) => set({ mandatory }))}
-      ${draft.mandatory
-        ? html`<h4>${this._t("penalty")}</h4>
-            ${this._stepper(draft.penalty, 0, (penalty) => set({ penalty }))}`
-        : nothing}
-      <h4>${this._t("who_decides")}</h4>
-      ${info
+      ${this._part(
+        "part_duty",
+        "mdi:exclamation-thick",
+        draft.mandatory
+          ? [
+              this._t("yes"),
+              draft.penalty && this._t("or_else", { points: worth(-draft.penalty) }),
+            ]
+          : [this._t("no")],
+        html`${this._check("mandatory", draft.mandatory, (mandatory) => set({ mandatory }))}
+        ${draft.mandatory
+          ? html`<h4>${this._t("penalty")}</h4>
+              ${this._stepper(draft.penalty, 0, (penalty) => set({ penalty }))}`
+          : nothing}`,
+      )}
+      ${this._part(
+        "who_decides",
+        currency.icon,
+        info || draft.points_mode === "fixed"
+          ? [draft.points ? worth(draft.points) : this._t("none")]
+          : [
+              this._t("proposal"),
+              draft.max_points && this._t("up_to", { points: worth(draft.max_points) }),
+            ],
+        html`${info
         ? nothing
         : html`<div class="chips two">
             ${(["fixed", "proposal"] as const).map((mode) =>
@@ -151,14 +181,89 @@ export abstract class TaskFormCard<
           </div>`}
       ${info || draft.points_mode === "fixed"
         ? this._stepper(draft.points, 0, (points) => set({ points }))
-        : this._number("max_points", draft.max_points, (max_points) => set({ max_points }))}
-      ${pool ? nothing : this._whenFields(draft, set, info, after)}
-      ${board === "no" ? nothing : this._boardFields(draft, set, pool)}
-      ${this._approvalFields(draft, set)}
-      ${info ? nothing : this._check("photo", draft.photo, (photo) => set({ photo }))}
-      ${draft.photo && !info
-        ? html`${this._photoHint(draft, set)}${this._reference(draft)}`
-        : nothing}`;
+        : this._number("max_points", draft.max_points, (max_points) => set({ max_points }))}`,
+      )}
+      ${pool
+        ? nothing
+        : this._part(
+            "part_times",
+            "mdi:clock-outline",
+            this._times(draft, info, after),
+            this._whenFields(draft, set, info, after),
+          )}
+      ${board === "no"
+        ? nothing
+        : this._part(
+            "board",
+            "mdi:bulletin-board",
+            [
+              draft.pool_time && this._t("hangs", { time: minutes(draft.pool_time) }),
+              draft.claim_timeout &&
+                this._t("time_left", { time: minutes(draft.claim_timeout) }),
+            ],
+            this._boardFields(draft, set),
+            this._t("no_limit"),
+          )}
+      ${this._part(
+        "part_approval",
+        "mdi:account-check",
+        [
+          this._t(`approval_${draft.approval}`),
+          draft.approval === "automatic" &&
+            this._view!.scripts.find(({ entity_id: id }) => id === draft.script)?.name,
+        ],
+        this._approvalFields(draft, set),
+      )}
+      ${info
+        ? nothing
+        : this._part(
+            "part_photo",
+            "mdi:camera",
+            draft.photo
+              ? [
+                  this._t("needed"),
+                  draft.photo_hint?.trim() && this._t("with_hint"),
+                  draft.reference && this._t("with_reference"),
+                ]
+              : [this._t("not_needed")],
+            html`${this._check("photo", draft.photo, (photo) => set({ photo }))}
+            ${draft.photo
+              ? html`${this._photoHint(draft, set)}${this._reference(draft)}`
+              : nothing}`,
+          )}`;
+  }
+
+  /** A part of the form that says in short what it holds, and opens with a tap. */
+  private _part(
+    title: "part_duty" | "who_decides" | "part_times" | "board" | "part_approval" | "part_photo",
+    icon: string,
+    summary: unknown[],
+    content: unknown,
+    empty = "",
+  ) {
+    return html`<details @invalid=${OPEN}>
+      <summary>
+        <ha-icon .icon=${icon}></ha-icon>
+        <span class="what"
+          ><b>${this._t(title)}</b
+          ><small>${summary.filter(Boolean).join(" · ") || empty}</small></span
+        >
+        <ha-icon class="chevron" icon="mdi:chevron-down"></ha-icon>
+      </summary>
+      <div class="part">${content}</div>
+    </details>`;
+  }
+
+  /** When it can be done, in short. */
+  private _times(draft: TaskDraft, info: boolean, after: Surroundings["after"]): string[] {
+    const first = after.filter(({ key }) => draft.depends_on.includes(key));
+    const facts = [
+      info && this._t("info"),
+      draft.available_from && this._t("from", { time: draft.available_from.slice(0, 5) }),
+      draft.deadline && this._t("until", { time: draft.deadline.slice(0, 5) }),
+      first.length > 0 && this._t("first", { titles: first.map(({ title }) => title).join(", ") }),
+    ].filter((fact) => typeof fact === "string");
+    return facts.length ? facts : [this._t("any_time")];
   }
 
   /** When it can be done, and what comes first. */
@@ -225,9 +330,7 @@ export abstract class TaskFormCard<
   private _boardFields(
     draft: TaskDraft,
     set: (change: Partial<TaskDraft>) => void,
-    pool: boolean,
   ) {
-    const label = this._t(pool ? "board_times" : "board_times_maybe");
     const minutes = (name: "pool_time" | "claim_timeout") =>
       this._number(
         name,
@@ -236,10 +339,9 @@ export abstract class TaskFormCard<
         this._t("no_limit"),
       );
     return html`<div class="head">
-        <h4>${label}</h4>
-        ${this._helpFor("board_times", label)}
+        <small>${this._t("board_times_hint")}</small>
+        ${this._helpFor("board_times", this._t("board"))}
       </div>
-      <small>${this._t("board_times_hint")}</small>
       ${this._explain("board_times")}
       <div class="pair">${minutes("pool_time")}${minutes("claim_timeout")}</div>`;
   }
@@ -305,9 +407,12 @@ export abstract class TaskFormCard<
       .filter(([key, { required }]) => required && !(key in data) && !known.has(key))
       .map(([key]) => key);
     if (!this._missing.length) return true;
-    void this.updateComplete.then(() =>
-      this.renderRoot.querySelector("ha-form")?.scrollIntoView({ block: "center" }),
-    );
+    void this.updateComplete.then(() => {
+      const form = this.renderRoot.querySelector("ha-form");
+      const part = form?.closest("details");
+      if (part) part.open = true;
+      form?.scrollIntoView({ block: "center" });
+    });
     return false;
   }
 

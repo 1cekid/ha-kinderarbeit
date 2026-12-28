@@ -427,6 +427,36 @@
           "name": "Offene Aufgabe aktualisieren",
           "description": "Ist aus derselben Vorlage noch eine Aufgabe offen, bekommt sie die heutigen Werte. Aus heißt, dass immer eine neue dazukommt."
         }
+      },
+      "sections": {
+        "duty": {
+          "name": "Pflicht",
+          "description": "Ob das Kind sie erledigen muss, und was ein Versäumnis kostet."
+        },
+        "reward": {
+          "name": "Punkte",
+          "description": "Was es dafür gibt."
+        },
+        "times": {
+          "name": "Zeiten und Reihenfolge",
+          "description": "Ab wann, bis wann und wonach. Gilt nicht am Schwarzen Brett."
+        },
+        "board": {
+          "name": "Schwarzes Brett",
+          "description": "Zeiten, die nur im Pool gelten."
+        },
+        "review": {
+          "name": "Freigabe",
+          "description": "Wer entscheidet, ob es geschafft ist."
+        },
+        "proof": {
+          "name": "Foto",
+          "description": "Ob ein Foto nötig ist, und wie es aussehen soll."
+        },
+        "creation": {
+          "name": "Beim Anlegen",
+          "description": "Nachricht an das Kind und Umgang mit noch offenen Aufgaben."
+        }
       }
     },
     "create_group_tasks": {
@@ -566,6 +596,32 @@
         "claim_timeout": {
           "name": "Zeit nach dem Schnappen",
           "description": "Wie lange ein Kind dann hat. Danach hängt die Aufgabe wieder am Brett, falls dort noch Zeit ist. Dieses Kind kann sie nicht noch einmal nehmen."
+        }
+      },
+      "sections": {
+        "duty": {
+          "name": "Pflicht",
+          "description": "Ob das Kind sie erledigen muss, und was ein Versäumnis kostet."
+        },
+        "reward": {
+          "name": "Punkte",
+          "description": "Was es dafür gibt."
+        },
+        "times": {
+          "name": "Zeiten und Reihenfolge",
+          "description": "Ab wann, bis wann und wonach. Gilt nicht am Schwarzen Brett."
+        },
+        "board": {
+          "name": "Schwarzes Brett",
+          "description": "Zeiten, die nur im Pool gelten."
+        },
+        "review": {
+          "name": "Freigabe",
+          "description": "Wer entscheidet, ob es geschafft ist."
+        },
+        "proof": {
+          "name": "Foto",
+          "description": "Ob ein Foto nötig ist, und wie es aussehen soll."
         }
       }
     },
@@ -912,6 +968,32 @@
         "claim_timeout": {
           "name": "Zeit nach dem Schnappen",
           "description": "Wie lange ein Kind dann hat. Danach hängt die Aufgabe wieder am Brett, falls dort noch Zeit ist. Dieses Kind kann sie nicht noch einmal nehmen."
+        }
+      },
+      "sections": {
+        "duty": {
+          "name": "Pflicht",
+          "description": "Ob das Kind sie erledigen muss, und was ein Versäumnis kostet."
+        },
+        "reward": {
+          "name": "Punkte",
+          "description": "Was es dafür gibt."
+        },
+        "times": {
+          "name": "Zeiten und Reihenfolge",
+          "description": "Ab wann, bis wann und wonach. Gilt nicht am Schwarzen Brett."
+        },
+        "board": {
+          "name": "Schwarzes Brett",
+          "description": "Zeiten, die nur im Pool gelten."
+        },
+        "review": {
+          "name": "Freigabe",
+          "description": "Wer entscheidet, ob es geschafft ist."
+        },
+        "proof": {
+          "name": "Foto",
+          "description": "Ob ein Foto nötig ist, und wie es aussehen soll."
         }
       }
     },

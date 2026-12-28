@@ -25,6 +25,8 @@ Füge einem Dashboard für Eltern die Karte **Kinderarbeit Verwaltung** hinzu (Y
 - **Shop:** Belohnungen, die Kinder mit ihren Punkten kaufen, siehe [Shop](#shop).
 - **Gruppen:** Mehrere Vorlagen, die auf einmal angelegt werden, z. B. für den Schulmorgen.
 
+Das Formular einer Aufgabe ist in Abschnitte geteilt: Pflicht, Punkte, Zeiten und Reihenfolge, Schwarzes Brett, Freigabe und Foto. Zugeklappt zeigt jeder kurz, was eingestellt ist. Die Aktionen im Automationseditor sind genauso gegliedert, in YAML bleibt alles auf einer Ebene.
+
 Große Symbole und Vorlesen stellst du beim Platzieren der Kinderkarte ein.
 
 Dasselbe geht über Aktionen:
