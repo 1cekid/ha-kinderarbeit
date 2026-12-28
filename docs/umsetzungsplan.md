@@ -64,6 +64,8 @@ Jede Phase endet mit etwas Benutzbarem. Grundlage ist die [Architektur](architek
   - Rückmeldungen ans Kind („genehmigt“, „abgelehnt“) bleiben heute neben der Nachricht zur Aufgabe stehen
   - Sammelnachrichten hängen heute nur an der ersten Aufgabe
   - Nach einem Neustart verschwinden bisher nur offene Freigaben und Käufe von selbst
+- Blueprints entfernen, dafür ausführlichere Doku mit Beispielen für Skripte und Automationen zum Kopieren
+  - Erst die Beispiele, dann entfernen: KI-Freigabe, Freigabe und Schwarzes Brett brauchen je einen Ersatz
 - Einfache Wochenzuweisung
 - Hilfe holen: Kind ruft bei einer Aufgabe die Eltern
 - Themen je Kind (z. B. Weltraum statt Stempelkarte)
