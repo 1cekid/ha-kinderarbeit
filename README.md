@@ -231,22 +231,25 @@ Bei „Automatisierung“ gibt es **Versuche** (Standard: 2). Nach so vielen Abl
 
 **Umstieg von 0.19:** Der alte Blueprint „KI prüft Fotos“ war eine Automation. Schalte sie ab, sonst prüfen beide.
 
+**Umstieg auf 0.22:** Importiere den Skript-Blueprint neu. Eigene Skripte und Vorlagen in Feldern lesen jetzt `submission.task.title` statt `title`, `submission.child.name` statt `child` usw.
+
 ### Eigene Skripte
 
-Das Skript bekommt beim Einreichen:
+Das Skript bekommt beim Einreichen eine Variable: `submission`. Was es nicht gibt, ist `none`. Zeiten sind Ortszeit im ISO-Format.
 
-| Variable | Inhalt |
+| `submission.…` | Inhalt |
 | --- | --- |
-| `title`, `description`, `template_key`, `task_id` | die Aufgabe |
-| `mandatory`, `deadline`, `points` | Pflicht, Frist, Punkte bei Freigabe |
-| `child`, `device_id`, `person` | Name, Gerät und Personen-Entität des Kindes |
-| `text`, `proposed_points` | was das Kind dazu geschrieben und vorgeschlagen hat |
-| `photo_media`, `reference` | Foto und Vorbild als Medienquelle |
-| `photo` | Adresse des Fotos, z. B. für Benachrichtigungen |
-| `submission_id`, `attempt`, `automatic` | die Einreichung, der wievielte Versuch, zur Frist von selbst eingereicht |
-| `submission` | alles davon in einem, zum Weiterreichen an ein anderes Skript |
+| `id`, `created_at`, `automatic` | die Einreichung, wann, und ob sie zur Frist von selbst kam |
+| `text`, `proposed_points` | was das Kind geschrieben und vorgeschlagen hat |
+| `points` | was eine Freigabe bringt |
+| `photo_media`, `photo` | Foto als Medienquelle (für KI) und als Adresse (für Benachrichtigungen) |
+| `attempt`, `attempts_left` | der wievielte Versuch, und wie viele danach noch bleiben |
+| `previous` | frühere Versuche: `id`, `created_at`, `text`, `photo_media`, `proposed_points`, `status`, `reason`, `reviewed_at` |
+| `task.…` | `id`, `template`, `title`, `description`, `icon`, `kind`, `mandatory`, `info`, `from_pool`, `points`, `points_mode`, `max_points`, `penalty`, `needs_photo`, `reference` (Vorbild), `day`, `created_at`, `available_from`, `deadline`, `claimed_at`, `depends_on` (Titel), `max_rejections` |
+| `child.…` | `name`, `device_id`, `person` (Entität), `color`, `icon`, `notify`, `balance`, `today` (z. B. `today.mandatory.open`; außerdem `optional`, `done`, `missed`) |
+| `currency.…` | `name`, `singular`, `icon` |
 
-Dazu kommen die **Felder** des Skripts, die du an der Aufgabe ausfüllst. In Texten gehen auch Vorlagen wie `{{ child }}`.
+Dazu kommen die **Felder** des Skripts, die du an der Aufgabe ausfüllst. In Texten gehen auch Vorlagen wie `{{ submission.child.name }}`. Ein anderes Skript bekommt alles mit `submission: "{{ submission }}"`.
 
 Es antwortet mit `result` (`approved`, `rejected` oder `unsure`) und auf Wunsch `reason`. Es darf auch lange warten. Nach einem Neustart von Home Assistant beginnt es von vorn.
 
@@ -273,7 +276,7 @@ script:
             result: unsure
       - if: "{{ zone is defined }}"
         then:
-          - wait_template: "{{ person in state_attr(zone, 'persons') }}"
+          - wait_template: "{{ submission.child.person in state_attr(zone, 'persons') }}"
             timeout: "00:30:00"
           - variables:
               antwort:
@@ -281,7 +284,9 @@ script:
                 reason: "{{ '' if wait.completed else 'Du warst nicht da.' }}"
         else:
           - action: script.ki_pruefung
-            data: "{{ dict(submission, anweisung=anweisung | default('')) }}"
+            data:
+              submission: "{{ submission }}"
+              anweisung: "{{ anweisung | default('') }}"
             response_variable: antwort
       - stop: Fertig
         response_variable: antwort

@@ -1,5 +1,6 @@
 """Lets scripts decide on what children hand in."""
 
+from datetime import datetime
 import logging
 from typing import Any
 
@@ -8,8 +9,10 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.start import async_at_started
 from homeassistant.helpers.template import render_complex
+from homeassistant.util import dt as dt_util
 from homeassistant.util.hass_dict import HassKey
 
+from .activity import progress
 from .const import DOMAIN
 from .engine import EngineEvent
 from .manager import KinderarbeitConfigEntry, Manager
@@ -24,42 +27,107 @@ RUNNING: HassKey[set[str]] = HassKey(f"{DOMAIN}_checks")
 APPROVED = "approved"
 REJECTED = "rejected"
 
+_STATES = ("done", "open", "missed")
+
+
+def _time(value: datetime | None) -> str | None:
+    return dt_util.as_local(value).isoformat() if value else None
+
 
 @callback
-def _values(
+def _describe(
     hass: HomeAssistant, manager: Manager, submission: Submission, task: Task
 ) -> dict[str, Any]:
-    """Return everything there is to know for a decision."""
+    """Return everything there is to know for a decision.
+
+    Only plain values, so a script can hand it on with ``{{ submission }}``.
+    """
     engine = manager.engine
+    now = dt_util.utcnow()
     child = engine.child(submission.child_id)
-    person = next(
-        (
-            state.entity_id
-            for state in hass.states.async_all("person")
-            if child.user_id and state.attributes.get("user_id") == child.user_id
-        ),
-        None,
-    )
+    done = progress(engine, child.id, now)
+    attempt = engine.rejections(task) + 1
     return {
-        "submission_id": submission.id,
-        "task_id": task.id,
-        # Not "template": Home Assistant can't render a template with that variable.
-        "template_key": task.template,
-        "title": task.title,
-        "description": task.description,
-        "child": child.name,
-        "device_id": manager.async_device_id(child.id),
-        "person": person,
+        "id": submission.id,
+        "created_at": _time(submission.created_at),
         "text": submission.text,
         "photo": submission.photo_path,
         "photo_media": submission.photo_media,
-        "reference": task.reference,
-        "points": engine.default_points(submission),
         "proposed_points": submission.proposed_points,
-        "mandatory": task.mandatory,
-        "deadline": task.deadline.isoformat() if task.deadline else None,
+        "points": engine.default_points(submission),
         "automatic": submission.automatic,
-        "attempt": engine.rejections(task) + 1,
+        "attempt": attempt,
+        "attempts_left": None
+        if task.max_rejections is None
+        else task.max_rejections - attempt,
+        "previous": [
+            {
+                "id": other.id,
+                "created_at": _time(other.created_at),
+                "text": other.text,
+                "photo_media": other.photo_media,
+                "proposed_points": other.proposed_points,
+                "status": other.status.value,
+                "reason": other.reason,
+                "reviewed_at": _time(other.reviewed_at),
+            }
+            for other in engine.submissions_of(task)
+            if other.id != submission.id
+        ],
+        "task": {
+            "id": task.id,
+            "template": task.template,
+            "title": task.title,
+            "description": task.description,
+            "icon": task.icon,
+            "kind": task.kind.value,
+            "mandatory": task.mandatory,
+            "info": task.info,
+            "from_pool": task.from_pool,
+            "points": task.points,
+            "points_mode": task.points_mode.value,
+            "max_points": task.max_points,
+            "penalty": task.penalty,
+            "needs_photo": task.photo,
+            "reference": task.reference,
+            "day": task.day.isoformat(),
+            "created_at": _time(task.created_at),
+            "available_from": _time(task.available_from),
+            "deadline": _time(task.deadline),
+            "claimed_at": _time(task.claimed_at),
+            "depends_on": [
+                engine.data.tasks[key].title
+                for key in task.depends_on
+                if key in engine.data.tasks
+            ],
+            "max_rejections": task.max_rejections,
+        },
+        "child": {
+            "name": child.name,
+            "device_id": manager.async_device_id(child.id),
+            "person": next(
+                (
+                    state.entity_id
+                    for state in hass.states.async_all("person")
+                    if child.user_id
+                    and state.attributes.get("user_id") == child.user_id
+                ),
+                None,
+            ),
+            "color": child.color,
+            "icon": child.icon,
+            "notify": child.notify,
+            "balance": engine.balance(child.id),
+            "today": {
+                kind: {state: states.count(state) for state in _STATES}
+                for kind, states in done.items()
+            },
+        },
+        "currency": {
+            "name": manager.currency_name,
+            "singular": manager.currency_singular,
+            "icon": manager.currency_icon,
+        },
     }
 
 
@@ -123,9 +191,7 @@ def async_setup_checks(hass: HomeAssistant, entry: KinderarbeitConfigEntry) -> N
         if task is None or task.script is None:
             return
         script = task.script
-        values = _values(hass, manager, submission, task)
-        # In one piece, too, so a script can easily hand it on.
-        values["submission"] = dict(values)
+        values = {"submission": _describe(hass, manager, submission, task)}
         answer: dict[str, Any] | None = None
         try:
             # Limited, since parents don't have to be allowed to see everything.
@@ -135,7 +201,7 @@ def async_setup_checks(hass: HomeAssistant, entry: KinderarbeitConfigEntry) -> N
             answer = await hass.services.async_call(
                 SCRIPT,
                 async_script_action(hass, script),
-                {**values, **extra},
+                {**extra, **values},
                 blocking=True,
                 # Not as the child, who may do much less than the script.
                 context=Context(),

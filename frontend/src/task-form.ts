@@ -33,27 +33,7 @@ export const toggled = <T>(list: T[], item: T) =>
   list.includes(item) ? list.filter((other) => other !== item) : [...list, item];
 
 /** What every script gets with something that was handed in. */
-const SUBMISSION = new Set([
-  "submission",
-  "submission_id",
-  "task_id",
-  "template_key",
-  "title",
-  "description",
-  "child",
-  "device_id",
-  "person",
-  "text",
-  "photo",
-  "photo_media",
-  "reference",
-  "points",
-  "proposed_points",
-  "mandatory",
-  "deadline",
-  "automatic",
-  "attempt",
-]);
+const SUBMISSION = new Set(["submission"]);
 
 /** Leave out what is empty. */
 function filled(data: Record<string, unknown>): Record<string, unknown> {
@@ -279,7 +259,8 @@ export abstract class TaskFormCard<
         : scripts;
     const label = this._t("script");
     const fields = this._scriptFields(script);
-    const names = Object.keys(fields);
+    // Nobody can type in what was handed in.
+    const names = Object.keys(fields).filter((name) => name !== "submission");
     return html`<div class="field">
         <span class="head"
           ><label for="script">${label}</label>${this._helpFor(topic, label)}</span

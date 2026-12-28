@@ -42,20 +42,25 @@ async def script(hass: HomeAssistant) -> Script:
     inner = [
         {
             "action": "test.look",
-            "data": {
-                "values": {
-                    key: f"{{{{ {key} | default(none) }}}}"
-                    for key in ("title", "child", "person", "attempt", "place", "text")
-                }
-            },
+            "data": {"values": {"place": "{{ place }}", "got": "{{ submission }}"}},
         },
-        {"variables": {"answer": {"result": "{{ text }}", "reason": "At {{ place }}"}}},
+        {
+            "variables": {
+                "answer": {
+                    "result": "{{ submission.text }}",
+                    "reason": "At {{ place }}",
+                }
+            }
+        },
         {"stop": "Done", "response_variable": "answer"},
     ]
     outer = [
         {
             "action": "script.inner",
-            "data": "{{ dict(submission, place=place | default('')) }}",
+            "data": {
+                "submission": "{{ submission }}",
+                "place": "{{ place | default('') }}",
+            },
             "response_variable": "answer",
         },
         {"stop": "Done", "response_variable": "answer"},
@@ -93,7 +98,7 @@ async def test_script_decides(
             points=5,
             approval="automatic",
             script="script.outer",
-            script_data={"place": "{{ child }}'s room"},
+            script_data={"place": "{{ submission.child.name }}'s room"},
         )
     )["created"]
     assert task["max_rejections"] == 2
@@ -108,18 +113,21 @@ async def test_script_decides(
     first = await submit("rejected")
     assert (first["status"], first["reason"]) == ("rejected", "At Anna's room")
     assert first["actor"] == "script.outer"
-    assert script.calls == [
-        {
-            "title": "Room",
-            "child": "Anna",
-            "person": "person.anna",
-            "attempt": 1,
-            "place": "Anna's room",
-            "text": "rejected",
-        }
-    ]
+    [call] = script.calls
+    assert call["place"] == "Anna's room"
+    got = call["got"]
+    assert (got["id"], got["text"], got["points"]) == (first["id"], "rejected", 5)
+    assert (got["attempt"], got["attempts_left"], got["previous"]) == (1, 1, [])
+    assert (got["task"]["title"], got["task"]["template"]) == ("Room", None)
+    assert got["child"]["person"] == "person.anna"
+    assert got["child"]["device_id"] == anna
+    assert got["child"]["today"]["optional"] == {"done": 1, "open": 0, "missed": 0}
     assert (await submit("rejected"))["status"] == "rejected"
-    assert script.calls[1]["attempt"] == 2
+    got = script.calls[1]["got"]
+    assert (got["attempt"], got["attempts_left"]) == (2, 0)
+    assert [(p["status"], p["reason"]) for p in got["previous"]] == [
+        ("rejected", "At Anna's room")
+    ]
     assert phones.take("mobile_app_one") == []
 
     # It had its chances: now it is for the parents.
@@ -128,6 +136,28 @@ async def test_script_decides(
     assert len(script.calls) == 2
     [message] = [text for text in phones.texts("mobile_app_one") if "Room" in text]
     assert message.endswith("earlier rejections: 2")
+
+
+async def test_awkward_text(
+    hass: HomeAssistant, act: Act, anna: str, script: Script
+) -> None:
+    """Whatever a child writes arrives, also when it is handed on."""
+    text = """It's "done"\n{{ 1 + 1 }} {'a': 1} \\ 🎉"""
+    [task] = (
+        await act(
+            "create_task",
+            device_id=anna,
+            title="007",
+            deadline="18:00",
+            approval="automatic",
+            script="script.outer",
+        )
+    )["created"]
+    await act("submit_task", task_id=task["id"], text=text)
+    await _done(hass)
+    got = script.calls[0]["got"]
+    assert (got["text"], got["task"]["title"]) == (text, "007")
+    assert "T18:00:00" in got["task"]["deadline"]
 
 
 async def test_unsure(hass: HomeAssistant, act: Act, anna: str, script: Script) -> None:
@@ -239,7 +269,10 @@ async def test_readme(
     [example] = re.findall(r"```yaml\n(script:\n  aufgabe_pruefen:.*?)```", text, re.S)
     config = parse_yaml(example)
     answer = {
-        "answer": {"result": "rejected", "reason": "{{ title }}, {{ anweisung }}"}
+        "answer": {
+            "result": "rejected",
+            "reason": "{{ submission.task.title }}, {{ anweisung }}",
+        }
     }
     config["script"]["ki_pruefung"] = {
         "sequence": [
@@ -320,7 +353,7 @@ async def test_info(
     now = {s["title"]: s for s in (await act("get_submissions"))["submissions"]}
     assert now["none"]["status"] == "approved"
     assert (now["parent"]["status"], now["parent"]["escalated"]) == ("pending", True)
-    assert script.calls[0]["title"] == "automatic"
+    assert script.calls[0]["got"]["task"]["title"] == "automatic"
     assert (await act("get_ledger", device_id=anna))["balance"] == 2
 
     for wrong in (

@@ -225,7 +225,8 @@ class Engine:
             and child_id in (None, purchase.child_id)
         ]
 
-    def _submissions_of(self, task: Task) -> list[Submission]:
+    def submissions_of(self, task: Task) -> list[Submission]:
+        """Return what was handed in for a task, oldest first."""
         return [s for s in self.data.submissions.values() if s.task_id == task.id]
 
     # Children, templates and groups
@@ -560,7 +561,7 @@ class Engine:
     def delete_task(self, now: datetime, task_id: str) -> None:
         """Remove a task. Points that were booked for it stay."""
         task = self.task(task_id)
-        for submission in self._submissions_of(task):
+        for submission in self.submissions_of(task):
             if submission.status is SubmissionStatus.PENDING:
                 submission.status = SubmissionStatus.WITHDRAWN
         del self.data.tasks[task_id]
@@ -756,7 +757,7 @@ class Engine:
         """Return how often it was rejected without asking the parents."""
         return sum(
             submission.status is SubmissionStatus.REJECTED and not submission.escalated
-            for submission in self._submissions_of(task)
+            for submission in self.submissions_of(task)
         )
 
     # Reviewing
@@ -943,7 +944,7 @@ class Engine:
         for other in list(self.data.tasks.values()):
             if task.id not in other.depends_on or not self.is_fulfilled(other):
                 continue
-            for submission in self._submissions_of(other):
+            for submission in self.submissions_of(other):
                 if submission.status in _COUNTS:
                     self._reverse(submission, now, None)
                     submission.status = SubmissionStatus.WITHDRAWN
