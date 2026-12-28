@@ -209,6 +209,15 @@
     },
     "photo_by_deadline": {
       "message": "Mit Foto kann sich eine Aufgabe zur Frist nicht selbst einreichen."
+    },
+    "task_info": {
+      "message": "„{title}“ ist nur zur Info und reicht sich selbst ein."
+    },
+    "info_deadline": {
+      "message": "Bei „Nur zur Info“ braucht es eine Uhrzeit bei „Bis“."
+    },
+    "info_not_possible": {
+      "message": "„Nur zur Info“ geht nicht zusammen mit Foto, Mehrfach, Punktevorschlag oder dem Schwarzen Brett."
     }
   },
   "selector": {
@@ -228,7 +237,7 @@
     "approval": {
       "options": {
         "parent": "Eltern",
-        "automatic": "Eltern, aber ohne Benachrichtigung",
+        "automatic": "Automatisierung",
         "none": "Nicht nötig"
       }
     },
@@ -375,9 +384,25 @@
           "name": "Vorbild dem Kind zeigen",
           "description": "Das Kind sieht das Vorbild in seiner Karte."
         },
+        "info": {
+          "name": "Nur zur Info",
+          "description": "Das Kind sieht die Aufgabe nur. Sie reicht sich zur Frist selbst ein."
+        },
         "approval": {
           "name": "Freigabe",
-          "description": "Ob Eltern die Aufgabe freigeben müssen. Ohne Benachrichtigung kann eine Automation entscheiden."
+          "description": "Wer die Aufgabe freigibt: Eltern, ein Skript oder eine Automation, oder niemand."
+        },
+        "script": {
+          "name": "Skript",
+          "description": "Entscheidet bei „Automatisierung“ über die Freigabe. Ohne Skript entscheidet eine eigene Automation."
+        },
+        "script_data": {
+          "name": "Werte für das Skript",
+          "description": "Was das Skript außer der Einreichung bekommt. Vorlagen sind möglich."
+        },
+        "max_rejections": {
+          "name": "Versuche",
+          "description": "Nach so vielen Ablehnungen entscheiden die Eltern. Leer heißt nie."
         },
         "claim_timeout": {
           "name": "Zeit nach dem Schnappen",
@@ -503,9 +528,25 @@
           "name": "Vorbild dem Kind zeigen",
           "description": "Das Kind sieht das Vorbild in seiner Karte."
         },
+        "info": {
+          "name": "Nur zur Info",
+          "description": "Das Kind sieht die Aufgabe nur. Sie reicht sich zur Frist selbst ein."
+        },
         "approval": {
           "name": "Freigabe",
-          "description": "Ob Eltern die Aufgabe freigeben müssen. Ohne Benachrichtigung kann eine Automation entscheiden."
+          "description": "Wer die Aufgabe freigibt: Eltern, ein Skript oder eine Automation, oder niemand."
+        },
+        "script": {
+          "name": "Skript",
+          "description": "Entscheidet bei „Automatisierung“ über die Freigabe. Ohne Skript entscheidet eine eigene Automation."
+        },
+        "script_data": {
+          "name": "Werte für das Skript",
+          "description": "Was das Skript außer der Einreichung bekommt. Vorlagen sind möglich."
+        },
+        "max_rejections": {
+          "name": "Versuche",
+          "description": "Nach so vielen Ablehnungen entscheiden die Eltern. Leer heißt nie."
         },
         "claim_timeout": {
           "name": "Zeit nach dem Schnappen",
@@ -821,9 +862,25 @@
           "name": "Vorbild dem Kind zeigen",
           "description": "Das Kind sieht das Vorbild in seiner Karte."
         },
+        "info": {
+          "name": "Nur zur Info",
+          "description": "Das Kind sieht die Aufgabe nur. Sie reicht sich zur Frist selbst ein."
+        },
         "approval": {
           "name": "Freigabe",
-          "description": "Ob Eltern die Aufgabe freigeben müssen. Ohne Benachrichtigung kann eine Automation entscheiden."
+          "description": "Wer die Aufgabe freigibt: Eltern, ein Skript oder eine Automation, oder niemand."
+        },
+        "script": {
+          "name": "Skript",
+          "description": "Entscheidet bei „Automatisierung“ über die Freigabe. Ohne Skript entscheidet eine eigene Automation."
+        },
+        "script_data": {
+          "name": "Werte für das Skript",
+          "description": "Was das Skript außer der Einreichung bekommt. Vorlagen sind möglich."
+        },
+        "max_rejections": {
+          "name": "Versuche",
+          "description": "Nach so vielen Ablehnungen entscheiden die Eltern. Leer heißt nie."
         },
         "claim_timeout": {
           "name": "Zeit nach dem Schnappen",
@@ -1182,6 +1239,8 @@
     "taken_back": "Zurückgenommen",
     "pool_many": "Neu am Schwarzen Brett",
     "pool_again_many": "Wieder am Schwarzen Brett",
-    "do_it_yourself": "Bitte selbst einlösen oder erstatten"
+    "do_it_yourself": "Bitte selbst einlösen oder erstatten",
+    "refused_before": "{count}-mal abgelehnt",
+    "info": "Nur zur Info"
   }
 }

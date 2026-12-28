@@ -1,13 +1,19 @@
 import { css } from "lit";
+import { statusStyles } from "./photo";
 
-/** Calm, and in the colors of the dashboard: this is where the parents work. */
+/** In the colors of the dashboard and of the children: this is where the parents work. */
 export const styles = css`
+  ${statusStyles}
   :host {
     --text: var(--primary-text-color, light-dark(#1c1c1c, #e4e4e4));
     --soft: var(--secondary-text-color, light-dark(#606060, #a8a8a8));
     --line: var(--divider-color, light-dark(#e0e0e0, #3a3a3a));
     --back: var(--ha-card-background, var(--card-background-color, light-dark(#fff, #1c1c1c)));
-    --fill: color-mix(in srgb, var(--text) 7%, var(--back));
+    --fill: color-mix(in srgb, var(--main) 12%, var(--back));
+    --page: color-mix(in srgb, var(--main) 11%, var(--back));
+    --band: light-dark(#0b6e8f, #0d5069);
+    --bar: var(--main);
+    --shadow: 0 1px 3px light-dark(#0b2a3a40, #0008);
     --main: light-dark(#0b6e8f, #7cc7e0);
     --on-main: light-dark(#fff, #10222a);
     --good: light-dark(#257a3e, #84d39b);
@@ -21,6 +27,7 @@ export const styles = css`
   ha-card {
     display: block;
     overflow: hidden;
+    background: var(--page);
     color: var(--text);
     font-size: 16px;
     line-height: 1.3;
@@ -80,6 +87,40 @@ export const styles = css`
     text-align: start;
     overflow-wrap: anywhere;
   }
+  .face,
+  .colored {
+    --board: #4d5b6b;
+    /* Black or white, whatever is easier to read on the color. */
+    --on-kid: #fff;
+    --on-kid: oklch(from var(--kid, var(--board)) clamp(0, (0.57 - l) * 1000, 1) 0 0);
+  }
+  .colored {
+    --soft: var(--on-kid);
+    --bad: var(--on-kid);
+    --mark-open: var(--on-kid);
+    --mark-done: var(--on-kid);
+    --mark-missed: var(--on-kid);
+    background: var(--kid, var(--board));
+    color: var(--on-kid);
+  }
+  .colored .face {
+    background: #fff;
+    color: #1c1c1c;
+  }
+  .icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--task);
+    color: #fff;
+  }
+  .off .icon {
+    background: var(--fill);
+    color: var(--soft);
+  }
   .face {
     display: grid;
     flex: none;
@@ -88,8 +129,8 @@ export const styles = css`
     width: 40px;
     height: 40px;
     border-radius: 50%;
-    background: oklch(from var(--kid, #6b7280) min(l, 0.5) c h);
-    color: #fff;
+    background: var(--kid, var(--board));
+    color: var(--on-kid);
     font-size: 19px;
     font-weight: 600;
   }
@@ -104,10 +145,10 @@ export const styles = css`
     align-items: center;
     gap: 10px;
     padding: 14px 16px;
-    border-bottom: 1px solid var(--line);
+    background: var(--band);
+    color: #fff;
   }
   header ha-icon {
-    color: var(--main);
     font-size: 26px;
   }
   h2 {
@@ -119,9 +160,9 @@ export const styles = css`
     margin-inline-start: auto;
     padding: 3px 8px;
     border-radius: 14px;
-    background: var(--bad);
-    color: light-dark(#fff, #33100d);
-    font-weight: 600;
+    background: #fff;
+    color: #b3261e;
+    font-weight: 700;
     text-align: center;
   }
   section {
@@ -130,7 +171,7 @@ export const styles = css`
     padding: 14px 16px;
   }
   section + section {
-    border-top: 1px solid var(--line);
+    padding-top: 4px;
   }
   h3 {
     font-size: 17px;
@@ -160,8 +201,10 @@ export const styles = css`
     align-items: center;
     gap: 10px;
     padding: 12px;
+    border-inline-start: 8px solid var(--kid, var(--main));
     border-radius: 12px;
-    background: var(--fill);
+    background: color-mix(in srgb, var(--kid, var(--main)) 14%, var(--back));
+    box-shadow: var(--shadow);
   }
   article .what {
     flex: 1 1 150px;
@@ -214,7 +257,11 @@ export const styles = css`
     color: var(--bad);
   }
   .wide {
-    border: 1px solid var(--line);
+    border: 2px solid var(--main);
+    color: var(--main);
+  }
+  .wide.danger {
+    border-color: currentcolor;
   }
   .danger {
     color: var(--bad);
@@ -260,16 +307,24 @@ export const styles = css`
 
   .kid {
     display: grid;
-    gap: 10px;
-    padding: 12px;
-    border: 1px solid var(--line);
+    overflow: hidden;
     border-radius: 12px;
+    background: var(--back);
+    box-shadow: var(--shadow);
   }
   .row {
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 48px;
+    min-height: 64px;
+    padding: 10px 12px;
+  }
+  .row:focus-visible {
+    outline-color: var(--on-kid);
+    outline-offset: -4px;
+  }
+  .kid > .tasks {
+    padding: 4px 12px;
   }
   .row b {
     font-size: 17px;
@@ -302,11 +357,6 @@ export const styles = css`
   .minus {
     color: var(--bad);
   }
-  .marks {
-    --mark-open: var(--soft);
-    --mark-done: var(--good);
-    --mark-missed: var(--bad);
-  }
   .proof {
     flex: 1 1 100%;
     padding: 0;
@@ -325,6 +375,7 @@ export const styles = css`
   .controls {
     display: flex;
     gap: 8px;
+    padding: 10px 12px;
   }
   .controls button {
     flex: 1;
@@ -342,6 +393,9 @@ export const styles = css`
     padding: 6px 4px;
     border-top: 1px solid var(--line);
   }
+  .tasks > :first-child {
+    border-top: 0;
+  }
   .task > ha-icon {
     color: var(--soft);
   }
@@ -353,7 +407,12 @@ export const styles = css`
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 44px;
+    min-height: 52px;
+    padding: 6px 12px 6px 10px;
+    border-inline-start: 6px solid var(--kid, var(--soft));
+    border-radius: 10px;
+    background: var(--back);
+    box-shadow: var(--shadow);
   }
   .type {
     display: grid;
@@ -369,12 +428,12 @@ export const styles = css`
     font-size: 18px;
   }
   .type.good {
-    background: color-mix(in srgb, var(--good) 16%, var(--back));
-    color: var(--good);
+    background: var(--good);
+    color: light-dark(#fff, #0e2415);
   }
   .type.bad {
-    background: color-mix(in srgb, var(--bad) 13%, var(--back));
-    color: var(--bad);
+    background: var(--bad);
+    color: light-dark(#fff, #33100d);
   }
   .facts {
     display: flex;
@@ -503,6 +562,17 @@ export const styles = css`
     border: 1px solid var(--soft);
     border-radius: 10px;
     background: none;
+    font-size: 16px;
+  }
+  form select {
+    width: 100%;
+    height: 48px;
+    padding: 0 12px;
+    border: 1px solid var(--soft);
+    border-radius: 10px;
+    background: var(--back);
+    color: var(--text);
+    font: inherit;
     font-size: 16px;
   }
   .field {
@@ -636,6 +706,9 @@ export const styles = css`
   @media (prefers-reduced-motion: reduce) {
     * {
       transition: none !important;
+    }
+    .endless i {
+      animation-duration: 3s;
     }
   }
 `;

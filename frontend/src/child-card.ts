@@ -3,7 +3,7 @@ import { classMap } from "lit/directives/class-map.js";
 import { repeat } from "lit/directives/repeat.js";
 import { styleMap } from "lit/directives/style-map.js";
 import type { ChildCardConfig } from "./child-card-editor";
-import { shrink, uploadProof } from "./photo";
+import { type Picture, shrink, statusBar, statusStyles, uploadProof } from "./photo";
 import { doneOf, progressMarks, progressStyles } from "./progress";
 import { styles } from "./child-card-styles";
 import { confetti } from "./confetti";
@@ -34,6 +34,7 @@ import {
   type Offer,
   type PurchaseStatus,
   type Task,
+  TASK_COLORS,
   byDueTime,
   dueAt,
 } from "./view";
@@ -42,8 +43,9 @@ import {
 interface Sheet {
   task?: Task;
   points: number;
-  /** The photo that was taken, and where the browser shows it. */
-  proof?: { blob: Blob; url: string };
+  proof?: Picture;
+  /** A photo was taken, but can't be shown yet. */
+  preparing?: boolean;
 }
 
 /** The open shop: everything, one reward to decide on, or what was just bought. */
@@ -52,14 +54,13 @@ interface Shop {
   bought?: PurchaseStatus;
 }
 
-const TASK_COLORS = ["#c8324a", "#2f6fd6", "#7a4fc0", "#2f8f5b", "#c9540a", "#0f7f8c"];
 const STAMP_TIME = 950;
 const GIFT = "mdi:gift";
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export class ChildCard extends LitElement {
-  static override styles = [styles, progressStyles];
+  static override styles = [styles, progressStyles, statusStyles];
 
   static override properties = {
     hass: { attribute: false },
@@ -73,6 +74,7 @@ export class ChildCard extends LitElement {
     _sheet: { state: true },
     _shop: { state: true },
     _failure: { state: true },
+    _sent: { state: true },
     _speech: { state: true },
   };
 
@@ -98,6 +100,8 @@ export class ChildCard extends LitElement {
   private _shop?: Shop;
   /** What went wrong in the open dialog. */
   private _failure?: string;
+  /** How much of the photo has been sent. */
+  private _sent?: number;
   /** What is read aloud; it takes a moment until the voice arrives. */
   private _speech?: { id: string; loading: boolean };
 
@@ -139,15 +143,22 @@ export class ChildCard extends LitElement {
     super.connectedCallback();
     loadFonts();
     if (this.hass && this._config) this._subscribe();
+    document.addEventListener("visibilitychange", this._refresh);
   }
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
+    document.removeEventListener("visibilitychange", this._refresh);
     this._releasePage?.();
     this._unsubscribe?.();
     this._unsubscribe = undefined;
     stopSpeaking();
   }
+
+  /** Behind the camera, the page may have missed to draw something. */
+  private _refresh = (): void => {
+    if (!document.hidden) requestAnimationFrame(() => this.requestUpdate());
+  };
 
   private _subscribe(): void {
     this._unsubscribe?.();
@@ -339,10 +350,16 @@ export class ChildCard extends LitElement {
       this._failure = undefined;
       let photo: string | undefined;
       try {
-        if (proof) photo = await uploadProof(this.hass!, proof.blob);
+        if (proof) {
+          this._sent = 0;
+          photo = await uploadProof(this.hass!, proof.blob, (done) => {
+            this._sent = done;
+          });
+        }
       } catch (err) {
         console.warn("Kinderarbeit:", errorText(err));
         this._failure = this._t("photo_unsent");
+        this._sent = undefined;
         return;
       }
       const ok = task
@@ -360,6 +377,7 @@ export class ChildCard extends LitElement {
             points,
             ...(photo && { photo }),
           });
+      this._sent = undefined;
       if (!ok) return;
       if (task && press) this._throwConfetti(press);
       playDone(this._view!.child.sound);
@@ -372,21 +390,22 @@ export class ChildCard extends LitElement {
     const file = input.files?.[0];
     // So the same photo can be chosen again.
     input.value = "";
-    if (!file) return;
+    if (!file || !this._sheet || this._sheet.preparing) return;
+    const { task } = this._sheet;
+    // The dialog may have been closed, or opened for something else.
+    const update = (change: Partial<Sheet>) => {
+      if (this._sheet?.preparing && this._sheet.task === task)
+        this._sheet = { ...this._sheet, preparing: false, ...change };
+    };
     this._failure = undefined;
+    this._sheet = { ...this._sheet, preparing: true };
     try {
-      const blob = await shrink(file);
-      if (!this._sheet) return;
-      this._forgetPhoto();
-      this._sheet = { ...this._sheet, proof: { blob, url: URL.createObjectURL(blob) } };
+      update({ proof: await shrink(file) });
     } catch (err) {
       console.warn("Kinderarbeit:", errorText(err));
-      this._failure = this._t("photo_failed");
+      if (this._sheet?.preparing) this._failure = this._t("photo_failed");
+      update({});
     }
-  }
-
-  private _forgetPhoto(): void {
-    if (this._sheet?.proof) URL.revokeObjectURL(this._sheet.proof.url);
   }
 
   private _buy(offer: Offer): void {
@@ -480,6 +499,7 @@ export class ChildCard extends LitElement {
 
   private _due(task: Task): string | undefined {
     const due = dueAt(task);
+    if (due && task.info) return this._t("info_at", { time: this._time(due) });
     return due && this._t("until", { time: this._time(due) });
   }
 
@@ -670,13 +690,13 @@ export class ChildCard extends LitElement {
   }
 
   /** What there is to know about a task besides its title. */
-  private _details(task: Task) {
+  private _details(task: Task, due = true) {
     if (task.lock_reason)
       return html`<small
         ><ha-icon .icon=${this._lockIcon(task)}></ha-icon><span>${this._why(task)}</span></small
       >`;
     const facts = [
-      this._due(task),
+      due && this._due(task),
       task.points_mode === "proposal" && this._t("you_propose"),
       task.photo && this._t("with_photo"),
     ].filter(Boolean);
@@ -685,9 +705,9 @@ export class ChildCard extends LitElement {
       : task.description
         ? html`<small class="how">${task.description}</small>`
         : nothing}
-    ${task.mandatory || facts.length
+    ${(task.mandatory && !task.info) || facts.length
       ? html`<small
-          >${task.mandatory ? html`<em>${this._t("must")}</em>` : nothing}
+          >${task.mandatory && !task.info ? html`<em>${this._t("must")}</em>` : nothing}
           ${facts.join(" · ")}</small
         >`
       : nothing}`;
@@ -739,6 +759,7 @@ export class ChildCard extends LitElement {
       <div
         class=${classMap({
           ticket: true,
+          info: task.info,
           off: locked,
           missed: task.lock_reason === "missed",
           go: this._stamped === task.id,
@@ -755,15 +776,21 @@ export class ChildCard extends LitElement {
           : html`<span class="stub">
                 ${worth === nothing
                   ? html`<ha-icon
-                      .icon=${task.photo ? "mdi:camera" : "mdi:check-bold"}
+                      .icon=${task.info
+                        ? "mdi:information-variant"
+                        : task.photo
+                          ? "mdi:camera"
+                          : "mdi:check-bold"}
                     ></ha-icon>`
                   : worth}
               </span>
-              <button
-                class="all"
-                aria-label="${this._t("done")}: ${task.title}"
-                @click=${() => this._finish(task)}
-              ></button>`}
+              ${task.info
+                ? nothing
+                : html`<button
+                    class="all"
+                    aria-label="${this._t("done")}: ${task.title}"
+                    @click=${() => this._finish(task)}
+                  ></button>`}`}
         ${this._sayTask(task)} ${this._seal()}
       </div>
       ${this._backButton(task)}
@@ -819,14 +846,18 @@ export class ChildCard extends LitElement {
           ${this._sayTask(task)}
         </div>
         <h3>${task.title}</h3>
-        ${locked ? nothing : html`<div class="text">${this._details(task)}</div>`}
+        ${locked ? nothing : html`<div class="text">${this._details(task, !task.info)}</div>`}
         ${this._worth(task)}
         <hr />
         ${locked
           ? html`<p class="locked">
               <ha-icon .icon=${this._lockIcon(task)}></ha-icon>${this._why(task)}
             </p>`
-          : html`<button class="press" @click=${() => this._finish(task)}>
+          : task.info
+            ? html`<p class="locked">
+                <ha-icon icon="mdi:information-variant"></ha-icon>${this._due(task)}
+              </p>`
+            : html`<button class="press" @click=${() => this._finish(task)}>
               <ha-icon .icon=${task.photo ? "mdi:camera" : "mdi:stamper"}></ha-icon
               >${this._t("done")}
             </button>`}
@@ -924,7 +955,6 @@ export class ChildCard extends LitElement {
 
   private _closed(): void {
     this._releasePage?.();
-    this._forgetPhoto();
     this._sheet = this._shop = this._failure = undefined;
   }
 
@@ -1063,24 +1093,32 @@ export class ChildCard extends LitElement {
   }
 
   /** The way to the camera, which then shows what it took. */
-  private _camera(proof: Sheet["proof"]) {
+  private _camera({ proof, preparing }: Sheet) {
     return html`<label class=${classMap({ camera: true, taken: !!proof })}>
       <input
         type="file"
         accept="image/*"
         capture="environment"
-        ?disabled=${this._busy}
+        ?disabled=${this._busy || preparing}
         @change=${this._photograph}
       />
-      ${proof ? html`<img src=${proof.url} alt="" />` : nothing}
-      <span
-        ><ha-icon .icon=${proof ? "mdi:camera-retake" : "mdi:camera"}></ha-icon
-        >${this._t(proof ? "retake_photo" : "take_photo")}</span
-      >
+      ${proof ? html`<img src=${proof.url} alt="" decoding="sync" />` : nothing}
+      ${preparing
+        ? statusBar(this._t("photo_preparing"))
+        : this._sent !== undefined
+          ? statusBar(
+              this._t("photo_sending", { n: Math.round(this._sent * 100) }),
+              this._sent,
+            )
+          : html`<span
+              ><ha-icon .icon=${proof ? "mdi:camera-retake" : "mdi:camera"}></ha-icon
+              >${this._t(proof ? "retake_photo" : "take_photo")}</span
+            >`}
     </label>`;
   }
 
-  private _dialog({ task, points, proof }: Sheet) {
+  private _dialog(sheet: Sheet) {
+    const { task, points, proof, preparing } = sheet;
     const title = task?.title ?? this._t("what_did_you_do");
     const proposal = !task || task.points_mode === "proposal";
     // A tap beside it doesn't close it: too easy to lose what was typed.
@@ -1100,7 +1138,7 @@ export class ChildCard extends LitElement {
               ></kinderarbeit-photo>
             </figure>`
           : nothing}
-        ${!task || task.photo || task.kind === "extra" ? this._camera(proof) : nothing}
+        ${!task || task.photo || task.kind === "extra" ? this._camera(sheet) : nothing}
         ${proposal
           ? html`<textarea
               name="text"
@@ -1141,7 +1179,7 @@ export class ChildCard extends LitElement {
               </button>
             </div>`
           : nothing}
-        <button class="press" ?disabled=${this._busy || (task?.photo && !proof)}>
+        <button class="press" ?disabled=${this._busy || preparing || (task?.photo && !proof)}>
           ${this._t("hand_in")}
         </button>
         ${this._problemLine()}

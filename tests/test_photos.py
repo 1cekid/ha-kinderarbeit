@@ -296,7 +296,7 @@ def hand_in(hass: HomeAssistant, act: Act, upload: Upload) -> HandIn:
     """Return what hands in a new task with a photo, and tells what became of it."""
 
     async def submit(
-        child: str, approval: str = "automatic", points: int | None = None
+        child: str, approval: str = "automatic", points: int | None = None, **more: Any
     ) -> Any:
         [task] = (
             await act(
@@ -306,7 +306,9 @@ def hand_in(hass: HomeAssistant, act: Act, upload: Upload) -> HandIn:
                 description="Also under the bed",
                 photo=True,
                 approval=approval,
+                script="script.look",
                 points_mode="proposal" if points else "fixed",
+                **more,
             )
         )["created"]
         sent = await act(
@@ -325,12 +327,12 @@ def hand_in(hass: HomeAssistant, act: Act, upload: Upload) -> HandIn:
 
 async def _use(hass: HomeAssistant, judge: Judge, **inputs: Any) -> None:
     blueprint = {
-        "path": "kinderarbeit/ki_freigabe.yaml",
+        "path": "kinderarbeit/ki_pruefung.yaml",
         "input": {"ai": judge.entity_id, **inputs},
     }
-    config = {"alias": "AI", "use_blueprint": blueprint}
-    assert await async_setup_component(hass, "automation", {"automation": config})
-    assert hass.states.get("automation.ai").state == "on"
+    config = {"look": {"alias": "Look", "use_blueprint": blueprint}}
+    assert await async_setup_component(hass, "script", {"script": config})
+    assert hass.states.get("script.look").state == "off"
 
 
 async def test_ai_decides(
@@ -338,9 +340,10 @@ async def test_ai_decides(
 ) -> None:
     """An AI looks at the photo, and parents decide when it can't."""
     await _use(hass, judge, hints="Be strict")
-    assert await hand_in(anna) == ("approved", False, "Ich sehe es")
+    strict = {"anweisung": "Look for socks, {{ child }}"}
+    assert await hand_in(anna, script_data=strict) == ("approved", False, "Ich sehe es")
     [(instructions, content)] = judge.seen
-    for text in ("Room", "Also under the bed", "Be strict"):
+    for text in ("Room", "Also under the bed", "Be strict", "Look for socks, Anna"):
         assert text in instructions
     assert content == PHOTO
 
@@ -349,6 +352,8 @@ async def test_ai_decides(
 
     judge.verdict = "nicht geschafft"
     assert await hand_in(anna) == ("rejected", False, "Ich sehe es")
+    careful = {"darf_ablehnen": False}
+    assert await hand_in(anna, script_data=careful) == ("pending", True, None)
     for verdict in ("unsicher", "kaputt"):
         judge.verdict = verdict
         assert await hand_in(anna) == ("pending", True, None), verdict
@@ -359,32 +364,17 @@ async def test_ai_decides(
     assert (await hand_in(anna, "none"))[0] == "approved"
     assert len(judge.seen) == seen
 
-
-async def test_ai_limits(
-    hass: HomeAssistant,
-    act: Act,
-    anna: str,
-    ben: str,
-    judge: Judge,
-    hand_in: HandIn,
-) -> None:
-    """The AI only does what parents allow, and never overrules them."""
-    await _use(hass, judge, children=[anna], may_reject=False)
-    judge.verdict = "nicht geschafft"
-    assert await hand_in(anna) == ("pending", True, None)
-    assert await hand_in(ben) == ("pending", False, None)
-    assert len(judge.seen) == 1
-
     async def parent_is_faster() -> None:
-        # Without ``act``, which would wait for the automation this is part of.
+        # Without ``act``, which would wait for the script this is part of.
         [entry] = hass.config_entries.async_loaded_entries(DOMAIN)
         for submission in entry.runtime_data.engine.pending_approvals():
-            await hass.services.async_call(
-                DOMAIN,
-                "approve_submission",
-                {"submission_id": submission.id},
-                blocking=True,
-            )
+            if not submission.escalated:
+                await hass.services.async_call(
+                    DOMAIN,
+                    "approve_submission",
+                    {"submission_id": submission.id},
+                    blocking=True,
+                )
 
     judge.meanwhile = parent_is_faster
     assert await hand_in(anna) == ("approved", False, None)
@@ -412,6 +402,7 @@ async def test_ai_compares(
         title="Room",
         photo=True,
         approval="automatic",
+        script="script.look",
         # What the media selector returns.
         reference={"media_content_id": reference, "media_content_type": "image/png"},
     )

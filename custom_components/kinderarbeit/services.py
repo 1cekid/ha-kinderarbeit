@@ -93,6 +93,14 @@ _MEDIA = probatio.All(
     probatio.Match(r"^media-source://[^/]+/.+"),
 )
 
+
+def _script_data(value: Any) -> dict[str, Any]:
+    """Check the values for a script, but keep templates as text."""
+    data: dict[str, Any] = probatio.Schema({cv.string: object})(value)
+    cv.template_complex(data)
+    return data
+
+
 _SPEC_SCHEMA: dict[Any, Any] = {
     # None empties what a template would fill in.
     probatio.Optional("description"): probatio.Any(None, cv.string),
@@ -107,7 +115,13 @@ _SPEC_SCHEMA: dict[Any, Any] = {
     probatio.Optional(ATTR_PHOTO): cv.boolean,
     probatio.Optional("reference"): probatio.Any(None, _MEDIA),
     probatio.Optional("show_reference"): cv.boolean,
+    probatio.Optional("info"): cv.boolean,
     probatio.Optional("approval"): probatio.Coerce(Approval),
+    probatio.Optional(ATTR_SCRIPT): probatio.Any(None, cv.entity_domain("script")),
+    probatio.Optional(ATTR_SCRIPT_DATA): _script_data,
+    probatio.Optional("max_rejections"): probatio.Any(
+        None, probatio.All(probatio.Coerce(int), probatio.Range(min=1))
+    ),
     probatio.Optional("claim_timeout"): probatio.Any(None, _SECONDS),
 }
 _TASK_SCHEMA: dict[Any, Any] = {
@@ -209,8 +223,12 @@ def _task_response(caller: Caller, task: Task) -> dict[str, Any]:
     engine = caller.manager.engine
     now = dt_util.utcnow()
     finished = task.status is TaskStatus.APPROVED
+    data = task.as_dict()
+    if caller.role is Role.CHILD:
+        # How it is checked is none of the children's business.
+        del data[ATTR_SCRIPT], data[ATTR_SCRIPT_DATA]
     return {
-        **task.as_dict(),
+        **data,
         "device_id": caller.manager.async_device_id(task.child_id),
         "lock_reason": None if finished else engine.lock_reason(task, now),
         "waits_for": []
@@ -694,13 +712,6 @@ async def _get_config(caller: Caller) -> ServiceResponse:
 _OPTIONAL_CHILD = {probatio.Optional(ATTR_DEVICE_ID): cv.string}
 _TASK_ID = {probatio.Required(ATTR_TASK_ID): cv.string}
 _PURCHASE_ID = {probatio.Required(ATTR_PURCHASE_ID): cv.string}
-
-
-def _script_data(value: Any) -> dict[str, Any]:
-    """Check the values for a script, but keep templates as text."""
-    data: dict[str, Any] = probatio.Schema({cv.string: object})(value)
-    cv.template_complex(data)
-    return data
 
 
 _REWARD_ID = {probatio.Required(ATTR_REWARD_ID): cv.string}

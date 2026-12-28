@@ -9,12 +9,12 @@ import {
 } from "lit";
 import { live } from "lit/directives/live.js";
 import { styleMap } from "lit/directives/style-map.js";
-import { initial, kidColor } from "./format";
+import { colorOf, initial, kidColor } from "./format";
 import { type Hass, failureText, holdPage, loadInputs, showToast } from "./ha";
 import { type Translate, translator } from "./i18n";
 import { styles } from "./parent-card-styles";
 import { subscribeView } from "./subscription";
-import type { ChildView, Kind, ParentView } from "./view";
+import { type ChildView, type Kind, type ParentView, TASK_COLORS } from "./view";
 
 /** What stands out from ordinary tasks. */
 const KIND_ICONS: Partial<Record<Kind, string>> = {
@@ -32,11 +32,12 @@ type Topic =
   | "mandatory"
   | "from"
   | "until"
-  | "approval"
   | "photo"
   | "reference"
   | "show_reference"
-  | "notify_parents"
+  | "who_approves"
+  | "check_script"
+  | "info"
   | "notify_child"
   | "reward_approval"
   | "script";
@@ -58,6 +59,7 @@ export abstract class GrownUpCard<
     _sheet: { state: true },
     _failure: { state: true },
     _help: { state: true },
+    _missing: { state: true },
   };
 
   static getStubConfig() {
@@ -76,6 +78,8 @@ export abstract class GrownUpCard<
   protected _failure?: string;
   /** What is explained right now. */
   private _help?: Topic;
+  /** Fields of a script that are still needed. */
+  protected _missing: string[] = [];
   protected _t: Translate = translator("en");
   private _busy = false;
   private _unsubscribe?: () => void;
@@ -245,6 +249,13 @@ export abstract class GrownUpCard<
     >`;
   }
 
+  /** An icon in the color the children see it in. */
+  protected _icon(icon: string, title: string) {
+    return html`<span class="icon" style=${styleMap({ "--task": colorOf(icon || title, TASK_COLORS) })}
+      ><ha-icon .icon=${icon}></ha-icon
+    ></span>`;
+  }
+
   protected _face(kid?: Face) {
     if (!kid)
       return html`<span class="face"><ha-icon icon="mdi:bulletin-board"></ha-icon></span>`;
@@ -335,8 +346,9 @@ export abstract class GrownUpCard<
     topic: "from" | "until",
     value: string | null,
     set: (value: string | null) => void,
+    needed?: string,
   ) {
-    const label = this._t(`${topic}_time`);
+    const label = needed ?? this._t(`${topic}_time`);
     return html`<div class="field">
       <span class="head"
         ><label for=${topic}>${label}</label>${this._helpFor(topic, label)}</span
@@ -344,6 +356,7 @@ export abstract class GrownUpCard<
       <input
         type="time"
         id=${topic}
+        ?required=${!!needed}
         .value=${live(value?.slice(0, 5) ?? "")}
         @input=${(event: Event) =>
           set((event.target as HTMLInputElement).value || null)}
@@ -353,7 +366,7 @@ export abstract class GrownUpCard<
 
   /** A box to tick, with an explanation. */
   protected _check(
-    topic: Exclude<Topic, "from" | "until" | "script">,
+    topic: Exclude<Topic, "from" | "until" | "script" | "who_approves" | "check_script">,
     on: boolean,
     set: (on: boolean) => void,
   ) {
@@ -379,6 +392,7 @@ export abstract class GrownUpCard<
         this._sheet = undefined;
         this._failure = undefined;
         this._help = undefined;
+        this._missing = [];
       }}
     >
       <form @submit=${this._submitSheet}>

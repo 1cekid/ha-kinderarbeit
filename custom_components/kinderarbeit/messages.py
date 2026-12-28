@@ -171,6 +171,7 @@ class Messenger:
         start = task.available_from
         return (
             task.title,
+            self._text("info") if task.info else None,
             self._worth(task),
             duty,
             self._text("from_time", time=self._time(start))
@@ -283,6 +284,9 @@ class Messenger:
                 self._text("proposed") if data["proposed_points"] else None,
                 _quote(data["text"]) if data["text"] != data["title"] else None,
                 self._text("by_deadline") if data["automatic"] else None,
+                self._text("refused_before", count=data["rejections"])
+                if data["rejections"]
+                else None,
             ),
         )
         buttons = [

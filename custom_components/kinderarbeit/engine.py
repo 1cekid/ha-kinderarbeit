@@ -422,6 +422,9 @@ class Engine:
             values = {name: getattr(template, name) for name in SPEC_FIELDS}
             values["available_from"] = template.available_from
             values["deadline"] = template.deadline
+            if changes.get("script", template.script) != template.script:
+                # The values were for another script.
+                values["script_data"] = {}
         values |= {k: v for k, v in changes.items() if k != "depends_on"}
         if "title" not in values:
             raise EngineError("title_required")
@@ -540,6 +543,9 @@ class Engine:
         if task.status is TaskStatus.APPROVED:
             raise EngineError("task_finished", title=task.title)
         values = dict(changes)
+        if values.get("script", task.script) != task.script:
+            # The values were for another script.
+            values.setdefault("script_data", {})
         for name in ("available_from", "deadline"):
             if name in values:
                 values[name] = self._at(task.day, values[name])
@@ -662,6 +668,8 @@ class Engine:
         task = self._own_open_task(task_id, child_id)
         if task.deadline is not None and task.deadline <= now:
             raise EngineError("deadline_passed", title=task.title)
+        if task.info:
+            raise EngineError("task_info", title=task.title)
         if self.lock_reason(task, now) is not None:
             raise EngineError("task_locked", title=task.title)
         if task.points_mode is PointsMode.PROPOSAL:
@@ -745,7 +753,17 @@ class Engine:
                 now,
                 reason="deadline" if automatic else None,
             )
-        self._submission_event("submission_created", submission)
+        # Whoever fails too often has to convince the parents.
+        enough = (
+            task.max_rejections is not None
+            and self.rejections(task) >= task.max_rejections
+        )
+        checked = approval is Approval.AUTOMATIC and not enough
+        self._submission_event(
+            "submission_created",
+            submission,
+            run_check=checked and task.script is not None,
+        )
         if approval is Approval.NONE:
             self._approve(
                 submission,
@@ -753,9 +771,16 @@ class Engine:
                 self.default_points(submission) or 0,
                 instant=not automatic,
             )
-        elif approval is Approval.PARENT:
+        elif not checked:
             self._escalate(submission)
         return submission
+
+    def rejections(self, task: Task) -> int:
+        """Return how often it was rejected without asking the parents."""
+        return sum(
+            submission.status is SubmissionStatus.REJECTED and not submission.escalated
+            for submission in self._submissions_of(task)
+        )
 
     # Reviewing
 
@@ -866,7 +891,12 @@ class Engine:
 
     def _escalate(self, submission: Submission) -> None:
         submission.escalated = True
-        self._submission_event("approval_required", submission)
+        task = self.data.tasks.get(submission.task_id or "")
+        self._submission_event(
+            "approval_required",
+            submission,
+            rejections=self.rejections(task) if task else 0,
+        )
 
     def _approve(
         self,
@@ -1227,6 +1257,7 @@ class Engine:
             or task.deadline is None
             # Otherwise it hands itself in.
             or task.on_deadline is not OnDeadline.MISS
+            or task.info
         ):
             return None
         at = task.deadline - self._reminder
@@ -1263,7 +1294,7 @@ class Engine:
             self._set_status(task, TaskStatus.APPROVED, now, reason="deadline")
         elif (
             task.child_id is None
-            or task.on_deadline is OnDeadline.MISS
+            or (task.on_deadline is OnDeadline.MISS and not task.info)
             or self.missing_dependencies(task)
         ):
             self._miss(task, now, "deadline")
@@ -1272,7 +1303,7 @@ class Engine:
                 task,
                 now,
                 Approval.NONE
-                if task.on_deadline is OnDeadline.APPROVE
+                if task.on_deadline is OnDeadline.APPROVE and not task.info
                 else task.approval,
                 automatic=True,
             )
@@ -1435,6 +1466,16 @@ def _check_spec(spec: Template | Task, *, pool: bool = False) -> None:
     pool = pool or (isinstance(spec, Task) and spec.from_pool)
     if pool and spec.repeatable:
         raise EngineError("pool_task_repeatable")
+    if spec.info:
+        if spec.deadline is None:
+            raise EngineError("info_deadline")
+        if (
+            pool
+            or spec.photo
+            or spec.repeatable
+            or spec.points_mode is PointsMode.PROPOSAL
+        ):
+            raise EngineError("info_not_possible")
     if spec.deadline is None and spec.on_deadline is not OnDeadline.MISS:
         raise EngineError("deadline_required")
     if spec.photo and spec.on_deadline is not OnDeadline.MISS:

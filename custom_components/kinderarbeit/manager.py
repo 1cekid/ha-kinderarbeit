@@ -251,10 +251,11 @@ class Manager:
             return ACTOR_TIME
         if context.user_id is not None:
             return context.user_id
-        # While an automation runs, its state has the context of its actions.
-        for state in self.hass.states.async_all("automation"):
-            if state.context.id == context.id:
-                return state.entity_id
+        # While one of them runs, its state has the context of its actions.
+        for domain in ("automation", "script"):
+            for state in self.hass.states.async_all(domain):
+                if state.context.id == context.id:
+                    return state.entity_id
         return ACTOR_AUTOMATION
 
     @callback
@@ -262,10 +263,12 @@ class Manager:
         self,
         action: Callable[[Engine, datetime], T],
         context: Context | None = None,
+        *,
+        actor: str | None = None,
     ) -> T:
         """Change something and let everyone know."""
         self.engine.tz = dt_util.get_default_time_zone()
-        self.engine.actor = self._async_actor(context)
+        self.engine.actor = actor or self._async_actor(context)
         try:
             result = action(self.engine, dt_util.utcnow())
         except EngineError as err:
