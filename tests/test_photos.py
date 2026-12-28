@@ -337,7 +337,7 @@ async def test_ai_decides(
 ) -> None:
     """An AI looks at the photo, and parents decide when it can't."""
     await _use(hass, judge, hints="Be strict")
-    strict = {"anweisung": "Look for socks, {{ child }}"}
+    strict = {"anweisung": "Look for socks, {{ submission.child.name }}"}
     assert await hand_in(anna, script_data=strict) == ("approved", False, "Ich sehe es")
     [(instructions, content)] = judge.seen
     for text in ("Room", "Also under the bed", "Be strict", "Look for socks, Anna"):
