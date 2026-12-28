@@ -1,3 +1,4 @@
+import { leftUntil } from "./countdown";
 import { LitElement, type PropertyValues, html, nothing } from "lit";
 import { classMap } from "lit/directives/class-map.js";
 import { repeat } from "lit/directives/repeat.js";
@@ -482,7 +483,7 @@ export class ChildCard extends LitElement {
         : task.rejected
           ? this._again(task)
           : task.description,
-      !task.lock_reason && this._due(task),
+      !task.lock_reason && (this._hurry(task) ?? this._due(task)),
       !task.lock_reason && task.photo && this._t("with_photo"),
       !task.lock_reason &&
         task.points_mode === "fixed" &&
@@ -495,6 +496,15 @@ export class ChildCard extends LitElement {
 
   private _again(task: Task): string {
     return [this._t("again"), task.rejection_reason].filter(Boolean).join(": ");
+  }
+
+  /** What to say when there is little time left. */
+  private _hurry(task: Task): string | undefined {
+    const until = task.deadline ?? task.pool_until;
+    const left = until && !task.info ? leftUntil(until) : undefined;
+    if (left === undefined) return;
+    const n = Math.floor(left / 60_000);
+    return n > 1 ? this._t("minutes_left", { n }) : this._t("minute_left");
   }
 
   private _due(task: Task): string | undefined {
@@ -704,13 +714,20 @@ export class ChildCard extends LitElement {
       : task.description
         ? html`<small class="how">${task.description}</small>`
         : nothing}
-    ${task.info ? this._infoTag() : nothing}
+    ${task.info ? this._infoTag() : this._countdown(task.deadline)}
     ${(task.mandatory && !task.info) || facts.length
       ? html`<small
           >${task.mandatory && !task.info ? html`<em>${this._t("must")}</em>` : nothing}
           ${facts.join(" · ")}</small
         >`
       : nothing}`;
+  }
+
+  /** Shows itself when it is time to hurry. */
+  private _countdown(until: string | null) {
+    return until
+      ? html`<kinderarbeit-countdown .until=${until}></kinderarbeit-countdown>`
+      : nothing;
   }
 
   private _infoTag() {
@@ -750,6 +767,7 @@ export class ChildCard extends LitElement {
       ${this._icon(task)}
       <span class="name">${task.title}</span>
       ${task.info ? this._infoTag() : this._worth(task)}
+      ${locked || task.info ? nothing : this._countdown(task.deadline)}
       ${locked
         ? html`<span class="why"
             ><ha-icon .icon=${this._lockIcon(task)}></ha-icon>${this._why(task)}</span
@@ -822,6 +840,7 @@ export class ChildCard extends LitElement {
           .filter(Boolean)
           .join(" · ")}</small
       >
+      ${this._countdown(task.pool_until)}
       <button
         class="take"
         ?disabled=${!!task.lock_reason}

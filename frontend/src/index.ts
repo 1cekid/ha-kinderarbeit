@@ -1,6 +1,7 @@
 import { AdminCard } from "./admin-card";
 import { ChildCard } from "./child-card";
 import { ChildCardEditor } from "./child-card-editor";
+import { Countdown } from "./countdown";
 import { registerCard } from "./ha";
 import { ParentCard } from "./parent-card";
 import { ProofPhoto } from "./photo";
@@ -11,6 +12,8 @@ if (!customElements.get("kinderarbeit-child-card-editor"))
   customElements.define("kinderarbeit-child-card-editor", ChildCardEditor);
 if (!customElements.get("kinderarbeit-photo"))
   customElements.define("kinderarbeit-photo", ProofPhoto);
+if (!customElements.get("kinderarbeit-countdown"))
+  customElements.define("kinderarbeit-countdown", Countdown);
 
 registerCard(
   {

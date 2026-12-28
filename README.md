@@ -308,6 +308,8 @@ Hier gelten eigene Zeiten. Start, Frist und Reihenfolge aus einer Vorlage zähle
 
 Abzug gibt es dafür nie.
 
+In den letzten 10 Minuten läuft auf der Kinderkarte ein Countdown, am Brett und bei jeder Aufgabe mit Frist.
+
 ## Umstieg auf 0.24
 
 - `on_deadline: approve` gibt es nicht mehr. Nimm `submit` zusammen mit `approval: none`. Gespeichertes ist schon umgestellt.
