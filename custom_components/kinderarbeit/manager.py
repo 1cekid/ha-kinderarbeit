@@ -45,11 +45,19 @@ from .const import (
     SIGNAL_CHANGED,
 )
 from .engine import Engine, EngineError, EngineEvent
-from .model import Child, Data, Notice, SubmissionStatus, TaskStatus
+from .model import (
+    Approval,
+    Child,
+    Data,
+    Notice,
+    OnDeadline,
+    SubmissionStatus,
+    TaskStatus,
+)
 from .photos import async_purge_photos
 
 STORAGE_VERSION = 1
-STORAGE_MINOR_VERSION = 3
+STORAGE_MINOR_VERSION = 4
 SAVE_DELAY = 1
 
 type KinderarbeitConfigEntry = ConfigEntry[Manager]
@@ -74,6 +82,32 @@ def _finish_repeatable_tasks(data: dict[str, Any]) -> None:
             task["finished_at"] = done[-1]["created_at"]
 
 
+def _convert_end(spec: dict[str, Any]) -> None:
+    """Let what was approved at its deadline need no approval at all."""
+    if spec.get("on_deadline") == "approve":
+        spec["approval"] = Approval.NONE.value
+        spec["on_deadline"] = OnDeadline.SUBMIT.value
+    if spec.get("info"):
+        spec["on_deadline"] = OnDeadline.SUBMIT.value
+
+
+def _convert_pool_times(task: dict[str, Any]) -> None:
+    """Give tasks from the pool the times they have there now."""
+    # Until now nothing told apart what was made by hand.
+    task["refreshable"] = task.get("template") is not None
+    if not task.get("from_pool") or task["status"] not in (
+        TaskStatus.POOL,
+        TaskStatus.OPEN,
+    ):
+        return
+    task["pool_until"] = task.get("deadline")
+    task["available_from"] = task["deadline"] = None
+    task["on_deadline"] = OnDeadline.MISS.value
+    if (claimed := task.get("claimed_at")) and (timeout := task.get("claim_timeout")):
+        until = datetime.fromisoformat(claimed) + timedelta(seconds=timeout)
+        task["deadline"] = until.isoformat()
+
+
 class FamilyStore(Store[dict[str, Any]]):
     """Stores the family's data."""
 
@@ -89,6 +123,11 @@ class FamilyStore(Store[dict[str, Any]]):
                     notices += [Notice.UNLOCKED.value, Notice.MISSED.value]
         if old_major_version == 1 and old_minor_version < 3:
             _finish_repeatable_tasks(old_data)
+        if old_major_version == 1 and old_minor_version < 4:
+            for spec in (*old_data["templates"], *old_data["tasks"]):
+                _convert_end(spec)
+            for task in old_data["tasks"]:
+                _convert_pool_times(task)
         return old_data
 
 

@@ -1,5 +1,6 @@
 """Test setting up and unloading."""
 
+from datetime import timedelta
 from http import HTTPStatus
 import subprocess
 import sys
@@ -136,6 +137,43 @@ async def test_repeatable_tasks_are_over(
         "none": "open",
     }
     assert tasks["approved"].finished_at == now
+
+
+async def test_new_ends_and_pool_times(
+    hass: HomeAssistant, hass_storage: dict[str, Any]
+) -> None:
+    """Stored tasks keep their meaning."""
+    now = dt_util.utcnow()
+
+    def task(key: str, **values: Any) -> dict[str, Any]:
+        return {
+            "id": key,
+            "title": key,
+            "status": "open",
+            "day": now.date().isoformat(),
+            "created_at": now.isoformat(),
+            "child_id": "a",
+            "deadline": (now + timedelta(hours=2)).isoformat(),
+            **values,
+        }
+
+    data = Data(children={"a": Child(id="a", name="a")}).as_dict()
+    data["tasks"] = [
+        task("end", on_deadline="approve"),
+        task("info", info=True, template="x"),
+        task("pool", status="pool", child_id=None, from_pool=True),
+        task("own", from_pool=True, claimed_at=now.isoformat(), claim_timeout=600),
+    ]
+    hass_storage[DOMAIN] = {"version": 1, "minor_version": 3, "data": data}
+    entry = MockConfigEntry(domain=DOMAIN)
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    tasks = entry.runtime_data.engine.data.tasks
+    assert (tasks["end"].on_deadline, tasks["end"].approval) == ("submit", "none")
+    assert (tasks["info"].on_deadline, tasks["info"].refreshable) == ("submit", True)
+    assert tasks["pool"].pool_until == now + timedelta(hours=2)
+    assert tasks["pool"].deadline is None
+    assert tasks["own"].deadline == now + timedelta(minutes=10)
 
 
 async def test_remove_device(

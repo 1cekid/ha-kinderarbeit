@@ -82,7 +82,6 @@ class OnDeadline(StrEnum):
 
     MISS = "miss"
     SUBMIT = "submit"
-    APPROVE = "approve"
 
 
 class Approval(StrEnum):
@@ -215,11 +214,13 @@ class TaskSpec(Record):
     on_deadline: OnDeadline = OnDeadline.MISS
     # It can only be handed in with a photo.
     photo: bool = False
+    # How to take it, for the child and whoever checks it.
+    photo_hint: str | None = None
     # A media source that shows what it looks like when it is done.
     reference: str | None = None
     # Whether the child sees it, too.
     show_reference: bool = False
-    # The child only sees it; it is handed in at its deadline.
+    # The child only sees it and can't hand it in.
     info: bool = False
     approval: Approval = Approval.PARENT
     # Decides with ``AUTOMATIC``; None leaves that to an automation.
@@ -228,7 +229,11 @@ class TaskSpec(Record):
     script_data: dict[str, Any] = field(default_factory=dict)
     # After that many the parents decide; None means never.
     max_rejections: int | None = DEFAULT_MAX_REJECTIONS
-    # Seconds; None means no timeout.
+    # Tasks it depends on have to be approved; handed in isn't enough.
+    after_approval: bool = False
+    # Only for the pool, which knows no other times; seconds, None is no limit.
+    # How long it is up for grabs, and how long a child then has.
+    pool_time: int | None = None
     claim_timeout: int | None = None
 
 
@@ -268,7 +273,15 @@ class Task(TaskSpec):
     available_from: datetime | None = None
     deadline: datetime | None = None
     depends_on: list[str] = field(default_factory=list)
+    # When it is no longer up for grabs.
+    pool_until: datetime | None = None
     claimed_at: datetime | None = None
+    # The children who didn't get it done in time.
+    lapsed: list[str] = field(default_factory=list)
+    # Creating it again from its template updates it, unless it was made by hand.
+    refreshable: bool = False
+    # What was handed in before that no longer counts.
+    refreshed_at: datetime | None = None
     finished_at: datetime | None = None
     # Began as a request for points that was given back to the child.
     extra: bool = False

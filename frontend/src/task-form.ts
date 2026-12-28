@@ -16,6 +16,7 @@ export const NEW_TASK: TaskDraft = {
   penalty: 0,
   on_deadline: "miss",
   photo: false,
+  photo_hint: null,
   reference: null,
   show_reference: false,
   info: false,
@@ -23,6 +24,8 @@ export const NEW_TASK: TaskDraft = {
   script: null,
   script_data: {},
   max_rejections: 2,
+  after_approval: false,
+  pool_time: null,
   claim_timeout: null,
   available_from: null,
   deadline: null,
@@ -48,10 +51,8 @@ type Start = Pick<TaskDraft, "script" | "script_data">;
 interface Surroundings {
   /** What may have to be done first. */
   after: { key: string; title: string }[];
-  /** It goes to the notice board. */
-  pool: boolean;
-  /** Show the time to do it once taken. */
-  timeout: boolean;
+  /** It goes to the notice board; a template may be used for that, too. */
+  board: "yes" | "no" | "maybe";
 }
 
 /** A card that edits tasks: templates, or the tasks themselves. */
@@ -88,23 +89,27 @@ export abstract class TaskFormCard<
       script,
       script_data: script ? draft.script_data : {},
       max_rejections: draft.max_rejections,
+      pool_time: draft.pool_time,
       claim_timeout: draft.claim_timeout,
       photo,
+      photo_hint: (photo && draft.photo_hint?.trim()) || null,
       reference: photo ? draft.reference : null,
       show_reference: photo && !!draft.reference && draft.show_reference,
       available_from: draft.available_from,
       deadline: draft.deadline,
       // Without the child there is no photo.
-      on_deadline: draft.deadline && !photo && !draft.info ? draft.on_deadline : "miss",
+      on_deadline: draft.deadline && !photo ? draft.on_deadline : "miss",
       depends_on: draft.depends_on,
+      after_approval: draft.after_approval,
     };
   }
 
   protected _taskFields(
     draft: TaskDraft,
     set: (change: Partial<TaskDraft>) => void,
-    { after, pool, timeout }: Surroundings,
+    { after, board }: Surroundings,
   ) {
+    const pool = board === "yes";
     this._change = set;
     const typed = (event: Event) => (event.target as HTMLInputElement).value;
     // On the notice board, somebody has to do it.
@@ -129,7 +134,11 @@ export abstract class TaskFormCard<
         />
       </label>
       ${this._iconPicker(draft.icon, (icon) => set({ icon }))}
-      ${pool ? nothing : this._check("info", draft.info, (on) => set({ info: on }))}
+      ${this._check("mandatory", draft.mandatory, (mandatory) => set({ mandatory }))}
+      ${draft.mandatory
+        ? html`<h4>${this._t("penalty")}</h4>
+            ${this._stepper(draft.penalty, 0, (penalty) => set({ penalty }))}`
+        : nothing}
       <h4>${this._t("who_decides")}</h4>
       ${info
         ? nothing
@@ -143,7 +152,24 @@ export abstract class TaskFormCard<
       ${info || draft.points_mode === "fixed"
         ? this._stepper(draft.points, 0, (points) => set({ points }))
         : this._number("max_points", draft.max_points, (max_points) => set({ max_points }))}
-      <div class="pair">
+      ${pool ? nothing : this._whenFields(draft, set, info, after)}
+      ${board === "no" ? nothing : this._boardFields(draft, set, pool)}
+      ${this._approvalFields(draft, set)}
+      ${info ? nothing : this._check("photo", draft.photo, (photo) => set({ photo }))}
+      ${draft.photo && !info
+        ? html`${this._photoHint(draft, set)}${this._reference(draft)}`
+        : nothing}`;
+  }
+
+  /** When it can be done, and what comes first. */
+  private _whenFields(
+    draft: TaskDraft,
+    set: (change: Partial<TaskDraft>) => void,
+    info: boolean,
+    after: Surroundings["after"],
+  ) {
+    const label = this._t("after");
+    return html`<div class="pair">
         ${this._time("from", draft.available_from, (available_from) =>
           set({ available_from }),
         )}
@@ -155,42 +181,84 @@ export abstract class TaskFormCard<
         )}
       </div>
       ${this._explain("from", "until")}
-      ${draft.deadline && !draft.photo && !info
+      ${draft.deadline && (info || !draft.photo)
         ? html`<h4>${this._t("on_deadline")}</h4>
-            <div class="chips">
-              ${(["miss", "submit", "approve"] as const).map((end) =>
+            <div class="chips two">
+              ${(["miss", "submit"] as const).map((end) =>
                 this._choice(this._t(`deadline_${end}`), end === draft.on_deadline, () =>
                   set({ on_deadline: end }),
                 ),
               )}
             </div>`
         : nothing}
-      ${this._check("mandatory", draft.mandatory, (mandatory) => set({ mandatory }))}
-      ${draft.mandatory
-        ? html`<h4>${this._t("penalty")}</h4>
-            ${this._stepper(draft.penalty, 0, (penalty) => set({ penalty }))}`
-        : nothing}
-      ${info ? nothing : this._check("photo", draft.photo, (photo) => set({ photo }))}
-      ${draft.photo && !info ? this._reference(draft) : nothing}
-      ${this._approvalFields(draft, set)}
-      ${after.length && !pool
-        ? html`<h4>${this._t("after")}</h4>
+      ${this._check("info", draft.info, (on) =>
+        set({ info: on, on_deadline: on ? "submit" : "miss" }),
+      )}
+      ${after.length
+        ? html`<div class="head">
+              <h4>${label}</h4>
+              ${this._helpFor("after", label)}
+            </div>
+            ${this._explain("after")}
             <div class="chips scroll">
               ${after.map(({ key, title }) =>
                 this._choice(title, draft.depends_on.includes(key), () =>
                   set({ depends_on: toggled(draft.depends_on, key) }),
                 ),
               )}
-            </div>`
-        : nothing}
-      ${timeout
-        ? this._number(
-            "claim_timeout",
-            draft.claim_timeout && draft.claim_timeout / 60,
-            (minutes) => set({ claim_timeout: minutes && Math.round(minutes * 60) }),
-            this._t("no_limit"),
-          )
+            </div>
+            ${draft.depends_on.length
+              ? html`<div class="chips two">
+                  ${([false, true] as const).map((approved) =>
+                    this._choice(
+                      this._t(approved ? "after_approved" : "after_handed_in"),
+                      approved === draft.after_approval,
+                      () => set({ after_approval: approved }),
+                    ),
+                  )}
+                </div>`
+              : nothing}`
         : nothing}`;
+  }
+
+  /** The notice board has times of its own. */
+  private _boardFields(
+    draft: TaskDraft,
+    set: (change: Partial<TaskDraft>) => void,
+    pool: boolean,
+  ) {
+    const label = this._t(pool ? "board_times" : "board_times_maybe");
+    const minutes = (name: "pool_time" | "claim_timeout") =>
+      this._number(
+        name,
+        draft[name] && draft[name] / 60,
+        (value) => set({ [name]: value && Math.round(value * 60) }),
+        this._t("no_limit"),
+      );
+    return html`<div class="head">
+        <h4>${label}</h4>
+        ${this._helpFor("board_times", label)}
+      </div>
+      <small>${this._t("board_times_hint")}</small>
+      ${this._explain("board_times")}
+      <div class="pair">${minutes("pool_time")}${minutes("claim_timeout")}</div>`;
+  }
+
+  private _photoHint(draft: TaskDraft, set: (change: Partial<TaskDraft>) => void) {
+    const label = this._t("photo_hint");
+    return html`<div class="field">
+        <span class="head"
+          ><label for="photo_hint">${label}</label>${this._helpFor("photo_hint", label)}</span
+        >
+        <input
+          id="photo_hint"
+          placeholder=${this._t("example_photo_hint")}
+          .value=${live(draft.photo_hint ?? "")}
+          @input=${(event: Event) =>
+            set({ photo_hint: (event.target as HTMLInputElement).value })}
+        />
+      </div>
+      ${this._explain("photo_hint")}`;
   }
 
   /** Who decides whether it was done. */
@@ -376,7 +444,7 @@ export abstract class TaskFormCard<
   }
 
   private _number(
-    name: "max_points" | "claim_timeout" | "max_rejections",
+    name: "max_points" | "pool_time" | "claim_timeout" | "max_rejections",
     value: number | null,
     set: (value: number | null) => void,
     empty = "",

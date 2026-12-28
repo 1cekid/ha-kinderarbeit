@@ -63,6 +63,8 @@ class CreateResult:
     """What came out of creating tasks from a template or group."""
 
     created: list[Task] = field(default_factory=list)
+    # Tasks that were still open and got the values of today.
+    updated: list[Task] = field(default_factory=list)
     # Template key and why there is no new task for it.
     skipped: list[tuple[str, str]] = field(default_factory=list)
     # Task and the template key of a prerequisite that doesn't exist that day.
@@ -153,7 +155,11 @@ class Engine:
             dependency
             for task_id in task.depends_on
             if (dependency := self.data.tasks.get(task_id)) is not None
-            and not self.is_fulfilled(dependency)
+            and not (
+                dependency.status is TaskStatus.APPROVED
+                if task.after_approval
+                else self.is_fulfilled(dependency)
+            )
         ]
 
     def lock_reason(self, task: Task, now: datetime) -> str | None:
@@ -228,6 +234,15 @@ class Engine:
     def submissions_of(self, task: Task) -> list[Submission]:
         """Return what was handed in for a task, oldest first."""
         return [s for s in self.data.submissions.values() if s.task_id == task.id]
+
+    def attempts(self, task: Task) -> list[Submission]:
+        """Return what was handed in since the task was last created or updated."""
+        since = task.refreshed_at
+        return [
+            submission
+            for submission in self.submissions_of(task)
+            if since is None or submission.created_at >= since
+        ]
 
     # Children, templates and groups
 
@@ -353,20 +368,30 @@ class Engine:
         changes: dict[str, Any],
         time_shift: timedelta = timedelta(),
         notify: bool = True,
+        refresh: bool = False,
     ) -> CreateResult:
         """Create a task, from a template or from scratch.
 
         ``changes`` holds fields of the task. A plain time for
         ``available_from`` or ``deadline`` means that time on ``day``.
         ``time_shift`` moves both. Without ``notify`` children aren't told.
+        With ``refresh`` a task from the same template that is still open is
+        updated instead.
         """
         result = CreateResult()
+        if child_id is None and (
+            changes.get("available_from") or changes.get("deadline")
+        ):
+            raise EngineError("pool_times")
         explicit = changes.get("depends_on")
         task = self._new_task(
             now, template_key, child_id, day, changes, shift=time_shift
         )
+        if refresh and not self._take_over(task, now, result):
+            return result
         if explicit is not None:
             task.depends_on = self._resolve(task, explicit)
+            self._check_task_cycle(task.id, task.depends_on)
         self._add_tasks(now, [task], result, resolve=explicit is None, notify=notify)
         return result
 
@@ -379,6 +404,7 @@ class Engine:
         day: date | None = None,
         time_shift: timedelta = timedelta(),
         notify: bool = True,
+        refresh: bool = False,
     ) -> CreateResult:
         """Create the tasks of a group that make sense right now."""
         result = CreateResult()
@@ -392,8 +418,49 @@ class Engine:
                 result.skipped.append((key, "deadline_passed"))
                 continue
             tasks.append(task)
+        if refresh:
+            tasks = [task for task in tasks if self._take_over(task, now, result)]
         self._add_tasks(now, tasks, result, resolve=True, notify=notify)
         return result
+
+    def _take_over(self, task: Task, now: datetime, result: CreateResult) -> bool:
+        """Let a new task replace the open one from its template, if there is one.
+
+        Returns False if there must not be a second one.
+        """
+        if task.template is None:
+            return True
+        task.refreshable = True
+        for old in reversed(self.data.tasks.values()):
+            if (
+                not old.refreshable
+                or old.template != task.template
+                or old.from_pool != task.from_pool
+            ):
+                continue
+            if task.from_pool:
+                if old.status is TaskStatus.OPEN:
+                    result.skipped.append((task.template, "already_claimed"))
+                    return False
+                if old.status is not TaskStatus.POOL:
+                    continue
+            elif (
+                old.status is not TaskStatus.OPEN
+                or old.child_id != task.child_id
+                # Its own deadline ends it, so it's no reason to end it now.
+                or old.day > task.day
+                or (old.day < task.day and old.deadline is not None)
+            ):
+                continue
+            task.id = old.id
+            task.created_at = old.created_at
+            # Twice on the same day is no new chance.
+            last = old.refreshed_at or old.created_at
+            task.refreshed_at = (
+                old.refreshed_at if self.day(last) == self.day(now) else now
+            )
+            return True
+        return True
 
     def _new_task(
         self,
@@ -429,6 +496,15 @@ class Engine:
                 ),
                 self.day(now),
             )
+        pool_until = None
+        if child_id is None:
+            # The notice board has times of its own.
+            values |= {
+                "available_from": None,
+                "deadline": None,
+                "on_deadline": OnDeadline.MISS,
+            }
+            pool_until = _after(now, values.get("pool_time"))
         for name in ("available_from", "deadline"):
             at = self._at(day, values.get(name))
             values[name] = at and at + shift
@@ -440,6 +516,7 @@ class Engine:
             template=template_key,
             child_id=child_id,
             from_pool=child_id is None,
+            pool_until=pool_until,
             **values,
         )
         _check_spec(task)
@@ -494,7 +571,10 @@ class Engine:
         resolve: bool,
         notify: bool = True,
     ) -> None:
+        updated = {task.id for task in tasks if task.id in self.data.tasks}
         for task in tasks:
+            # The last one is the newest.
+            self.data.tasks.pop(task.id, None)
             self.data.tasks[task.id] = task
         for task in tasks:
             if not resolve or task.template is None:
@@ -502,13 +582,17 @@ class Engine:
             for key in self.data.templates[task.template].depends_on:
                 # A pool task has no child yet, so it can't depend on anything.
                 found = self._find(task, key) if task.child_id else None
-                if found is None:
+                if found is None or self._needs(found.id, task.id):
                     result.dropped.append((task, key))
                 else:
                     task.depends_on.append(found.id)
         for task in tasks:
             task.locked = self.lock_reason(task, now) is not None
             self._plan_reminder(task, now)
+            if task.id in updated:
+                # That is no news for anyone.
+                result.updated.append(task)
+                continue
             result.created.append(task)
             self._task_event("task_created", task, notify=notify)
             if task.status is TaskStatus.POOL:
@@ -516,8 +600,24 @@ class Engine:
                     "pool_task_available", task, reason="new", notify=notify
                 )
 
+    def _needs(self, task_id: str, other_id: str) -> bool:
+        """Return if a task depends on another one, even indirectly."""
+        try:
+            self._check_task_cycle(other_id, [task_id])
+        except EngineError:
+            return True
+        return False
+
+    def _check_task_cycle(self, task_id: str, depends_on: list[str]) -> None:
+        tasks = self.data.tasks
+        self._check_cycle(
+            task_id,
+            depends_on,
+            lambda key: tasks[key].depends_on if key in tasks else [],
+        )
+
     def update_task(self, now: datetime, task_id: str, changes: dict[str, Any]) -> Task:
-        """Change a task. A new deadline brings a missed task back."""
+        """Change a task. New time brings a missed task back."""
         task = self.task(task_id)
         if task.status is TaskStatus.APPROVED:
             raise EngineError("task_finished", title=task.title)
@@ -528,18 +628,26 @@ class Engine:
         for name in ("available_from", "deadline"):
             if name in values:
                 values[name] = self._at(task.day, values[name])
+        # Up for grabs; once a child has it, there is a deadline.
+        board = task.from_pool and task.child_id is None
+        if (task.from_pool and values.get("available_from")) or (
+            board and values.get("deadline")
+        ):
+            raise EngineError("pool_times")
+        if board and "pool_time" in values:
+            values["pool_until"] = _after(now, values["pool_time"])
+        elif task.claimed_at and "claim_timeout" in values:
+            values.setdefault(
+                "deadline", _after(task.claimed_at, values["claim_timeout"])
+            )
         reopen = task.status is TaskStatus.MISSED
-        if reopen and values.get("deadline") is None:
+        if reopen and (
+            "pool_time" not in values if board else values.get("deadline") is None
+        ):
             raise EngineError("task_finished", title=task.title)
         if "depends_on" in values:
             values["depends_on"] = self._resolve(task, values["depends_on"])
-            self._check_cycle(
-                task.id,
-                values["depends_on"],
-                lambda key: (
-                    self.data.tasks[key].depends_on if key in self.data.tasks else []
-                ),
-            )
+            self._check_task_cycle(task.id, values["depends_on"])
         changed = replace(task, **values)
         _check_spec(changed)
         if reopen or "deadline" in values or "available_from" in values:
@@ -548,7 +656,7 @@ class Engine:
         self.data.tasks[task.id] = changed
         if reopen:
             self._reverse_penalty(changed, now)
-            changed.claimed_at = now if changed.from_pool else None
+            changed.claimed_at = now if changed.from_pool and not board else None
             self._set_status(
                 changed,
                 TaskStatus.OPEN if changed.child_id else TaskStatus.POOL,
@@ -591,11 +699,20 @@ class Engine:
             raise EngineError("task_has_dependencies", title=task.title)
         if child_id is None:
             _check_spec(task, pool=True)
+            if not task.from_pool:
+                # What was left of its time is what the notice board gets.
+                task.pool_until = _after(now, task.pool_time) or task.deadline
+            elif task.pool_until is not None and task.pool_until <= now:
+                task.pool_until = _after(now, task.pool_time)
+            task.lapsed = []
             self._to_pool(task, now, "released", notify=notify)
         else:
             task.child_id = child_id
+            if task.from_pool:
+                task.deadline = task.pool_until = None
             task.from_pool = False
             task.claimed_at = None
+            task.lapsed = []
             self._set_status(
                 task, TaskStatus.OPEN, now, reason="assigned", force=True, notify=notify
             )
@@ -610,6 +727,8 @@ class Engine:
         self.child(child_id)
         if task.status is not TaskStatus.POOL:
             raise EngineError("task_not_in_pool", title=task.title)
+        if child_id in task.lapsed:
+            raise EngineError("task_lapsed", title=task.title)
         held = sum(
             1
             for other in self.data.tasks.values()
@@ -620,10 +739,14 @@ class Engine:
         if held >= self._pool_limit:
             raise EngineError("pool_limit_reached", limit=str(self._pool_limit))
         task.child_id = child_id
-        task.claimed_at = now
+        self._start_claim(task, now)
         self._set_status(task, TaskStatus.OPEN, now, reason="claimed")
         self._refresh_locks(now)
         return task
+
+    def _start_claim(self, task: Task, now: datetime) -> None:
+        task.claimed_at = now
+        task.deadline = _after(now, task.claim_timeout)
 
     def release_task(self, now: datetime, task_id: str, child_id: str) -> Task:
         """Give a task back to the pool."""
@@ -757,7 +880,7 @@ class Engine:
         """Return how often it was rejected without asking the parents."""
         return sum(
             submission.status is SubmissionStatus.REJECTED and not submission.escalated
-            for submission in self.submissions_of(task)
+            for submission in self.attempts(task)
         )
 
     # Reviewing
@@ -792,7 +915,7 @@ class Engine:
         """Reject a submission, or take back an approval.
 
         The task is open again, or missed if its deadline has passed and there
-        is no new one. The same goes for everything that depends on it.
+        is no new one. What was already done after it stays done.
         With ``final`` the child gets no second try: the task is missed.
 
         A request for points becomes a task, so the child can try again, too.
@@ -929,30 +1052,23 @@ class Engine:
         *,
         final: bool = False,
     ) -> None:
-        """Open a task that no longer counts as done, and all that depend on it."""
+        """Open a task that no longer counts as done."""
         if final:
             if task.status is not TaskStatus.MISSED:
                 self._miss(task, now, reason)
-        elif task.deadline is not None and task.deadline <= now:
+            return
+        if task.from_pool and new_deadline is None:
+            # The time to do it begins anew.
+            self._start_claim(task, now)
+        if task.deadline is not None and task.deadline <= now:
             if new_deadline is not None:
                 task.deadline = new_deadline
             elif task.status is not TaskStatus.MISSED:
                 self._miss(task, now, reason)
         if (
-            not final
-            and (task.deadline is None or task.deadline > now)
-            and task.status is not TaskStatus.OPEN
-        ):
-            task.claimed_at = now if task.from_pool else None
+            task.deadline is None or task.deadline > now
+        ) and task.status is not TaskStatus.OPEN:
             self._set_status(task, TaskStatus.OPEN, now, reason=reason)
-        for other in list(self.data.tasks.values()):
-            if task.id not in other.depends_on or not self.is_fulfilled(other):
-                continue
-            for submission in self.submissions_of(other):
-                if submission.status in _COUNTS:
-                    self._reverse(submission, now, None)
-                    submission.status = SubmissionStatus.WITHDRAWN
-            self._undo(other, now, new_deadline, "dependency_rejected")
 
     # Shop
 
@@ -1209,17 +1325,9 @@ class Engine:
                         partial(self._deadline, task),
                     )
                 )
-            if (
-                task.status is TaskStatus.OPEN
-                and task.claimed_at is not None
-                and task.claim_timeout is not None
-            ):
+            if task.status is TaskStatus.POOL and task.pool_until is not None:
                 items.append(
-                    (
-                        task.claimed_at + timedelta(seconds=task.claim_timeout),
-                        0,
-                        partial(self._to_pool, task, reason="timeout"),
-                    )
+                    (task.pool_until, 0, partial(self._miss, task, reason="deadline"))
                 )
             if not task.reminded and (at := self._reminder_at(task)) is not None:
                 items.append((at, 0, partial(self._remind, task)))
@@ -1229,15 +1337,15 @@ class Engine:
         """Return when to remind a child of something it has to do."""
         if (
             not self._reminder
-            or not task.mandatory
             or task.child_id is None
             or task.deadline is None
-            # Otherwise it hands itself in.
-            or task.on_deadline is not OnDeadline.MISS
             or task.info
         ):
             return None
         at = task.deadline - self._reminder
+        if task.claimed_at is not None:
+            # There may be less time than that.
+            at = max(at, task.claimed_at + (task.deadline - task.claimed_at) / 2)
         # Before that the child couldn't do it anyway.
         return at if task.available_from is None else max(at, task.available_from)
 
@@ -1267,21 +1375,18 @@ class Engine:
         )
 
     def _deadline(self, task: Task, now: datetime) -> None:
-        if (
-            task.child_id is None
-            or (task.on_deadline is OnDeadline.MISS and not task.info)
-            or self.missing_dependencies(task)
-        ):
+        if task.from_pool and task.child_id is not None:
+            task.lapsed = [*task.lapsed, task.child_id]
+            if task.pool_until is None or task.pool_until > now:
+                self._to_pool(task, now, "timeout")
+            else:
+                # Nobody is punished for something voluntary.
+                task.child_id = task.claimed_at = task.deadline = None
+                self._miss(task, now, "timeout")
+        elif task.on_deadline is OnDeadline.MISS or self.missing_dependencies(task):
             self._miss(task, now, "deadline")
         else:
-            self._submit(
-                task,
-                now,
-                Approval.NONE
-                if task.on_deadline is OnDeadline.APPROVE and not task.info
-                else task.approval,
-                automatic=True,
-            )
+            self._submit(task, now, task.approval, automatic=True)
 
     def cleanup(self, now: datetime) -> None:
         """Forget finished tasks and sum up old bookings."""
@@ -1351,6 +1456,8 @@ class Engine:
         task.child_id = None
         task.claimed_at = None
         task.from_pool = True
+        task.available_from = task.deadline = None
+        task.on_deadline = OnDeadline.MISS
         self._set_status(task, TaskStatus.POOL, now, reason=reason)
         self._task_event("pool_task_available", task, reason=reason, notify=notify)
 
@@ -1434,30 +1541,23 @@ class Engine:
         )
 
 
+def _after(start: datetime, seconds: int | None) -> datetime | None:
+    return None if seconds is None else start + timedelta(seconds=seconds)
+
+
 def _check_spec(spec: Template | Task, *, pool: bool = False) -> None:
     """Refuse combinations that make no sense."""
     pool = pool or (isinstance(spec, Task) and spec.from_pool)
     if spec.info:
-        if spec.deadline is None:
-            raise EngineError("info_deadline")
         if pool or spec.photo or spec.points_mode is PointsMode.PROPOSAL:
             raise EngineError("info_not_possible")
-    if spec.deadline is None and spec.on_deadline is not OnDeadline.MISS:
+        if spec.deadline is None:
+            raise EngineError("info_deadline")
+    if spec.deadline is None and spec.on_deadline is not OnDeadline.MISS and not pool:
         raise EngineError("deadline_required")
     if spec.photo and spec.on_deadline is not OnDeadline.MISS:
         # Only the child can take one.
         raise EngineError("photo_by_deadline")
-    if (
-        spec.points_mode is PointsMode.PROPOSAL
-        and spec.on_deadline is OnDeadline.APPROVE
-    ):
-        raise EngineError("proposal_needs_approval")
-    if (
-        spec.points_mode is PointsMode.PROPOSAL
-        and spec.on_deadline is OnDeadline.SUBMIT
-        and spec.approval is Approval.NONE
-    ):
-        raise EngineError("proposal_needs_approval")
 
 
 def _check_task(task: Task, now: datetime) -> None:

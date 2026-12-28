@@ -116,9 +116,17 @@ async def test_templates_and_groups(act: Act, anna: str) -> None:
 
     result = await act("create_task", template="play", pool=True)
     assert result["dropped_dependencies"][0]["template"] == "room"
-    result = await act("create_group_tasks", group="noon", device_id=anna)
-    assert len(result["created"]) == 2
-    assert result["skipped"] == []
+    again = await act("create_group_tasks", group="noon", device_id=anna)
+    assert again["created"] == again["skipped"] == []
+    assert [task["id"] for task in again["updated"]] == [room["id"], play["id"]]
+    assert again["updated"][1]["waits_for"][0]["task_id"] == room["id"]
+    # By hand there is always a new one, which nothing updates.
+    result = await act(
+        "create_task", template="room", device_id=anna, update_existing=False
+    )
+    assert len(result["created"]) == 1
+    again = await act("create_task", template="room", device_id=anna)
+    assert [task["id"] for task in again["updated"]] == [room["id"]]
     config = await act("get_config")
     assert [t["key"] for t in config["templates"]] == ["room", "play"]
     assert config["children"][0]["device_id"] == anna

@@ -15,6 +15,7 @@ TO_REDACT = {
     "doubt",
     "name",
     "notify",
+    "photo_hint",
     "picture",
     "reason",
     "script_data",

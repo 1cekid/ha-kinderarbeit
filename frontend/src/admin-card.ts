@@ -642,12 +642,11 @@ export class AdminCard extends TaskFormCard<AdminView, Sheet> {
       template?.title ?? this._t("add_template"),
       html`${this._taskFields(draft, set, {
           after: others,
-          pool: false,
-          // Only the notice board needs it, but what an automation saved isn't hidden.
-          timeout: !!template?.claim_timeout,
+          board: "maybe",
         })}
         <button class="solid">${this._t("save")}</button>
         ${this._keyHint(template?.key)}
+        ${template ? html`<small>${this._t("key_update")}</small>` : nothing}
         ${template
           ? this._deleteButton(() =>
               this._deleteLater(template.title, this._t("delete_template"), "delete_template", {

@@ -68,7 +68,6 @@ create_task:
           options:
             - miss
             - submit
-            - approve
     depends_on:
       selector:
         text:
@@ -76,6 +75,10 @@ create_task:
     photo:
       selector:
         boolean:
+    photo_hint:
+      selector:
+        text:
+          multiline: true
     reference:
       selector:
         media:
@@ -109,6 +112,12 @@ create_task:
           min: 1
           max: 20
           mode: box
+    after_approval:
+      selector:
+        boolean:
+    pool_time:
+      selector:
+        duration:
     claim_timeout:
       selector:
         duration:
@@ -117,6 +126,10 @@ create_task:
         duration:
           enable_second: false
           mode: offset
+    update_existing:
+      default: true
+      selector:
+        boolean:
     notify:
       default: true
       selector:
@@ -147,6 +160,10 @@ create_group_tasks:
         duration:
           enable_second: false
           mode: offset
+    update_existing:
+      default: true
+      selector:
+        boolean:
     notify:
       default: true
       selector:
@@ -209,7 +226,6 @@ update_task:
           options:
             - miss
             - submit
-            - approve
     depends_on:
       selector:
         text:
@@ -217,6 +233,10 @@ update_task:
     photo:
       selector:
         boolean:
+    photo_hint:
+      selector:
+        text:
+          multiline: true
     reference:
       selector:
         media:
@@ -250,6 +270,12 @@ update_task:
           min: 1
           max: 20
           mode: box
+    after_approval:
+      selector:
+        boolean:
+    pool_time:
+      selector:
+        duration:
     claim_timeout:
       selector:
         duration:
@@ -561,7 +587,6 @@ save_template:
           options:
             - miss
             - submit
-            - approve
     depends_on:
       selector:
         text:
@@ -569,6 +594,10 @@ save_template:
     photo:
       selector:
         boolean:
+    photo_hint:
+      selector:
+        text:
+          multiline: true
     reference:
       selector:
         media:
@@ -602,6 +631,12 @@ save_template:
           min: 1
           max: 20
           mode: box
+    after_approval:
+      selector:
+        boolean:
+    pool_time:
+      selector:
+        duration:
     claim_timeout:
       selector:
         duration:

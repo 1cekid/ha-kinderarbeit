@@ -162,9 +162,6 @@
     "proposal_not_allowed": {
       "message": "The points for this task are fixed."
     },
-    "proposal_needs_approval": {
-      "message": "Without the child's proposal, someone has to decide on the points."
-    },
     "submission_already_reviewed": {
       "message": "This submission was already decided."
     },
@@ -215,6 +212,12 @@
     },
     "info_not_possible": {
       "message": "“For information only” doesn't go together with a photo, proposed points or the notice board."
+    },
+    "pool_times": {
+      "message": "The notice board has no start and deadline. Use the time on the notice board and the time once taken."
+    },
+    "task_lapsed": {
+      "message": "Your time for “{title}” was already up."
     }
   },
   "selector": {
@@ -227,8 +230,7 @@
     "on_deadline": {
       "options": {
         "miss": "Missed",
-        "submit": "Hand in",
-        "approve": "Approve"
+        "submit": "Hand in for approval"
       }
     },
     "approval": {
@@ -327,7 +329,7 @@
         },
         "deadline": {
           "name": "Deadline",
-          "description": "The task can be done until this time."
+          "description": "The task can be done until then. Doesn't apply to the notice board."
         },
         "description": {
           "name": "Description",
@@ -359,7 +361,7 @@
         },
         "on_deadline": {
           "name": "At the deadline",
-          "description": "What happens to an open task when its deadline passes."
+          "description": "What happens to an open task when its deadline passes: it is missed or handed in."
         },
         "depends_on": {
           "name": "Depends on",
@@ -368,6 +370,10 @@
         "photo": {
           "name": "Only with a photo",
           "description": "The task can only be handed in with a photo."
+        },
+        "photo_hint": {
+          "name": "How to take the photo",
+          "description": "What the child should mind when taking the photo. Scripts that check it get this, too."
         },
         "reference": {
           "name": "Example",
@@ -379,7 +385,7 @@
         },
         "info": {
           "name": "For information only",
-          "description": "The child only sees the task. It hands itself in at the deadline."
+          "description": "The child only sees the task and can't hand it in. Unless you choose otherwise, it hands itself in at the deadline."
         },
         "approval": {
           "name": "Approval",
@@ -397,9 +403,17 @@
           "name": "Attempts",
           "description": "After that many rejections the parents decide. Empty means never."
         },
+        "after_approval": {
+          "name": "Only after approval",
+          "description": "What has to be done first has to be approved, too. Otherwise it is enough that it was handed in."
+        },
+        "pool_time": {
+          "name": "Time on the notice board",
+          "description": "How long the task stays there. Empty means without an end."
+        },
         "claim_timeout": {
-          "name": "Time after taking",
-          "description": "How long a child has for a task from the pool before it goes back."
+          "name": "Time once taken",
+          "description": "How long a child then has. After that the task is back on the notice board, if it has time left there. This child can't take it again."
         },
         "notify": {
           "name": "Notify child",
@@ -408,6 +422,10 @@
         "time_shift": {
           "name": "Time shift",
           "description": "Moves “Available from” and “Deadline”, e.g. 1 hour later or earlier."
+        },
+        "update_existing": {
+          "name": "Update an open task",
+          "description": "If a task from the same template is still open, it gets the values of today. Off means there is always a new one."
         }
       }
     },
@@ -438,6 +456,10 @@
         "time_shift": {
           "name": "Time shift",
           "description": "Moves “Available from” and “Deadline”, e.g. 1 hour later or earlier."
+        },
+        "update_existing": {
+          "name": "Update an open task",
+          "description": "If a task from the same template is still open, it gets the values of today. Off means there is always a new one."
         }
       }
     },
@@ -459,7 +481,7 @@
         },
         "deadline": {
           "name": "Deadline",
-          "description": "The task can be done until this time."
+          "description": "The task can be done until then. Doesn't apply to the notice board."
         },
         "description": {
           "name": "Description",
@@ -491,7 +513,7 @@
         },
         "on_deadline": {
           "name": "At the deadline",
-          "description": "What happens to an open task when its deadline passes."
+          "description": "What happens to an open task when its deadline passes: it is missed or handed in."
         },
         "depends_on": {
           "name": "Depends on",
@@ -500,6 +522,10 @@
         "photo": {
           "name": "Only with a photo",
           "description": "The task can only be handed in with a photo."
+        },
+        "photo_hint": {
+          "name": "How to take the photo",
+          "description": "What the child should mind when taking the photo. Scripts that check it get this, too."
         },
         "reference": {
           "name": "Example",
@@ -511,7 +537,7 @@
         },
         "info": {
           "name": "For information only",
-          "description": "The child only sees the task. It hands itself in at the deadline."
+          "description": "The child only sees the task and can't hand it in. Unless you choose otherwise, it hands itself in at the deadline."
         },
         "approval": {
           "name": "Approval",
@@ -529,9 +555,17 @@
           "name": "Attempts",
           "description": "After that many rejections the parents decide. Empty means never."
         },
+        "after_approval": {
+          "name": "Only after approval",
+          "description": "What has to be done first has to be approved, too. Otherwise it is enough that it was handed in."
+        },
+        "pool_time": {
+          "name": "Time on the notice board",
+          "description": "How long the task stays there. Empty means without an end."
+        },
         "claim_timeout": {
-          "name": "Time after taking",
-          "description": "How long a child has for a task from the pool before it goes back."
+          "name": "Time once taken",
+          "description": "How long a child then has. After that the task is back on the notice board, if it has time left there. This child can't take it again."
         }
       }
     },
@@ -793,7 +827,7 @@
         },
         "deadline": {
           "name": "Deadline",
-          "description": "The task can be done until this time."
+          "description": "The task can be done until then. Doesn't apply to the notice board."
         },
         "description": {
           "name": "Description",
@@ -825,7 +859,7 @@
         },
         "on_deadline": {
           "name": "At the deadline",
-          "description": "What happens to an open task when its deadline passes."
+          "description": "What happens to an open task when its deadline passes: it is missed or handed in."
         },
         "depends_on": {
           "name": "Depends on",
@@ -834,6 +868,10 @@
         "photo": {
           "name": "Only with a photo",
           "description": "The task can only be handed in with a photo."
+        },
+        "photo_hint": {
+          "name": "How to take the photo",
+          "description": "What the child should mind when taking the photo. Scripts that check it get this, too."
         },
         "reference": {
           "name": "Example",
@@ -845,7 +883,7 @@
         },
         "info": {
           "name": "For information only",
-          "description": "The child only sees the task. It hands itself in at the deadline."
+          "description": "The child only sees the task and can't hand it in. Unless you choose otherwise, it hands itself in at the deadline."
         },
         "approval": {
           "name": "Approval",
@@ -863,9 +901,17 @@
           "name": "Attempts",
           "description": "After that many rejections the parents decide. Empty means never."
         },
+        "after_approval": {
+          "name": "Only after approval",
+          "description": "What has to be done first has to be approved, too. Otherwise it is enough that it was handed in."
+        },
+        "pool_time": {
+          "name": "Time on the notice board",
+          "description": "How long the task stays there. Empty means without an end."
+        },
         "claim_timeout": {
-          "name": "Time after taking",
-          "description": "How long a child has for a task from the pool before it goes back."
+          "name": "Time once taken",
+          "description": "How long a child then has. After that the task is back on the notice board, if it has time left there. This child can't take it again."
         }
       }
     },
@@ -1217,7 +1263,6 @@
     "reopened": "Open again",
     "bonus": "Bonus",
     "deduction": "Deduction",
-    "taken_back": "Taken back",
     "pool_many": "New on the notice board",
     "pool_again_many": "Back on the notice board",
     "do_it_yourself": "Please hand it over or refund it",

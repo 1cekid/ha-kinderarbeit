@@ -162,9 +162,6 @@
     "proposal_not_allowed": {
       "message": "Die Punkte für diese Aufgabe stehen fest."
     },
-    "proposal_needs_approval": {
-      "message": "Ohne Vorschlag des Kindes muss jemand über die Punkte entscheiden."
-    },
     "submission_already_reviewed": {
       "message": "Über diese Einreichung wurde schon entschieden."
     },
@@ -215,6 +212,12 @@
     },
     "info_not_possible": {
       "message": "„Nur zur Info“ geht nicht zusammen mit Foto, Punktevorschlag oder dem Schwarzen Brett."
+    },
+    "pool_times": {
+      "message": "Am Schwarzen Brett gelten Start und Frist nicht. Nimm „Zeit am Schwarzen Brett“ und „Zeit nach dem Schnappen“."
+    },
+    "task_lapsed": {
+      "message": "Für „{title}“ war deine Zeit schon um."
     }
   },
   "selector": {
@@ -227,8 +230,7 @@
     "on_deadline": {
       "options": {
         "miss": "Verpasst",
-        "submit": "Einreichen",
-        "approve": "Bestätigen"
+        "submit": "In die Freigabe"
       }
     },
     "approval": {
@@ -327,7 +329,7 @@
         },
         "deadline": {
           "name": "Frist",
-          "description": "Bis dahin kann die Aufgabe erledigt werden."
+          "description": "Bis dahin kann die Aufgabe erledigt werden. Gilt nicht am Schwarzen Brett."
         },
         "description": {
           "name": "Beschreibung",
@@ -359,7 +361,7 @@
         },
         "on_deadline": {
           "name": "Bei Fristende",
-          "description": "Was mit einer offenen Aufgabe passiert, wenn die Frist abläuft."
+          "description": "Was mit einer offenen Aufgabe passiert, wenn die Frist abläuft: Sie gilt als verpasst oder wird eingereicht."
         },
         "depends_on": {
           "name": "Hängt ab von",
@@ -368,6 +370,10 @@
         "photo": {
           "name": "Nur mit Foto",
           "description": "Die Aufgabe lässt sich nur mit einem Foto einreichen."
+        },
+        "photo_hint": {
+          "name": "Anweisung für das Foto",
+          "description": "Wie das Kind das Foto aufnehmen soll. Prüfende Skripte bekommen sie auch."
         },
         "reference": {
           "name": "Vorbild",
@@ -379,7 +385,7 @@
         },
         "info": {
           "name": "Nur zur Info",
-          "description": "Das Kind sieht die Aufgabe nur. Sie reicht sich zur Frist selbst ein."
+          "description": "Das Kind sieht die Aufgabe nur und kann sie nicht einreichen. Ohne andere Angabe reicht sie sich zur Frist selbst ein."
         },
         "approval": {
           "name": "Freigabe",
@@ -397,9 +403,17 @@
           "name": "Versuche",
           "description": "Nach so vielen Ablehnungen entscheiden die Eltern. Leer heißt nie."
         },
+        "after_approval": {
+          "name": "Erst nach der Freigabe",
+          "description": "Was vorher erledigt sein muss, muss auch freigegeben sein. Sonst reicht es, wenn es eingereicht ist."
+        },
+        "pool_time": {
+          "name": "Zeit am Schwarzen Brett",
+          "description": "Wie lange die Aufgabe dort hängt. Leer heißt ohne Ende."
+        },
         "claim_timeout": {
           "name": "Zeit nach dem Schnappen",
-          "description": "Wie lange ein Kind für eine Pool-Aufgabe hat, bevor sie zurückgeht."
+          "description": "Wie lange ein Kind dann hat. Danach hängt die Aufgabe wieder am Brett, falls dort noch Zeit ist. Dieses Kind kann sie nicht noch einmal nehmen."
         },
         "notify": {
           "name": "Kind benachrichtigen",
@@ -408,6 +422,10 @@
         "time_shift": {
           "name": "Zeitverschiebung",
           "description": "Verschiebt „Verfügbar ab“ und „Frist“, z. B. 1 Stunde später oder früher."
+        },
+        "update_existing": {
+          "name": "Offene Aufgabe aktualisieren",
+          "description": "Ist aus derselben Vorlage noch eine Aufgabe offen, bekommt sie die heutigen Werte. Aus heißt, dass immer eine neue dazukommt."
         }
       }
     },
@@ -438,6 +456,10 @@
         "time_shift": {
           "name": "Zeitverschiebung",
           "description": "Verschiebt „Verfügbar ab“ und „Frist“, z. B. 1 Stunde später oder früher."
+        },
+        "update_existing": {
+          "name": "Offene Aufgabe aktualisieren",
+          "description": "Ist aus derselben Vorlage noch eine Aufgabe offen, bekommt sie die heutigen Werte. Aus heißt, dass immer eine neue dazukommt."
         }
       }
     },
@@ -459,7 +481,7 @@
         },
         "deadline": {
           "name": "Frist",
-          "description": "Bis dahin kann die Aufgabe erledigt werden."
+          "description": "Bis dahin kann die Aufgabe erledigt werden. Gilt nicht am Schwarzen Brett."
         },
         "description": {
           "name": "Beschreibung",
@@ -491,7 +513,7 @@
         },
         "on_deadline": {
           "name": "Bei Fristende",
-          "description": "Was mit einer offenen Aufgabe passiert, wenn die Frist abläuft."
+          "description": "Was mit einer offenen Aufgabe passiert, wenn die Frist abläuft: Sie gilt als verpasst oder wird eingereicht."
         },
         "depends_on": {
           "name": "Hängt ab von",
@@ -500,6 +522,10 @@
         "photo": {
           "name": "Nur mit Foto",
           "description": "Die Aufgabe lässt sich nur mit einem Foto einreichen."
+        },
+        "photo_hint": {
+          "name": "Anweisung für das Foto",
+          "description": "Wie das Kind das Foto aufnehmen soll. Prüfende Skripte bekommen sie auch."
         },
         "reference": {
           "name": "Vorbild",
@@ -511,7 +537,7 @@
         },
         "info": {
           "name": "Nur zur Info",
-          "description": "Das Kind sieht die Aufgabe nur. Sie reicht sich zur Frist selbst ein."
+          "description": "Das Kind sieht die Aufgabe nur und kann sie nicht einreichen. Ohne andere Angabe reicht sie sich zur Frist selbst ein."
         },
         "approval": {
           "name": "Freigabe",
@@ -529,9 +555,17 @@
           "name": "Versuche",
           "description": "Nach so vielen Ablehnungen entscheiden die Eltern. Leer heißt nie."
         },
+        "after_approval": {
+          "name": "Erst nach der Freigabe",
+          "description": "Was vorher erledigt sein muss, muss auch freigegeben sein. Sonst reicht es, wenn es eingereicht ist."
+        },
+        "pool_time": {
+          "name": "Zeit am Schwarzen Brett",
+          "description": "Wie lange die Aufgabe dort hängt. Leer heißt ohne Ende."
+        },
         "claim_timeout": {
           "name": "Zeit nach dem Schnappen",
-          "description": "Wie lange ein Kind für eine Pool-Aufgabe hat, bevor sie zurückgeht."
+          "description": "Wie lange ein Kind dann hat. Danach hängt die Aufgabe wieder am Brett, falls dort noch Zeit ist. Dieses Kind kann sie nicht noch einmal nehmen."
         }
       }
     },
@@ -793,7 +827,7 @@
         },
         "deadline": {
           "name": "Frist",
-          "description": "Bis dahin kann die Aufgabe erledigt werden."
+          "description": "Bis dahin kann die Aufgabe erledigt werden. Gilt nicht am Schwarzen Brett."
         },
         "description": {
           "name": "Beschreibung",
@@ -825,7 +859,7 @@
         },
         "on_deadline": {
           "name": "Bei Fristende",
-          "description": "Was mit einer offenen Aufgabe passiert, wenn die Frist abläuft."
+          "description": "Was mit einer offenen Aufgabe passiert, wenn die Frist abläuft: Sie gilt als verpasst oder wird eingereicht."
         },
         "depends_on": {
           "name": "Hängt ab von",
@@ -834,6 +868,10 @@
         "photo": {
           "name": "Nur mit Foto",
           "description": "Die Aufgabe lässt sich nur mit einem Foto einreichen."
+        },
+        "photo_hint": {
+          "name": "Anweisung für das Foto",
+          "description": "Wie das Kind das Foto aufnehmen soll. Prüfende Skripte bekommen sie auch."
         },
         "reference": {
           "name": "Vorbild",
@@ -845,7 +883,7 @@
         },
         "info": {
           "name": "Nur zur Info",
-          "description": "Das Kind sieht die Aufgabe nur. Sie reicht sich zur Frist selbst ein."
+          "description": "Das Kind sieht die Aufgabe nur und kann sie nicht einreichen. Ohne andere Angabe reicht sie sich zur Frist selbst ein."
         },
         "approval": {
           "name": "Freigabe",
@@ -863,9 +901,17 @@
           "name": "Versuche",
           "description": "Nach so vielen Ablehnungen entscheiden die Eltern. Leer heißt nie."
         },
+        "after_approval": {
+          "name": "Erst nach der Freigabe",
+          "description": "Was vorher erledigt sein muss, muss auch freigegeben sein. Sonst reicht es, wenn es eingereicht ist."
+        },
+        "pool_time": {
+          "name": "Zeit am Schwarzen Brett",
+          "description": "Wie lange die Aufgabe dort hängt. Leer heißt ohne Ende."
+        },
         "claim_timeout": {
           "name": "Zeit nach dem Schnappen",
-          "description": "Wie lange ein Kind für eine Pool-Aufgabe hat, bevor sie zurückgeht."
+          "description": "Wie lange ein Kind dann hat. Danach hängt die Aufgabe wieder am Brett, falls dort noch Zeit ist. Dieses Kind kann sie nicht noch einmal nehmen."
         }
       }
     },
@@ -1217,7 +1263,6 @@
     "reopened": "Wieder offen",
     "bonus": "Bonus",
     "deduction": "Abzug",
-    "taken_back": "Zurückgenommen",
     "pool_many": "Neu am Schwarzen Brett",
     "pool_again_many": "Wieder am Schwarzen Brett",
     "do_it_yourself": "Bitte selbst einlösen oder erstatten",

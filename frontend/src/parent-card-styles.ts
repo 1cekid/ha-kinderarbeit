@@ -207,7 +207,7 @@ export const styles = css`
     box-shadow: var(--shadow);
   }
   article .what {
-    flex: 1 1 150px;
+    flex: 1 1 130px;
   }
   article b {
     font-size: 17px;
@@ -226,6 +226,30 @@ export const styles = css`
   }
   .doubt ha-icon {
     font-size: 20px;
+  }
+  .say {
+    display: grid;
+    flex: none;
+    align-self: start;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    color: var(--soft);
+  }
+  .say[aria-expanded="true"] {
+    color: var(--main);
+  }
+  .comment {
+    flex: 1 1 100%;
+    box-sizing: border-box;
+    min-width: 0;
+    height: 48px;
+    padding: 0 12px;
+    border: 1px solid var(--soft);
+    border-radius: 10px;
+    background: var(--back);
+    color: var(--text);
+    font: inherit;
   }
   .decide {
     display: flex;

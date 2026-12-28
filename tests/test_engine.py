@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from custom_components.kinderarbeit.engine import Engine, EngineError
+from custom_components.kinderarbeit.engine import CreateResult, Engine, EngineError
 from custom_components.kinderarbeit.model import (
     Approval,
     Child,
@@ -138,7 +138,7 @@ def test_reminder(engine: Engine) -> None:
     add(engine, "Late", mandatory=True, deadline=at(9), available_from=at(8, 45))
     done = add(engine, "Done", mandatory=True, deadline=at(8))
     engine.submit_task(NOW, done.id, "anna")
-    pool = add(engine, "Pool", child=None, mandatory=True, deadline=at(8))
+    pool = add(engine, "Pool", child=None, claim_timeout=1200)
     engine.take_events()
 
     def reminded(now: datetime) -> list[str]:
@@ -148,11 +148,10 @@ def test_reminder(engine: Engine) -> None:
 
     assert reminded(at(7, 29)) == []
     assert engine.next_due(at(7, 29)) == at(7, 30)
-    assert reminded(at(7, 30)) == ["Task"]
+    assert sorted(reminded(at(7, 30))) == ["By itself", "Task", "Voluntary"]
     assert reminded(at(7, 31)) == []
-    # Whoever takes it now knows that it is urgent.
-    engine.claim_task(at(7, 40), pool.id, "anna")
-    assert reminded(at(7, 41)) == []
+    engine.claim_task(at(7, 31), pool.id, "anna")
+    assert reminded(at(7, 41)) == ["Pool"]
     engine.update_task(at(7, 45), task.id, {"deadline": at(10)})
     assert reminded(at(8, 45)) == ["Late"]
     assert reminded(at(9, 30)) == ["Task"]
@@ -253,26 +252,31 @@ def test_dependencies(engine: Engine) -> None:
     engine.submit_task(NOW, second.id, "anna")
 
 
-def test_rejection_cascades(engine: Engine) -> None:
-    """Everything that depends on a rejected task is open again."""
+def test_rejection_keeps_what_was_done(engine: Engine) -> None:
+    """What was done after a rejected task stays done; the rest waits again."""
     first = add(engine, "First")
     second = add(engine, "Second", points=3, depends_on=[first.id])
-    third = add(engine, "Third", depends_on=[second.id])
-    fourth = add(engine, "Fourth", depends_on=[third.id])
+    third = add(engine, "Third", depends_on=[first.id])
     submission = engine.submit_task(NOW, first.id, "anna")
     approved = engine.submit_task(NOW, second.id, "anna")
     engine.approve_submission(NOW, approved.id)
-    waiting = engine.submit_task(NOW, third.id, "anna")
-    engine.take_events()
-
     engine.reject_submission(NOW, submission.id)
-    assert {t.status for t in (first, second, third, fourth)} == {TaskStatus.OPEN}
-    assert approved.status is SubmissionStatus.WITHDRAWN
-    assert waiting.status is SubmissionStatus.WITHDRAWN
-    assert engine.balance("anna") == 0
-    assert engine.pending_approvals() == []
-    assert second.locked
-    assert names(engine).count("task_changed") == 3
+    assert first.status is TaskStatus.OPEN
+    assert second.status is TaskStatus.APPROVED
+    assert engine.balance("anna") == 3
+    assert third.locked
+
+
+def test_wait_for_approval(engine: Engine) -> None:
+    """A task can wait until somebody approved what comes first."""
+    first = add(engine, "First")
+    second = add(engine, "Second", depends_on=[first.id], after_approval=True)
+    submission = engine.submit_task(NOW, first.id, "anna")
+    assert engine.lock_reason(second, NOW) == "dependencies"
+    engine.take_events()
+    engine.approve_submission(NOW, submission.id)
+    assert names(engine)[-1] == "task_unlocked"
+    engine.submit_task(NOW, second.id, "anna")
 
 
 def test_missed_dependency_keeps_the_lock(engine: Engine) -> None:
@@ -350,9 +354,15 @@ def test_reopen_missed(engine: Engine) -> None:
     assert engine.balance("anna") == 0
 
 
-def test_approve_on_deadline(engine: Engine) -> None:
-    """The deadline can approve without asking anyone."""
-    add(engine, points=1, deadline=at(7), on_deadline=OnDeadline.APPROVE)
+def test_approval_by_deadline(engine: Engine) -> None:
+    """Without an approval, the deadline gives the points."""
+    add(
+        engine,
+        points=1,
+        deadline=at(7),
+        on_deadline=OnDeadline.SUBMIT,
+        approval=Approval.NONE,
+    )
     engine.process(at(7))
     assert engine.balance("anna") == 1
     assert "approval_required" not in names(engine)
@@ -371,17 +381,8 @@ def test_proposal(engine: Engine) -> None:
 
 
 def test_proposal_rules(engine: Engine) -> None:
-    """Proposals need someone to decide."""
+    """Without a proposal somebody has to decide on the points."""
     proposal = {"points_mode": PointsMode.PROPOSAL, "deadline": at(7)}
-    with error("proposal_needs_approval"):
-        add(engine, **proposal, on_deadline=OnDeadline.APPROVE)
-    with error("proposal_needs_approval"):
-        add(
-            engine,
-            **proposal,
-            on_deadline=OnDeadline.SUBMIT,
-            approval=Approval.NONE,
-        )
     with error("proposal_not_allowed"):
         engine.submit_task(NOW, add(engine).id, "anna", points=3)
 
@@ -446,14 +447,141 @@ def test_pool_claim_timeout(engine: Engine) -> None:
     assert engine.take_events()[-1].data["reason"] == "timeout"
 
 
-def test_pool_deadline(engine: Engine) -> None:
-    """Nobody is punished for a task nobody took."""
-    task = add(engine, child=None, mandatory=True, penalty=5, deadline=at(7))
+def test_pool_time(engine: Engine) -> None:
+    """A task nobody took disappears, and nobody is punished."""
+    task = add(engine, child=None, mandatory=True, penalty=5, pool_time=3600)
     engine.process(at(7))
     assert task.status is TaskStatus.MISSED
     assert engine.data.ledger == []
-    task = engine.update_task(at(8), task.id, {"deadline": time(9)})
+    with error("task_finished"):
+        engine.update_task(at(8), task.id, {"title": "New"})
+    task = engine.update_task(at(8), task.id, {"pool_time": 60})
     assert task.status is TaskStatus.POOL
+    assert task.pool_until == at(8, 1)
+    for changes in ({"deadline": at(9)}, {"available_from": at(9)}):
+        with error("pool_times"):
+            add(engine, child=None, **changes)
+        with error("pool_times"):
+            engine.update_task(at(8), task.id, changes)
+
+
+def test_pool_second_chance(engine: Engine) -> None:
+    """Who let the time pass can't take it again; others can, for a while."""
+    task = add(
+        engine,
+        "Dishes",
+        child=None,
+        mandatory=True,
+        penalty=5,
+        pool_time=1800,
+        claim_timeout=900,
+    )
+    engine.claim_task(at(6, 5), task.id, "anna")
+    assert task.deadline == at(6, 20)
+    engine.take_events()
+    # There is less time than usual, so the reminder comes halfway.
+    engine.process(at(6, 13))
+    assert names(engine) == ["task_due_soon"]
+    engine.process(at(6, 20))
+    assert task.status is TaskStatus.POOL
+    with error("task_lapsed"):
+        engine.claim_task(at(6, 21), task.id, "anna")
+    engine.claim_task(at(6, 28), task.id, "ben")
+    engine.process(at(6, 42))
+    assert task.child_id == "ben"
+    engine.process(at(6, 43))
+    assert task.status is TaskStatus.MISSED
+    assert task.child_id is None
+    assert engine.data.ledger == []
+
+
+def test_pool_keeps_what_was_left(engine: Engine) -> None:
+    """A deadline becomes the time on the board; a child gets it without one."""
+    task = add(engine, deadline=at(8), on_deadline=OnDeadline.SUBMIT)
+    engine.assign_task(NOW, task.id, None)
+    assert (task.deadline, task.pool_until) == (None, at(8))
+    engine.assign_task(NOW, task.id, "ben")
+    assert (task.deadline, task.pool_until) == (None, None)
+
+    task = add(engine, child=None, claim_timeout=900)
+    engine.claim_task(NOW, task.id, "anna")
+    assert engine.update_task(NOW, task.id, {"claim_timeout": 1800}).deadline == at(
+        6, 30
+    )
+
+
+def test_update_from_template(engine: Engine) -> None:
+    """What is still open gets the values of today."""
+
+    def create(now: datetime, child: str | None = "anna") -> CreateResult:
+        return engine.create_task(
+            now, template_key="dog", child_id=child, changes={}, refresh=True
+        )
+
+    engine.save_template(Template(key="dog", title="Dog", approval=Approval.AUTOMATIC))
+    [task] = create(NOW).created
+    submission = engine.submit_task(NOW, task.id, "anna")
+    engine.reject_submission(NOW, submission.id)
+    engine.save_template(Template(key="dog", title="Walk", approval=Approval.AUTOMATIC))
+    engine.take_events()
+    [same] = create(at(7)).updated
+    assert (same.id, same.title) == (task.id, "Walk")
+    assert engine.rejections(same) == 1
+    assert names(engine) == []
+    [same] = create(at(7, days=1)).updated
+    assert same.day == date(2026, 12, 8)
+    # A new day, a new chance.
+    assert engine.rejections(same) == 0
+    assert len(create(at(7, days=1), "ben").created) == 1
+
+    # What was handed in is done.
+    engine.submit_task(at(8, days=1), same.id, "anna")
+    assert len(create(at(9, days=1)).created) == 1
+
+    [pool] = create(NOW, None).created
+    assert create(at(7), None).updated[0].id == pool.id
+    engine.claim_task(at(7), pool.id, "anna")
+    result = create(at(8), None)
+    assert result.skipped == [("dog", "already_claimed")]
+    assert not result.created
+
+
+def test_deadline_ends_it(engine: Engine) -> None:
+    """Creating the tasks of tomorrow leaves those with a deadline today alone."""
+    engine.save_template(Template(key="bag", title="Bag", deadline=time(20)))
+    create = partial(
+        engine.create_task,
+        NOW,
+        template_key="bag",
+        child_id="anna",
+        changes={},
+        refresh=True,
+    )
+    assert create().created
+    assert create(day=date(2026, 12, 8)).created
+    assert create().updated
+
+
+def test_update_makes_no_circle(engine: Engine) -> None:
+    """Updating can't make tasks wait for each other."""
+    engine.save_template(Template(key="a", title="A"))
+    engine.save_template(Template(key="b", title="B"))
+
+    def create(key: str, depends_on: list[str]) -> CreateResult:
+        return engine.create_task(
+            NOW,
+            template_key=key,
+            child_id="anna",
+            changes={"depends_on": depends_on} if depends_on else {},
+            refresh=True,
+        )
+
+    create("a", [])
+    create("b", ["a"])
+    with error("circular_dependency"):
+        create("a", ["b"])
+    engine.save_template(Template(key="a", title="A", depends_on=["b"]))
+    assert create("a", []).dropped
 
 
 def test_assign(engine: Engine) -> None:

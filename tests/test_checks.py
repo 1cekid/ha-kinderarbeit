@@ -259,7 +259,7 @@ async def test_other_script(act: Act, anna: str) -> None:
             template="room",
             script="script.b",
         )
-    )["created"]
+    )["updated"]
     assert task["script_data"] == {}
 
 

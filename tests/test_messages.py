@@ -316,28 +316,6 @@ async def test_unlocked(
     assert "You can do this now: Play" not in phones.texts("mobile_app_anna")
 
 
-async def test_taken_back(act: Act, anna: str, phones: Phones) -> None:
-    """Every change of the points is explained."""
-    [bed] = (await act("create_task", device_id=anna, title="Bed"))["created"]
-    [play] = (
-        await act(
-            "create_task",
-            device_id=anna,
-            title="Play",
-            points=3,
-            approval="none",
-            depends_on=bed["id"],
-        )
-    )["created"]
-    first = await act("submit_task", task_id=bed["id"], device_id=anna)
-    await act("submit_task", task_id=play["id"], device_id=anna)
-    phones.take("mobile_app_anna")
-    await act("reject_submission", submission_id=first["id"], reason="Pillow")
-    texts = phones.texts("mobile_app_anna")
-    assert "Once more, please: Bed · „Pillow“" in texts
-    assert "Taken back: Play · \N{MINUS SIGN}3 Points · Balance: 0 Points" in texts
-
-
 async def test_releasing_is_no_news(
     hass: HomeAssistant, act: Act, anna: str, phones: Phones
 ) -> None:

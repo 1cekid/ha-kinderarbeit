@@ -161,7 +161,9 @@ def _entries(engine: Engine, child_id: str) -> Iterator[dict[str, Any]]:
             # A request can be done again, a deleted task can't.
             "can_repeat": task is not None
             or (submission is not None and submission.task_id is None),
-            "deadline": task.deadline.isoformat() if task and task.deadline else None,
+            "deadline": task.deadline.isoformat()
+            if task and task.deadline and not task.from_pool
+            else None,
             # What became of it is only told where it was bought.
             "purchase_id": purchase.id if purchase and type_ == "purchase" else None,
             "status": purchase.status if purchase and type_ == "purchase" else None,

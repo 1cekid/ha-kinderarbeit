@@ -40,11 +40,14 @@ Vorlagen geben Standardwerte vor, beim Anlegen lässt sich jedes Feld überschre
 | `max_points` | optionale Obergrenze für Vorschläge |
 | `penalty` | Punktabzug bei Verpassen, Standard 0 |
 | `available_from` | früheste Startzeit |
-| `deadline` | Frist |
-| `on_deadline` | `miss` (Standard), `submit` oder `approve` |
+| `deadline` | Frist (nicht am Schwarzen Brett) |
+| `on_deadline` | `miss` (Standard) oder `submit` |
 | `depends_on` | Voraussetzungen |
+| `after_approval` | Voraussetzungen müssen genehmigt sein, nicht nur eingereicht |
 | `photo` | Lässt sich nur mit Foto einreichen. Bei Punkteanträgen geht ein Foto immer |
 | `approval` | `parent`, `automatic` oder `none` (siehe Freigabe) |
+| `photo_hint` | Anweisung für das Foto |
+| `pool_time` | Wie lange sie im Pool ist (nur Pool) |
 | `claim_timeout` | Frist nach dem Schnappen (nur Pool) |
 
 ## Lebenszyklus einer Aufgabe
@@ -59,8 +62,8 @@ stateDiagram-v2
     submitted --> approved: genehmigt
     submitted --> open: abgelehnt
     open --> missed: Frist verstrichen
-    pool --> missed: Frist verstrichen
-    approved --> open: Voraussetzung abgelehnt
+    pool --> missed: pool_time vorbei
+    approved --> open: zurückgenommen
 ```
 
 **Gesperrt** ist kein Status, sondern wird berechnet und immer mit Grund geliefert: „erst ab 15:00“, „erst Zimmer aufräumen“ oder „Frist verstrichen“.
@@ -77,9 +80,9 @@ stateDiagram-v2
 ### Abhängigkeiten
 
 - Sie gelten nur zwischen Aufgaben desselben Kindes. Pool-Aufgaben haben keine.
-- Eine Voraussetzung ist erfüllt, sobald sie eingereicht ist.
+- Eine Voraussetzung ist erfüllt, sobald sie eingereicht ist, mit `after_approval` erst nach der Genehmigung.
 - Wird sie verpasst, bleibt die Folgeaufgabe gesperrt.
-- Wird sie abgelehnt, gehen alle abhängigen Aufgaben zurück auf `open`, auch indirekt abhängige. Offene Einreichungen werden zurückgezogen, bereits gebuchte Punkte storniert.
+- Wird sie abgelehnt, bleiben schon erledigte Folgeaufgaben erledigt. Offene sind wieder gesperrt.
 - Vorlagen verweisen auf Vorlagen. Aufgelöst wird zuerst innerhalb der angelegten Gruppe, dann unter den heutigen Aufgaben des Kindes. Fehlt die Voraussetzung, entfällt sie und die Aktion meldet das zurück.
 - Zirkelbezüge werden beim Speichern abgelehnt.
 
@@ -97,7 +100,18 @@ stateDiagram-v2
 - Beim Anlegen muss `pool: true` angegeben werden. So füllt eine fehlerhafte Automation nicht versehentlich den Pool.
 - Wer zuerst schnappt, bekommt die Aufgabe.
 - Limit für gleichzeitig gehaltene, noch nicht eingereichte Pool-Aufgaben: einstellbar, Standard 2.
-- Zurück in den Pool geht es von Hand oder nach `claim_timeout`.
+- Zurück in den Pool geht es von Hand oder nach `claim_timeout`. Wer die Zeit verstreichen ließ, kann sie nicht noch einmal nehmen.
+- Es gelten nur `pool_time` und `claim_timeout`. Intern ist `claim_timeout` eine normale Frist ab dem Schnappen. Ist beim Ablauf auch `pool_time` vorbei, ist die Aufgabe weg.
+- Legen Eltern eine Aufgabe mit Frist ans Brett, hängt sie dort bis zu dieser Frist, außer `pool_time` ist gesetzt.
+
+### Erneut aus einer Vorlage
+
+`create_task` und `create_group_tasks` aktualisieren mit `update_existing` (Standard) die offene Aufgabe derselben Vorlage, je Kind oder im Pool. Die ID bleibt, Versuche zählen an einem neuen Tag neu, und niemand wird benachrichtigt.
+
+- Eingereichte und erledigte Aufgaben bleiben, eine neue kommt dazu.
+- Ist eine Pool-Aufgabe geschnappt, kommt keine zweite (`skipped`: `already_claimed`).
+- Eine Aufgabe von einem früheren Tag, deren Frist noch läuft, bleibt. Die Frist beendet sie.
+- Was die Elternkarte anlegt, wird nie aktualisiert.
 
 ### Zeitverschiebung
 
