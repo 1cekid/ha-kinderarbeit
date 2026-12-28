@@ -115,8 +115,10 @@ def test_approval_by_an_automation(engine: Engine) -> None:
     assert engine.pending_approvals() == [asked, submission]
     assert not submission.escalated
 
+    engine.escalate_submission(submission.id, reason="Too dark")
     engine.escalate_submission(submission.id)
-    engine.escalate_submission(submission.id)
+    assert submission.doubt == "Too dark"
+    assert submission.reason is None
     assert names(engine) == ["approval_required"]
     assert engine.pending_approvals() == [submission, asked]
 

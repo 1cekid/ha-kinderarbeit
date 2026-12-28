@@ -283,6 +283,7 @@ class Messenger:
                 else None,
                 self._text("proposed") if data["proposed_points"] else None,
                 _quote(data["text"]) if data["text"] != data["title"] else None,
+                self._text("doubt", text=data["reason"]) if data["reason"] else None,
                 self._text("by_deadline") if data["automatic"] else None,
                 self._text("refused_before", count=data["rejections"])
                 if data["rejections"]

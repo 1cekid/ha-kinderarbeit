@@ -94,7 +94,7 @@ actions:
       time_shift: "01:00"   # optional: alle Zeiten 1 Stunde später, "-00:30" ist früher
 ```
 
-Bus erwischt? Genehmigt nur, wenn das Kind weg ist. Sonst steht es in der Elternkarte als „Wartet auf Automation“, und Eltern können selbst entscheiden. Mit `escalate_submission` fragt eine Automation die Eltern aktiv.
+Bus erwischt? Genehmigt nur, wenn das Kind weg ist. Sonst steht es in der Elternkarte als „Wartet auf Automation“, und Eltern können selbst entscheiden. Mit `escalate_submission` fragt eine Automation die Eltern aktiv, auf Wunsch mit Begründung (`reason`).
 
 ```yaml
 triggers:
@@ -251,7 +251,7 @@ Das Skript bekommt beim Einreichen eine Variable: `submission`. Was es nicht gib
 
 Dazu kommen die **Felder** des Skripts, die du an der Aufgabe ausfüllst. In Texten gehen auch Vorlagen wie `{{ submission.child.name }}`. Ein anderes Skript bekommt alles mit `submission: "{{ submission }}"`.
 
-Es antwortet mit `result` (`approved`, `rejected` oder `unsure`) und auf Wunsch `reason`. Es darf auch lange warten. Nach einem Neustart von Home Assistant beginnt es von vorn.
+Es antwortet mit `result` (`approved`, `rejected` oder `unsure`) und auf Wunsch `reason`. Bei `unsure` seht nur ihr die Begründung: in der Elternkarte und in der Benachrichtigung. Es darf auch lange warten. Nach einem Neustart von Home Assistant beginnt es von vorn.
 
 Dieses Skript wartet auf den Standort, wenn an der Aufgabe eine Zone steht. Sonst fragt es die KI:
 
@@ -292,7 +292,7 @@ script:
         response_variable: antwort
 ```
 
-Ohne Skript entscheidet eine eigene Automation: Auslöser „Etwas wurde eingereicht“, dann `approve_submission`, `reject_submission` oder `escalate_submission`.
+Ohne Skript entscheidet eine eigene Automation: Auslöser „Etwas wurde eingereicht“, dann `approve_submission`, `reject_submission` oder `escalate_submission`. Alle drei nehmen `reason` an.
 
 ## Nur zur Info
 

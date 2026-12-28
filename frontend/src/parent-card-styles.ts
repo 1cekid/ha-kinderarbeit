@@ -217,6 +217,16 @@ export const styles = css`
     margin-top: 4px;
     font-style: italic;
   }
+  .doubt {
+    display: flex;
+    gap: 6px;
+    margin-top: 6px;
+    color: var(--text);
+    font-size: 15px;
+  }
+  .doubt ha-icon {
+    font-size: 20px;
+  }
   .decide {
     display: flex;
     flex: 1 1 260px;

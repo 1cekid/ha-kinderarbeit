@@ -160,6 +160,8 @@ export interface Approval {
   proposed: boolean;
   /** Otherwise an automation should decide, but parents can, too. */
   asked: boolean;
+  /** Why the automation wasn't sure. */
+  doubt: string | null;
   /** How often it was turned down before. */
   rejections: number;
   can_repeat: boolean;

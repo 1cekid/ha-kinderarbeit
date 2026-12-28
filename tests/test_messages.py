@@ -91,8 +91,8 @@ async def test_do_not_ask_parents(act: Act, anna: str, phones: Phones) -> None:
     task_id = result["created"][0]["id"]
     submission = await act("submit_task", task_id=task_id, points=0)
     assert phones.take("proxy") == []
-    await act("escalate_submission", submission_id=submission["id"])
-    assert phones.texts("proxy") == ["Anna · Please decide: Bus"]
+    await act("escalate_submission", submission_id=submission["id"], reason="No signal")
+    assert phones.texts("proxy") == ["Anna · Please decide: Bus · Note: No signal"]
 
 
 async def test_points_have_to_be_set(

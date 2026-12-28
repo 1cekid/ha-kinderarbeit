@@ -694,6 +694,10 @@
         "submission_id": {
           "name": "Einreichungs-ID",
           "description": "Die ID der Einreichung."
+        },
+        "reason": {
+          "name": "Begründung",
+          "description": "Was unklar ist. Das lesen nur die Eltern."
         }
       }
     },
@@ -1218,6 +1222,7 @@
     "pool_again_many": "Wieder am Schwarzen Brett",
     "do_it_yourself": "Bitte selbst einlösen oder erstatten",
     "refused_before": "{count}-mal abgelehnt",
-    "info": "Nur zur Info"
+    "info": "Nur zur Info",
+    "doubt": "Hinweis: {text}"
   }
 }

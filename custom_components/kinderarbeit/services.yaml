@@ -402,6 +402,9 @@ escalate_submission:
       required: true
       selector:
         text:
+    reason:
+      selector:
+        text:
 
 add_points:
   fields:

@@ -329,6 +329,7 @@ def _approval_view(manager: Manager, submission: Submission) -> dict[str, Any]:
         "proposed": submission.proposed_points is not None,
         # Nobody was asked yet: an automation is supposed to decide.
         "asked": submission.escalated,
+        "doubt": submission.doubt,
         "rejections": engine.rejections(task) if task else 0,
         "can_repeat": task is not None or submission.task_id is None,
         "deadline": task.deadline.isoformat() if task and task.deadline else None,

@@ -239,8 +239,11 @@ def _task_response(caller: Caller, task: Task) -> dict[str, Any]:
 
 
 def _submission_response(caller: Caller, submission: Submission) -> dict[str, Any]:
+    data = submission.as_dict()
+    if caller.role is Role.CHILD:
+        del data["doubt"]
     return {
-        **submission.as_dict(),
+        **data,
         "photo": submission.photo_path,
         "photo_media": submission.photo_media,
         "device_id": caller.manager.async_device_id(submission.child_id),
@@ -457,7 +460,9 @@ def _moment(value: datetime | time | None) -> datetime | None:
 
 async def _escalate_submission(caller: Caller) -> ServiceResponse:
     submission = caller.manager.async_run(
-        lambda engine, _: engine.escalate_submission(caller.data[ATTR_SUBMISSION_ID]),
+        lambda engine, _: engine.escalate_submission(
+            caller.data[ATTR_SUBMISSION_ID], reason=caller.data.get(ATTR_REASON)
+        ),
         caller.call.context,
     )
     return _submission_response(caller, submission)
@@ -792,7 +797,7 @@ _PARENT_ACTIONS: list[tuple[str, _Handler, dict[Any, Any], SupportsResponse]] = 
     (
         "escalate_submission",
         _escalate_submission,
-        _SUBMISSION_ID,
+        {**_SUBMISSION_ID, probatio.Optional(ATTR_REASON): cv.string},
         SupportsResponse.OPTIONAL,
     ),
     (

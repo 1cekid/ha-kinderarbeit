@@ -162,7 +162,8 @@ def _decide(
     except HomeAssistantError as err:
         _LOGGER.warning("%s couldn't decide on %s: %s", script, submission_id, err)
     manager.async_run(
-        lambda engine, _: engine.escalate_submission(submission_id), actor=script
+        lambda engine, _: engine.escalate_submission(submission_id, reason=reason),
+        actor=script,
     )
 
 

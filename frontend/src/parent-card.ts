@@ -328,6 +328,11 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
               ></small
             >`}
         ${text ? html`<q>${text}</q>` : nothing}
+        ${approval.doubt
+          ? html`<p class="doubt"
+              ><ha-icon icon="mdi:robot"></ha-icon><span>${approval.doubt}</span></p
+            >`
+          : nothing}
       </div>
       ${photo
         ? html`<button

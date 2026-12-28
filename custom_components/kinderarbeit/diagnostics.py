@@ -12,6 +12,7 @@ TO_REDACT = {
     CONF_PARENTS,
     CONF_PARENTS_NOTIFY,
     "description",
+    "doubt",
     "name",
     "notify",
     "picture",

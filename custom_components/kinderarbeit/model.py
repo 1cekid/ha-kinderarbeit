@@ -305,6 +305,8 @@ class Submission(Record):
     automatic: bool = False
     # Parents are asked, instead of an automation.
     escalated: bool = False
+    # What made the automation ask them; not for the child.
+    doubt: str | None = None
     points: int | None = None
     reason: str | None = None
     reviewed_at: datetime | None = None

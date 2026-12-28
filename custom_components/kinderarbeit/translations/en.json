@@ -694,6 +694,10 @@
         "submission_id": {
           "name": "Submission ID",
           "description": "The ID of the submission."
+        },
+        "reason": {
+          "name": "Reason",
+          "description": "What is unclear. Only the parents can read this."
         }
       }
     },
@@ -1218,6 +1222,7 @@
     "pool_again_many": "Back on the notice board",
     "do_it_yourself": "Please hand it over or refund it",
     "refused_before": "earlier rejections: {count}",
-    "info": "For information"
+    "info": "For information",
+    "doubt": "Note: {text}"
   }
 }

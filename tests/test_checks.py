@@ -187,6 +187,8 @@ async def test_unsure(hass: HomeAssistant, act: Act, anna: str, script: Script) 
             if s["id"] == sent["id"]
         ]
         results[name, text] = now["status"], now["escalated"]
+        if name == "outer" and text != "approved":
+            assert now["doubt"] == "At"
     assert results.pop(("outer", "approved")) == ("approved", False)
     assert set(results.values()) == {("pending", True)}
 

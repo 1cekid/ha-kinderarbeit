@@ -841,9 +841,12 @@ class Engine:
         submission.task_id = task.id
         self._add_tasks(now, [task], CreateResult(), resolve=False)
 
-    def escalate_submission(self, submission_id: str) -> Submission:
+    def escalate_submission(
+        self, submission_id: str, *, reason: str | None = None
+    ) -> Submission:
         """Ask the parents, because the automation can't decide."""
         submission = self._pending(submission_id)
+        submission.doubt = reason or submission.doubt
         if not submission.escalated:
             self._escalate(submission)
         return submission
@@ -869,6 +872,7 @@ class Engine:
         self._submission_event(
             "approval_required",
             submission,
+            reason=submission.doubt,
             rejections=self.rejections(task) if task else 0,
         )
 
