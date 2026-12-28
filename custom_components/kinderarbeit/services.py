@@ -48,7 +48,6 @@ from .model import (
 from .photos import async_drop_photo, async_keep_photo
 from .shop import async_script_works
 
-ATTR_ALLOW_DUPLICATE = "allow_duplicate"
 ATTR_NOTIFY = "notify"
 ATTR_AVAILABLE_FROM = "available_from"
 ATTR_DATE = "date"
@@ -111,7 +110,6 @@ _SPEC_SCHEMA: dict[Any, Any] = {
     probatio.Optional("max_points"): probatio.Any(None, _POINTS),
     probatio.Optional("penalty"): _POINTS,
     probatio.Optional("on_deadline"): probatio.Coerce(OnDeadline),
-    probatio.Optional("repeatable"): cv.boolean,
     probatio.Optional(ATTR_PHOTO): cv.boolean,
     probatio.Optional("reference"): probatio.Any(None, _MEDIA),
     probatio.Optional("show_reference"): cv.boolean,
@@ -282,7 +280,6 @@ async def _create_task(caller: Caller) -> ServiceResponse:
                 day=data.get(ATTR_DATE),
                 changes={k: v for k, v in data.items() if k in fields},
                 time_shift=data[ATTR_TIME_SHIFT],
-                allow_duplicate=data[ATTR_ALLOW_DUPLICATE],
                 notify=data[ATTR_NOTIFY],
             )
             for child_id in targets
@@ -301,7 +298,6 @@ async def _create_group_tasks(caller: Caller) -> ServiceResponse:
                 child_id=child_id,
                 day=data.get(ATTR_DATE),
                 time_shift=data[ATTR_TIME_SHIFT],
-                allow_duplicate=data[ATTR_ALLOW_DUPLICATE],
                 notify=data[ATTR_NOTIFY],
             )
             for child_id in caller.targets()
@@ -729,7 +725,6 @@ _PARENT_ACTIONS: list[tuple[str, _Handler, dict[Any, Any], SupportsResponse]] = 
             probatio.Optional(ATTR_TEMPLATE): cv.slug,
             probatio.Optional(ATTR_DATE): cv.date,
             probatio.Optional(ATTR_TIME_SHIFT, default=timedelta): cv.time_period,
-            probatio.Optional(ATTR_ALLOW_DUPLICATE, default=False): cv.boolean,
             probatio.Optional(ATTR_NOTIFY, default=True): cv.boolean,
             **_TASK_SCHEMA,
             probatio.Optional(ATTR_AVAILABLE_FROM): probatio.Any(None, _MOMENT),
@@ -745,7 +740,6 @@ _PARENT_ACTIONS: list[tuple[str, _Handler, dict[Any, Any], SupportsResponse]] = 
             probatio.Required(ATTR_GROUP): cv.slug,
             probatio.Optional(ATTR_DATE): cv.date,
             probatio.Optional(ATTR_TIME_SHIFT, default=timedelta): cv.time_period,
-            probatio.Optional(ATTR_ALLOW_DUPLICATE, default=False): cv.boolean,
             probatio.Optional(ATTR_NOTIFY, default=True): cv.boolean,
         },
         SupportsResponse.OPTIONAL,

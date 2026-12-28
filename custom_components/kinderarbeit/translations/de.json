@@ -144,9 +144,6 @@
     "pool_limit_reached": {
       "message": "Du kannst höchstens {limit} Pool-Aufgaben gleichzeitig haben."
     },
-    "pool_task_repeatable": {
-      "message": "Eine Aufgabe im Pool kann nicht mehrfach eingereicht werden."
-    },
     "deadline_passed": {
       "message": "Die Frist von {title} ist abgelaufen."
     },
@@ -217,7 +214,7 @@
       "message": "Bei „Nur zur Info“ braucht es eine Uhrzeit bei „Bis“."
     },
     "info_not_possible": {
-      "message": "„Nur zur Info“ geht nicht zusammen mit Foto, Mehrfach, Punktevorschlag oder dem Schwarzen Brett."
+      "message": "„Nur zur Info“ geht nicht zusammen mit Foto, Punktevorschlag oder dem Schwarzen Brett."
     }
   },
   "selector": {
@@ -368,10 +365,6 @@
           "name": "Hängt ab von",
           "description": "Was vorher erledigt sein muss: Schlüssel von Vorlagen oder IDs von Aufgaben."
         },
-        "repeatable": {
-          "name": "Mehrfach",
-          "description": "Die Aufgabe kann bis zur Frist mehrmals eingereicht werden."
-        },
         "photo": {
           "name": "Nur mit Foto",
           "description": "Die Aufgabe lässt sich nur mit einem Foto einreichen."
@@ -408,10 +401,6 @@
           "name": "Zeit nach dem Schnappen",
           "description": "Wie lange ein Kind für eine Pool-Aufgabe hat, bevor sie zurückgeht."
         },
-        "allow_duplicate": {
-          "name": "Doppelte erlauben",
-          "description": "Die Aufgabe auch anlegen, wenn es für den Tag schon eine aus derselben Vorlage gibt."
-        },
         "notify": {
           "name": "Kind benachrichtigen",
           "description": "Ob Kinder jetzt eine Nachricht bekommen. Erinnerungen vor der Frist kommen trotzdem."
@@ -441,10 +430,6 @@
         "date": {
           "name": "Tag",
           "description": "Der Tag der Aufgabe. Ohne Angabe heute."
-        },
-        "allow_duplicate": {
-          "name": "Doppelte erlauben",
-          "description": "Die Aufgabe auch anlegen, wenn es für den Tag schon eine aus derselben Vorlage gibt."
         },
         "notify": {
           "name": "Kind benachrichtigen",
@@ -511,10 +496,6 @@
         "depends_on": {
           "name": "Hängt ab von",
           "description": "Was vorher erledigt sein muss: Schlüssel von Vorlagen oder IDs von Aufgaben."
-        },
-        "repeatable": {
-          "name": "Mehrfach",
-          "description": "Die Aufgabe kann bis zur Frist mehrmals eingereicht werden."
         },
         "photo": {
           "name": "Nur mit Foto",
@@ -845,10 +826,6 @@
         "depends_on": {
           "name": "Hängt ab von",
           "description": "Was vorher erledigt sein muss: Schlüssel von Vorlagen oder IDs von Aufgaben."
-        },
-        "repeatable": {
-          "name": "Mehrfach",
-          "description": "Die Aufgabe kann bis zur Frist mehrmals eingereicht werden."
         },
         "photo": {
           "name": "Nur mit Foto",

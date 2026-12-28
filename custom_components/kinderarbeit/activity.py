@@ -49,11 +49,7 @@ def progress(engine: Engine, child_id: str, now: datetime) -> dict[str, list[str
         if task.id in handed_in:
             states.append("done")
         elif task.status is TaskStatus.OPEN:
-            # Doing it once is enough, and doing it again is no duty.
-            if not task.repeatable or (
-                task.mandatory and not engine.is_fulfilled(task)
-            ):
-                states.append("open")
+            states.append("open")
         elif task.day == today:
             if task.status is not TaskStatus.MISSED:
                 states.append("done")

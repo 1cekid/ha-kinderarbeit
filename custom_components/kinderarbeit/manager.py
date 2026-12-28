@@ -45,14 +45,33 @@ from .const import (
     SIGNAL_CHANGED,
 )
 from .engine import Engine, EngineError, EngineEvent
-from .model import Child, Data, Notice
+from .model import Child, Data, Notice, SubmissionStatus, TaskStatus
 from .photos import async_purge_photos
 
 STORAGE_VERSION = 1
-STORAGE_MINOR_VERSION = 2
+STORAGE_MINOR_VERSION = 3
 SAVE_DELAY = 1
 
 type KinderarbeitConfigEntry = ConfigEntry[Manager]
+
+
+def _finish_repeatable_tasks(data: dict[str, Any]) -> None:
+    """Close tasks that stayed open after they were done, which no task does now."""
+    for task in data["tasks"]:
+        if not task.get("repeatable") or task["status"] != TaskStatus.OPEN:
+            continue
+        done = [
+            submission
+            for submission in data["submissions"]
+            if submission["task_id"] == task["id"]
+            and submission["status"]
+            in (SubmissionStatus.PENDING, SubmissionStatus.APPROVED)
+        ]
+        if any(s["status"] == SubmissionStatus.PENDING for s in done):
+            task["status"] = TaskStatus.SUBMITTED.value
+        elif done:
+            task["status"] = TaskStatus.APPROVED.value
+            task["finished_at"] = done[-1]["created_at"]
 
 
 class FamilyStore(Store[dict[str, Any]]):
@@ -68,6 +87,8 @@ class FamilyStore(Store[dict[str, Any]]):
                 # Who gets notifications gets the new ones, too.
                 if notices := child.get("notices"):
                     notices += [Notice.UNLOCKED.value, Notice.MISSED.value]
+        if old_major_version == 1 and old_minor_version < 3:
+            _finish_repeatable_tasks(old_data)
         return old_data
 
 

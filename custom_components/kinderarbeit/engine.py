@@ -145,8 +145,6 @@ class Engine:
 
     def is_fulfilled(self, task: Task) -> bool:
         """Return if the task counts as done for tasks that depend on it."""
-        if task.repeatable:
-            return any(s.status in _COUNTS for s in self._submissions_of(task))
         return task.status in (TaskStatus.SUBMITTED, TaskStatus.APPROVED)
 
     def missing_dependencies(self, task: Task) -> list[Task]:
@@ -353,7 +351,6 @@ class Engine:
         day: date | None = None,
         changes: dict[str, Any],
         time_shift: timedelta = timedelta(),
-        allow_duplicate: bool = False,
         notify: bool = True,
     ) -> CreateResult:
         """Create a task, from a template or from scratch.
@@ -367,9 +364,6 @@ class Engine:
         task = self._new_task(
             now, template_key, child_id, day, changes, shift=time_shift
         )
-        if task.template and not allow_duplicate and self._exists(task):
-            result.skipped.append((task.template, "exists"))
-            return result
         if explicit is not None:
             task.depends_on = self._resolve(task, explicit)
         self._add_tasks(now, [task], result, resolve=explicit is None, notify=notify)
@@ -383,7 +377,6 @@ class Engine:
         child_id: str | None,
         day: date | None = None,
         time_shift: timedelta = timedelta(),
-        allow_duplicate: bool = False,
         notify: bool = True,
     ) -> CreateResult:
         """Create the tasks of a group that make sense right now."""
@@ -397,10 +390,7 @@ class Engine:
                     raise
                 result.skipped.append((key, "deadline_passed"))
                 continue
-            if not allow_duplicate and self._exists(task):
-                result.skipped.append((key, "exists"))
-            else:
-                tasks.append(task)
+            tasks.append(task)
         self._add_tasks(now, tasks, result, resolve=True, notify=notify)
         return result
 
@@ -467,18 +457,6 @@ class Engine:
         if value.tzinfo is None:
             value = value.replace(tzinfo=self.tz)
         return value.astimezone(UTC)
-
-    def _exists(self, new: Task) -> bool:
-        return any(
-            task.template == new.template
-            and task.day == new.day
-            and (
-                task.from_pool
-                if new.child_id is None
-                else task.child_id == new.child_id and not task.from_pool
-            )
-            for task in self.data.tasks.values()
-        )
 
     def _resolve(self, task: Task, dependencies: Iterable[str]) -> list[str]:
         """Turn task ids and template keys into ids of tasks of the same child."""
@@ -746,13 +724,12 @@ class Engine:
             actor=self.actor,
         )
         self.data.submissions[submission.id] = submission
-        if not task.repeatable:
-            self._set_status(
-                task,
-                TaskStatus.SUBMITTED,
-                now,
-                reason="deadline" if automatic else None,
-            )
+        self._set_status(
+            task,
+            TaskStatus.SUBMITTED,
+            now,
+            reason="deadline" if automatic else None,
+        )
         # Whoever fails too often has to convince the parents.
         enough = (
             task.max_rejections is not None
@@ -837,7 +814,7 @@ class Engine:
                 self._request_to_task(submission, now, new_deadline)
             return submission
         task = self.data.tasks.get(submission.task_id)
-        if task is not None and not self._still_fulfilled(task):
+        if task is not None:
             if new_deadline is not None and not final:
                 task.deadline = new_deadline
             self._undo(task, now, new_deadline, "rejected", final=final)
@@ -862,10 +839,6 @@ class Engine:
         )
         submission.task_id = task.id
         self._add_tasks(now, [task], CreateResult(), resolve=False)
-
-    def _still_fulfilled(self, task: Task) -> bool:
-        # Without repeats, the rejected submission was the only one that counted.
-        return task.repeatable and self.is_fulfilled(task)
 
     def escalate_submission(self, submission_id: str) -> Submission:
         """Ask the parents, because the automation can't decide."""
@@ -924,7 +897,7 @@ class Engine:
             submission_id=submission.id,
             instant=instant,
         )
-        if task is not None and not task.repeatable:
+        if task is not None:
             self._set_status(task, TaskStatus.APPROVED, now)
 
     def _reverse(
@@ -953,8 +926,7 @@ class Engine:
     ) -> None:
         """Open a task that no longer counts as done, and all that depend on it."""
         if final:
-            # A repeatable task that is still open can be done again anyway.
-            if task.status not in (TaskStatus.OPEN, TaskStatus.MISSED):
+            if task.status is not TaskStatus.MISSED:
                 self._miss(task, now, reason)
         elif task.deadline is not None and task.deadline <= now:
             if new_deadline is not None:
@@ -1290,9 +1262,7 @@ class Engine:
         )
 
     def _deadline(self, task: Task, now: datetime) -> None:
-        if task.repeatable and self.is_fulfilled(task):
-            self._set_status(task, TaskStatus.APPROVED, now, reason="deadline")
-        elif (
+        if (
             task.child_id is None
             or (task.on_deadline is OnDeadline.MISS and not task.info)
             or self.missing_dependencies(task)
@@ -1307,8 +1277,6 @@ class Engine:
                 else task.approval,
                 automatic=True,
             )
-            if task.repeatable:
-                self._set_status(task, TaskStatus.APPROVED, now, reason="deadline")
 
     def cleanup(self, now: datetime) -> None:
         """Forget finished tasks and sum up old bookings."""
@@ -1464,17 +1432,10 @@ class Engine:
 def _check_spec(spec: Template | Task, *, pool: bool = False) -> None:
     """Refuse combinations that make no sense."""
     pool = pool or (isinstance(spec, Task) and spec.from_pool)
-    if pool and spec.repeatable:
-        raise EngineError("pool_task_repeatable")
     if spec.info:
         if spec.deadline is None:
             raise EngineError("info_deadline")
-        if (
-            pool
-            or spec.photo
-            or spec.repeatable
-            or spec.points_mode is PointsMode.PROPOSAL
-        ):
+        if pool or spec.photo or spec.points_mode is PointsMode.PROPOSAL:
             raise EngineError("info_not_possible")
     if spec.deadline is None and spec.on_deadline is not OnDeadline.MISS:
         raise EngineError("deadline_required")

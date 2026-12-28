@@ -43,7 +43,6 @@ Vorlagen geben Standardwerte vor, beim Anlegen lässt sich jedes Feld überschre
 | `deadline` | Frist |
 | `on_deadline` | `miss` (Standard), `submit` oder `approve` |
 | `depends_on` | Voraussetzungen |
-| `repeatable` | mehrfach einreichbar |
 | `photo` | Lässt sich nur mit Foto einreichen. Bei Punkteanträgen geht ein Foto immer |
 | `approval` | `parent`, `automatic` oder `none` (siehe Freigabe) |
 | `claim_timeout` | Frist nach dem Schnappen (nur Pool) |
@@ -93,21 +92,12 @@ stateDiagram-v2
 - Eine neue Frist über `update_task` holt eine verpasste Aufgabe zurück, der Abzug wird erstattet.
 - Nach einem HA-Neustart werden versäumte Fristen in zeitlicher Reihenfolge nachgeholt.
 
-### Mehrfach einreichbare Aufgaben
-
-Sie bleiben bis zur Frist offen, jede Einreichung wird einzeln entschieden. Als Voraussetzung zählen sie ab der ersten Einreichung. Bei Fristende sind sie mit mindestens einer nicht abgelehnten Einreichung abgeschlossen, sonst greift `on_deadline`.
-
 ### Pool
 
 - Beim Anlegen muss `pool: true` angegeben werden. So füllt eine fehlerhafte Automation nicht versehentlich den Pool.
 - Wer zuerst schnappt, bekommt die Aufgabe.
-- Pool-Aufgaben können nicht mehrfach eingereicht werden.
 - Limit für gleichzeitig gehaltene, noch nicht eingereichte Pool-Aufgaben: einstellbar, Standard 2.
 - Zurück in den Pool geht es von Hand oder nach `claim_timeout`.
-
-### Doppelte Aufgaben
-
-Läuft eine Automation zweimal, entsteht nichts doppelt: Gibt es heute schon eine Aufgabe aus derselben Vorlage für dasselbe Kind, wird sie übersprungen. `allow_duplicate: true` hebt das auf.
 
 ### Zeitverschiebung
 

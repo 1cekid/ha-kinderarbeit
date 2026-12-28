@@ -388,7 +388,6 @@ def _task_view(manager: Manager, task: Task, now: datetime) -> dict[str, Any]:
             "points",
             "points_mode",
             "max_points",
-            "repeatable",
             "photo",
             "info",
             "from_pool",

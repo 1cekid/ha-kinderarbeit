@@ -9,6 +9,7 @@ from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
+from homeassistant.util import dt as dt_util
 from pytest_homeassistant.common import MockConfigEntry
 from pytest_homeassistant.typing import ClientSessionGenerator
 
@@ -17,7 +18,14 @@ from custom_components.kinderarbeit.const import DOMAIN
 from custom_components.kinderarbeit.diagnostics import (
     async_get_config_entry_diagnostics,
 )
-from custom_components.kinderarbeit.model import Child, Data
+from custom_components.kinderarbeit.model import (
+    Child,
+    Data,
+    Submission,
+    SubmissionStatus,
+    Task,
+    TaskStatus,
+)
 
 from .conftest import Act
 
@@ -79,6 +87,55 @@ async def test_new_notices(hass: HomeAssistant, hass_storage: dict[str, Any]) ->
     children = entry.runtime_data.engine.data.children
     assert children["a"].notices == ["pool", "unlocked", "missed"]
     assert children["b"].notices == []
+
+
+async def test_repeatable_tasks_are_over(
+    hass: HomeAssistant, hass_storage: dict[str, Any]
+) -> None:
+    """What was done, but stayed open for more, isn't missed later."""
+    now = dt_util.utcnow()
+
+    def task(key: str) -> Task:
+        return Task(
+            id=key,
+            title=key,
+            status=TaskStatus.OPEN,
+            day=now.date(),
+            created_at=now,
+            child_id="a",
+        )
+
+    def submission(key: str, status: SubmissionStatus) -> Submission:
+        return Submission(
+            id=key, child_id="a", title=key, created_at=now, task_id=key, status=status
+        )
+
+    data = Data(
+        children={"a": Child(id="a", name="a")},
+        tasks={key: task(key) for key in ("approved", "pending", "rejected", "none")},
+        submissions={
+            status.value: submission(status.value, status)
+            for status in (
+                SubmissionStatus.APPROVED,
+                SubmissionStatus.PENDING,
+                SubmissionStatus.REJECTED,
+            )
+        },
+    ).as_dict()
+    for stored in data["tasks"]:
+        stored["repeatable"] = True
+    hass_storage[DOMAIN] = {"version": 1, "minor_version": 2, "data": data}
+    entry = MockConfigEntry(domain=DOMAIN)
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    tasks = entry.runtime_data.engine.data.tasks
+    assert {key: task.status.value for key, task in tasks.items()} == {
+        "approved": "approved",
+        "pending": "submitted",
+        "rejected": "open",
+        "none": "open",
+    }
+    assert tasks["approved"].finished_at == now
 
 
 async def test_remove_device(

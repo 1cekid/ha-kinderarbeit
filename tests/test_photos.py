@@ -230,12 +230,9 @@ async def test_progress(
     duty = {"device_id": anna, "mandatory": True}
     [teeth] = (await act("create_task", title="Teeth", **duty))["created"]
     await act("create_task", title="Bed", **duty)
-    [dishes] = (
-        await act("create_task", title="Dishes", device_id=anna, repeatable=True)
-    )["created"]
-    assert now() == {"mandatory": ["open", "open"], "optional": []}
+    [dishes] = (await act("create_task", title="Dishes", device_id=anna))["created"]
+    assert now() == {"mandatory": ["open", "open"], "optional": ["open"]}
     await act("submit_task", task_id=teeth["id"])
-    await act("submit_task", task_id=dishes["id"])
     await act("submit_task", task_id=dishes["id"])
     await act("request_points", device_id=anna, text="Car", points=1)
     assert now() == {"mandatory": ["done", "open"], "optional": ["done", "done"]}
@@ -408,9 +405,7 @@ async def test_ai_compares(
     )
 
     async def hand_in() -> str:
-        created = await act(
-            "create_task", template="room", device_id=anna, allow_duplicate=True
-        )
+        created = await act("create_task", template="room", device_id=anna)
         [task] = created["created"]
         assert task["reference"] == reference
         await act("submit_task", task_id=task["id"], photo=await upload())

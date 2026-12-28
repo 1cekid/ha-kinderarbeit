@@ -178,7 +178,7 @@ Alles wird lokal gespeichert und sofort aktualisiert, es gibt keine Abfragen im 
 - **Karte fehlt nach der Installation:** Browser oder App neu laden.
 - Abgeschlossene Aufgaben werden nach 30 Tagen gelöscht, einzelne Buchungen nach einem Jahr zusammengefasst.
 - **„Unauthorized“:** Der Benutzer ist mit einem Kind verknüpft oder nicht als Elternteil eingetragen. Das gilt auch für Skripte, die ein Kind selbst startet.
-- **Aufgabe wird nicht angelegt:** Für den Tag gibt es schon eine aus derselben Vorlage. `allow_duplicate: true` erlaubt eine zweite. Die Antwort der Aktion nennt den Grund unter `skipped`.
+- **Aufgabe doppelt:** Jeder Aufruf legt eine neue Aufgabe an, auch wenn es sie heute schon gibt. Löst eine Automation zweimal aus, steht sie zweimal da.
 
 ## Kinderkarte
 
@@ -191,7 +191,7 @@ Auf einem Dashboard die Karte **Kinderarbeit** hinzufügen (YAML: `type: custom:
 | `tts_engine` | Stimme (TTS), z. B. `tts.home_assistant_cloud`. Damit bekommen Aufgaben, Schwarzes Brett und „Heute“ einen Knopf zum Vorlesen |
 
 - **Aufgaben:** Antippen stempelt eine Aufgabe ab. Darunter hängen die Pool-Aufgaben am Schwarzen Brett, zuletzt kommen gesperrte und verpasste Aufgaben mit Begründung.
-- **Kreise und Sterne unter dem Namen:** Kreise sind die Pflichtaufgaben von heute, Sterne alles Freiwillige, auch „Ich hab noch was gemacht“. Gelb ist erledigt, leer noch offen, gepunktet verpasst. Freiwilliges, das mehrmals geht, zählt erst, wenn es gemacht wurde. Ab neun steht dort eine Zahl.
+- **Kreise und Sterne unter dem Namen:** Kreise sind die Pflichtaufgaben von heute, Sterne alles Freiwillige, auch „Ich hab noch was gemacht“. Gelb ist erledigt, leer noch offen, gepunktet verpasst. Ab neun steht dort eine Zahl.
 - **Fotos:** Aufgaben mit „Nur mit Foto“ öffnen beim Abgeben die Kamera. Bei „Ich hab noch was gemacht“ geht ein Foto auch statt Text.
 - **Heute:** Alles, was am Tag passiert ist, mit Tagessumme.
 - **Klang und Konfetti** stellen Eltern je Kind in der Verwaltungskarte ein.

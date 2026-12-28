@@ -144,9 +144,6 @@
     "pool_limit_reached": {
       "message": "You can only hold {limit} tasks from the pool at a time."
     },
-    "pool_task_repeatable": {
-      "message": "A task in the pool can't be repeatable."
-    },
     "deadline_passed": {
       "message": "The deadline of {title} has passed."
     },
@@ -217,7 +214,7 @@
       "message": "“For information only” needs a deadline."
     },
     "info_not_possible": {
-      "message": "“For information only” doesn't go together with a photo, repeating, proposed points or the notice board."
+      "message": "“For information only” doesn't go together with a photo, proposed points or the notice board."
     }
   },
   "selector": {
@@ -368,10 +365,6 @@
           "name": "Depends on",
           "description": "What has to be done first: keys of templates or IDs of tasks."
         },
-        "repeatable": {
-          "name": "Repeatable",
-          "description": "The task can be handed in several times until its deadline."
-        },
         "photo": {
           "name": "Only with a photo",
           "description": "The task can only be handed in with a photo."
@@ -408,10 +401,6 @@
           "name": "Time after taking",
           "description": "How long a child has for a task from the pool before it goes back."
         },
-        "allow_duplicate": {
-          "name": "Allow duplicates",
-          "description": "Create the task even if one from the same template exists for that day."
-        },
         "notify": {
           "name": "Notify child",
           "description": "Whether children get a message now. Reminders before the deadline still come."
@@ -441,10 +430,6 @@
         "date": {
           "name": "Day",
           "description": "The day of the task. Today if left out."
-        },
-        "allow_duplicate": {
-          "name": "Allow duplicates",
-          "description": "Create the task even if one from the same template exists for that day."
         },
         "notify": {
           "name": "Notify child",
@@ -511,10 +496,6 @@
         "depends_on": {
           "name": "Depends on",
           "description": "What has to be done first: keys of templates or IDs of tasks."
-        },
-        "repeatable": {
-          "name": "Repeatable",
-          "description": "The task can be handed in several times until its deadline."
         },
         "photo": {
           "name": "Only with a photo",
@@ -845,10 +826,6 @@
         "depends_on": {
           "name": "Depends on",
           "description": "What has to be done first: keys of templates or IDs of tasks."
-        },
-        "repeatable": {
-          "name": "Repeatable",
-          "description": "The task can be handed in several times until its deadline."
         },
         "photo": {
           "name": "Only with a photo",

@@ -73,9 +73,6 @@ create_task:
       selector:
         text:
           multiple: true
-    repeatable:
-      selector:
-        boolean:
     photo:
       selector:
         boolean:
@@ -120,9 +117,6 @@ create_task:
         duration:
           enable_second: false
           mode: offset
-    allow_duplicate:
-      selector:
-        boolean:
     notify:
       default: true
       selector:
@@ -153,9 +147,6 @@ create_group_tasks:
         duration:
           enable_second: false
           mode: offset
-    allow_duplicate:
-      selector:
-        boolean:
     notify:
       default: true
       selector:
@@ -223,9 +214,6 @@ update_task:
       selector:
         text:
           multiple: true
-    repeatable:
-      selector:
-        boolean:
     photo:
       selector:
         boolean:
@@ -575,9 +563,6 @@ save_template:
       selector:
         text:
           multiple: true
-    repeatable:
-      selector:
-        boolean:
     photo:
       selector:
         boolean:

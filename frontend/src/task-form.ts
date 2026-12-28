@@ -15,7 +15,6 @@ export const NEW_TASK: TaskDraft = {
   max_points: null,
   penalty: 0,
   on_deadline: "miss",
-  repeatable: false,
   photo: false,
   reference: null,
   show_reference: false,
@@ -110,7 +109,6 @@ export abstract class TaskFormCard<
       script_data: script ? draft.script_data : {},
       max_rejections: draft.max_rejections,
       claim_timeout: draft.claim_timeout,
-      repeatable: draft.repeatable && !draft.info,
       photo,
       reference: photo ? draft.reference : null,
       show_reference: photo && !!draft.reference && draft.show_reference,
@@ -195,17 +193,6 @@ export abstract class TaskFormCard<
       ${info ? nothing : this._check("photo", draft.photo, (photo) => set({ photo }))}
       ${draft.photo && !info ? this._reference(draft) : nothing}
       ${this._approvalFields(draft, set)}
-      ${pool || info
-        ? nothing
-        : html`<label class="check"
-            ><input
-              type="checkbox"
-              name="repeatable"
-              .checked=${live(draft.repeatable)}
-              @change=${(event: Event) =>
-                set({ repeatable: (event.target as HTMLInputElement).checked })}
-            />${this._t("repeatable")}</label
-          >`}
       ${after.length && !pool
         ? html`<h4>${this._t("after")}</h4>
             <div class="chips scroll">

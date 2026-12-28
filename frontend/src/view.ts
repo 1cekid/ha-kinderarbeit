@@ -76,7 +76,6 @@ export interface Task {
   points: number;
   points_mode: "fixed" | "proposal";
   max_points: number | null;
-  repeatable: boolean;
   /** It can only be handed in with a photo. */
   photo: boolean;
   /** The child only sees it; it hands itself in at its deadline. */
@@ -240,7 +239,6 @@ export interface TaskDraft {
   max_points: number | null;
   penalty: number;
   on_deadline: "miss" | "submit" | "approve";
-  repeatable: boolean;
   photo: boolean;
   /** A media source that shows what it looks like when it is done. */
   reference: string | null;
