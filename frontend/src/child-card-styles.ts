@@ -781,6 +781,10 @@ export const styles = css`
   }
 
   dialog {
+    /* Browsers let everyone select what is in a dialog. */
+    cursor: default;
+    user-select: none;
+    -webkit-user-select: none;
     overscroll-behavior: contain;
     width: min(100%, 480px);
     max-width: none;
@@ -852,14 +856,37 @@ export const styles = css`
     height: 44px;
     font-size: 26px;
   }
+  /* What can be bought shines, the rest stands back. */
+  .offer:not(.off) {
+    box-shadow:
+      0 0 0 3px var(--yellow),
+      0 4px 10px #0003;
+  }
+  .offer.off {
+    background: color-mix(in srgb, var(--paper) 50%, transparent);
+  }
+  .offer.off > :is(b, small) {
+    color: var(--muted);
+  }
   .offer.off .picture {
-    background: color-mix(in srgb, var(--task) 45%, var(--muted));
+    background: color-mix(in srgb, var(--muted) 35%, var(--body));
+  }
+  .offer.off .picture > ha-icon {
+    opacity: 0.55;
   }
   .offer .take {
     min-height: 48px;
     margin-top: auto;
     font-size: 19px;
   }
+  .offer .take:enabled {
+    background: var(--yellow);
+    color: var(--dark);
+  }
+  .offer .take:enabled .amount {
+    color: inherit;
+  }
+  .offer .take:disabled,
   .offer .take:disabled .amount {
     color: var(--muted);
   }

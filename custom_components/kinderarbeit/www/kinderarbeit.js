@@ -688,7 +688,15 @@ var ge=globalThis,be=ge.ShadowRoot&&(ge.ShadyCSS===void 0||ge.ShadyCSS.nativeSha
     color: var(--soft);
   }
 
+  dialog :is(input:not([type="checkbox"]), ha-form, ha-icon-picker) {
+    user-select: text;
+    -webkit-user-select: text;
+  }
   dialog {
+    /* Browsers let everyone select what is in a dialog. */
+    cursor: default;
+    user-select: none;
+    -webkit-user-select: none;
     overscroll-behavior: contain;
     width: min(100%, 480px);
     max-width: none;
@@ -2246,6 +2254,10 @@ Nach dem Schnappen: So lange hat das Kind, es wird vorher erinnert. Danach häng
   }
 
   dialog {
+    /* Browsers let everyone select what is in a dialog. */
+    cursor: default;
+    user-select: none;
+    -webkit-user-select: none;
     overscroll-behavior: contain;
     width: min(100%, 480px);
     max-width: none;
@@ -2317,14 +2329,37 @@ Nach dem Schnappen: So lange hat das Kind, es wird vorher erinnert. Danach häng
     height: 44px;
     font-size: 26px;
   }
+  /* What can be bought shines, the rest stands back. */
+  .offer:not(.off) {
+    box-shadow:
+      0 0 0 3px var(--yellow),
+      0 4px 10px #0003;
+  }
+  .offer.off {
+    background: color-mix(in srgb, var(--paper) 50%, transparent);
+  }
+  .offer.off > :is(b, small) {
+    color: var(--muted);
+  }
   .offer.off .picture {
-    background: color-mix(in srgb, var(--task) 45%, var(--muted));
+    background: color-mix(in srgb, var(--muted) 35%, var(--body));
+  }
+  .offer.off .picture > ha-icon {
+    opacity: 0.55;
   }
   .offer .take {
     min-height: 48px;
     margin-top: auto;
     font-size: 19px;
   }
+  .offer .take:enabled {
+    background: var(--yellow);
+    color: var(--dark);
+  }
+  .offer .take:enabled .amount {
+    color: inherit;
+  }
+  .offer .take:disabled,
   .offer .take:disabled .amount {
     color: var(--muted);
   }
@@ -2779,6 +2814,7 @@ Nach dem Schnappen: So lange hat das Kind, es wird vorher erinnert. Danach häng
         aria-label="${this._t("buy_for",{title:o})}: ${$(d,e.currency)}"
         @click=${()=>{this._failure=void 0,this._shop={offer:t}}}
       >
+        ${c>0?r`<ha-icon icon="mdi:lock"></ha-icon>`:h}
         ${this._amount(d)}
       </button>
     </div>`}_checkout(e,t){let{id:i,title:o,icon:a,price:l,approval:d}=t,c=e.balance-l,u=c<0?this._t("missing_points",{n:$(-c,e.currency)}):this._t("left_after",{n:$(c,e.currency)}),p=d&&this._t("parents_agree");return r`${this._dialogTop(o)}

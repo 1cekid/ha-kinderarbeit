@@ -527,7 +527,15 @@ export const styles = css`
     color: var(--soft);
   }
 
+  dialog :is(input:not([type="checkbox"]), ha-form, ha-icon-picker) {
+    user-select: text;
+    -webkit-user-select: text;
+  }
   dialog {
+    /* Browsers let everyone select what is in a dialog. */
+    cursor: default;
+    user-select: none;
+    -webkit-user-select: none;
     overscroll-behavior: contain;
     width: min(100%, 480px);
     max-width: none;
