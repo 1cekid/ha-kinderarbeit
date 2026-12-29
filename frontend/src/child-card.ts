@@ -641,7 +641,7 @@ export class ChildCard extends LitElement {
   private _allDone(view: ChildView) {
     return html`<div class="none">
       <ha-icon .icon=${Object.values(view.progress).some(doneOf) ? "mdi:party-popper" : "mdi:sofa"}></ha-icon>
-      ${this._t("all_done")}
+      ${this._t("all_done")}${this._sayText("all_done")}
     </div>`;
   }
 
@@ -751,15 +751,22 @@ export class ChildCard extends LitElement {
       : nothing;
   }
 
+  /** Reads what the card itself says. */
+  private _sayText(key: "all_done" | "nothing_yet" | "add" | "empty_shop") {
+    return this._sayButton(key, this._t(key), this._t(key));
+  }
+
   private _addButton() {
-    return html`<button
-      class="add"
-      @click=${() => {
-        this._sheet = { points: 3 };
-      }}
-    >
-      <ha-icon icon="mdi:plus-thick"></ha-icon>${this._t("add")}
-    </button>`;
+    return html`<div class="add">
+      <button
+        @click=${() => {
+          this._sheet = { points: 3 };
+        }}
+      >
+        <ha-icon icon="mdi:plus-thick"></ha-icon>${this._t("add")}
+      </button>
+      ${this._sayText("add")}
+    </div>`;
   }
 
   /** A task as a tile: mostly a picture, with a short text below. */
@@ -903,6 +910,7 @@ export class ChildCard extends LitElement {
     if (!entries.length)
       return html`<div class="none">
         <ha-icon icon="mdi:weather-sunset-up"></ha-icon>${this._t("nothing_yet")}
+        ${this._sayText("nothing_yet")}
       </div>`;
     return html`<div class="receipt">
       <h3>${this._t("today")}</h3>
@@ -1015,7 +1023,7 @@ export class ChildCard extends LitElement {
         ? html`<div class="shelf">
             ${repeat(view.rewards, ({ id }) => id, (offer) => this._offer(view, offer))}
           </div>`
-        : html`<p>${this._t("empty_shop")}</p>`}
+        : html`<p class="empty-shop">${this._t("empty_shop")}${this._sayText("empty_shop")}</p>`}
       ${view.purchases.length
         ? html`<h3>${this._t("your_purchases")}</h3>
             ${repeat(

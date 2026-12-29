@@ -1942,16 +1942,31 @@ Nach dem Schnappen: So lange hat das Kind, es wird vorher erinnert. Danach häng
   .add {
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 9px;
-    min-height: 54px;
     margin-top: 4px;
     border: 2px dashed var(--muted);
     border-radius: 10px;
+  }
+  .add > button:first-child {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 54px;
+    padding: 4px 8px;
     font-weight: 700;
   }
-  .add ha-icon {
+  .add > button:first-child ha-icon {
     font-size: 22px;
+  }
+  .add .say {
+    margin-right: 8px;
+  }
+  .empty-shop {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
   }
   .none {
     display: grid;
@@ -1961,7 +1976,7 @@ Nach dem Schnappen: So lange hat das Kind, es wird vorher erinnert. Danach häng
     font-size: 26px;
     text-align: center;
   }
-  .none ha-icon {
+  .none > ha-icon {
     font-size: 92px;
   }
 
@@ -2638,7 +2653,7 @@ Nach dem Schnappen: So lange hat das Kind, es wird vorher erinnert. Danach häng
       ><ha-icon icon="mdi:check-bold"></ha-icon>${this._t("done")}</span
     >`}_color(e){return k({"--task":N(e.icon??e.title,Z)})}_split(e){let t=[...e.tasks].sort(ri);return{open:t.filter(i=>!i.lock_reason),locked:t.filter(i=>i.lock_reason)}}_allDone(e){return r`<div class="none">
       <ha-icon .icon=${Object.values(e.progress).some(We)?"mdi:party-popper":"mdi:sofa"}></ha-icon>
-      ${this._t("all_done")}
+      ${this._t("all_done")}${this._sayText("all_done")}
     </div>`}_tasks(e){let{open:t,locked:i}=this._split(e),o=this._config?.big_icons?[...t,...i].find(a=>a.id===this._selected)??t[0]:void 0;return r`
       ${o?this._bigTicket(o):h}
       ${t.length?this._list(t,o):this._allDone(e)}
@@ -2670,12 +2685,14 @@ Nach dem Schnappen: So lange hat das Kind, es wird vorher erinnert. Danach häng
       ><ha-icon icon="mdi:information"></ha-icon>${this._t("info")}</small
     >`}_backButton(e){return e.from_pool&&!e.lock_reason?r`<button class="back" @click=${()=>this._giveBack(e)}>
           <ha-icon icon="mdi:undo-variant"></ha-icon>${this._t("give_back")}
-        </button>`:h}_addButton(){return r`<button
-      class="add"
-      @click=${()=>{this._sheet={points:3}}}
-    >
-      <ha-icon icon="mdi:plus-thick"></ha-icon>${this._t("add")}
-    </button>`}_tile(e){let t=!!e.lock_reason;return r`<button
+        </button>`:h}_sayText(e){return this._sayButton(e,this._t(e),this._t(e))}_addButton(){return r`<div class="add">
+      <button
+        @click=${()=>{this._sheet={points:3}}}
+      >
+        <ha-icon icon="mdi:plus-thick"></ha-icon>${this._t("add")}
+      </button>
+      ${this._sayText("add")}
+    </div>`}_tile(e){let t=!!e.lock_reason;return r`<button
       class=${S({tile:!0,off:t,info:e.info})}
       data-id=${e.id}
       style=${t?h:this._color(e)}
@@ -2760,6 +2777,7 @@ Nach dem Schnappen: So lange hat das Kind, es wird vorher erinnert. Danach häng
       <div class="sum"><span>${this._t("total")}</span>${this._amount(D(e))}</div>
     </div>`:r`<div class="none">
         <ha-icon icon="mdi:weather-sunset-up"></ha-icon>${this._t("nothing_yet")}
+        ${this._sayText("nothing_yet")}
       </div>`}_line(e){let t=e.points<0?"deduction":"bonus",i={task:"mdi:check-bold",request:"mdi:hand-heart",manual:e.points<0?"mdi:minus-thick":"mdi:gift",penalty:"mdi:close-thick",missed:"mdi:close-thick",reversal:"mdi:undo-variant",waiting:"mdi:timer-sand",rejected:"mdi:thumb-down",purchase:"mdi:shopping",refund:"mdi:undo-variant"}[e.type],o={task:void 0,request:void 0,manual:e.title?this._t(t):void 0,penalty:this._t("missed"),missed:this._t("missed"),reversal:this._t("taken_back"),waiting:this._t("waiting"),rejected:this._t("rejected"),purchase:e.status==="pending"||e.status==="open"?this._purchaseStatus(e.status):this._t("purchase"),refund:this._t("refunded")}[e.type],a=e.type==="waiting"||!e.points,l=e.title??this._t(t),d=[o,e.note].filter(Boolean).join(": "),c=e.points&&$(e.points,this._view.currency,a?E:D);return r`<div
       class=${S({line:!0,quiet:e.type==="waiting",minus:e.points<0&&e.type!=="purchase"})}
     >
@@ -2788,7 +2806,7 @@ Nach dem Schnappen: So lange hat das Kind, es wird vorher erinnert. Danach häng
     </dialog>`}_shelf(e){return r`${this._dialogTop(this._t("shop"),this._amount(e.balance))}
       ${e.rewards.length?r`<div class="shelf">
             ${b(e.rewards,({id:t})=>t,t=>this._offer(e,t))}
-          </div>`:r`<p>${this._t("empty_shop")}</p>`}
+          </div>`:r`<p class="empty-shop">${this._t("empty_shop")}${this._sayText("empty_shop")}</p>`}
       ${e.purchases.length?r`<h3>${this._t("your_purchases")}</h3>
             ${b(e.purchases,({id:t})=>t,({id:t,title:i,icon:o,status:a})=>r`<div class="bought">
                 <ha-icon .icon=${o??Ye}></ha-icon>
