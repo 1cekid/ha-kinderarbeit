@@ -293,11 +293,74 @@ export const styles = css`
   .text small span {
     flex: 1;
   }
-  .text .how {
-    display: -webkit-box;
-    overflow: hidden;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
+  .about {
+    position: relative;
+    /* Above what makes the whole ticket a button. */
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    width: fit-content;
+    min-height: 32px;
+    margin: 5px 0 3px;
+    padding: 2px 4px 2px 9px;
+    border-radius: 99px;
+    box-shadow: inset 0 0 0 2px var(--rule);
+    font-size: 15px;
+    font-weight: 700;
+  }
+  /* Easier to hit than it looks. */
+  .about::after {
+    position: absolute;
+    inset: -6px;
+    content: "";
+  }
+  .about ha-icon {
+    font-size: 19px;
+  }
+  .about.loud,
+  .flag {
+    background: var(--yellow);
+    box-shadow: 0 2px 5px #0004;
+    color: var(--dark);
+  }
+  .note .about {
+    box-shadow: inset 0 0 0 2px #1d2b3f40;
+  }
+  .flag {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    font-size: 19px;
+  }
+  .part {
+    margin-bottom: 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--paper);
+  }
+  .part.loud {
+    border-inline-start: 8px solid var(--yellow);
+  }
+  .part h4 {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0 0 4px;
+    color: var(--muted);
+    font-size: 15px;
+  }
+  dialog .part p {
+    margin: 0;
+    font-size: 18px;
+    text-align: start;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
   }
   .text .again {
     color: var(--red);
@@ -553,7 +616,7 @@ export const styles = css`
     justify-content: center;
     font-size: 16px;
   }
-  .big .text:not(:has(small)) {
+  .big .text:not(:has(small, .about)) {
     display: none;
   }
   .big > .amount {

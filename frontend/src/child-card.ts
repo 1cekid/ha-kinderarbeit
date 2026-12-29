@@ -56,6 +56,15 @@ interface Shop {
   bought?: PurchaseStatus;
 }
 
+/** Texts that would take too much space on the card. */
+interface About {
+  id: string;
+  title: string;
+  parts: { head: string; text: string; loud?: boolean }[];
+}
+
+/** Longer notes are only shown on request. */
+const SHORT = 60;
 const STAMP_TIME = 950;
 const GIFT = "mdi:gift";
 
@@ -80,6 +89,7 @@ export class ChildCard extends LitElement {
     _busy: { state: true },
     _sheet: { state: true },
     _shop: { state: true },
+    _about: { state: true },
     _failure: { state: true },
     _sent: { state: true },
     _speech: { state: true },
@@ -106,6 +116,7 @@ export class ChildCard extends LitElement {
   private _busy = false;
   private _sheet?: Sheet;
   private _shop?: Shop;
+  private _about?: About;
   /** What went wrong in the open dialog. */
   private _failure?: string;
   /** How much of the photo has been sent. */
@@ -131,7 +142,7 @@ export class ChildCard extends LitElement {
       this,
       () => JSON.stringify(this._config),
       ["_view", "_tab", "_allDays", "_selected"],
-      ["_sheet", "_shop"],
+      ["_sheet", "_shop", "_about"],
     );
   }
 
@@ -248,7 +259,7 @@ export class ChildCard extends LitElement {
   protected override updated(changed: PropertyValues): void {
     if (this.hass && this._config && !this._unsubscribe && this.isConnected)
       this._subscribe();
-    if (this._sheet || this._shop) {
+    if (this._sheet || this._shop || this._about) {
       const dialog = this.renderRoot.querySelector("dialog");
       // Once closed it stays closed, although it is still there for a moment.
       if (dialog && dialog !== this._opened) {
@@ -549,9 +560,8 @@ export class ChildCard extends LitElement {
       task.info && this._t("info"),
       task.lock_reason
         ? this._why(task)
-        : task.rejected
-          ? this._again(task)
-          : task.description,
+        : undefined,
+      task.rejected ? this._again(task) : task.description,
       waits && this._waitText(waits),
       !task.lock_reason && (this._hurry(task) ?? this._due(task)),
       !task.lock_reason && task.photo && this._t("with_photo"),
@@ -565,7 +575,7 @@ export class ChildCard extends LitElement {
   }
 
   private _again(task: Task): string {
-    return [this._t("again"), task.rejection_reason].filter(Boolean).join(": ");
+    return [task.lock_reason !== "missed" && this._t("again"), task.rejection_reason].filter(Boolean).join(": ");
   }
 
   /** What to say when there is little time left. */
@@ -637,7 +647,9 @@ export class ChildCard extends LitElement {
         ? this._shopDialog(view, this._shop)
         : this._sheet
           ? this._dialog(this._sheet)
-          : nothing}
+          : this._about
+            ? this._aboutDialog(this._about)
+            : nothing}
     </ha-card>`;
   }
 
@@ -772,19 +784,18 @@ export class ChildCard extends LitElement {
   private _details(task: Task, due = true) {
     if (task.lock_reason)
       return html`<small
-        ><ha-icon .icon=${this._lockIcon(task)}></ha-icon><span>${this._why(task)}</span></small
-      >`;
+          ><ha-icon .icon=${this._lockIcon(task)}></ha-icon><span>${this._why(task)}</span></small
+        >${this._aboutTask(task)}`;
     const facts = [
       due && this._due(task),
       task.points_mode === "proposal" && this._t("you_propose"),
       task.photo && this._t("with_photo"),
     ].filter(Boolean);
     const waits = this._taskWaits(task);
-    return html`${task.rejected
-      ? html`<small class="again">${this._again(task)}</small>`
-      : task.description
-        ? html`<small class="how">${task.description}</small>`
-        : nothing}
+    return html`${task.rejected && !task.rejection_reason
+      ? html`<small class="again">${this._t("again")}</small>`
+      : nothing}
+    ${this._aboutTask(task)}
     ${waits ? this._waitTag(waits) : nothing}
     ${task.info ? this._infoTag() : this._countdown(task.deadline)}
     ${(task.mandatory && !task.info) || facts.length
@@ -793,6 +804,51 @@ export class ChildCard extends LitElement {
           ${facts.join(" · ")}</small
         >`
       : nothing}`;
+  }
+
+  /** Opens what there is to read about a task; what has to be improved stands out. */
+  private _aboutTask(task: Task) {
+    const { id, title, description, rejection_reason: reason } = task;
+    const missed = task.lock_reason === "missed";
+    const parts = [
+      reason && { head: this._t(missed ? "why_not" : "why_again"), text: reason, loud: true },
+      description && { head: this._t("what_to_do"), text: description },
+    ].filter((part) => !!part);
+    const label = this._t(!reason ? "more_info" : missed ? "about_why" : "again");
+    return this._aboutButton(label, { id, title, parts });
+  }
+
+  private _aboutButton(label: string, about: About) {
+    if (!about.parts.length) return nothing;
+    const loud = about.parts.some((part) => part.loud);
+    return html`<button
+      class=${classMap({ about: true, loud })}
+      aria-label="${label}: ${about.title}"
+      @click=${() => {
+        this._about = about;
+      }}
+    >
+      <ha-icon .icon=${loud ? "mdi:message-alert" : "mdi:information-outline"}></ha-icon
+      >${label}<ha-icon icon="mdi:chevron-right"></ha-icon>
+    </button>`;
+  }
+
+  private _aboutDialog({ id, title, parts }: About) {
+    const spoken = [title, ...parts.map(({ head, text }) => `${head}: ${text.trim().replace(/\.$/, "")}`)].join(". ");
+    return html`<dialog aria-label=${title} @close=${this._closed}>
+      <div class="shop">
+        ${this._dialogTop(title, this._sayButton(`about-${id}`, title, spoken))}
+        ${parts.map(
+          ({ head, text, loud }) => html`<section class=${classMap({ part: true, loud: !!loud })}>
+            <h4>
+              ${loud ? html`<ha-icon icon="mdi:message-alert"></ha-icon>` : nothing}${head}
+            </h4>
+            <p>${text}</p>
+          </section>`,
+        )}
+        <button class="press" @click=${this._closeSheet}>${this._t("got_it")}</button>
+      </div>
+    </dialog>`;
   }
 
   /** Shows itself when it is time to hurry. */
@@ -848,6 +904,11 @@ export class ChildCard extends LitElement {
       style=${locked ? nothing : this._color(task)}
       @click=${() => this._select(task)}
     >
+      ${task.rejected && !locked
+        ? html`<span class="flag" role="img" aria-label=${this._t("again")}
+            ><ha-icon icon="mdi:message-alert"></ha-icon
+          ></span>`
+        : nothing}
       ${this._icon(task)}
       <span class="name">${task.title}</span>
       ${task.info ? this._infoTag() : this._worth(task)}
@@ -928,7 +989,7 @@ export class ChildCard extends LitElement {
           .filter(Boolean)
           .join(" · ")}</small
       >
-      ${this._countdown(task.pool_until)}
+      ${this._countdown(task.pool_until)} ${this._aboutTask(task)}
       <button
         class="take"
         ?disabled=${!!task.lock_reason}
@@ -959,7 +1020,9 @@ export class ChildCard extends LitElement {
           ${this._sayTask(task)}
         </div>
         <h3>${task.title}</h3>
-        ${locked ? nothing : html`<div class="text">${this._details(task, !task.info)}</div>`}
+        ${locked
+          ? this._aboutTask(task)
+          : html`<div class="text">${this._details(task, !task.info)}</div>`}
         ${this._worth(task)}
         <hr />
         ${locked
@@ -1045,6 +1108,8 @@ export class ChildCard extends LitElement {
     const quiet = entry.type === "waiting" || !entry.points;
     const title = entry.title ?? this._t(bonus);
     const note = [status, entry.note].filter(Boolean).join(": ");
+    const long = entry.note && entry.note.length > SHORT ? entry.note : undefined;
+    const short = long ? status : note;
     const worth =
       entry.points &&
       amount(entry.points, this._view!.currency, quiet ? number : signed);
@@ -1059,7 +1124,14 @@ export class ChildCard extends LitElement {
       <time>${timeOfDay(this.hass!, entry.at)}</time>
       <ha-icon .icon=${entry.icon ?? icon}></ha-icon>
       <span>
-        ${title} ${note ? html`<small>${note}</small>` : nothing}
+        ${title} ${short ? html`<small>${short}</small>` : nothing}
+        ${long
+          ? this._aboutButton(this._t("more_info"), {
+              id: entry.id,
+              title,
+              parts: [{ head: status ?? this._t("what_to_do"), text: long }],
+            })
+          : nothing}
       </span>
       <b
         >${entry.points
@@ -1090,7 +1162,7 @@ export class ChildCard extends LitElement {
 
   private _closed(): void {
     this._releasePage?.();
-    this._sheet = this._shop = this._failure = undefined;
+    this._sheet = this._shop = this._about = this._failure = undefined;
   }
 
   private _problemLine() {

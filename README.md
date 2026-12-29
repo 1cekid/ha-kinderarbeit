@@ -199,7 +199,7 @@ Auf einem Dashboard die Karte **Kinderarbeit** hinzufügen (YAML: `type: custom:
 - **Zuletzt:** Was in den letzten sieben Tagen passiert ist, nach Tagen gruppiert und mit einer Summe je Tag.
 - **Kreise und Sterne unter dem Namen:** Kreise sind die Pflichtaufgaben von heute, Sterne alles Freiwillige, auch „Ich hab noch was gemacht“. Gelb ist erledigt, leer noch offen, gepunktet verpasst. Ab neun steht dort eine Zahl.
 - **Fotos:** Aufgaben mit „Nur mit Foto“ öffnen beim Abgeben die Kamera. Bei „Ich hab noch was gemacht“ geht ein Foto auch statt Text.
-- **Heute:** Alles, was am Tag passiert ist, mit Tagessumme.
+- **Info:** Beschreibungen stehen hinter „Info“, auch bei gesperrten Aufgaben und am Schwarzen Brett. Kommt eine Aufgabe mit Begründung zurück, öffnet ein gelbes „Nochmal“ den Grund.
 - **Klang und Konfetti** stellen Eltern je Kind in der Verwaltungskarte ein.
 
 Die Karte wechselt mit dem Dashboard zwischen hellem und dunklem Design.
