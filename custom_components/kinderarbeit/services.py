@@ -62,6 +62,7 @@ ATTR_PERSON = "person"
 ATTR_POINTS = "points"
 ATTR_POOL = "pool"
 ATTR_PRICE = "price"
+ATTR_QUANTITY = "quantity"
 ATTR_PURCHASE_ID = "purchase_id"
 ATTR_REASON = "reason"
 ATTR_UPDATE = "update_existing"
@@ -528,7 +529,9 @@ async def _buy_reward(caller: Caller) -> ServiceResponse:
     child_id = caller.acting_child()
     if (reward := engine.data.rewards.get(reward_id)) is not None:
         _check_script(caller, reward.script)
-    purchase = caller.run(engine.buy_reward, reward_id, child_id)
+    purchase = caller.run(
+        engine.buy_reward, reward_id, child_id, caller.data[ATTR_QUANTITY]
+    )
     return _purchase_response(caller, purchase)
 
 
@@ -918,6 +921,9 @@ _PARENT_ACTIONS: list[tuple[str, _Handler, dict[Any, Any], SupportsResponse]] = 
             probatio.Optional(ATTR_PRICE): probatio.All(
                 probatio.Coerce(int), probatio.Range(min=1)
             ),
+            probatio.Optional("max_quantity"): probatio.All(
+                probatio.Coerce(int), probatio.Range(min=1, max=100)
+            ),
             probatio.Optional("description"): probatio.Any(None, cv.string),
             probatio.Optional("icon"): probatio.Any(None, cv.icon),
             probatio.Optional(ATTR_DEVICE_ID): probatio.All(
@@ -973,7 +979,13 @@ _CHILD_ACTIONS: list[tuple[str, _Handler, dict[Any, Any], SupportsResponse]] = [
     (
         "buy_reward",
         _buy_reward,
-        {**_REWARD_ID, **_OPTIONAL_CHILD},
+        {
+            **_REWARD_ID,
+            **_OPTIONAL_CHILD,
+            probatio.Optional(ATTR_QUANTITY, default=1): probatio.All(
+                probatio.Coerce(int), probatio.Range(min=1)
+            ),
+        },
         SupportsResponse.OPTIONAL,
     ),
     (

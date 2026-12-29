@@ -47,6 +47,7 @@ def async_setup_shop(hass: HomeAssistant, entry: KinderarbeitConfigEntry) -> Non
             "reward_id": purchase.reward_id,
             "reward": purchase.title,
             "price": purchase.price,
+            "quantity": purchase.quantity,
             "child": engine.child(purchase.child_id).name,
             "device_id": manager.async_device_id(purchase.child_id),
         }

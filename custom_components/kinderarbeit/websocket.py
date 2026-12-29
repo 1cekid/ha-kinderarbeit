@@ -173,7 +173,7 @@ def _child_view(manager: Manager, child_id: str) -> dict[str, Any]:
             # Who had it and didn't do it can't have it again.
             if child_id not in task.lapsed
         ],
-        "today": activity(engine, child_id, now),
+        "log": activity(engine, child_id, now),
         "rewards": [
             {
                 "id": reward.id,
@@ -181,6 +181,7 @@ def _child_view(manager: Manager, child_id: str) -> dict[str, Any]:
                 "description": reward.description,
                 "icon": reward.icon,
                 "price": reward.price,
+                "max_quantity": reward.max_quantity,
                 "approval": reward.approval,
             }
             for reward in engine.rewards_for(child_id)
@@ -348,7 +349,7 @@ def _purchase_view(purchase: Purchase) -> dict[str, Any]:
     return {
         "id": purchase.id,
         "child_id": purchase.child_id,
-        "title": purchase.title,
+        "title": purchase.label,
         "icon": purchase.icon,
         "price": purchase.price,
         "status": purchase.status,

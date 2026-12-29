@@ -339,6 +339,19 @@ def test_missed(engine: Engine) -> None:
         engine.submit_task(at(8), mandatory.id, "anna")
 
 
+def test_refused_after_midnight(engine: Engine) -> None:
+    """What was due yesterday isn't missed today, but what is due today is."""
+    yesterday = add(engine, mandatory=True, penalty=4, deadline=at(20))
+    no_deadline = add(engine, mandatory=True)
+    longer = add(engine, mandatory=True, deadline=at(20, days=1))
+    for task in (yesterday, no_deadline, longer):
+        submission = engine.submit_task(at(19), task.id, "anna")
+        engine.reject_submission(at(0, 5, days=1), submission.id, final=True)
+        assert task.status is TaskStatus.MISSED
+    assert engine.balance("anna") == -4
+    assert engine.missed_today("anna", at(7, days=1)) == [longer]
+
+
 def test_reopen_missed(engine: Engine) -> None:
     """A new deadline brings a missed task back and returns the penalty."""
     task = add(engine, mandatory=True, penalty=4, deadline=at(7))

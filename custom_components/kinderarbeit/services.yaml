@@ -743,6 +743,12 @@ buy_reward:
           filter:
             - integration: kinderarbeit
               model_id: child
+    quantity:
+      selector:
+        number:
+          min: 1
+          max: 100
+          mode: box
 
 approve_purchase:
   fields:
@@ -781,6 +787,12 @@ save_reward:
         number:
           min: 1
           max: 10000
+          mode: box
+    max_quantity:
+      selector:
+        number:
+          min: 1
+          max: 100
           mode: box
     description:
       selector:

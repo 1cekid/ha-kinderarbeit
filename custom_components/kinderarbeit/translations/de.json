@@ -218,6 +218,9 @@
     },
     "task_lapsed": {
       "message": "Für „{title}“ war deine Zeit schon um."
+    },
+    "too_many_at_once": {
+      "message": "Von {title} gehen höchstens {max} auf einmal."
     }
   },
   "selector": {
@@ -1096,6 +1099,10 @@
         "device_id": {
           "name": "Kind",
           "description": "Um welches Kind es geht. Nicht nötig, wenn ein Kind die Aktion ausführt."
+        },
+        "quantity": {
+          "name": "Anzahl",
+          "description": "Wie viele auf einmal. Die Belohnung muss das erlauben."
         }
       }
     },
@@ -1149,6 +1156,10 @@
           "name": "Preis",
           "description": "Wie viele Punkte sie kostet. Nötig bei einer neuen Belohnung."
         },
+        "max_quantity": {
+          "name": "Höchstens auf einmal",
+          "description": "Wie viele ein Kind mit einem Kauf nehmen kann. Das Skript startet nur einmal und bekommt die Anzahl als quantity."
+        },
         "description": {
           "name": "Beschreibung",
           "description": "Mehr dazu, z. B. „30 Minuten“."
@@ -1167,7 +1178,7 @@
         },
         "script_data": {
           "name": "Werte für das Skript",
-          "description": "Womit das Skript startet. Templates können die Daten des Kaufs nutzen, z. B. child oder price."
+          "description": "Womit das Skript startet. Templates können die Daten des Kaufs nutzen, z. B. child, price oder quantity."
         },
         "approval": {
           "name": "Freigabe",

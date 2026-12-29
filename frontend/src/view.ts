@@ -28,7 +28,8 @@ export interface ChildView {
   progress: Progress;
   tasks: Task[];
   pool: Task[];
-  today: { total: number; entries: Entry[] };
+  /** The last days on which something happened, newest first. */
+  log: { total: number; entries: Entry[] }[];
   /** What the child can buy, cheapest first. */
   rewards: Offer[];
   /** What is paid, but not there yet. */
@@ -41,6 +42,8 @@ export interface Offer {
   description: string | null;
   icon: string | null;
   price: number;
+  /** How many can be bought at once. */
+  max_quantity: number;
   /** A parent has to agree. */
   approval: boolean;
 }

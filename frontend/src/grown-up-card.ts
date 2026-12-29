@@ -44,6 +44,7 @@ type Topic =
   | "photo_hint"
   | "notify_child"
   | "reward_approval"
+  | "max_quantity"
   | "script";
 type Face = Pick<ChildView["child"], "id" | "color" | "picture" | "name"> & {
   icon?: string | null;

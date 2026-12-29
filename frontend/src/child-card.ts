@@ -9,7 +9,7 @@ import { doneOf, progressMarks, progressStyles } from "./progress";
 import { styles } from "./child-card-styles";
 import { confetti } from "./confetti";
 import { loadFonts } from "./fonts";
-import { amount, colorOf, initial, kidColor, number, signed, timeText } from "./format";
+import { amount, colorOf, dayText, initial, kidColor, number, signed, timeOfDay, timeText } from "./format";
 import {
   type Hass,
   errorText,
@@ -52,11 +52,16 @@ interface Sheet {
 /** The open shop: everything, one reward to decide on, or what was just bought. */
 interface Shop {
   offer?: Offer;
+  quantity?: number;
   bought?: PurchaseStatus;
 }
 
 const STAMP_TIME = 950;
 const GIFT = "mdi:gift";
+
+/** Several of something, written like the integration does. */
+const times = (quantity: number, title: string) =>
+  quantity > 1 ? `${quantity} × ${title}` : title;
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -69,6 +74,7 @@ export class ChildCard extends LitElement {
     _view: { state: true },
     _problem: { state: true },
     _tab: { state: true },
+    _allDays: { state: true },
     _selected: { state: true },
     _stamped: { state: true },
     _busy: { state: true },
@@ -92,7 +98,8 @@ export class ChildCard extends LitElement {
   private _config?: ChildCardConfig;
   private _view?: ChildView;
   private _problem?: string;
-  private _tab: "tasks" | "today" = "tasks";
+  private _tab: "tasks" | "lately" = "tasks";
+  private _allDays = false;
   private _selected?: string;
   /** The task that shows its stamp right now. */
   private _stamped?: string;
@@ -121,7 +128,7 @@ export class ChildCard extends LitElement {
     new KeepController(
       this,
       () => JSON.stringify(this._config),
-      ["_view", "_tab", "_selected"],
+      ["_view", "_tab", "_allDays", "_selected"],
       ["_sheet", "_shop"],
     );
   }
@@ -201,7 +208,7 @@ export class ChildCard extends LitElement {
     this._view = view;
     if (before?.child.id !== view.child.id || view.balance <= before.balance) return;
     // Getting points back is no success.
-    if (view.today.entries[0]?.type === "refund") return;
+    if (view.log[0]?.entries[0]?.type === "refund") return;
     // Points are worth a party, even when they come much later.
     void this.updateComplete.then(() => {
       const label = this.renderRoot.querySelector(".pts");
@@ -415,15 +422,15 @@ export class ChildCard extends LitElement {
     }
   }
 
-  private _buy(offer: Offer): void {
+  private _buy(offer: Offer, quantity: number): void {
     void this._once(async () => {
       const result = await this._call<{ status: PurchaseStatus }>(
         "buy_reward",
-        { reward_id: offer.id, device_id: this._view!.child.device_id },
+        { reward_id: offer.id, device_id: this._view!.child.device_id, quantity },
         true,
       );
       if (!result?.response || !this._shop) return;
-      this._shop = { offer, bought: result.response.status };
+      this._shop = { offer, quantity, bought: result.response.status };
       playDone(this._view!.child.sound);
       await this.updateComplete;
       const picture = this.renderRoot.querySelector("dialog .picture");
@@ -563,11 +570,11 @@ export class ChildCard extends LitElement {
       </header>
       <div class="tabs" role="tablist">
         ${this._tabButton("tasks", "mdi:format-list-checks")}
-        ${this._tabButton("today", "mdi:receipt-text")}
+        ${this._tabButton("lately", "mdi:receipt-text")}
       </div>
       <div class="body" role="tabpanel" aria-label=${this._t(this._tab)}>
-        ${this._tab === "today"
-          ? this._today(view.today)
+        ${this._tab === "lately"
+          ? this._log(view.log)
           : this._tasks(view)}
       </div>
       ${this._shop
@@ -604,7 +611,7 @@ export class ChildCard extends LitElement {
     ></span>`;
   }
 
-  private _tabButton(tab: "tasks" | "today", icon: string) {
+  private _tabButton(tab: "tasks" | "lately", icon: string) {
     return html`<button
       role="tab"
       aria-selected=${this._tab === tab}
@@ -688,7 +695,7 @@ export class ChildCard extends LitElement {
       class=${classMap({ say: true, speaking: !!current && !loading })}
       aria-busy=${loading}
       aria-label=${this._t("read_aloud", { title })}
-      @click=${() => this._read(id, text)}
+      @click=${() => this._read(id, text.replaceAll(" × ", ` ${this._t("times")} `))}
     >
       <ha-icon icon="mdi:volume-high"></ha-icon>
       ${loading ? html`<span class="ring"></span>` : nothing}
@@ -906,17 +913,32 @@ export class ChildCard extends LitElement {
     </div>`;
   }
 
-  private _today({ total, entries }: ChildView["today"]) {
-    if (!entries.length)
+  private _log(log: ChildView["log"]) {
+    if (!log.length)
       return html`<div class="none">
         <ha-icon icon="mdi:weather-sunset-up"></ha-icon>${this._t("nothing_yet")}
         ${this._sayText("nothing_yet")}
       </div>`;
-    return html`<div class="receipt">
-      <h3>${this._t("today")}</h3>
-      ${repeat(entries, (entry) => entry.id, (entry) => this._line(entry))}
-      <div class="sum"><span>${this._t("total")}</span>${this._amount(signed(total))}</div>
-    </div>`;
+    const days = this._allDays ? log : log.slice(0, 2);
+    return html`${repeat(
+      days,
+      ({ entries }) => dayText(this.hass!, this._t, entries[0]!.at),
+      ({ entries, total }) => html`<div class="receipt">
+        <h3>${dayText(this.hass!, this._t, entries[0]!.at)}</h3>
+        ${repeat(entries, (entry) => entry.id, (entry) => this._line(entry))}
+        <div class="sum"><span>${this._t("total")}</span>${this._amount(signed(total))}</div>
+      </div>`,
+    )}
+    ${days.length < log.length
+      ? html`<button
+          class="back"
+          @click=${() => {
+            this._allDays = true;
+          }}
+        >
+          <ha-icon icon="mdi:chevron-down"></ha-icon>${this._t("show_more")}
+        </button>`
+      : nothing}`;
   }
 
   private _line(entry: Entry) {
@@ -963,7 +985,7 @@ export class ChildCard extends LitElement {
         minus: entry.points < 0 && entry.type !== "purchase",
       })}
     >
-      <time>${this._time(entry.at)}</time>
+      <time>${timeOfDay(this.hass!, entry.at)}</time>
       <ha-icon .icon=${entry.icon ?? icon}></ha-icon>
       <span>
         ${title} ${note ? html`<small>${note}</small>` : nothing}
@@ -1006,13 +1028,13 @@ export class ChildCard extends LitElement {
       : nothing;
   }
 
-  private _shopDialog(view: ChildView, { offer, bought }: Shop) {
+  private _shopDialog(view: ChildView, { offer, quantity = 1, bought }: Shop) {
     return html`<dialog aria-label=${this._t("shop")} @close=${this._closed}>
       <div class="shop">
         ${bought
-          ? this._bought(offer!, bought)
+          ? this._bought(offer!, quantity, bought)
           : offer
-            ? this._checkout(view, offer)
+            ? this._checkout(view, offer, quantity)
             : this._shelf(view)}
         ${this._problemLine()}
       </div>
@@ -1081,8 +1103,9 @@ export class ChildCard extends LitElement {
   }
 
   /** Asks once more, since points are easily gone with a wrong tap. */
-  private _checkout(view: ChildView, offer: Offer) {
-    const { id, title, icon, price, approval } = offer;
+  private _checkout(view: ChildView, offer: Offer, quantity: number) {
+    const { id, title, icon, approval, max_quantity: max } = offer;
+    const price = offer.price * quantity;
     const rest = view.balance - price;
     // Points can also be taken away while the child is thinking.
     const left =
@@ -1099,14 +1122,15 @@ export class ChildCard extends LitElement {
         ${this._sayButton(
           id,
           title,
-          [title, amount(price, view.currency), left, agree].filter(Boolean).join(". "),
+          [times(quantity, title), amount(price, view.currency), left, agree].filter(Boolean).join(". "),
         )}
       </div>
+      ${max > 1 ? this._quantity(offer, quantity, max, view.balance) : nothing}
       <p>${left}${agree ? html`<br />${agree}` : nothing}</p>
       <button
         class="press"
         ?disabled=${this._busy || rest < 0}
-        @click=${() => this._buy(offer)}
+        @click=${() => this._buy(offer, quantity)}
       >
         ${this._t("buy")} ${this._amount(price)}
       </button>
@@ -1121,12 +1145,36 @@ export class ChildCard extends LitElement {
       </button>`;
   }
 
-  private _bought({ id, title, icon }: Offer, status: PurchaseStatus) {
+  /** How many to buy, but no more than there are points for. */
+  private _quantity(offer: Offer, quantity: number, max: number, balance: number) {
+    const button = (n: number, label: "less" | "more", icon: string) => html`<button
+      type="button"
+      aria-label=${this._t(label)}
+      ?disabled=${n < 1 || (n > quantity && (n > max || n * offer.price > balance))}
+      @click=${() => {
+        this._failure = undefined;
+        this._shop = { offer, quantity: n };
+      }}
+    >
+      <ha-icon .icon=${icon}></ha-icon>
+    </button>`;
+    return html`<div class="steps">
+      ${button(quantity - 1, "less", "mdi:minus-thick")}
+      <span class="amount" role="status" aria-label=${this._t("how_many", { n: quantity })}
+        >${quantity} ×</span
+      >
+      ${button(quantity + 1, "more", "mdi:plus-thick")}
+    </div>`;
+  }
+
+  private _bought(offer: Offer, quantity: number, status: PurchaseStatus) {
+    const { id, icon } = offer;
+    const title = times(quantity, offer.title);
     const text = this._t(`bought_${status as "done" | "open" | "pending"}`);
     return html`${this._dialogTop(title)}
       <div
         class="picture"
-        style=${styleMap({ "--task": colorOf(icon ?? title, TASK_COLORS) })}
+        style=${styleMap({ "--task": colorOf(icon ?? offer.title, TASK_COLORS) })}
       >
         <ha-icon .icon=${icon ?? GIFT}></ha-icon>
         ${this._sayButton(id, title, `${title}. ${text}`)}

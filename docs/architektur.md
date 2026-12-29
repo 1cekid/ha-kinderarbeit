@@ -24,7 +24,7 @@ Home-Assistant-Integration mit Karten: Aufgaben an Kinder verteilen, Tagesroutin
 | Einreichung | `submission` | Kind, dazu optional Aufgabe, Text, Foto, Punktevorschlag |
 | Buchung | `ledger entry` | Kind, Punkte, Grund, Bezug, Zeitpunkt |
 | Belohnung | `reward` | Name, Symbol, Preis, berechtigte Kinder, optional HA-Skript und Freigabe |
-| Kauf | `purchase` | Belohnung zum damaligen Preis. `pending` (wartet auf Freigabe), `open` (Eltern müssen einlösen), `done`, `refunded` |
+| Kauf | `purchase` | Belohnung zum damaligen Preis, auf Wunsch mehrere auf einmal (`quantity`). `pending` (wartet auf Freigabe), `open` (Eltern müssen einlösen), `done`, `refunded` |
 
 ### Felder einer Aufgabe
 
@@ -92,6 +92,7 @@ stateDiagram-v2
 - Wird nach Fristende abgelehnt, wird die Aufgabe `missed`, außer die Eltern setzen dabei eine neue Frist.
 - Aufgaben ohne Frist bleiben offen, bis sie erledigt oder gelöscht sind.
 - Eine gesperrte Aufgabe gilt bei Fristende immer als verpasst, egal was `on_deadline` sagt.
+- Lehnt ihr eine Pflichtaufgabe erst am nächsten Tag ab, zählt sie dort nicht mehr als „heute verpasst“. Ablehnung und Abzug stehen im Tab „Zuletzt“ trotzdem am Tag der Ablehnung.
 - Eine neue Frist über `update_task` holt eine verpasste Aufgabe zurück, der Abzug wird erstattet.
 - Nach einem HA-Neustart werden versäumte Fristen in zeitlicher Reihenfolge nachgeholt.
 
@@ -181,7 +182,7 @@ Für Automationen gibt es eigene Trigger, die im Automations-Editor auswählbar 
 | `kinderarbeit_approval_required` | nur wenn Eltern gebraucht werden |
 | `kinderarbeit_submission_reviewed` | Ergebnis, Punkte, Begründung |
 | `kinderarbeit_points_changed` | Betrag, Stand, Grund, ggf. Aufgabe |
-| `kinderarbeit_reward_bought` | Belohnung, Preis, Status |
+| `kinderarbeit_reward_bought` | Belohnung, Anzahl, Preis für alle zusammen, Status |
 | `kinderarbeit_purchase_changed` | alter und neuer Status, `failed` nach einem Skriptfehler |
 
 ### Entities
@@ -213,7 +214,7 @@ Kinder nutzen eigene Geräte mit eigenem HA-Benutzer. Geprüft wird im Backend, 
 
 | Teil | Für | Inhalt |
 |---|---|---|
-| Kinderkarte | Kinder | Tab „Aufgaben“: offen, Pool, gesperrt (mit Grund), verpasst, Punkte beantragen. Tab „Heute“: Erledigtes, Strafen, Boni, Käufe. Einstellungen der Karte: große Symbole, Stimme |
+| Kinderkarte | Kinder | Tab „Aufgaben“: offen, Pool, gesperrt (mit Grund), verpasst, Punkte beantragen. Tab „Zuletzt“: Erledigtes, Strafen, Boni, Käufe der letzten sieben Tage, nach Tagen. Einstellungen der Karte: große Symbole, Stimme |
 | Shop | Kinder | Öffnet sich in der Kinderkarte über den Punktestand: Belohnungen, Preis, fehlende Punkte |
 | Elternkarte | Eltern | Oben wartende Freigaben, dann je Kind Stand, Fortschritt und Punkte buchen, dann „Neue Aufgabe“, zuletzt eingeklappt die Aktivität aller Kinder. Schlicht, in den Farben des Dashboards |
 | Verwaltungskarte | Eltern | Kinder, Vorlagen, Gruppen, Belohnungen, Punktebuch. Selten gebraucht, deshalb getrennt |

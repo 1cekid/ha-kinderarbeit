@@ -32,7 +32,15 @@ async def started(hass: HomeAssistant) -> list[dict[str, Any]]:
     hass.services.async_register("test", "tablet", tablet)
     data = {
         key: f"{{{{ {key} }}}}"
-        for key in ("purchase_id", "reward", "price", "child", "device_id", "minutes")
+        for key in (
+            "purchase_id",
+            "reward",
+            "price",
+            "quantity",
+            "child",
+            "device_id",
+            "minutes",
+        )
     }
     assert await async_setup_component(
         hass,
@@ -92,12 +100,46 @@ async def test_script(act: Act, rich: str, started: list[dict[str, Any]]) -> Non
             "purchase_id": purchase["id"],
             "reward": "Tablet",
             "price": 10,
+            "quantity": 1,
             "child": "Anna",
             "device_id": rich,
             "minutes": "",
             "user_id": None,
         }
     ]
+
+
+async def test_several_at_once(
+    hass: HomeAssistant,
+    act: Act,
+    rich: str,
+    parent: MockUser,  # noqa: F811
+    started: list[dict[str, Any]],
+    events: list[Event],
+) -> None:
+    """Several are one purchase, and the script starts only once."""
+    reward = await act("save_reward", title="Tablet", price=10, script="script.tablet")
+    with pytest.raises(ServiceValidationError, match="No more than 1"):
+        await act("buy_reward", **reward, device_id=rich, quantity=2)
+    await act("save_reward", **reward, max_quantity=20)
+    with pytest.raises(ServiceValidationError, match="10 are missing"):
+        await act("buy_reward", **reward, device_id=rich, quantity=11)
+    assert await _balance(act, rich) == 100
+
+    purchase = await act("buy_reward", **reward, device_id=rich, quantity=5)
+    assert (purchase["quantity"], purchase["price"]) == (5, 50)
+    assert [(call["quantity"], call["price"]) for call in started] == [(5, 50)]
+    assert await _balance(act, rich) == 50
+    assert events[-1].data["quantity"] == 5
+    card = Card(hass, parent, device_id=rich)
+    assert card.view["rewards"][0]["max_quantity"] == 20
+    [bought] = [
+        entry for entry in card.view["log"][0]["entries"] if entry["type"] == "purchase"
+    ]
+    assert bought["title"] == "5 × Tablet"  # noqa: RUF001
+    assert (bought["points"], bought["note"]) == (-50, None)
+    await act("refund_purchase", purchase_id=purchase["id"])
+    assert await _balance(act, rich) == 100
 
 
 async def test_script_values(
@@ -233,7 +275,7 @@ async def test_views(
         ("Zoo", "open"),
         ("Gum", "pending"),
     ]
-    [zoo] = [e for e in child.view["today"]["entries"] if e["title"] == "Zoo"]
+    [zoo] = [e for e in child.view["log"][0]["entries"] if e["title"] == "Zoo"]
     assert (zoo["type"], zoo["icon"], zoo["points"], zoo["status"], zoo["note"]) == (
         "purchase",
         "mdi:elephant",
@@ -241,7 +283,7 @@ async def test_views(
         "open",
         None,
     )
-    assert child.view["today"]["total"] == child.view["balance"]
+    assert child.view["log"][0]["total"] == child.view["balance"]
     family = Card(hass, parent, "parent").view
     assert len(family["purchases"]) == 2
     assert {e["purchase_id"] for e in family["log"]} >= {zoo["purchase_id"]}
