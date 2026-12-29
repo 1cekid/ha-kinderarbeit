@@ -275,9 +275,15 @@ export abstract class GrownUpCard<
     >`;
   }
 
-  protected _stepper(points: number, min: number, set: (points: number) => void) {
+  /** A number to type or step; points, unless there is another label. */
+  protected _stepper(
+    points: number,
+    min: number,
+    set: (points: number) => void,
+    { max = 9999, label }: { max?: number; label?: string } = {},
+  ) {
     const change = (value: number) => {
-      const next = Math.max(min, Math.min(9999, Math.round(value) || 0));
+      const next = Math.max(min, Math.min(max, Math.round(value) || 0));
       set(next);
       return next;
     };
@@ -296,14 +302,15 @@ export abstract class GrownUpCard<
           type="number"
           inputmode="numeric"
           min=${min}
-          aria-label=${this._view!.currency.name}
+          max=${max}
+          aria-label=${label ?? this._view!.currency.name}
           .value=${String(points)}
           @change=${(event: Event) => {
             const input = event.target as HTMLInputElement;
             // Also when the points stay the same, but not what was typed.
             input.value = String(change(Number(input.value)));
           }}
-        /><ha-icon .icon=${this._view!.currency.icon}></ha-icon>
+        />${label ? nothing : html`<ha-icon .icon=${this._view!.currency.icon}></ha-icon>`}
       </label>
       <button type="button" aria-label=${this._t("more")} @click=${() => change(points + 1)}>
         <ha-icon icon="mdi:plus"></ha-icon>

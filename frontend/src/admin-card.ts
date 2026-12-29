@@ -700,13 +700,10 @@ export class AdminCard extends TaskFormCard<AdminView, Sheet> {
           ${this._helpFor("max_quantity", this._t("max_quantity"))}
         </div>
         ${this._explain("max_quantity")}
-        <div class="chips">
-          ${[...new Set([1, 2, 3, 5, 10, draft.max_quantity])]
-            .sort((a, b) => a - b)
-            .map((n) =>
-              this._choice(String(n), n === draft.max_quantity, () => set({ max_quantity: n })),
-            )}
-        </div>
+        ${this._stepper(draft.max_quantity, 1, (n) => set({ max_quantity: n }), {
+          max: 100,
+          label: this._t("max_quantity"),
+        })}
         <h4>${this._t("for_whom")}</h4>
         <div class="chips">
           ${children.map((child) =>

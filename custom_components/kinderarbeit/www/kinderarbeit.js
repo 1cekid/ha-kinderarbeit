@@ -989,11 +989,11 @@ Nach dem Schnappen: So lange hat das Kind, es wird vorher erinnert. Danach häng
       ><ha-icon .icon=${e}></ha-icon
     ></span>`}_face(e){return e?r`<span class="face" style=${k({"--kid":P(e)})}
       >${e.picture?r`<img src=${e.picture} alt="" />`:e.icon?r`<ha-icon .icon=${e.icon}></ha-icon>`:Be(e.name)}</span
-    >`:r`<span class="face"><ha-icon icon="mdi:bulletin-board"></ha-icon></span>`}_stepper(e,t,i){let s=a=>{let l=Math.max(t,Math.min(9999,Math.round(a)||0));return i(l),l};return r`<div
+    >`:r`<span class="face"><ha-icon icon="mdi:bulletin-board"></ha-icon></span>`}_stepper(e,t,i,{max:s=9999,label:a}={}){let l=d=>{let c=Math.max(t,Math.min(s,Math.round(d)||0));return i(c),c};return r`<div
       class="stepper"
-      @mousedown=${a=>{a.target.closest("button")&&a.preventDefault()}}
+      @mousedown=${d=>{d.target.closest("button")&&d.preventDefault()}}
     >
-      <button type="button" aria-label=${this._t("less")} @click=${()=>s(e-1)}>
+      <button type="button" aria-label=${this._t("less")} @click=${()=>l(e-1)}>
         <ha-icon icon="mdi:minus"></ha-icon>
       </button>
       <label class="amount">
@@ -1001,12 +1001,13 @@ Nach dem Schnappen: So lange hat das Kind, es wird vorher erinnert. Danach häng
           type="number"
           inputmode="numeric"
           min=${t}
-          aria-label=${this._view.currency.name}
+          max=${s}
+          aria-label=${a??this._view.currency.name}
           .value=${String(e)}
-          @change=${a=>{let l=a.target;l.value=String(s(Number(l.value)))}}
-        /><ha-icon .icon=${this._view.currency.icon}></ha-icon>
+          @change=${d=>{let c=d.target;c.value=String(l(Number(c.value)))}}
+        />${a?h:r`<ha-icon .icon=${this._view.currency.icon}></ha-icon>`}
       </label>
-      <button type="button" aria-label=${this._t("more")} @click=${()=>s(e+1)}>
+      <button type="button" aria-label=${this._t("more")} @click=${()=>l(e+1)}>
         <ha-icon icon="mdi:plus"></ha-icon>
       </button>
     </div>`}_choice(e,t,i){return r`<button type="button" class="chip" aria-pressed=${t} @click=${i}>
@@ -1381,9 +1382,7 @@ Nach dem Schnappen: So lange hat das Kind, es wird vorher erinnert. Danach häng
           ${this._helpFor("max_quantity",this._t("max_quantity"))}
         </div>
         ${this._explain("max_quantity")}
-        <div class="chips">
-          ${[...new Set([1,2,3,5,10,i.max_quantity])].sort((d,c)=>d-c).map(d=>this._choice(String(d),d===i.max_quantity,()=>a({max_quantity:d})))}
-        </div>
+        ${this._stepper(i.max_quantity,1,d=>a({max_quantity:d}),{max:100,label:this._t("max_quantity")})}
         <h4>${this._t("for_whom")}</h4>
         <div class="chips">
           ${s.map(d=>this._choice(r`${this._face(d)}${d.name}`,i.children.includes(d.id),()=>a({children:Y(i.children,d.id)})))}
