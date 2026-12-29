@@ -183,7 +183,11 @@ class Engine:
         ]
 
     def missed_today(self, child_id: str, now: datetime) -> list[Task]:
-        """Return the mandatory tasks a child missed today."""
+        """Return the mandatory tasks a child missed today.
+
+        What was due before and only refused today is no longer one of them.
+        """
+        today = self.day(now)
         return [
             task
             for task in self.data.tasks.values()
@@ -191,7 +195,11 @@ class Engine:
             and task.mandatory
             and task.status is TaskStatus.MISSED
             and task.finished_at is not None
-            and self.day(task.finished_at) == self.day(now)
+            and self.day(task.finished_at) == today
+            and (
+                task.day >= today
+                or (task.deadline and self.day(task.deadline) >= today)
+            )
         ]
 
     def mandatory_done(self, child_id: str, now: datetime) -> bool:
