@@ -478,3 +478,39 @@ async def test_reference(
         [shown] = [t for t in card.view["tasks"] if t["id"] == task["id"]]
         assert shown["reference"] == seen
         assert "show_reference" not in shown
+
+
+@pytest.mark.parametrize(
+    ("approval", "told"),
+    [("parent", ("rejected", -2)), ("none", ("reversal", -5))],
+)
+async def test_refusal_is_one_event(
+    hass: HomeAssistant,
+    act: Act,
+    anna: str,
+    parent: MockUser,
+    freezer: FrozenDateTimeFactory,
+    approval: str,
+    told: tuple[str, int],
+) -> None:
+    """A final refusal and all that it costs is told in one line."""
+    card = Card(hass, parent, device_id=anna)
+    created = await act(
+        "create_task",
+        device_id=anna,
+        title="Dishes",
+        approval=approval,
+        points=3,
+        mandatory=True,
+        penalty=2,
+    )
+    handed_in = await act("submit_task", task_id=created["created"][0]["id"])
+    freezer.tick(60)
+    await act(
+        "reject_submission", submission_id=handed_in["id"], reason="No", final=True
+    )
+    newest, *before = card.view["today"]["entries"]
+    assert (newest["type"], newest["points"]) == told
+    assert (newest["note"], newest["again"]) == ("No", False)
+    assert [entry["type"] for entry in before] == ["task"] * (approval == "none")
+    assert card.view["today"]["total"] == card.view["balance"] == -2
