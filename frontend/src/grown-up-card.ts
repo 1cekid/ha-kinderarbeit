@@ -9,6 +9,7 @@ import {
 } from "lit";
 import { live } from "lit/directives/live.js";
 import { styleMap } from "lit/directives/style-map.js";
+import { KeepController } from "./keep";
 import { colorOf, initial, kidColor } from "./format";
 import { type Hass, failureText, holdPage, loadInputs, showToast } from "./ha";
 import { type Translate, translator } from "./i18n";
@@ -96,6 +97,12 @@ export abstract class GrownUpCard<
   /** The title and the content of the dialog. */
   protected abstract _form(sheet: S): [string, unknown];
   protected abstract _submitSheet(event: SubmitEvent): void;
+
+  constructor(keep: readonly string[]) {
+    super();
+    // There is nothing to set up, so all cards of a kind are the same.
+    new KeepController(this, () => "", ["_view", ...keep], ["_sheet"]);
+  }
 
   setConfig(): void {
     // There is nothing to choose.

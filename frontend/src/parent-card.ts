@@ -72,6 +72,10 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
     _comments: { state: true },
   };
 
+  constructor() {
+    super(["_open", "_logOpen", "_shown", "_changed", "_comments"]);
+  }
+
   protected readonly _command = "kinderarbeit/subscribe_parent";
   /** The child, or the notice board, whose tasks are shown. */
   private _open?: string;

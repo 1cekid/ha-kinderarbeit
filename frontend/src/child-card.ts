@@ -20,6 +20,7 @@ import {
   showToast,
 } from "./ha";
 import { type Translate, translator } from "./i18n";
+import { KeepController } from "./keep";
 import { GlideController, calm } from "./motion";
 import {
   playDone,
@@ -117,6 +118,12 @@ export class ChildCard extends LitElement {
   constructor() {
     super();
     new GlideController(this);
+    new KeepController(
+      this,
+      () => JSON.stringify(this._config),
+      ["_view", "_tab", "_selected"],
+      ["_sheet", "_shop"],
+    );
   }
 
   setConfig(config: ChildCardConfig): void {

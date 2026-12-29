@@ -107,6 +107,10 @@ export class AdminCard extends TaskFormCard<AdminView, Sheet> {
     _uploading: { state: true },
   };
 
+  constructor() {
+    super(["_tab"]);
+  }
+
   protected readonly _command = "kinderarbeit/subscribe_admin";
   private _tab: (typeof TABS)[number] = "children";
   private _uploading = false;
