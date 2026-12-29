@@ -1,3 +1,4 @@
+import type { Translate } from "./i18n";
 import type { Hass } from "./ha";
 
 export const KID_COLORS = ["#10645f", "#24479f", "#8a3b1f", "#6a2f7d", "#7a2741", "#3d5a1e"];
@@ -36,6 +37,14 @@ export function isSameDay(hass: Hass, a: string | Date, b: string | Date): boole
     year: "numeric",
   };
   return format(hass, a, day) === format(hass, b, day);
+}
+
+/** The day, as people say it. */
+export function dayText(hass: Hass, t: Translate, at: string): string {
+  const now = Date.now();
+  if (isSameDay(hass, at, new Date(now))) return t("today");
+  if (isSameDay(hass, at, new Date(now - 864e5))) return t("yesterday");
+  return format(hass, at, { weekday: "long", day: "numeric", month: "long" });
 }
 
 export function timeOfDay(hass: Hass, value: string | Date): string {

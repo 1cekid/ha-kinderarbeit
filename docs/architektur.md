@@ -92,7 +92,7 @@ stateDiagram-v2
 - Wird nach Fristende abgelehnt, wird die Aufgabe `missed`, außer die Eltern setzen dabei eine neue Frist.
 - Aufgaben ohne Frist bleiben offen, bis sie erledigt oder gelöscht sind.
 - Eine gesperrte Aufgabe gilt bei Fristende immer als verpasst, egal was `on_deadline` sagt.
-- Lehnt ihr eine Pflichtaufgabe erst am nächsten Tag ab, zählt sie dort nicht mehr als „heute verpasst“. Ablehnung und Abzug stehen im Tab „Heute“.
+- Lehnt ihr eine Pflichtaufgabe erst am nächsten Tag ab, zählt sie dort nicht mehr als „heute verpasst“. Ablehnung und Abzug stehen im Tab „Zuletzt“ trotzdem am Tag der Ablehnung.
 - Eine neue Frist über `update_task` holt eine verpasste Aufgabe zurück, der Abzug wird erstattet.
 - Nach einem HA-Neustart werden versäumte Fristen in zeitlicher Reihenfolge nachgeholt.
 
@@ -214,7 +214,7 @@ Kinder nutzen eigene Geräte mit eigenem HA-Benutzer. Geprüft wird im Backend, 
 
 | Teil | Für | Inhalt |
 |---|---|---|
-| Kinderkarte | Kinder | Tab „Aufgaben“: offen, Pool, gesperrt (mit Grund), verpasst, Punkte beantragen. Tab „Heute“: Erledigtes, Strafen, Boni, Käufe. Einstellungen der Karte: große Symbole, Stimme |
+| Kinderkarte | Kinder | Tab „Aufgaben“: offen, Pool, gesperrt (mit Grund), verpasst, Punkte beantragen. Tab „Zuletzt“: Erledigtes, Strafen, Boni, Käufe der letzten sieben Tage, nach Tagen. Einstellungen der Karte: große Symbole, Stimme |
 | Shop | Kinder | Öffnet sich in der Kinderkarte über den Punktestand: Belohnungen, Preis, fehlende Punkte |
 | Elternkarte | Eltern | Oben wartende Freigaben, dann je Kind Stand, Fortschritt und Punkte buchen, dann „Neue Aufgabe“, zuletzt eingeklappt die Aktivität aller Kinder. Schlicht, in den Farben des Dashboards |
 | Verwaltungskarte | Eltern | Kinder, Vorlagen, Gruppen, Belohnungen, Punktebuch. Selten gebraucht, deshalb getrennt |

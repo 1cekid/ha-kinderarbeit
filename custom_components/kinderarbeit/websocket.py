@@ -173,7 +173,7 @@ def _child_view(manager: Manager, child_id: str) -> dict[str, Any]:
             # Who had it and didn't do it can't have it again.
             if child_id not in task.lapsed
         ],
-        "today": activity(engine, child_id, now),
+        "log": activity(engine, child_id, now),
         "rewards": [
             {
                 "id": reward.id,

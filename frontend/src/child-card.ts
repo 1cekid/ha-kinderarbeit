@@ -9,7 +9,7 @@ import { doneOf, progressMarks, progressStyles } from "./progress";
 import { styles } from "./child-card-styles";
 import { confetti } from "./confetti";
 import { loadFonts } from "./fonts";
-import { amount, colorOf, initial, kidColor, number, signed, timeText } from "./format";
+import { amount, colorOf, dayText, initial, kidColor, number, signed, timeOfDay, timeText } from "./format";
 import {
   type Hass,
   errorText,
@@ -69,6 +69,7 @@ export class ChildCard extends LitElement {
     _view: { state: true },
     _problem: { state: true },
     _tab: { state: true },
+    _allDays: { state: true },
     _selected: { state: true },
     _stamped: { state: true },
     _busy: { state: true },
@@ -92,7 +93,8 @@ export class ChildCard extends LitElement {
   private _config?: ChildCardConfig;
   private _view?: ChildView;
   private _problem?: string;
-  private _tab: "tasks" | "today" = "tasks";
+  private _tab: "tasks" | "lately" = "tasks";
+  private _allDays = false;
   private _selected?: string;
   /** The task that shows its stamp right now. */
   private _stamped?: string;
@@ -121,7 +123,7 @@ export class ChildCard extends LitElement {
     new KeepController(
       this,
       () => JSON.stringify(this._config),
-      ["_view", "_tab", "_selected"],
+      ["_view", "_tab", "_allDays", "_selected"],
       ["_sheet", "_shop"],
     );
   }
@@ -201,7 +203,7 @@ export class ChildCard extends LitElement {
     this._view = view;
     if (before?.child.id !== view.child.id || view.balance <= before.balance) return;
     // Getting points back is no success.
-    if (view.today.entries[0]?.type === "refund") return;
+    if (view.log[0]?.entries[0]?.type === "refund") return;
     // Points are worth a party, even when they come much later.
     void this.updateComplete.then(() => {
       const label = this.renderRoot.querySelector(".pts");
@@ -563,11 +565,11 @@ export class ChildCard extends LitElement {
       </header>
       <div class="tabs" role="tablist">
         ${this._tabButton("tasks", "mdi:format-list-checks")}
-        ${this._tabButton("today", "mdi:receipt-text")}
+        ${this._tabButton("lately", "mdi:receipt-text")}
       </div>
       <div class="body" role="tabpanel" aria-label=${this._t(this._tab)}>
-        ${this._tab === "today"
-          ? this._today(view.today)
+        ${this._tab === "lately"
+          ? this._log(view.log)
           : this._tasks(view)}
       </div>
       ${this._shop
@@ -604,7 +606,7 @@ export class ChildCard extends LitElement {
     ></span>`;
   }
 
-  private _tabButton(tab: "tasks" | "today", icon: string) {
+  private _tabButton(tab: "tasks" | "lately", icon: string) {
     return html`<button
       role="tab"
       aria-selected=${this._tab === tab}
@@ -906,17 +908,32 @@ export class ChildCard extends LitElement {
     </div>`;
   }
 
-  private _today({ total, entries }: ChildView["today"]) {
-    if (!entries.length)
+  private _log(log: ChildView["log"]) {
+    if (!log.length)
       return html`<div class="none">
         <ha-icon icon="mdi:weather-sunset-up"></ha-icon>${this._t("nothing_yet")}
         ${this._sayText("nothing_yet")}
       </div>`;
-    return html`<div class="receipt">
-      <h3>${this._t("today")}</h3>
-      ${repeat(entries, (entry) => entry.id, (entry) => this._line(entry))}
-      <div class="sum"><span>${this._t("total")}</span>${this._amount(signed(total))}</div>
-    </div>`;
+    const days = this._allDays ? log : log.slice(0, 2);
+    return html`${repeat(
+      days,
+      ({ entries }) => dayText(this.hass!, this._t, entries[0]!.at),
+      ({ entries, total }) => html`<div class="receipt">
+        <h3>${dayText(this.hass!, this._t, entries[0]!.at)}</h3>
+        ${repeat(entries, (entry) => entry.id, (entry) => this._line(entry))}
+        <div class="sum"><span>${this._t("total")}</span>${this._amount(signed(total))}</div>
+      </div>`,
+    )}
+    ${days.length < log.length
+      ? html`<button
+          class="back"
+          @click=${() => {
+            this._allDays = true;
+          }}
+        >
+          <ha-icon icon="mdi:chevron-down"></ha-icon>${this._t("show_more")}
+        </button>`
+      : nothing}`;
   }
 
   private _line(entry: Entry) {
@@ -963,7 +980,7 @@ export class ChildCard extends LitElement {
         minus: entry.points < 0 && entry.type !== "purchase",
       })}
     >
-      <time>${this._time(entry.at)}</time>
+      <time>${timeOfDay(this.hass!, entry.at)}</time>
       <ha-icon .icon=${entry.icon ?? icon}></ha-icon>
       <span>
         ${title} ${note ? html`<small>${note}</small>` : nothing}

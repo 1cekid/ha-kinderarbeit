@@ -1,6 +1,7 @@
 const en = {
   tasks: "Tasks",
   today: "Today",
+  lately: "Lately",
   must: "Must do",
   until: "until {time}",
   minutes_left: "Only {n} minutes left",
@@ -37,7 +38,7 @@ const en = {
   refused: "finally rejected",
   bonus: "Bonus",
   deduction: "Deduction",
-  total: "Today's total",
+  total: "Total of the day",
   nothing_yet: "Nothing has happened yet",
   loading: "Loading …",
   choose_child: "Choose a child in the settings of this card.",
@@ -309,6 +310,7 @@ type Key = keyof typeof en;
 const de: Record<Key, string> = {
   tasks: "Aufgaben",
   today: "Heute",
+  lately: "Zuletzt",
   must: "Muss",
   until: "bis {time}",
   minutes_left: "Nur noch {n} Minuten",

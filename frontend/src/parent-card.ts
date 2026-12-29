@@ -3,7 +3,7 @@ import { classMap } from "lit/directives/class-map.js";
 import { live } from "lit/directives/live.js";
 import { repeat } from "lit/directives/repeat.js";
 import { styleMap } from "lit/directives/style-map.js";
-import { amount, format, isSameDay, kidColor, number, signed, timeOfDay, timeText } from "./format";
+import { amount, dayText, isSameDay, kidColor, number, signed, timeOfDay, timeText } from "./format";
 import { showToast } from "./ha";
 import { styles } from "./parent-card-styles";
 import { progressMarks, progressStyles, progressText } from "./progress";
@@ -584,7 +584,7 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
       ({ id }) => id,
       (entry, index) => html`${index && isSameDay(hass, entry.at, shown[index - 1]!.at)
         ? nothing
-        : html`<h4>${this._day(entry.at)}</h4>`}${this._line(entry)}`,
+        : html`<h4>${dayText(hass, this._t, entry.at)}</h4>`}${this._line(entry)}`,
     )}
     ${log.length > shown.length
       ? html`<button
@@ -596,14 +596,6 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
           ${this._t("show_more")}
         </button>`
       : nothing}`;
-  }
-
-  private _day(at: string): string {
-    const hass = this.hass!;
-    const now = Date.now();
-    if (isSameDay(hass, at, new Date(now))) return this._t("today");
-    if (isSameDay(hass, at, new Date(now - 864e5))) return this._t("yesterday");
-    return format(hass, at, { weekday: "long", day: "numeric", month: "long" });
   }
 
   private _line(entry: LogEntry) {

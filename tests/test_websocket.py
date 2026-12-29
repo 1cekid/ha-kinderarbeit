@@ -120,7 +120,7 @@ async def test_today(
     await act("add_points", device_id=anna, points=100, reason="Yesterday")
     freezer.move_to("2026-12-08 05:00:00+00:00")
     card = Card(hass, parent, device_id=anna)
-    assert card.view["today"] == {"total": 0, "entries": []}
+    assert [day["total"] for day in card.view["log"]] == [100]
 
     async def submit(title: str, **data: Any) -> str:
         freezer.tick(60)
@@ -161,7 +161,8 @@ async def test_today(
     await hass.async_block_till_done()
     await act("add_points", device_id=anna, points=1, reason="Gift")
 
-    today = card.view["today"]
+    today, yesterday = card.view["log"]
+    assert [entry["title"] for entry in yesterday["entries"]] == ["Yesterday"]
     told = {(e["type"], e["title"], e["points"], e["note"]) for e in today["entries"]}
     assert told >= {
         ("task", "Quiet", 0, None),
@@ -185,6 +186,11 @@ async def test_today(
     count = len(card.sent)
     await act("add_points", device_id=anna, points=1, reason="Gift")
     assert len(card.sent) == count
+
+    # What is older than a week isn't told anymore.
+    freezer.move_to("2026-12-14 05:00:00+00:00")
+    [last_day] = Card(hass, parent, device_id=anna).view["log"]
+    assert last_day["entries"][-1]["title"] == "Quiet"
 
 
 async def test_who_sees_what(
@@ -411,7 +417,7 @@ async def test_log_tells_who_and_what(
     [again, *_] = [t for t in card.view["children"][0]["tasks"] if t["kind"] == "extra"]
     assert again["title"] == "Cooked"
     # Children don't learn about others.
-    assert "actor" not in Card(hass, child).view["today"]["entries"][0]
+    assert "actor" not in Card(hass, child).view["log"][0]["entries"][0]
 
     picture = {
         "user_id": parent.id,
@@ -509,8 +515,8 @@ async def test_refusal_is_one_event(
     await act(
         "reject_submission", submission_id=handed_in["id"], reason="No", final=True
     )
-    newest, *before = card.view["today"]["entries"]
+    newest, *before = card.view["log"][0]["entries"]
     assert (newest["type"], newest["points"]) == told
     assert (newest["note"], newest["again"]) == ("No", False)
     assert [entry["type"] for entry in before] == ["task"] * (approval == "none")
-    assert card.view["today"]["total"] == card.view["balance"] == -2
+    assert card.view["log"][0]["total"] == card.view["balance"] == -2

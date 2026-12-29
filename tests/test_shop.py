@@ -233,7 +233,7 @@ async def test_views(
         ("Zoo", "open"),
         ("Gum", "pending"),
     ]
-    [zoo] = [e for e in child.view["today"]["entries"] if e["title"] == "Zoo"]
+    [zoo] = [e for e in child.view["log"][0]["entries"] if e["title"] == "Zoo"]
     assert (zoo["type"], zoo["icon"], zoo["points"], zoo["status"], zoo["note"]) == (
         "purchase",
         "mdi:elephant",
@@ -241,7 +241,7 @@ async def test_views(
         "open",
         None,
     )
-    assert child.view["today"]["total"] == child.view["balance"]
+    assert child.view["log"][0]["total"] == child.view["balance"]
     family = Card(hass, parent, "parent").view
     assert len(family["purchases"]) == 2
     assert {e["purchase_id"] for e in family["log"]} >= {zoo["purchase_id"]}

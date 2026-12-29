@@ -4,7 +4,8 @@ Like ``engine.py``, this doesn't know Home Assistant.
 """
 
 from collections.abc import Iterator
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
+from itertools import groupby
 from typing import Any
 
 from .const import ACTOR_TIME
@@ -58,18 +59,22 @@ def progress(engine: Engine, child_id: str, now: datetime) -> dict[str, list[str
     return {"mandatory": sorted(mandatory), "optional": sorted(optional)}
 
 
-def activity(engine: Engine, child_id: str, now: datetime) -> dict[str, Any]:
-    """Return what happened today, newest first, and the points it brought.
+def activity(engine: Engine, child_id: str, now: datetime) -> list[dict[str, Any]]:
+    """Return the last days on which something happened, newest first.
 
-    The total always is the sum of the listed points.
+    The total of a day always is the sum of the listed points.
     """
-    today = engine.day(now)
     entries = [
         entry
         for entry in _entries(engine, child_id)
-        if engine.day(entry["at"]) == today
+        if engine.day(entry["at"]) >= _first_day(engine, now)
     ]
     entries.sort(key=lambda entry: entry["at"], reverse=True)
+    days = groupby(entries, key=lambda entry: engine.day(entry["at"]))
+    return [_day(list(happened)) for _, happened in days]
+
+
+def _day(entries: list[dict[str, Any]]) -> dict[str, Any]:
     return {
         "total": sum(e["points"] for e in entries if e["type"] != "waiting"),
         "entries": [
@@ -83,12 +88,16 @@ def activity(engine: Engine, child_id: str, now: datetime) -> dict[str, Any]:
     }
 
 
+def _first_day(engine: Engine, now: datetime) -> date:
+    return engine.day(now) - timedelta(days=LOG_DAYS - 1)
+
+
 def family_log(engine: Engine, now: datetime) -> list[dict[str, Any]]:
     """Return what happened lately with all children, newest first.
 
     What waits for a parent isn't part of it: that is shown on its own.
     """
-    first = engine.day(now) - timedelta(days=LOG_DAYS - 1)
+    first = _first_day(engine, now)
     asked = {submission.id for submission in engine.pending_approvals()}
     entries = [
         {**entry, "child_id": child_id}
