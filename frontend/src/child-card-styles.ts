@@ -245,6 +245,20 @@ export const styles = css`
     align-self: center;
     margin-inline-end: 8px;
   }
+  .waits .stub,
+  .waits > .icon,
+  .tile.waits > ha-icon {
+    opacity: 0.45;
+  }
+  .all:disabled,
+  .press:disabled,
+  .add > button:disabled {
+    cursor: default;
+  }
+  .add > button:first-child:disabled {
+    flex-wrap: wrap;
+    color: var(--muted);
+  }
   .ticket .stub {
     order: 2;
   }

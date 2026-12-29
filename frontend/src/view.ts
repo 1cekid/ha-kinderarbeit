@@ -30,6 +30,8 @@ export interface ChildView {
   pool: Task[];
   /** The last days on which something happened, newest first. */
   log: { total: number; entries: Entry[] }[];
+  /** When the child last handed in something without a task. */
+  last_extra: string | null;
   /** What the child can buy, cheapest first. */
   rewards: Offer[];
   /** What is paid, but not there yet. */
@@ -98,6 +100,8 @@ export interface Task {
   waits_for: string[];
   rejected: boolean;
   rejection_reason: string | null;
+  /** When it came back, if somebody has to look at it again. */
+  rejected_at: string | null;
 }
 
 export interface Entry {

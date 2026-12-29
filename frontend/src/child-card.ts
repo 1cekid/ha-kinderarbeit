@@ -119,6 +119,8 @@ export class ChildCard extends LitElement {
   /** Ends the current subscription, and with it everything that is still on its way. */
   private _unsubscribe?: () => void;
   private _releasePage?: () => void;
+  /** Runs until the next thing can be handed in again. */
+  private _coolTimer?: ReturnType<typeof setTimeout>;
   /** The dialog that was opened last. */
   private _opened?: HTMLDialogElement;
 
@@ -164,6 +166,7 @@ export class ChildCard extends LitElement {
     super.disconnectedCallback();
     document.removeEventListener("visibilitychange", this._refresh);
     this._releasePage?.();
+    clearTimeout(this._coolTimer);
     this._unsubscribe?.();
     this._unsubscribe = undefined;
     stopSpeaking();
@@ -254,6 +257,57 @@ export class ChildCard extends LitElement {
         this._releasePage = holdPage();
       }
     } else this._opened = undefined;
+    this._wakeUp();
+  }
+
+  // Waiting between two tries
+
+  /** When something can be handed in again; undefined if that is now. */
+  private _coolUntil(since: string | null, deadline: string | null = null): string | undefined {
+    const minutes = Number(this._config?.cooldown);
+    if (!since || !(minutes > 0)) return;
+    const start = Date.parse(since);
+    let end = start + minutes * 60_000;
+    // There has to be enough time left to do it.
+    if (deadline) end = Math.min(end, (start + Date.parse(deadline)) / 2);
+    return end > Date.now() ? new Date(end).toISOString() : undefined;
+  }
+
+  private _taskWaits(task: Task): string | undefined {
+    if (task.rejected && !task.lock_reason && !task.info)
+      return this._coolUntil(task.rejected_at, task.deadline);
+  }
+
+  private _extraWaits(): string | undefined {
+    return this._coolUntil(this._view!.last_extra);
+  }
+
+  /** Render once more as soon as the first waiting time is over. */
+  private _wakeUp(): void {
+    clearTimeout(this._coolTimer);
+    if (!this._view || !this.isConnected) return;
+    const ends = [this._extraWaits(), ...this._view.tasks.map((task) => this._taskWaits(task))]
+      .filter((end) => end !== undefined)
+      .map((end) => Date.parse(end));
+    if (ends.length)
+      this._coolTimer = setTimeout(
+        () => this.requestUpdate(),
+        Math.min(...ends) - Date.now() + 20,
+      );
+  }
+
+  /** The waiting time, to be read aloud. */
+  private _waitText(until: string): string {
+    const n = Math.ceil((Date.parse(until) - Date.now()) / 60_000);
+    return n > 1 ? this._t("wait_minutes", { n }) : this._t("wait_minute");
+  }
+
+  private _waitTag(until: string) {
+    return html`<kinderarbeit-countdown
+      calm
+      .until=${until}
+      title=${this._waitText(until)}
+    ></kinderarbeit-countdown>`;
   }
 
   // Actions
@@ -489,6 +543,7 @@ export class ChildCard extends LitElement {
   // Texts
 
   private _spoken(task: Task): string {
+    const waits = this._taskWaits(task);
     return [
       task.title,
       task.info && this._t("info"),
@@ -497,6 +552,7 @@ export class ChildCard extends LitElement {
         : task.rejected
           ? this._again(task)
           : task.description,
+      waits && this._waitText(waits),
       !task.lock_reason && (this._hurry(task) ?? this._due(task)),
       !task.lock_reason && task.photo && this._t("with_photo"),
       !task.lock_reason &&
@@ -723,11 +779,13 @@ export class ChildCard extends LitElement {
       task.points_mode === "proposal" && this._t("you_propose"),
       task.photo && this._t("with_photo"),
     ].filter(Boolean);
+    const waits = this._taskWaits(task);
     return html`${task.rejected
       ? html`<small class="again">${this._again(task)}</small>`
       : task.description
         ? html`<small class="how">${task.description}</small>`
         : nothing}
+    ${waits ? this._waitTag(waits) : nothing}
     ${task.info ? this._infoTag() : this._countdown(task.deadline)}
     ${(task.mandatory && !task.info) || facts.length
       ? html`<small
@@ -759,28 +817,33 @@ export class ChildCard extends LitElement {
   }
 
   /** Reads what the card itself says. */
-  private _sayText(key: "all_done" | "nothing_yet" | "add" | "empty_shop") {
+  private _sayText(key: "all_done" | "nothing_yet" | "empty_shop") {
     return this._sayButton(key, this._t(key), this._t(key));
   }
 
   private _addButton() {
+    const waits = this._extraWaits();
+    const text = [this._t("add"), waits && this._waitText(waits)].filter(Boolean).join(". ");
     return html`<div class="add">
       <button
+        ?disabled=${!!waits}
         @click=${() => {
           this._sheet = { points: 3 };
         }}
       >
         <ha-icon icon="mdi:plus-thick"></ha-icon>${this._t("add")}
+        ${waits ? this._waitTag(waits) : nothing}
       </button>
-      ${this._sayText("add")}
+      ${this._sayButton("add", this._t("add"), text)}
     </div>`;
   }
 
   /** A task as a tile: mostly a picture, with a short text below. */
   private _tile(task: Task) {
     const locked = !!task.lock_reason;
+    const waits = this._taskWaits(task);
     return html`<button
-      class=${classMap({ tile: true, off: locked, info: task.info })}
+      class=${classMap({ tile: true, off: locked, info: task.info, waits: !!waits })}
       data-id=${task.id}
       style=${locked ? nothing : this._color(task)}
       @click=${() => this._select(task)}
@@ -788,6 +851,7 @@ export class ChildCard extends LitElement {
       ${this._icon(task)}
       <span class="name">${task.title}</span>
       ${task.info ? this._infoTag() : this._worth(task)}
+      ${waits ? this._waitTag(waits) : nothing}
       ${locked || task.info ? nothing : this._countdown(task.deadline)}
       ${locked
         ? html`<span class="why"
@@ -799,6 +863,7 @@ export class ChildCard extends LitElement {
 
   private _ticket(task: Task) {
     const locked = !!task.lock_reason;
+    const waits = !!this._taskWaits(task);
     const worth = this._worth(task);
     return html`<div data-id=${task.id}>
       <div
@@ -806,6 +871,7 @@ export class ChildCard extends LitElement {
           ticket: true,
           info: task.info,
           off: locked,
+          waits,
           missed: task.lock_reason === "missed",
           go: this._stamped === task.id,
         })}
@@ -833,6 +899,7 @@ export class ChildCard extends LitElement {
                 ? nothing
                 : html`<button
                     class="all"
+                    ?disabled=${waits}
                     aria-label="${this._t("done")}: ${task.title}"
                     @click=${() => this._finish(task)}
                   ></button>`}`}
@@ -903,7 +970,11 @@ export class ChildCard extends LitElement {
             ? html`<p class="locked">
                 <ha-icon icon="mdi:information-variant"></ha-icon>${this._due(task)}
               </p>`
-            : html`<button class="press" @click=${() => this._finish(task)}>
+            : html`<button
+              class="press"
+              ?disabled=${!!this._taskWaits(task)}
+              @click=${() => this._finish(task)}
+            >
               <ha-icon .icon=${task.photo ? "mdi:camera" : "mdi:stamper"}></ha-icon
               >${this._t("done")}
             </button>`}
@@ -1212,6 +1283,8 @@ export class ChildCard extends LitElement {
     const { task, points, proof, preparing } = sheet;
     const title = task?.title ?? this._t("what_did_you_do");
     const proposal = !task || task.points_mode === "proposal";
+    // Something may have been handed in on another device in the meantime.
+    const waits = task ? this._taskWaits(task) : this._extraWaits();
     // A tap beside it doesn't close it: too easy to lose what was typed.
     return html`<dialog
       aria-label=${title}
@@ -1276,8 +1349,8 @@ export class ChildCard extends LitElement {
               </button>
             </div>`
           : nothing}
-        <button class="press" ?disabled=${this._busy || preparing || (task?.photo && !proof)}>
-          ${this._t("hand_in")}
+        <button class="press" ?disabled=${this._busy || preparing || !!waits || (task?.photo && !proof)}>
+          ${this._t("hand_in")} ${waits ? this._waitTag(waits) : nothing}
         </button>
         ${this._problemLine()}
       </form>

@@ -10,6 +10,8 @@ export interface ChildCardConfig {
   big_icons?: boolean;
   /** The voice that reads aloud; without one there are no buttons for it. */
   tts_engine?: string;
+  /** Minutes to wait before handing in a refused task again, or one more extra. */
+  cooldown?: number;
 }
 
 /** Offers the children by name, instead of devices. */
@@ -44,15 +46,23 @@ export class ChildCardEditor extends LitElement {
       },
       { name: "big_icons", selector: { boolean: {} } },
       { name: "tts_engine", selector: { entity: { domain: "tts" } } },
+      {
+        name: "cooldown",
+        selector: {
+          number: { min: 0, max: 1440, mode: "box", unit_of_measurement: t("minutes_unit") },
+        },
+      },
     ];
     const labels: Record<string, string> = {
       device_id: t("card_child"),
       big_icons: t("card_big_icons"),
       tts_engine: t("card_tts"),
+      cooldown: t("card_cooldown"),
     };
     const helpers: Record<string, string> = {
       device_id: t("card_child_help"),
       tts_engine: t("card_tts_help"),
+      cooldown: t("card_cooldown_help"),
     };
     return html`<ha-form
       .hass=${this.hass}
