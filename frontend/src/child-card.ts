@@ -1057,6 +1057,7 @@ export class ChildCard extends LitElement {
           this._shop = { offer };
         }}
       >
+        ${missing > 0 ? html`<ha-icon icon="mdi:lock"></ha-icon>` : nothing}
         ${this._amount(price)}
       </button>
     </div>`;
