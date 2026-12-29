@@ -465,6 +465,10 @@ export const styles = css`
     background: var(--good);
     color: light-dark(#fff, #0e2415);
   }
+  .type.back {
+    background: light-dark(#f2b632, #f0c05a);
+    color: #2e1f00;
+  }
   .type.bad {
     background: var(--bad);
     color: light-dark(#fff, #33100d);

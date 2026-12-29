@@ -469,16 +469,31 @@ export const styles = css`
   .add {
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 9px;
-    min-height: 54px;
     margin-top: 4px;
     border: 2px dashed var(--muted);
     border-radius: 10px;
+  }
+  .add > button:first-child {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 54px;
+    padding: 4px 8px;
     font-weight: 700;
   }
-  .add ha-icon {
+  .add > button:first-child ha-icon {
     font-size: 22px;
+  }
+  .add .say {
+    margin-right: 8px;
+  }
+  .empty-shop {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
   }
   .none {
     display: grid;
@@ -488,7 +503,7 @@ export const styles = css`
     font-size: 26px;
     text-align: center;
   }
-  .none ha-icon {
+  .none > ha-icon {
     font-size: 92px;
   }
 

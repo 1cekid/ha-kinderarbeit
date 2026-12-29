@@ -119,6 +119,65 @@ def submission_kind(engine: Engine, submission: Submission) -> Kind | None:
     return task.kind if task else None
 
 
+def _can_try_again(engine: Engine, submission: Submission) -> bool | None:
+    """Return if the child got it back; None if it wasn't refused, or that is gone."""
+    if submission.status is not SubmissionStatus.REJECTED:
+        return None
+    if submission.task_id is None:
+        # Otherwise it would have become a task.
+        return False
+    task = engine.data.tasks.get(submission.task_id)
+    if task is None or submission.reviewed_at is None:
+        return None
+    # Given back and missed later is something else.
+    return not (
+        task.status is TaskStatus.MISSED
+        and task.finished_at is not None
+        and task.finished_at <= submission.reviewed_at
+    )
+
+
+def _bookings(
+    engine: Engine, child_id: str
+) -> Iterator[tuple[LedgerEntry, Submission | None, int]]:
+    """Return the bookings with what they were for and the points.
+
+    A refusal, the points it takes back and its penalty are one event.
+    """
+    data = engine.data
+    refusals: dict[tuple[str | None, datetime | None], Submission] = {
+        (submission.task_id, submission.reviewed_at): submission
+        for submission in data.submissions.values()
+        if submission.task_id and submission.status is SubmissionStatus.REJECTED
+    }
+    own = [
+        booking
+        for booking in data.ledger
+        if booking.child_id == child_id and booking.kind is not LedgerKind.CARRY_OVER
+    ]
+    taken_back = {
+        (booking.task_id, booking.created_at)
+        for booking in own
+        if booking.kind is LedgerKind.REVERSAL and booking.submission_id
+    }
+    penalties = {
+        (booking.task_id, booking.created_at): booking.points
+        for booking in own
+        if booking.kind is LedgerKind.PENALTY
+    }
+    for booking in own:
+        key = (booking.task_id, booking.created_at)
+        refusal = refusals.get(key)
+        if refusal and booking.kind is LedgerKind.PENALTY:
+            if key not in taken_back:
+                yield booking, refusal, booking.points
+        elif refusal and booking.submission_id == refusal.id:
+            yield booking, refusal, booking.points + penalties.get(key, 0)
+        else:
+            submission = data.submissions.get(booking.submission_id or "")
+            yield booking, submission, booking.points
+
+
 def _entries(engine: Engine, child_id: str) -> Iterator[dict[str, Any]]:
     data = engine.data
 
@@ -164,28 +223,29 @@ def _entries(engine: Engine, child_id: str) -> Iterator[dict[str, Any]]:
             "deadline": task.deadline.isoformat()
             if task and task.deadline and not task.from_pool
             else None,
+            # After a refusal: if the child got it back, or that was the end.
+            "again": _can_try_again(engine, submission)
+            if submission is not None and type_ in ("rejected", "reversal")
+            else None,
             # What became of it is only told where it was bought.
             "purchase_id": purchase.id if purchase and type_ == "purchase" else None,
             "status": purchase.status if purchase and type_ == "purchase" else None,
         }
 
     booked: set[str | None] = set()
-    for booking in data.ledger:
-        if booking.child_id != child_id or booking.kind is LedgerKind.CARRY_OVER:
-            continue
-        booked |= {booking.submission_id}
+    for booking, submission, points in _bookings(engine, child_id):
+        refused = booking.kind is LedgerKind.PENALTY and submission is not None
+        booked |= {submission.id if submission else None}
         if booking.kind is LedgerKind.PENALTY:
             booked |= {booking.task_id}
-        task = data.tasks.get(booking.task_id or "")
-        submission = data.submissions.get(booking.submission_id or "")
         yield entry(
             booking.id,
-            booking.kind.value,
+            "rejected" if refused else booking.kind.value,
             booking.created_at,
-            task,
+            data.tasks.get(booking.task_id or ""),
             title=booking_title(engine, booking) or booking.reason,
-            points=booking.points,
-            note=booking.reason,
+            points=points,
+            note=submission.reason if refused and submission else booking.reason,
             submission=submission,
             actor=booking.actor,
             purchase=data.purchases.get(booking.purchase_id or ""),
@@ -196,16 +256,16 @@ def _entries(engine: Engine, child_id: str) -> Iterator[dict[str, Any]]:
             continue
         task = data.tasks.get(submission.task_id or "")
         if submission.status is SubmissionStatus.PENDING:
-            points = submission.proposed_points
-            if points is None:
-                points = task.points if task else 0
+            worth = submission.proposed_points
+            if worth is None:
+                worth = task.points if task else 0
             yield entry(
                 submission.id,
                 "waiting",
                 submission.created_at,
                 task,
                 title=submission.title,
-                points=points,
+                points=worth,
                 note=submission.text,
                 submission=submission,
                 actor=submission.actor,
