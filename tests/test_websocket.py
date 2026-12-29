@@ -9,6 +9,7 @@ from homeassistant.components.websocket_api.connection import ActiveConnection
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, Unauthorized
 from homeassistant.setup import async_setup_component
+from homeassistant.util import dt as dt_util
 import pytest
 from pytest_homeassistant.common import (
     MockConfigEntry,
@@ -106,6 +107,47 @@ async def test_tasks(
     count = len(card.sent)
     await act("add_points", device_id=ben, points=1, reason="Gift")
     assert len(card.sent) == count
+
+
+async def test_waiting_time(
+    hass: HomeAssistant,
+    act: Act,
+    anna: str,
+    ben: str,
+    parent: MockUser,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """The card knows since when a child has to wait before the next try."""
+    card = Card(hass, parent, device_id=anna)
+
+    async def refuse(submission_id: str) -> str:
+        freezer.tick(60)
+        await act("reject_submission", submission_id=submission_id)
+        return dt_util.utcnow().isoformat()
+
+    for approval in ("parent", "none"):
+        [task] = (
+            await act("create_task", device_id=anna, title=approval, approval=approval)
+        )["created"]
+        assert card.view["tasks"][-1]["rejected_at"] is None
+        submission = await act("submit_task", task_id=task["id"])
+        refused = await refuse(submission["id"])
+        [again] = [t for t in card.view["tasks"] if t["id"] == task["id"]]
+        # Nobody is bothered when it doesn't need an approval.
+        assert again["rejected_at"] == (refused if approval == "parent" else None)
+
+    await act("request_points", device_id=ben, text="Dishes", points=1)
+    assert card.view["last_extra"] is None
+    freezer.tick(60)
+    handed_in = dt_util.utcnow().isoformat()
+    extra = await act("request_points", device_id=anna, text="Dishes", points=1)
+    assert card.view["last_extra"] == handed_in
+    # It becomes a task, which has its own waiting time.
+    refused = await refuse(extra["id"])
+    [again] = [t for t in card.view["tasks"] if t["title"] == "Dishes"]
+    assert again["rejected_at"] == refused
+    await act("submit_task", task_id=again["id"], points=1)
+    assert card.view["last_extra"] == handed_in
 
 
 async def test_today(

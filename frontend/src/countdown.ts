@@ -4,12 +4,12 @@ import { LitElement, css, html, nothing } from "lit";
 const LAST = 10 * 60_000;
 
 /** The time left until then, if there is little enough of it to hurry. */
-export function leftUntil(until: string): number | undefined {
+export function leftUntil(until: string, last = LAST): number | undefined {
   const left = Date.parse(until) - Date.now();
-  return left <= LAST ? Math.max(0, left) : undefined;
+  return left <= last ? Math.max(0, left) : undefined;
 }
 
-/** Counts down the last minutes, and can't be seen before. */
+/** Counts down the last minutes, and can't be seen before. A `calm` one always can. */
 export class Countdown extends LitElement {
   static override styles = css`
     :host {
@@ -25,6 +25,9 @@ export class Countdown extends LitElement {
       font-weight: 700;
       font-variant-numeric: tabular-nums;
     }
+    :host([calm]) {
+      background: #33475b;
+    }
     :host([hidden]) {
       display: none;
     }
@@ -33,7 +36,7 @@ export class Countdown extends LitElement {
       display: flex;
     }
     @media (prefers-reduced-motion: no-preference) {
-      :host([last]) {
+      :host([last]:not([calm])) {
         animation: hurry 1s ease-in-out infinite;
       }
     }
@@ -44,9 +47,10 @@ export class Countdown extends LitElement {
     }
   `;
 
-  static override properties = { until: {} };
+  static override properties = { until: {}, calm: { type: Boolean, reflect: true } };
 
   until = "";
+  calm = false;
   private _timer?: ReturnType<typeof setTimeout>;
 
   override connectedCallback(): void {
@@ -62,7 +66,7 @@ export class Countdown extends LitElement {
 
   protected override render() {
     clearTimeout(this._timer);
-    const left = leftUntil(this.until);
+    const left = leftUntil(this.until, this.calm ? Infinity : LAST);
     this.hidden = left === undefined;
     this.toggleAttribute("last", left !== undefined && left <= 60_000);
     if (left !== 0 && this.isConnected) {
@@ -72,7 +76,7 @@ export class Countdown extends LitElement {
     }
     if (left === undefined) return nothing;
     const seconds = Math.ceil(left / 1000);
-    return html`<ha-icon icon="mdi:timer-outline"></ha-icon
+    return html`<ha-icon .icon=${this.calm ? "mdi:timer-sand" : "mdi:timer-outline"}></ha-icon
       >${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
   }
 }

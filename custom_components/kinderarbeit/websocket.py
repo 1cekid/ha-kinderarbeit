@@ -19,7 +19,7 @@ from .activity import activity, family_log, progress, submission_kind
 from .const import ACTOR_AUTOMATION, ACTOR_TIME, DOMAIN, SIGNAL_CHANGED
 from .manager import KinderarbeitConfigEntry, Manager
 from .messages import async_notify_targets
-from .model import Purchase, Submission, SubmissionStatus, Task
+from .model import Approval, Purchase, Submission, SubmissionStatus, Task
 from .shop import async_script_action
 
 # Cards stay open while the entry is reloaded, which ends with an update.
@@ -174,6 +174,7 @@ def _child_view(manager: Manager, child_id: str) -> dict[str, Any]:
             if child_id not in task.lapsed
         ],
         "log": activity(engine, child_id, now),
+        "last_extra": _last_extra(manager, child_id),
         "rewards": [
             {
                 "id": reward.id,
@@ -414,7 +415,33 @@ def _task_view(manager: Manager, task: Task, now: datetime) -> dict[str, Any]:
         "waits_for": [other.title for other in engine.missing_dependencies(task)],
         "rejected": rejected,
         "rejection_reason": last.reason if last and rejected else None,
+        # Only if handing it in again bothers somebody.
+        "rejected_at": last.reviewed_at.isoformat()
+        if last and rejected and last.reviewed_at and task.approval is not Approval.NONE
+        else None,
     }
+
+
+def _last_extra(manager: Manager, child_id: str) -> str | None:
+    """Return when the child last came up with something of its own."""
+    engine = manager.engine
+    return max(
+        (
+            submission.created_at.isoformat()
+            for submission in engine.data.submissions.values()
+            if submission.child_id == child_id
+            and (
+                submission.task_id is None
+                # Once refused it is a task. Trying that again doesn't count.
+                or (
+                    (task := engine.data.tasks.get(submission.task_id)) is not None
+                    and task.extra
+                    and submission.created_at < task.created_at
+                )
+            )
+        ),
+        default=None,
+    )
 
 
 def _speech(hass: HomeAssistant, engine: str | None) -> dict[str, str | None] | None:

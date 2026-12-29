@@ -193,12 +193,13 @@ Auf einem Dashboard die Karte **Kinderarbeit** hinzufügen (YAML: `type: custom:
 | `device_id` | Das Kind. Auf dem Gerät des Kindes nicht nötig: Ist sein Benutzer über `person` verknüpft, sieht es sich selbst. |
 | `big_icons` | Große Symbole: eine große Aufgabe, der Rest als Bilder. Ein Tipp auf ein Bild macht diese Aufgabe groß. Sonst eine Liste |
 | `tts_engine` | Stimme (TTS), z. B. `tts.home_assistant_cloud`. Damit bekommen Aufgaben, Schwarzes Brett und „Zuletzt“ einen Knopf zum Vorlesen |
+| `cooldown` | Wartezeit in Minuten gegen Spam. Sie gilt für jede zurückgegebene Aufgabe ab der Rückgabe und für „Ich hab noch was gemacht“ ab dem letzten Mal. Das erste Abgeben einer Aufgabe geht immer sofort, ebenso Aufgaben ohne Freigabe. Mit Frist dauert sie höchstens die halbe Restzeit. Sie gilt nur auf dieser Karte |
 
 - **Aufgaben:** Antippen stempelt eine Aufgabe ab. Darunter hängen die Pool-Aufgaben am Schwarzen Brett, zuletzt kommen gesperrte und verpasste Aufgaben mit Begründung.
 - **Zuletzt:** Was in den letzten sieben Tagen passiert ist, nach Tagen gruppiert und mit einer Summe je Tag.
 - **Kreise und Sterne unter dem Namen:** Kreise sind die Pflichtaufgaben von heute, Sterne alles Freiwillige, auch „Ich hab noch was gemacht“. Gelb ist erledigt, leer noch offen, gepunktet verpasst. Ab neun steht dort eine Zahl.
 - **Fotos:** Aufgaben mit „Nur mit Foto“ öffnen beim Abgeben die Kamera. Bei „Ich hab noch was gemacht“ geht ein Foto auch statt Text.
-- **Heute:** Alles, was am Tag passiert ist, mit Tagessumme.
+- **Info:** Beschreibungen stehen hinter „Info“, auch bei gesperrten Aufgaben und am Schwarzen Brett. Kommt eine Aufgabe mit Begründung zurück, öffnet ein gelbes „Nochmal“ den Grund.
 - **Klang und Konfetti** stellen Eltern je Kind in der Verwaltungskarte ein.
 
 Die Karte wechselt mit dem Dashboard zwischen hellem und dunklem Design.
