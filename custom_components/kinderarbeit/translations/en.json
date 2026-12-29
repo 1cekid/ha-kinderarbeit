@@ -218,6 +218,9 @@
     },
     "task_lapsed": {
       "message": "Your time for “{title}” was already up."
+    },
+    "too_many_at_once": {
+      "message": "No more than {max} of {title} at once."
     }
   },
   "selector": {
@@ -1096,6 +1099,10 @@
         "device_id": {
           "name": "Child",
           "description": "The child this is about. Not needed when a child calls the action."
+        },
+        "quantity": {
+          "name": "Quantity",
+          "description": "How many at once. The reward has to allow it."
         }
       }
     },
@@ -1149,6 +1156,10 @@
           "name": "Price",
           "description": "How many points it costs. Needed for a new reward."
         },
+        "max_quantity": {
+          "name": "At most at once",
+          "description": "How many a child can take with one purchase. The script starts only once and gets the number as quantity."
+        },
         "description": {
           "name": "Description",
           "description": "More about it, for example “30 minutes”."
@@ -1167,7 +1178,7 @@
         },
         "script_data": {
           "name": "Values for the script",
-          "description": "What the script is started with. Templates can use the data of the purchase, for example child or price."
+          "description": "What the script is started with. Templates can use the data of the purchase, for example child, price or quantity."
         },
         "approval": {
           "name": "Approval",

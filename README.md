@@ -328,9 +328,10 @@ Belohnungen legst du in der Verwaltungskarte unter **Shop** an: Name, Preis, fü
 
 - **Mit Skript:** Es startet beim Kauf, bei „Erfordert Freigabe“ erst nach eurem Ja. Schlägt es fehl, landet der Kauf in der Elternkarte.
 - **Ohne Skript:** Der Kauf steht oben in der Elternkarte, bis ihr ihn als eingelöst abhakt.
+- **Mehrere auf einmal:** Mit „Höchstens auf einmal“ wählt das Kind beim Kauf die Anzahl. Es bleibt ein Kauf, und das Skript startet nur einmal. Es muss `quantity` also nutzen, sonst bekommt das Kind nur eine Einheit.
 - **Erstatten** geht jederzeit, auch später über die Aktivität.
 
-Das Skript bekommt immer `child` (Name), `device_id`, `reward` (Name), `reward_id`, `price` und `purchase_id`.
+Das Skript bekommt immer `child` (Name), `device_id`, `reward` (Name), `reward_id`, `quantity` (Anzahl), `price` (für alle zusammen) und `purchase_id`.
 
 Hat das Skript eigene **Felder**, füllst du sie bei der Belohnung aus. So reicht ein Skript für „30 Minuten Tablet“ und „60 Minuten Tablet“. In Texten kannst du die Werte des Kaufs einsetzen, z. B. `Viel Spaß, {{ child }}!`. Heißt ein Feld wie einer dieser Werte, gilt dein Eintrag.
 
@@ -352,7 +353,7 @@ script:
         target:
           entity_id: switch.tablet
       - delay:
-          minutes: "{{ minuten }}"
+          minutes: "{{ minuten * (quantity | default(1)) }}"
       - action: switch.turn_off
         target:
           entity_id: switch.tablet

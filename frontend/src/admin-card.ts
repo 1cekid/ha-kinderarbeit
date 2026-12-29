@@ -63,6 +63,7 @@ const PURCHASE = new Set([
   "device_id",
   "price",
   "purchase_id",
+  "quantity",
   "reward",
   "reward_id",
 ]);
@@ -209,6 +210,7 @@ export class AdminCard extends TaskFormCard<AdminView, Sheet> {
         description: draft.description?.trim() || null,
         icon: draft.icon,
         price: draft.price,
+        max_quantity: draft.max_quantity,
         script: draft.script,
         script_data: draft.script_data,
         approval: draft.approval,
@@ -397,6 +399,7 @@ export class AdminCard extends TaskFormCard<AdminView, Sheet> {
           children: children.map(({ id }) => id),
           script: null,
           script_data: {},
+          max_quantity: 1,
           approval: false,
         },
       };
@@ -692,6 +695,18 @@ export class AdminCard extends TaskFormCard<AdminView, Sheet> {
         ${this._iconPicker(draft.icon, (icon) => set({ icon }))}
         <h4>${this._t("price")}</h4>
         ${this._stepper(draft.price, 1, (price) => set({ price }))}
+        <div class="head">
+          <h4>${this._t("max_quantity")}</h4>
+          ${this._helpFor("max_quantity", this._t("max_quantity"))}
+        </div>
+        ${this._explain("max_quantity")}
+        <div class="chips">
+          ${[...new Set([1, 2, 3, 5, 10, draft.max_quantity])]
+            .sort((a, b) => a - b)
+            .map((n) =>
+              this._choice(String(n), n === draft.max_quantity, () => set({ max_quantity: n })),
+            )}
+        </div>
         <h4>${this._t("for_whom")}</h4>
         <div class="chips">
           ${children.map((child) =>

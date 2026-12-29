@@ -369,6 +369,8 @@ class Reward(Record):
     # What the script is started with, besides the purchase; may be templates.
     script_data: dict[str, Any] = field(default_factory=dict)
     approval: bool = False
+    # How many can be bought at once.
+    max_quantity: int = 1
 
 
 @dataclass(kw_only=True, slots=True)
@@ -379,15 +381,24 @@ class Purchase(Record):
     child_id: str
     reward_id: str
     title: str
+    # For all of them together.
     price: int
     status: PurchaseStatus
     created_at: datetime
+    quantity: int = 1
     icon: str | None = None
     script: str | None = None
     script_data: dict[str, Any] = field(default_factory=dict)
     # The script couldn't do it, so a parent has to.
     failed: bool = False
     finished_at: datetime | None = None
+
+    @property
+    def label(self) -> str:
+        """Return the title with how many there are."""
+        if self.quantity == 1:
+            return self.title
+        return f"{self.quantity} × {self.title}"  # noqa: RUF001
 
 
 @dataclass(kw_only=True, slots=True)

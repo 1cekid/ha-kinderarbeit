@@ -1072,6 +1072,14 @@ export const styles = css`
     justify-content: center;
     gap: 16px;
   }
+  .steps button:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+  .steps span.amount {
+    justify-content: center;
+    min-width: 2.4em;
+  }
   .steps .amount {
     font-size: 34px;
   }

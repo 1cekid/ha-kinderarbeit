@@ -113,7 +113,7 @@ def booking_title(engine: Engine, booking: LedgerEntry) -> str | None:
     """Return what the points were for; None if that is gone or was never known."""
     data = engine.data
     if purchase := data.purchases.get(booking.purchase_id or ""):
-        return purchase.title
+        return purchase.label
     if submission := data.submissions.get(booking.submission_id or ""):
         return submission.title
     task = data.tasks.get(booking.task_id or "")

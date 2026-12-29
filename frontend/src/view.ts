@@ -42,6 +42,8 @@ export interface Offer {
   description: string | null;
   icon: string | null;
   price: number;
+  /** How many can be bought at once. */
+  max_quantity: number;
   /** A parent has to agree. */
   approval: boolean;
 }

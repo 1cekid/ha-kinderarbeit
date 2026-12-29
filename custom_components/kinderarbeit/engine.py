@@ -1080,13 +1080,20 @@ class Engine:
 
     # Shop
 
-    def buy_reward(self, now: datetime, reward_id: str, child_id: str) -> Purchase:
+    def buy_reward(
+        self, now: datetime, reward_id: str, child_id: str, quantity: int = 1
+    ) -> Purchase:
         """Pay for a reward, and get it unless a parent has to agree."""
         reward = self.reward(reward_id)
         self.child(child_id)
         if child_id not in reward.children:
             raise EngineError("reward_not_for_child", title=reward.title)
-        missing = reward.price - self.balance(child_id)
+        if quantity > reward.max_quantity:
+            raise EngineError(
+                "too_many_at_once", title=reward.title, max=str(reward.max_quantity)
+            )
+        price = reward.price * quantity
+        missing = price - self.balance(child_id)
         if missing > 0:
             raise EngineError(
                 "not_enough_points", title=reward.title, missing=str(missing)
@@ -1096,7 +1103,8 @@ class Engine:
             child_id=child_id,
             reward_id=reward.id,
             title=reward.title,
-            price=reward.price,
+            price=price,
+            quantity=quantity,
             icon=reward.icon,
             script=reward.script,
             script_data=reward.script_data,
@@ -1109,7 +1117,7 @@ class Engine:
             -purchase.price,
             LedgerKind.PURCHASE,
             now,
-            reason=purchase.title,
+            reason=purchase.label,
             purchase_id=purchase.id,
         )
         run = not reward.approval and self._hand_over(purchase, now)
@@ -1150,7 +1158,7 @@ class Engine:
             purchase.price,
             LedgerKind.REFUND,
             now,
-            reason=reason or purchase.title,
+            reason=reason or purchase.label,
             purchase_id=purchase.id,
         )
         self._purchase_changed(purchase, old, reason=reason)
@@ -1202,6 +1210,7 @@ class Engine:
                     "purchase_id": purchase.id,
                     "reward_id": purchase.reward_id,
                     "title": purchase.title,
+                    "quantity": purchase.quantity,
                     "price": purchase.price,
                     "status": purchase.status.value,
                     "failed": purchase.failed,

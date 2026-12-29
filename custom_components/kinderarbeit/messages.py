@@ -211,6 +211,7 @@ class Messenger:
     def _tell_purchase(self, event: EngineEvent) -> None:
         """Tell parents what they have to do about a purchase."""
         data = event.data
+        purchase = self._manager.engine.purchase(data["purchase_id"])
         status = data["status"]
         hint = None
         if status == PurchaseStatus.PENDING:
@@ -228,7 +229,7 @@ class Messenger:
                 _join(
                     child.name,
                     self._what(
-                        key, data["title"], self._manager.change(-data["price"]), hint
+                        key, purchase.label, self._manager.change(-purchase.price), hint
                     ),
                 ),
                 data["purchase_id"],
@@ -542,6 +543,7 @@ class Messenger:
         """Tell a child what became of something it bought."""
         for event in events:
             data = event.data
+            purchase = self._manager.engine.purchase(data["purchase_id"])
             pending = data["old_status"] == PurchaseStatus.PENDING
             if data["status"] == PurchaseStatus.REFUNDED:
                 key = "rejected" if pending else "refunded"
@@ -555,7 +557,7 @@ class Messenger:
                 child.notify,
                 self._what(
                     key,
-                    data["title"],
+                    purchase.label,
                     self._manager.change(points),
                     hint,
                     self._balance(child),

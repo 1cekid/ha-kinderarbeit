@@ -24,7 +24,7 @@ Home-Assistant-Integration mit Karten: Aufgaben an Kinder verteilen, Tagesroutin
 | Einreichung | `submission` | Kind, dazu optional Aufgabe, Text, Foto, Punktevorschlag |
 | Buchung | `ledger entry` | Kind, Punkte, Grund, Bezug, Zeitpunkt |
 | Belohnung | `reward` | Name, Symbol, Preis, berechtigte Kinder, optional HA-Skript und Freigabe |
-| Kauf | `purchase` | Belohnung zum damaligen Preis. `pending` (wartet auf Freigabe), `open` (Eltern müssen einlösen), `done`, `refunded` |
+| Kauf | `purchase` | Belohnung zum damaligen Preis, auf Wunsch mehrere auf einmal (`quantity`). `pending` (wartet auf Freigabe), `open` (Eltern müssen einlösen), `done`, `refunded` |
 
 ### Felder einer Aufgabe
 
@@ -182,7 +182,7 @@ Für Automationen gibt es eigene Trigger, die im Automations-Editor auswählbar 
 | `kinderarbeit_approval_required` | nur wenn Eltern gebraucht werden |
 | `kinderarbeit_submission_reviewed` | Ergebnis, Punkte, Begründung |
 | `kinderarbeit_points_changed` | Betrag, Stand, Grund, ggf. Aufgabe |
-| `kinderarbeit_reward_bought` | Belohnung, Preis, Status |
+| `kinderarbeit_reward_bought` | Belohnung, Anzahl, Preis für alle zusammen, Status |
 | `kinderarbeit_purchase_changed` | alter und neuer Status, `failed` nach einem Skriptfehler |
 
 ### Entities
