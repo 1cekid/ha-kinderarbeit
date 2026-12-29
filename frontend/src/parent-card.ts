@@ -609,14 +609,16 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
   private _line(entry: LogEntry) {
     const kid = this._kidOf(entry.child_id);
     const bonus = this._t(entry.points < 0 ? "deduction" : "bonus");
+    const outcome =
+      entry.again === null ? undefined : this._t(entry.again ? "given_back" : "refused");
     const status = {
       task: undefined,
       request: undefined,
       manual: entry.title ? bonus : undefined,
       penalty: this._t("missed"),
       missed: this._t("missed"),
-      reversal: this._t("taken_back"),
-      rejected: this._t("rejected"),
+      reversal: [this._t("taken_back"), outcome].filter(Boolean).join(", "),
+      rejected: outcome ?? this._t("rejected"),
       purchase: this._t("purchase"),
       refund: this._t("refunded"),
     }[entry.type];
@@ -627,13 +629,13 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
       penalty: "mdi:clock-alert",
       missed: "mdi:clock-alert",
       reversal: "mdi:undo-variant",
-      rejected: "mdi:close-thick",
+      rejected: entry.again ? "mdi:replay" : "mdi:close-thick",
       purchase: "mdi:shopping",
       refund: "mdi:undo-variant",
     }[entry.type];
     const { purchase_id: bought, title } = entry;
     const good = entry.type === "purchase" || ["task", "request", "manual"].includes(entry.type) && entry.points >= 0;
-    const tone = good ? "good" : "bad";
+    const tone = good ? "good" : entry.again ? "back" : "bad";
     const details = [status, entry.note].filter(Boolean).join(": ");
     return html`<div class="line" style=${this._tint(kid)}>
       <span class="type ${tone}"

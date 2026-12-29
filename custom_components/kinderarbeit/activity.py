@@ -119,6 +119,24 @@ def submission_kind(engine: Engine, submission: Submission) -> Kind | None:
     return task.kind if task else None
 
 
+def _can_try_again(engine: Engine, submission: Submission) -> bool | None:
+    """Return if the child got it back; None if it wasn't refused, or that is gone."""
+    if submission.status is not SubmissionStatus.REJECTED:
+        return None
+    if submission.task_id is None:
+        # Otherwise it would have become a task.
+        return False
+    task = engine.data.tasks.get(submission.task_id)
+    if task is None or submission.reviewed_at is None:
+        return None
+    # Given back and missed later is something else.
+    return not (
+        task.status is TaskStatus.MISSED
+        and task.finished_at is not None
+        and task.finished_at <= submission.reviewed_at
+    )
+
+
 def _entries(engine: Engine, child_id: str) -> Iterator[dict[str, Any]]:
     data = engine.data
 
@@ -163,6 +181,10 @@ def _entries(engine: Engine, child_id: str) -> Iterator[dict[str, Any]]:
             or (submission is not None and submission.task_id is None),
             "deadline": task.deadline.isoformat()
             if task and task.deadline and not task.from_pool
+            else None,
+            # After a refusal: if the child got it back, or that was the end.
+            "again": _can_try_again(engine, submission)
+            if submission is not None and type_ in ("rejected", "reversal")
             else None,
             # What became of it is only told where it was bought.
             "purchase_id": purchase.id if purchase and type_ == "purchase" else None,

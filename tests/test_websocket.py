@@ -320,6 +320,8 @@ async def test_parent_card(
     await act("reject_submission", submission_id=again["id"], final=True)
     kinds = [e["type"] for e in card.view["log"]]
     assert kinds == ["rejected", "reversal", "task"]
+    # The first time the child got it back, the second time that was the end.
+    assert [e["again"] for e in card.view["log"]] == [False, True, None]
 
     freezer.move_to("2026-12-15 05:00:00+00:00")
     await act("add_points", device_id=ben, points=1, reason="Gift")

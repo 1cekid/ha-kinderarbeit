@@ -119,6 +119,8 @@ export interface Entry {
   photo: string | null;
   /** Set when the approval can be taken back. */
   submission_id: string | null;
+  /** After a refusal: if the child got it back. Unknown once the task is gone. */
+  again: boolean | null;
   /** Set for a purchase, with what became of it. */
   purchase_id: string | null;
   status: PurchaseStatus | null;

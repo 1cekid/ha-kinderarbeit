@@ -929,7 +929,7 @@ export class ChildCard extends LitElement {
       missed: "mdi:close-thick",
       reversal: "mdi:undo-variant",
       waiting: "mdi:timer-sand",
-      rejected: "mdi:thumb-down",
+      rejected: entry.again ? "mdi:replay" : "mdi:thumb-down",
       purchase: "mdi:shopping",
       refund: "mdi:undo-variant",
     }[entry.type];
@@ -939,9 +939,11 @@ export class ChildCard extends LitElement {
       manual: entry.title ? this._t(bonus) : undefined,
       penalty: this._t("missed"),
       missed: this._t("missed"),
-      reversal: this._t("taken_back"),
+      reversal: entry.again
+        ? `${this._t("taken_back")}, ${this._t("try_again")}`
+        : this._t("taken_back"),
       waiting: this._t("waiting"),
-      rejected: this._t("rejected"),
+      rejected: this._t(entry.again ? "try_again" : "rejected"),
       purchase: entry.status === "pending" || entry.status === "open"
         ? this._purchaseStatus(entry.status)
         : this._t("purchase"),
