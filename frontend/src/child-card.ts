@@ -811,7 +811,7 @@ export class ChildCard extends LitElement {
 
   private _worth(task: Task) {
     if (task.lock_reason) return nothing;
-    if (task.points_mode === "proposal") return this._amount("?");
+    if (task.points_mode === "proposal") return this._amount(task.points ? `${number(task.points)}?` : "?");
     return task.points ? this._amount(task.points) : nothing;
   }
 
@@ -1031,7 +1031,7 @@ export class ChildCard extends LitElement {
         @click=${() => this._take(task)}>
         ${task.lock_reason
           ? this._why(task)
-          : html`${this._t("take")}${task.points ? this._amount(task.points) : nothing}`}
+          : html`${this._t("take")}${this._worth(task)}`}
       </button>
     </div>`;
   }

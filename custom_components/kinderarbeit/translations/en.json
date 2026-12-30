@@ -350,7 +350,7 @@
         },
         "points": {
           "name": "Points",
-          "description": "The points for the task."
+          "description": "The points for the task. If the child proposes them, this is where it starts."
         },
         "points_mode": {
           "name": "Who sets the points",
@@ -532,7 +532,7 @@
         },
         "points": {
           "name": "Points",
-          "description": "The points for the task."
+          "description": "The points for the task. If the child proposes them, this is where it starts."
         },
         "points_mode": {
           "name": "Who sets the points",
@@ -904,7 +904,7 @@
         },
         "points": {
           "name": "Points",
-          "description": "The points for the task."
+          "description": "The points for the task. If the child proposes them, this is where it starts."
         },
         "points_mode": {
           "name": "Who sets the points",

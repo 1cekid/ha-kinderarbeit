@@ -36,7 +36,7 @@ Vorlagen geben Standardwerte vor, beim Anlegen lässt sich jedes Feld überschre
 | `date` | Tag der Aufgabe, Standard heute (nur beim Anlegen) |
 | `mandatory` | Pflichtaufgabe |
 | `points` | feste Punktzahl |
-| `points_mode` | `fixed` oder `proposal` (Kind schlägt vor) |
+| `points_mode` | `fixed` oder `proposal` (Kind schlägt vor, `points` ist der Startwert) |
 | `max_points` | optionale Obergrenze für Vorschläge |
 | `penalty` | Punktabzug bei Verpassen, Standard 0 |
 | `available_from` | früheste Startzeit |

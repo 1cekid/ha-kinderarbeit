@@ -39,6 +39,13 @@ KEEP_LEDGER = timedelta(days=365)
 _COUNTS = (SubmissionStatus.PENDING, SubmissionStatus.APPROVED)
 
 
+def _suggested(task: Task) -> int | None:
+    """Return the points a proposal starts with, if there are any."""
+    if not task.points:
+        return None
+    return min(task.points, task.max_points or task.points)
+
+
 class EngineError(Exception):
     """A request that breaks a rule; the key is also the translation key."""
 
@@ -784,6 +791,8 @@ class Engine:
             raise EngineError("task_locked", title=task.title)
         if task.points_mode is PointsMode.PROPOSAL:
             if points is None:
+                points = _suggested(task)
+            if points is None:
                 raise EngineError("proposal_required")
             if task.max_points is not None and points > task.max_points:
                 raise EngineError("proposal_too_high", max=str(task.max_points))
@@ -993,8 +1002,10 @@ class Engine:
         if submission.proposed_points is not None:
             return submission.proposed_points
         task = self.data.tasks.get(submission.task_id or "")
-        if task is None or task.points_mode is PointsMode.PROPOSAL:
+        if task is None:
             return None
+        if task.points_mode is PointsMode.PROPOSAL:
+            return _suggested(task)
         return task.points
 
     def _escalate(self, submission: Submission) -> None:

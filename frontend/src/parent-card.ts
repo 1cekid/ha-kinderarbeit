@@ -544,7 +544,9 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
             <span>${task.title}</span>
             ${this._facts(task, kid)}
           </span>
-          ${task.points ? this._amount(task.points) : nothing}
+          ${task.points
+            ? this._amount(task.points_mode === "proposal" ? `${task.points}?` : task.points)
+            : nothing}
         </button>`,
       )}
     </div>`;

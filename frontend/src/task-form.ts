@@ -89,7 +89,11 @@ export abstract class TaskFormCard<
       description: draft.description?.trim() || null,
       icon: draft.icon,
       mandatory: draft.mandatory,
-      points: draft.points,
+      // Nobody can start with more than is allowed.
+      points:
+        proposal && draft.max_points
+          ? Math.min(draft.points, draft.max_points)
+          : draft.points,
       points_mode: proposal ? "proposal" : "fixed",
       max_points: proposal ? draft.max_points : null,
       penalty: draft.mandatory ? draft.penalty : 0,
@@ -168,6 +172,7 @@ export abstract class TaskFormCard<
           ? [draft.points ? worth(draft.points) : this._t("none")]
           : [
               this._t("proposal"),
+              draft.points > 0 && this._t("starts_at", { points: worth(draft.points) }),
               draft.max_points && this._t("up_to", { points: worth(draft.max_points) }),
             ],
         html`${info
@@ -181,7 +186,12 @@ export abstract class TaskFormCard<
           </div>`}
       ${info || draft.points_mode === "fixed"
         ? this._stepper(draft.points, 0, (points) => set({ points }))
-        : this._number("max_points", draft.max_points, (max_points) => set({ max_points }))}`,
+        : html`<h4>${this._t("start_points")}</h4>
+            ${this._stepper(draft.points, 0, (points) => set({ points }))}
+            <small>${this._t("start_points_hint")}</small>
+            ${this._number("max_points", draft.max_points, (max_points) =>
+              set({ max_points }),
+            )}`}`,
       )}
       ${pool
         ? nothing

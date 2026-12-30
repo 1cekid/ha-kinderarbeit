@@ -350,7 +350,7 @@
         },
         "points": {
           "name": "Punkte",
-          "description": "Die Punkte für die Aufgabe."
+          "description": "Die Punkte für die Aufgabe. Schlägt das Kind sie vor, ist das der Startwert."
         },
         "points_mode": {
           "name": "Wer die Punkte festlegt",
@@ -532,7 +532,7 @@
         },
         "points": {
           "name": "Punkte",
-          "description": "Die Punkte für die Aufgabe."
+          "description": "Die Punkte für die Aufgabe. Schlägt das Kind sie vor, ist das der Startwert."
         },
         "points_mode": {
           "name": "Wer die Punkte festlegt",
@@ -904,7 +904,7 @@
         },
         "points": {
           "name": "Punkte",
-          "description": "Die Punkte für die Aufgabe."
+          "description": "Die Punkte für die Aufgabe. Schlägt das Kind sie vor, ist das der Startwert."
         },
         "points_mode": {
           "name": "Wer die Punkte festlegt",
