@@ -362,6 +362,17 @@ export const styles = css`
     white-space: pre-line;
     overflow-wrap: anywhere;
   }
+  dialog .top .say {
+    background: #fff;
+    color: var(--dark);
+  }
+  .part ha-markdown {
+    --markdown-link-color: var(--ink);
+    display: block;
+    font-size: 18px;
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
   .text .again {
     color: var(--red);
     font-weight: 700;

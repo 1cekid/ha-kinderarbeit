@@ -59,6 +59,7 @@ export const styles = css`
     touch-action: manipulation;
   }
   button:focus-visible,
+  textarea:focus-visible,
   input:focus-visible {
     outline: 2px solid var(--main);
     outline-offset: 2px;
@@ -531,7 +532,7 @@ export const styles = css`
     color: var(--soft);
   }
 
-  dialog :is(input:not([type="checkbox"]), ha-form, ha-icon-picker) {
+  dialog :is(input:not([type="checkbox"]), textarea, ha-form, ha-icon-picker) {
     user-select: text;
     -webkit-user-select: text;
   }
@@ -597,9 +598,24 @@ export const styles = css`
     display: inline-flex;
     color: inherit;
   }
-  input {
+  input,
+  textarea {
     color: var(--text);
     font: inherit;
+  }
+  textarea {
+    /* Grows with the text, where browsers can do that. */
+    field-sizing: content;
+    display: block;
+    width: 100%;
+    min-height: 84px;
+    max-height: 320px;
+    padding: 11px 12px;
+    border: 1px solid var(--soft);
+    border-radius: 10px;
+    background: none;
+    font-size: 16px;
+    resize: vertical;
   }
   form label > input:not([type="checkbox"], [type="number"]) {
     width: 100%;

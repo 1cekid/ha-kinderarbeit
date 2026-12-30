@@ -20,6 +20,7 @@ import {
   showToast,
 } from "./ha";
 import { type Translate, translator } from "./i18n";
+import { loadMarkdown, markdown, plain } from "./markdown";
 import { KeepController } from "./keep";
 import { GlideController, calm } from "./motion";
 import {
@@ -64,7 +65,7 @@ interface About {
   id: string;
   title: string;
   sort?: Sort;
-  parts: { head: string; text: string; loud?: boolean }[];
+  parts: { head: string; text: string; loud?: boolean; formatted?: boolean }[];
 }
 
 /** Longer notes are only shown on request. */
@@ -172,6 +173,7 @@ export class ChildCard extends LitElement {
 
   override connectedCallback(): void {
     super.connectedCallback();
+    void loadMarkdown().catch(() => undefined);
     loadFonts();
     if (this.hass && this._config) this._subscribe();
     document.addEventListener("visibilitychange", this._refresh);
@@ -567,7 +569,7 @@ export class ChildCard extends LitElement {
       task.lock_reason
         ? this._why(task)
         : undefined,
-      task.rejected ? this._again(task) : task.description,
+      task.rejected ? this._again(task) : plain(task.description ?? ""),
       waits && this._waitText(waits),
       !task.lock_reason && !task.judged && (this._hurry(task) ?? this._due(task)),
       !task.lock_reason && task.photo && this._t("with_photo"),
@@ -859,7 +861,7 @@ export class ChildCard extends LitElement {
     const missed = task.lock_reason === "missed";
     const parts = [
       reason && { head: this._t(missed ? "why_not" : "why_again"), text: reason, loud: true },
-      description && { head: this._t("what_to_do"), text: description },
+      description && { head: this._t("what_to_do"), text: description, formatted: true },
     ].filter((part) => !!part);
     const label = this._t(!reason ? "more_info" : missed ? "about_why" : "again");
     return this._aboutButton(label, { id, title, sort: task, parts });
@@ -881,17 +883,17 @@ export class ChildCard extends LitElement {
   }
 
   private _aboutDialog({ id, title, sort, parts }: About) {
-    const spoken = [title, ...(sort ? this._sorts(sort) : []), ...parts.map(({ head, text }) => `${head}: ${text.trim().replace(/\.$/, "")}`)].join(". ");
+    const spoken = [title, ...(sort ? this._sorts(sort) : []), ...parts.map(({ head, text, formatted }) => `${head}: ${(formatted ? plain(text) : text).trim().replace(/\.$/, "")}`)].join(". ");
     return html`<dialog aria-label=${title} @close=${this._closed}>
       <div class="shop">
         ${this._dialogTop(title, this._sayButton(`about-${id}`, title, spoken))}
         ${sort ? this._sortLine(sort) : nothing}
         ${parts.map(
-          ({ head, text, loud }) => html`<section class=${classMap({ part: true, loud: !!loud })}>
+          ({ head, text, loud, formatted }) => html`<section class=${classMap({ part: true, loud: !!loud })}>
             <h4>
               ${loud ? html`<ha-icon icon="mdi:message-alert"></ha-icon>` : nothing}${head}
             </h4>
-            <p>${text}</p>
+            ${formatted ? markdown(text) : html`<p>${text}</p>`}
           </section>`,
         )}
         <button class="press" @click=${this._closeSheet}>${this._t("got_it")}</button>
@@ -1143,7 +1145,7 @@ export class ChildCard extends LitElement {
     const short = long ? status : note;
     const parts = [
       long && { head: status ?? this._t("feedback"), text: long },
-      entry.description && { head: this._t("what_to_do"), text: entry.description },
+      entry.description && { head: this._t("what_to_do"), text: entry.description, formatted: true },
     ].filter((part) => !!part);
     const worth =
       entry.points &&

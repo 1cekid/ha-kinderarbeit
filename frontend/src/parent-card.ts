@@ -5,6 +5,7 @@ import { repeat } from "lit/directives/repeat.js";
 import { styleMap } from "lit/directives/style-map.js";
 import { amount, dayText, isSameDay, kidColor, number, signed, timeOfDay, timeText } from "./format";
 import { showToast } from "./ha";
+import { markdown } from "./markdown";
 import { styles } from "./parent-card-styles";
 import { progressMarks, progressStyles, progressText } from "./progress";
 import { NEW_TASK, TaskFormCard, toggled } from "./task-form";
@@ -834,7 +835,7 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
       this._finish("assign_task", { task_id: task.id, notify, ...target });
     return [
       task.title,
-      html`${task.description ? html`<p>${task.description}</p>` : nothing}
+      html`${task.description ? markdown(task.description) : nothing}
         ${this._facts(task, kid)}
         ${missed
           ? html`<label

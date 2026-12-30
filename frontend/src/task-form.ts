@@ -143,11 +143,13 @@ export abstract class TaskFormCard<
       </label>
       <label
         >${this._t("description")}
-        <input
+        <textarea
           name="description"
+          rows="3"
           .value=${live(draft.description ?? "")}
           @input=${(event: Event) => set({ description: typed(event) })}
-        />
+        ></textarea>
+        <small>${this._t("markdown_hint")}</small>
       </label>
       ${this._iconPicker(draft.icon, (icon) => set({ icon }))}
       ${this._part(

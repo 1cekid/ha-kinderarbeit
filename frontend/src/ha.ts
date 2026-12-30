@@ -67,7 +67,7 @@ declare global {
   interface Window {
     customCards?: CardInfo[];
     loadCardHelpers?(): Promise<{
-      createCardElement(config: { type: string }): HTMLElement;
+      createCardElement(config: { type: string; content?: string }): HTMLElement;
     }>;
   }
 }

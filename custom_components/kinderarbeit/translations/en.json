@@ -338,7 +338,7 @@
         },
         "description": {
           "name": "Description",
-          "description": "How it is done."
+          "description": "How it is done, with Markdown if you like."
         },
         "icon": {
           "name": "Icon",
@@ -520,7 +520,7 @@
         },
         "description": {
           "name": "Description",
-          "description": "How it is done."
+          "description": "How it is done, with Markdown if you like."
         },
         "icon": {
           "name": "Icon",
@@ -892,7 +892,7 @@
         },
         "description": {
           "name": "Description",
-          "description": "How it is done."
+          "description": "How it is done, with Markdown if you like."
         },
         "icon": {
           "name": "Icon",
