@@ -211,6 +211,11 @@ def _entries(engine: Engine, child_id: str) -> Iterator[dict[str, Any]]:
             "at": at,
             "title": title,
             "icon": task.icon if task else purchase.icon if purchase else None,
+            # What a child should always be able to look up.
+            "description": task.description if task else None,
+            "mandatory": task is not None and task.mandatory,
+            "info": task is not None and task.info,
+            "from_pool": task is not None and task.from_pool,
             "points": points,
             "kind": submission_kind(engine, submission)
             if submission is not None

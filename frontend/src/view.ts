@@ -122,6 +122,11 @@ export interface Entry {
   at: string;
   title: string | null;
   icon: string | null;
+  /** What it was about, as long as the task is known. */
+  description: string | null;
+  mandatory: boolean;
+  info: boolean;
+  from_pool: boolean;
   points: number;
   note: string | null;
   /** Where the photo is, as long as it is kept. */

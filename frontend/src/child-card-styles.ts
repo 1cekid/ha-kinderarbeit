@@ -366,7 +366,41 @@ export const styles = css`
     color: var(--red);
     font-weight: 700;
   }
-  .text em {
+  .sort {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 7px;
+  }
+  .sort .tag {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 3px;
+    font-weight: 700;
+  }
+  .sort .tag ha-icon {
+    font-size: 17px;
+  }
+  .tile .sort {
+    justify-content: center;
+    font-size: 13px;
+  }
+  .tile .sort .tag {
+    flex: 0 1 auto;
+    line-height: 1.15;
+  }
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 10px;
+  }
+  dialog .sort {
+    margin: -4px 0 12px;
+    font-size: 16px;
+  }
+  .sort em {
     color: var(--red);
     font-style: normal;
     font-weight: 700;
@@ -877,7 +911,7 @@ export const styles = css`
   .line > ha-icon {
     font-size: 22px;
   }
-  .line small {
+  .line small:not(.sort) {
     display: block;
   }
   .line > b {
