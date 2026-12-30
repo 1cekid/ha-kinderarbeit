@@ -4,7 +4,7 @@ import { FIRST_ICON, GrownUpCard } from "./grown-up-card";
 import { amount } from "./format";
 import { statusBar, uploadReference } from "./photo";
 import type { ActionField } from "./ha";
-import type { ParentView, Script, TaskDraft } from "./view";
+import type { Template, ParentView, Script, TaskDraft } from "./view";
 
 export const NEW_TASK: TaskDraft = {
   title: "",
@@ -33,6 +33,12 @@ export const NEW_TASK: TaskDraft = {
   depends_on: [],
 };
 
+/** All tags in use, in alphabetical order. */
+export const allTags = (templates: Template[]) =>
+  [...new Set(templates.flatMap(({ tags }) => tags))].sort((a, b) => a.localeCompare(b));
+
+const hasTag = ({ tags }: Template, tag: string) => (tag ? tags.includes(tag) : !tags.length);
+
 export const toggled = <T>(list: T[], item: T) =>
   list.includes(item) ? list.filter((other) => other !== item) : [...list, item];
 
@@ -58,6 +64,8 @@ function filled(data: Record<string, unknown>): Record<string, unknown> {
 type Start = Pick<TaskDraft, "script" | "script_data">;
 
 interface Surroundings {
+  /** More that belongs to the title. */
+  head?: unknown;
   /** What may have to be done first. */
   after: { key: string; title: string }[];
   /** It goes to the notice board; a template may be used for that, too. */
@@ -70,6 +78,7 @@ export abstract class TaskFormCard<
   S extends { kind: string },
 > extends GrownUpCard<V, S> {
   static override properties: PropertyDeclarations = {
+    _looking: { state: true },
     _loading: { state: true },
   };
 
@@ -77,6 +86,42 @@ export abstract class TaskFormCard<
   private _loading = false;
   /** Changes the draft as it is now, not as it was when an upload began. */
   private _change?: (change: Partial<TaskDraft>) => void;
+
+  /** The tags somebody looks for; an empty one stands for templates without any. */
+  protected _looking: string[] = [];
+
+  /** The tags looked for that are still there. */
+  private _wanted(templates: Template[]): string[] {
+    return this._looking.filter((tag) => templates.some((template) => hasTag(template, tag)));
+  }
+
+  /** Templates with any of the tags looked for. */
+  protected _found(templates: Template[]): Template[] {
+    const wanted = this._wanted(templates);
+    return wanted.length
+      ? templates.filter((template) => wanted.some((tag) => hasTag(template, tag)))
+      : templates;
+  }
+
+  /** What to look for, as soon as there are tags. */
+  protected _tagFilter(templates: Template[]) {
+    const tags = allTags(templates);
+    if (!tags.length) return nothing;
+    const wanted = this._wanted(templates);
+    if (templates.some((template) => hasTag(template, ""))) tags.push("");
+    return html`<div class="chips tags filter" role="group" aria-label=${this._t("filter_tags")}>
+      ${tags.map((tag) =>
+        this._choice(
+          html`${tag || this._t("untagged")}
+            <small>${templates.filter((template) => hasTag(template, tag)).length}</small>`,
+          wanted.includes(tag),
+          () => {
+            this._looking = toggled(wanted, tag);
+          },
+        ),
+      )}
+    </div>`;
+  }
 
   /** What an action needs to know; `null` empties a field. */
   protected _taskData(draft: TaskDraft): Record<string, unknown> {
@@ -120,7 +165,7 @@ export abstract class TaskFormCard<
   protected _taskFields(
     draft: TaskDraft,
     set: (change: Partial<TaskDraft>) => void,
-    { after, board }: Surroundings,
+    { after, board, head = nothing }: Surroundings,
   ) {
     const pool = board === "yes";
     this._change = set;
@@ -151,7 +196,7 @@ export abstract class TaskFormCard<
         ></textarea>
         <small>${this._t("markdown_hint")}</small>
       </label>
-      ${this._iconPicker(draft.icon, (icon) => set({ icon }))}
+      ${this._iconPicker(draft.icon, (icon) => set({ icon }))} ${head}
       ${this._part(
         "part_duty",
         "mdi:exclamation-thick",

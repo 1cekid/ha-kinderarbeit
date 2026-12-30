@@ -973,6 +973,10 @@
         "claim_timeout": {
           "name": "Zeit nach dem Schnappen",
           "description": "Wie lange ein Kind dann hat. Danach hängt die Aufgabe wieder am Brett, falls dort noch Zeit ist. Dieses Kind kann sie nicht noch einmal nehmen."
+        },
+        "tags": {
+          "name": "Tags",
+          "description": "Damit findet ihr die Vorlage in der Verwaltung wieder. Sonst ändern sie nichts."
         }
       },
       "sections": {

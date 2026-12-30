@@ -21,7 +21,7 @@ Benötigt Home Assistant 2026.12 oder neuer.
 Füge einem Dashboard für Eltern die Karte **Kinderarbeit Verwaltung** hinzu (YAML: `type: custom:kinderarbeit-admin-card`). Damit richtest du alles ein:
 
 - **Kinder:** Benutzer, Name, Foto oder Symbol, Farbe, Klang, Konfetti und Benachrichtigungen. Der verknüpfte Benutzer hat danach nur noch Kinderrechte. Hier stehen auch alle Buchungen.
-- **Vorlagen:** Aufgaben, die immer wieder vorkommen. Ihr Schlüssel für Automationen steht unten im Formular.
+- **Vorlagen:** Aufgaben, die immer wieder vorkommen. Ihr Schlüssel für Automationen steht unten im Formular. Mit Tags (z. B. „Automatisch“, „Schwarzes Brett“) filterst du die Liste. Ein neues Tag tippst du einfach in der Vorlage ein, ein unbenutztes verschwindet von selbst.
 - **Shop:** Belohnungen, die Kinder mit ihren Punkten kaufen, siehe [Shop](#shop).
 - **Gruppen:** Mehrere Vorlagen, die auf einmal angelegt werden, z. B. für den Schulmorgen.
 

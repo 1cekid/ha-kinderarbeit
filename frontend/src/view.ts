@@ -286,6 +286,8 @@ export interface TaskDraft {
 
 export interface Template extends TaskDraft {
   key: string;
+  /** Only to find it again. */
+  tags: string[];
 }
 
 export interface Group {

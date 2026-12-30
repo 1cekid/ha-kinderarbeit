@@ -30,6 +30,8 @@ Home-Assistant-Integration mit Karten: Aufgaben an Kinder verteilen, Tagesroutin
 
 Vorlagen geben Standardwerte vor, beim Anlegen lässt sich jedes Feld überschreiben. Aufgaben ohne Vorlage sind möglich.
 
+`tags` gliedern nur die Liste der Vorlagen. Es gibt sie nur an den Vorlagen, nicht an Aufgaben und nicht als eigene Liste.
+
 | Feld | Bedeutung |
 |---|---|
 | `title`, `description`, `icon` | Darstellung |

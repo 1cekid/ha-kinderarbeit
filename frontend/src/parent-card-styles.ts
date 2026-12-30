@@ -770,6 +770,43 @@ export const styles = css`
     background: var(--soft);
     object-fit: cover;
   }
+  .chips.tags {
+    margin-bottom: 12px;
+  }
+  .chips.tags:empty {
+    display: none;
+  }
+  .chips.tags .chip {
+    gap: 6px;
+    padding: 5px 12px;
+    font-size: 15px;
+  }
+  .chips.filter .chip:not([aria-pressed="true"]) {
+    background: none;
+    box-shadow: inset 0 0 0 1px var(--soft);
+  }
+  .new-tag {
+    display: flex;
+    gap: 8px;
+  }
+  .new-tag input {
+    flex: 1;
+    min-width: 0;
+  }
+  .new-tag .chip[disabled] {
+    opacity: 0.5;
+  }
+  .labels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 4px;
+  }
+  .tag.label {
+    --tag: var(--soft);
+    margin: 0;
+    padding: 1px 8px;
+  }
   .chips.scroll {
     overflow-y: auto;
     max-height: 158px;

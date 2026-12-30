@@ -97,6 +97,18 @@ async def test_points_need_a_reason(act: Act, anna: str) -> None:
             await act("add_points", device_id=anna, points=1, **reason)
 
 
+async def test_template_tags(act: Act, anna: str) -> None:
+    """Tags only belong to the template."""
+    await act(
+        "save_template", template="room", title="Room", tags=["Noon", " Kids ", "Noon"]
+    )
+    await act("save_template", template="play", title="Play")
+    result = await act("get_config")
+    assert [item["tags"] for item in result["templates"]] == [["Noon", "Kids"], []]
+    result = await act("create_task", device_id=anna, template="room")
+    assert "tags" not in result["created"][0]
+
+
 async def test_templates_and_groups(act: Act, anna: str) -> None:
     """Templates are linked when a group is created."""
     await act("save_template", template="room", title="Room", deadline="18:00")

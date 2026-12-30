@@ -973,6 +973,10 @@
         "claim_timeout": {
           "name": "Time once taken",
           "description": "How long a child then has. After that the task is back on the notice board, if it has time left there. This child can't take it again."
+        },
+        "tags": {
+          "name": "Tags",
+          "description": "They help you find the template in the admin card and change nothing else."
         }
       },
       "sections": {

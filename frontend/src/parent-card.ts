@@ -74,7 +74,7 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
   };
 
   constructor() {
-    super(["_open", "_logOpen", "_shown", "_changed", "_comments"]);
+    super(["_open", "_logOpen", "_shown", "_changed", "_comments", "_looking"]);
   }
 
   protected readonly _command = "kinderarbeit/subscribe_parent";
@@ -801,8 +801,9 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
         </div>
         ${templates.length
           ? html`<h4>${this._t("from_template")}</h4>
+              ${this._tagFilter(templates)}
               <div class="chips scroll">
-                ${templates.map(({ key, ...filled }) => {
+                ${this._found(templates).map(({ key, tags: _tags, ...filled }) => {
                   const chosen = key === sheet.template;
                   return this._choice(
                     html`<ha-icon .icon=${filled.icon ?? NO_ICON}></ha-icon>${filled.title}`,
