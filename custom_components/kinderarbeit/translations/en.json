@@ -28,6 +28,7 @@
           "parents": "Parents without admin rights",
           "parents_notify": "Notify parents through",
           "parents_missed": "Report missed mandatory tasks",
+          "parents_pool": "Report tasks nobody took",
           "pool_limit": "Tasks from the pool at a time",
           "photo_days": "Delete photos after",
           "reminder": "Reminder before the deadline"
@@ -39,6 +40,7 @@
           "parents": "These users may manage and approve everything here. Administrators always can.",
           "parents_notify": "Gets everything that waits for you. Any notify actions, also several.",
           "parents_missed": "Whether you also hear what a child didn't get done in time.",
+          "parents_pool": "Whether you hear when the time of a task on the notice board is up and nobody did it.",
           "pool_limit": "How many tasks from the pool a child can hold at the same time.",
           "photo_days": "A photo disappears this many days after your decision.",
           "reminder": "How many minutes before the deadline a child is reminded of an open mandatory task. 0 turns that off."
@@ -1361,6 +1363,7 @@
     "do_it_yourself": "Please hand it over or refund it",
     "refused_before": "earlier rejections: {count}",
     "info": "Goal of the day",
-    "doubt": "Note: {text}"
+    "doubt": "Note: {text}",
+    "pool_expired": "Expired on the notice board"
   }
 }

@@ -116,7 +116,7 @@ actions:
 
 Die Integration verschickt sie selbst, über jeden Notify-Dienst (`notify.…`):
 
-- **Eltern** (Optionen der Integration): alles, was eine Freigabe braucht, Käufe zum Einlösen und verpasste Pflichtaufgaben.
+- **Eltern** (Optionen der Integration): alles, was eine Freigabe braucht, Käufe zum Einlösen, verpasste Pflichtaufgaben und Aufgaben, die am Schwarzen Brett abgelaufen sind. Die letzten beiden lassen sich abschalten.
 - **Kinder** (Verwaltungskarte, je Kind): neue Aufgaben, „Jetzt machbar“, Erinnerung vor Fristende, Verpasstes, Rückmeldung der Eltern, Schwarzes Brett. Jedes davon lässt sich abschalten.
 
 Alle sind gleich aufgebaut. Der Titel ist immer „Kinderarbeit“, im Text steht, was passiert ist, worum es geht, die Punkte mit Vorzeichen und warum oder bis wann:

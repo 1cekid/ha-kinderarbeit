@@ -206,6 +206,55 @@ async def test_pool(act: Act, anna: str, ben: str, phones: Phones) -> None:
     assert phones.take("ben_proxy") == []
 
 
+async def test_pool_expired(
+    hass: HomeAssistant,
+    act: Act,
+    anna: str,
+    phones: Phones,
+    freezer: FrozenDateTimeFactory,
+    entry: MockConfigEntry,
+) -> None:
+    """Parents hear what is left for them once its time on the board is up."""
+
+    async def wait(seconds: int) -> None:
+        freezer.tick(seconds)
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done()
+
+    car = {"pool": True, "title": "Car", "points": 5}
+    await act("create_task", **car, pool_time={"minutes": 10})
+    assert phones.take("mobile_app_one") == []
+    await wait(600)
+    text = "Expired on the notice board: Car · +5 Points · Deadline was 06:10"
+    assert phones.texts("mobile_app_one") == [text]
+
+    # As long as others can take it, there is nothing to do for parents.
+    times = {"pool_time": {"minutes": 15}, "claim_timeout": {"minutes": 10}}
+    [task] = (await act("create_task", **car, **times))["created"]
+    await act("claim_task", task_id=task["id"], device_id=anna)
+    await wait(600)
+    assert phones.take("mobile_app_one") == []
+    await wait(300)
+    assert len(phones.take("mobile_app_one")) == 1
+    # Also when a child still had it at that time.
+    [task] = (await act("create_task", **car, **times))["created"]
+    await wait(600)
+    cleo = (await act("save_child", name="Cleo"))["device_id"]
+    await act("claim_task", task_id=task["id"], device_id=cleo)
+    await wait(300)
+    assert phones.take("mobile_app_one") == []
+    await wait(300)
+    assert len(phones.take("mobile_app_one")) == 1
+
+    hass.config_entries.async_update_entry(
+        entry, options={**entry.options, "parents_pool": False}
+    )
+    await hass.async_block_till_done()
+    await act("create_task", **car, pool_time={"minutes": 10})
+    await wait(600)
+    assert phones.take("mobile_app_one") == []
+
+
 async def test_quiet(act: Act, anna: str, ben: str, phones: Phones) -> None:
     """Whoever creates or assigns tasks decides if children hear about it."""
     await act("save_template", template="bed", title="Bed")

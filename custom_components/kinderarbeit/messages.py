@@ -12,7 +12,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.translation import async_get_translations
 from homeassistant.util import dt as dt_util
 
-from .const import CONF_PARENTS_MISSED, DOMAIN, NAME
+from .const import CONF_PARENTS_MISSED, CONF_PARENTS_POOL, DOMAIN, NAME
 from .engine import EngineEvent
 from .manager import KinderarbeitConfigEntry
 from .model import (
@@ -115,6 +115,8 @@ class Messenger:
             self._ask_parents(event)
         for event in (*by_name["reward_bought"], *by_name["purchase_changed"]):
             self._tell_purchase(event)
+        if self._entry.options.get(CONF_PARENTS_POOL, True):
+            self._tell_expired(by_name["task_changed"])
         missed_matters = self._entry.options.get(CONF_PARENTS_MISSED, True)
         for child in self._manager.engine.data.children.values():
             if missed_matters:
@@ -433,6 +435,27 @@ class Messenger:
                     _join(child.name, message) if name else message,
                     f"missed_{task.id}",
                     self._still_missed(task.id),
+                )
+
+    def _tell_expired(self, events: list[EngineEvent]) -> None:
+        """Tell parents what nobody did while it was on the notice board."""
+        expired = [
+            event
+            for event in events
+            if event.child_id is None and event.data["status"] == TaskStatus.MISSED
+        ]
+        for task in self._tasks_of(expired):
+            message = self._what(
+                "pool_expired",
+                task.title,
+                self._worth(task),
+                self._text("deadline_was", time=self._time(task.pool_until))
+                if task.pool_until
+                else None,
+            )
+            for target in self._manager.parents_notify:
+                self._send(
+                    target, message, f"missed_{task.id}", self._still_missed(task.id)
                 )
 
     def _still_missed(self, task_id: str) -> Callable[[], bool]:

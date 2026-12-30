@@ -28,6 +28,7 @@
           "parents": "Eltern ohne Adminrechte",
           "parents_notify": "Eltern benachrichtigen über",
           "parents_missed": "Verpasste Pflichtaufgaben melden",
+          "parents_pool": "Abgelaufenes vom Schwarzen Brett melden",
           "pool_limit": "Pool-Aufgaben gleichzeitig",
           "photo_days": "Fotos löschen nach",
           "reminder": "Erinnerung vor Fristende"
@@ -39,6 +40,7 @@
           "parents": "Diese Benutzer dürfen hier alles verwalten und freigeben. Administratoren dürfen das immer.",
           "parents_notify": "Hierhin geht alles, was auf euch wartet. Beliebige Notify-Aktionen, auch mehrere.",
           "parents_missed": "Ob ihr auch erfahrt, was ein Kind bis zur Frist nicht geschafft hat.",
+          "parents_pool": "Ob ihr erfahrt, wenn die Zeit einer Aufgabe am Schwarzen Brett um ist und niemand sie erledigt hat.",
           "pool_limit": "Wie viele Pool-Aufgaben ein Kind gleichzeitig haben kann.",
           "photo_days": "So viele Tage nach eurer Entscheidung verschwindet ein Foto.",
           "reminder": "So viele Minuten vor der Frist wird ein Kind an eine offene Pflichtaufgabe erinnert. 0 schaltet das ab."
@@ -1361,6 +1363,7 @@
     "do_it_yourself": "Bitte selbst einlösen oder erstatten",
     "refused_before": "{count}-mal abgelehnt",
     "info": "Tagesziel",
-    "doubt": "Hinweis: {text}"
+    "doubt": "Hinweis: {text}",
+    "pool_expired": "Am Schwarzen Brett abgelaufen"
   }
 }
