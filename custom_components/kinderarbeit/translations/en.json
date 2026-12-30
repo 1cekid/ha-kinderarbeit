@@ -28,6 +28,7 @@
           "parents": "Parents without admin rights",
           "parents_notify": "Notify parents through",
           "parents_missed": "Report missed mandatory tasks",
+          "parents_pool": "Report tasks nobody took",
           "pool_limit": "Tasks from the pool at a time",
           "photo_days": "Delete photos after",
           "reminder": "Reminder before the deadline"
@@ -39,6 +40,7 @@
           "parents": "These users may manage and approve everything here. Administrators always can.",
           "parents_notify": "Gets everything that waits for you. Any notify actions, also several.",
           "parents_missed": "Whether you also hear what a child didn't get done in time.",
+          "parents_pool": "Whether you hear when the time of a task on the notice board is up and nobody did it.",
           "pool_limit": "How many tasks from the pool a child can hold at the same time.",
           "photo_days": "A photo disappears this many days after your decision.",
           "reminder": "How many minutes before the deadline a child is reminded of an open mandatory task. 0 turns that off."
@@ -205,13 +207,13 @@
       "message": "A task that needs a photo can’t hand itself in at the deadline."
     },
     "task_info": {
-      "message": "“{title}” is for information only and hands itself in."
+      "message": "“{title}” is a goal of the day and hands itself in."
     },
     "info_deadline": {
-      "message": "“For information only” needs a deadline."
+      "message": "A goal of the day needs a deadline."
     },
     "info_not_possible": {
-      "message": "“For information only” doesn't go together with a photo, proposed points or the notice board."
+      "message": "A goal of the day doesn't go together with a photo, proposed points or the notice board."
     },
     "pool_times": {
       "message": "The notice board has no start and deadline. Use the time on the notice board and the time once taken."
@@ -336,7 +338,7 @@
         },
         "description": {
           "name": "Description",
-          "description": "How it is done."
+          "description": "How it is done, with Markdown if you like."
         },
         "icon": {
           "name": "Icon",
@@ -348,7 +350,7 @@
         },
         "points": {
           "name": "Points",
-          "description": "The points for the task."
+          "description": "The points for the task. If the child proposes them, this is where it starts."
         },
         "points_mode": {
           "name": "Who sets the points",
@@ -387,8 +389,8 @@
           "description": "The child sees the example in its card."
         },
         "info": {
-          "name": "For information only",
-          "description": "The child only sees the task and can't hand it in. Unless you choose otherwise, it hands itself in at the deadline."
+          "name": "Goal of the day",
+          "description": "Something to keep in mind all day. The child can't hand it in. Unless you choose otherwise, it hands itself in at the deadline."
         },
         "approval": {
           "name": "Approval",
@@ -518,7 +520,7 @@
         },
         "description": {
           "name": "Description",
-          "description": "How it is done."
+          "description": "How it is done, with Markdown if you like."
         },
         "icon": {
           "name": "Icon",
@@ -530,7 +532,7 @@
         },
         "points": {
           "name": "Points",
-          "description": "The points for the task."
+          "description": "The points for the task. If the child proposes them, this is where it starts."
         },
         "points_mode": {
           "name": "Who sets the points",
@@ -569,8 +571,8 @@
           "description": "The child sees the example in its card."
         },
         "info": {
-          "name": "For information only",
-          "description": "The child only sees the task and can't hand it in. Unless you choose otherwise, it hands itself in at the deadline."
+          "name": "Goal of the day",
+          "description": "Something to keep in mind all day. The child can't hand it in. Unless you choose otherwise, it hands itself in at the deadline."
         },
         "approval": {
           "name": "Approval",
@@ -890,7 +892,7 @@
         },
         "description": {
           "name": "Description",
-          "description": "How it is done."
+          "description": "How it is done, with Markdown if you like."
         },
         "icon": {
           "name": "Icon",
@@ -902,7 +904,7 @@
         },
         "points": {
           "name": "Points",
-          "description": "The points for the task."
+          "description": "The points for the task. If the child proposes them, this is where it starts."
         },
         "points_mode": {
           "name": "Who sets the points",
@@ -941,8 +943,8 @@
           "description": "The child sees the example in its card."
         },
         "info": {
-          "name": "For information only",
-          "description": "The child only sees the task and can't hand it in. Unless you choose otherwise, it hands itself in at the deadline."
+          "name": "Goal of the day",
+          "description": "Something to keep in mind all day. The child can't hand it in. Unless you choose otherwise, it hands itself in at the deadline."
         },
         "approval": {
           "name": "Approval",
@@ -971,6 +973,10 @@
         "claim_timeout": {
           "name": "Time once taken",
           "description": "How long a child then has. After that the task is back on the notice board, if it has time left there. This child can't take it again."
+        },
+        "tags": {
+          "name": "Tags",
+          "description": "They help you find the template in the admin card and change nothing else."
         }
       },
       "sections": {
@@ -1360,7 +1366,8 @@
     "pool_again_many": "Back on the notice board",
     "do_it_yourself": "Please hand it over or refund it",
     "refused_before": "earlier rejections: {count}",
-    "info": "For information",
-    "doubt": "Note: {text}"
+    "info": "Goal of the day",
+    "doubt": "Note: {text}",
+    "pool_expired": "Expired on the notice board"
   }
 }

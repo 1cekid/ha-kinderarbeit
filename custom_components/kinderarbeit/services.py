@@ -75,6 +75,7 @@ ATTR_SUBMISSION_ID = "submission_id"
 ATTR_TASK_ID = "task_id"
 ATTR_TEMPLATE = "template"
 ATTR_TEMPLATES = "templates"
+ATTR_TAGS = "tags"
 ATTR_TEXT = "text"
 ATTR_TIME_SHIFT = "time_shift"
 ATTR_TITLE = "title"
@@ -276,7 +277,7 @@ def _create_response(caller: Caller, results: list[CreateResult]) -> ServiceResp
 
 
 def _with_end(values: dict[str, Any]) -> dict[str, Any]:
-    """Hand in what is for information only, unless something else is wanted."""
+    """Hand in goals of the day, unless something else is wanted."""
     if values.get("info"):
         values.setdefault("on_deadline", OnDeadline.SUBMIT)
     return values
@@ -635,6 +636,7 @@ async def _delete_child(caller: Caller) -> None:
 
 async def _save_template(caller: Caller) -> None:
     values = _with_end(dict(caller.data))
+    values[ATTR_TAGS] = list(dict.fromkeys(values.get(ATTR_TAGS, [])))
     template = Template(key=values.pop(ATTR_TEMPLATE), **values)
     caller.manager.async_run(
         lambda engine, _: engine.save_template(template), caller.call.context
@@ -869,6 +871,7 @@ _PARENT_ACTIONS: list[tuple[str, _Handler, dict[Any, Any], SupportsResponse]] = 
             probatio.Required(ATTR_TEMPLATE): cv.slug,
             probatio.Required(ATTR_TITLE): _TEXT,
             **_SPEC_SCHEMA,
+            probatio.Optional(ATTR_TAGS): probatio.All(cv.ensure_list, [_TEXT]),
             probatio.Optional(ATTR_AVAILABLE_FROM): probatio.Any(None, cv.time),
             probatio.Optional(ATTR_DEADLINE): probatio.Any(None, cv.time),
             probatio.Optional(ATTR_DEPENDS_ON): probatio.All(cv.ensure_list, [cv.slug]),

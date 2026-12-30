@@ -1,5 +1,6 @@
 import { html, nothing } from "lit";
 import { styleMap } from "lit/directives/style-map.js";
+import { live } from "lit/directives/live.js";
 import { repeat } from "lit/directives/repeat.js";
 import { adminStyles } from "./admin-card-styles";
 import { confetti } from "./confetti";
@@ -8,7 +9,7 @@ import { iconPath } from "./ha";
 import { styles } from "./parent-card-styles";
 import { uploadFace } from "./photo";
 import { playDone } from "./sound";
-import { NEW_TASK, TaskFormCard, toggled } from "./task-form";
+import { NEW_TASK, TaskFormCard, allTags, toggled } from "./task-form";
 import type { AdminView, Booking, Child, Group, Reward, TaskDraft, Template } from "./view";
 
 type Draft = Pick<
@@ -27,7 +28,7 @@ type Draft = Pick<
 /** What the dialog is about. Drafts hold what isn't typed into a field. */
 type Sheet =
   | { kind: "child"; child?: Child; draft: Draft }
-  | { kind: "template"; template?: Template; draft: TaskDraft }
+  | { kind: "template"; template?: Template; draft: TaskDraft; tags: string[]; /** What is typed for a new one. */ tag: string }
   | { kind: "group"; group?: Group; draft: string[] }
   | {
       kind: "reward";
@@ -104,12 +105,13 @@ export class AdminCard extends TaskFormCard<AdminView, Sheet> {
   static override styles = [styles, adminStyles];
 
   static override properties = {
+    ...TaskFormCard.properties,
     _tab: { state: true },
     _uploading: { state: true },
   };
 
   constructor() {
-    super(["_tab"]);
+    super(["_tab", "_looking"]);
   }
 
   protected readonly _command = "kinderarbeit/subscribe_admin";
@@ -189,6 +191,8 @@ export class AdminCard extends TaskFormCard<AdminView, Sheet> {
       this._finish("save_template", {
         template: template?.key ?? newKey(draft.title, templates),
         ...this._taskData(draft),
+        // Whoever typed one and forgot to add it wants it, too.
+        tags: this._withTag(sheet.tags, sheet.tag),
       });
     } else if (sheet.kind === "group") {
       if (!sheet.draft.length) {
@@ -311,10 +315,11 @@ export class AdminCard extends TaskFormCard<AdminView, Sheet> {
   }
 
   private _templates({ templates }: AdminView) {
-    return html`${templates.length
+    return html`${this._tagFilter(templates)}
+    ${templates.length
       ? html`<div class="tasks">
-          ${repeat(templates, ({ key }) => key, (template) => {
-            const { icon, title, mandatory, points, points_mode: mode } = template;
+          ${repeat(this._found(templates), ({ key }) => key, (template) => {
+            const { icon, title, mandatory, points, points_mode: mode, tags } = template;
             const facts = [
               template.available_from &&
                 this._t("from", { time: shortTime(template.available_from) }),
@@ -325,21 +330,28 @@ export class AdminCard extends TaskFormCard<AdminView, Sheet> {
             return this._row(
               this._icon(icon ?? NO_ICON, title),
               title,
-              mandatory || facts.length
+              html`${mandatory || facts.length
                 ? html`<small
                     >${this._tag(mandatory ? "mandatory" : null)}${facts.join(" · ")}</small
                   >`
-                : nothing,
+                : nothing}
+              ${tags.length
+                ? html`<small class="labels"
+                    >${tags.map((tag) => html`<span class="tag label">${tag}</span>`)}</small
+                  >`
+                : nothing}`,
               mode === "fixed" && points ? this._amount(points) : nothing,
               () => {
-                this._sheet = { kind: "template", template, draft: template };
+                this._sheet = { kind: "template", template, draft: template, tags: template.tags, tag: "" };
               },
             );
           })}
         </div>`
       : html`<p>${this._t("no_templates")}</p>`}
     ${this._add(this._t("add_template"), () => {
-      this._sheet = { kind: "template", draft: NEW_TASK };
+      // It should show up where it was added.
+      const tags = this._looking.length === 1 ? this._looking.filter(Boolean) : [];
+      this._sheet = { kind: "template", draft: NEW_TASK, tags, tag: "" };
     })}`;
   }
 
@@ -639,6 +651,58 @@ export class AdminCard extends TaskFormCard<AdminView, Sheet> {
     </div>`;
   }
 
+  /** The tags with another one, spelled like it is elsewhere. */
+  private _withTag(tags: string[], typed: string): string[] {
+    const tag = typed.trim();
+    if (!tag) return tags;
+    const same = (other: string) => other.toLowerCase() === tag.toLowerCase();
+    if (tags.some(same)) return tags;
+    return [...tags, allTags(this._view!.templates).find(same) ?? tag];
+  }
+
+  private _tagFields(sheet: Sheet & { kind: "template" }) {
+    const { tags, tag } = sheet;
+    const known = allTags(this._view!.templates);
+    const add = () => {
+      this._sheet = { ...sheet, tags: this._withTag(tags, tag), tag: "" };
+    };
+    return html`<h4>${this._t("tags")}</h4>
+      <div class="chips tags">
+        ${[...known, ...tags.filter((other) => !known.includes(other))].map((other) =>
+          this._choice(other, tags.includes(other), () => {
+            this._sheet = { ...sheet, tags: toggled(tags, other) };
+          }),
+        )}
+      </div>
+      <div class="field new-tag">
+        <input
+          maxlength="40"
+          enterkeyhint="done"
+          aria-label=${this._t("new_tag")}
+          placeholder=${this._t("new_tag")}
+          .value=${live(tag)}
+          @input=${(event: Event) => {
+            this._sheet = { ...sheet, tag: (event.target as HTMLInputElement).value };
+          }}
+          @keydown=${(event: KeyboardEvent) => {
+            if (event.key !== "Enter" || event.isComposing) return;
+            // It would save the template.
+            event.preventDefault();
+            add();
+          }}
+        />
+        <button
+          type="button"
+          class="chip"
+          aria-label=${this._t("add_tag")}
+          ?disabled=${!tag.trim()}
+          @click=${add}
+        >
+          <ha-icon icon="mdi:plus"></ha-icon>
+        </button>
+      </div>`;
+  }
+
   private _templateForm(sheet: Sheet & { kind: "template" }): [string, unknown] {
     const { template, draft } = sheet;
     const set = (change: Partial<TaskDraft>) => {
@@ -650,6 +714,7 @@ export class AdminCard extends TaskFormCard<AdminView, Sheet> {
       html`${this._taskFields(draft, set, {
           after: others,
           board: "maybe",
+          head: this._tagFields(sheet),
         })}
         <button class="solid">${this._t("save")}</button>
         ${this._keyHint(template?.key)}

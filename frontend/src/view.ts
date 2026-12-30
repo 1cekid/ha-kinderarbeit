@@ -87,6 +87,8 @@ export interface Task {
   photo_hint: string | null;
   /** The child only sees it and can't hand it in. */
   info: boolean;
+  /** Parents decide at the end if it worked. */
+  judged: boolean;
   /** What it should look like, if the child may see it; a media source. */
   reference: string | null;
   from_pool: boolean;
@@ -120,6 +122,11 @@ export interface Entry {
   at: string;
   title: string | null;
   icon: string | null;
+  /** What it was about, as long as the task is known. */
+  description: string | null;
+  mandatory: boolean;
+  info: boolean;
+  from_pool: boolean;
   points: number;
   note: string | null;
   /** Where the photo is, as long as it is kept. */
@@ -279,6 +286,8 @@ export interface TaskDraft {
 
 export interface Template extends TaskDraft {
   key: string;
+  /** Only to find it again. */
+  tags: string[];
 }
 
 export interface Group {

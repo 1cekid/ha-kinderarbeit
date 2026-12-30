@@ -20,6 +20,7 @@ import {
   showToast,
 } from "./ha";
 import { type Translate, translator } from "./i18n";
+import { loadMarkdown, markdown, plain } from "./markdown";
 import { KeepController } from "./keep";
 import { GlideController, calm } from "./motion";
 import {
@@ -56,11 +57,15 @@ interface Shop {
   bought?: PurchaseStatus;
 }
 
+/** What sort of task it is. */
+type Sort = Pick<Task, "mandatory" | "info" | "from_pool">;
+
 /** Texts that would take too much space on the card. */
 interface About {
   id: string;
   title: string;
-  parts: { head: string; text: string; loud?: boolean }[];
+  sort?: Sort;
+  parts: { head: string; text: string; loud?: boolean; formatted?: boolean }[];
 }
 
 /** Longer notes are only shown on request. */
@@ -168,6 +173,7 @@ export class ChildCard extends LitElement {
 
   override connectedCallback(): void {
     super.connectedCallback();
+    void loadMarkdown().catch(() => undefined);
     loadFonts();
     if (this.hass && this._config) this._subscribe();
     document.addEventListener("visibilitychange", this._refresh);
@@ -557,13 +563,15 @@ export class ChildCard extends LitElement {
     const waits = this._taskWaits(task);
     return [
       task.title,
-      task.info && this._t("info"),
+      // On the notice board itself that is clear.
+      ...this._sorts({ ...task, from_pool: task.from_pool && !this._view!.pool.includes(task) }),
+      task.judged && !task.lock_reason && this._t("parents_judge"),
       task.lock_reason
         ? this._why(task)
         : undefined,
-      task.rejected ? this._again(task) : task.description,
+      task.rejected ? this._again(task) : plain(task.description ?? ""),
       waits && this._waitText(waits),
-      !task.lock_reason && (this._hurry(task) ?? this._due(task)),
+      !task.lock_reason && !task.judged && (this._hurry(task) ?? this._due(task)),
       !task.lock_reason && task.photo && this._t("with_photo"),
       !task.lock_reason &&
         task.points_mode === "fixed" &&
@@ -572,6 +580,14 @@ export class ChildCard extends LitElement {
     ]
       .filter(Boolean)
       .join(". ");
+  }
+
+  private _sorts({ mandatory, info, from_pool }: Sort): string[] {
+    return [
+      mandatory && this._t("must"),
+      info && this._t("info"),
+      from_pool && this._t("board"),
+    ].filter((text) => !!text) as string[];
   }
 
   private _again(task: Task): string {
@@ -705,10 +721,12 @@ export class ChildCard extends LitElement {
     return styleMap({ "--task": colorOf(task.icon ?? task.title, TASK_COLORS) });
   }
 
-  private _split(view: ChildView): { open: Task[]; locked: Task[] } {
+  private _split(view: ChildView): { goals: Task[]; open: Task[]; locked: Task[] } {
     const tasks = [...view.tasks].sort(byDueTime);
+    const now = tasks.filter((task) => !task.lock_reason);
     return {
-      open: tasks.filter((task) => !task.lock_reason),
+      goals: now.filter((task) => task.info),
+      open: now.filter((task) => !task.info),
       locked: tasks.filter((task) => task.lock_reason),
     };
   }
@@ -721,11 +739,12 @@ export class ChildCard extends LitElement {
   }
 
   private _tasks(view: ChildView) {
-    const { open, locked } = this._split(view);
+    const { goals, open, locked } = this._split(view);
     const big = this._config?.big_icons
       ? ([...open, ...locked].find((task) => task.id === this._selected) ?? open[0])
       : undefined;
     return html`
+      ${goals.length ? this._goals(goals) : nothing}
       ${big ? this._bigTicket(big) : nothing}
       ${open.length ? this._list(open, big) : this._allDone(view)}
       ${view.pool.length
@@ -740,6 +759,24 @@ export class ChildCard extends LitElement {
         : nothing}
       ${this._addButton()}
     `;
+  }
+
+  /** What to keep in mind; it can't be ticked off, so it doesn't look like it. */
+  private _goals(goals: Task[]) {
+    return html`<section class="goals">
+      <h3>
+        <ha-icon icon="mdi:bullseye-arrow"></ha-icon>${this._t(goals.length > 1 ? "goals" : "info")}
+      </h3>
+      ${repeat(
+        goals,
+        ({ id }) => id,
+        (task) => html`<div class="goal" data-id=${task.id} style=${this._color(task)}>
+          <span class="icon">${this._icon(task)}</span>
+          <span class="text"><b>${task.title}</b>${this._details(task)}</span>
+          ${this._worth(task)} ${this._sayTask(task)}
+        </div>`,
+      )}
+    </section>`;
   }
 
   /** Tasks as rows, or as pictures below the big one. */
@@ -776,18 +813,18 @@ export class ChildCard extends LitElement {
 
   private _worth(task: Task) {
     if (task.lock_reason) return nothing;
-    if (task.points_mode === "proposal") return this._amount("?");
+    if (task.points_mode === "proposal") return this._amount(task.points ? `${number(task.points)}?` : "?");
     return task.points ? this._amount(task.points) : nothing;
   }
 
   /** What there is to know about a task besides its title. */
-  private _details(task: Task, due = true) {
+  private _details(task: Task) {
     if (task.lock_reason)
       return html`<small
           ><ha-icon .icon=${this._lockIcon(task)}></ha-icon><span>${this._why(task)}</span></small
-        >${this._aboutTask(task)}`;
+        >${this._sortLine(task)}${this._aboutTask(task)}`;
     const facts = [
-      due && this._due(task),
+      task.judged ? this._t("parents_judge") : this._due(task),
       task.points_mode === "proposal" && this._t("you_propose"),
       task.photo && this._t("with_photo"),
     ].filter(Boolean);
@@ -797,13 +834,25 @@ export class ChildCard extends LitElement {
       : nothing}
     ${this._aboutTask(task)}
     ${waits ? this._waitTag(waits) : nothing}
-    ${task.info ? this._infoTag() : this._countdown(task.deadline)}
-    ${(task.mandatory && !task.info) || facts.length
-      ? html`<small
-          >${task.mandatory && !task.info ? html`<em>${this._t("must")}</em>` : nothing}
-          ${facts.join(" · ")}</small
+    ${task.judged ? nothing : this._countdown(task.deadline)}
+    ${this._sortLine(
+      // Goals have a heading that says it.
+      { ...task, info: false },
+      facts.join(" · "),
+    )}`;
+  }
+
+  /** Says what sort of task it is, and what else is given. */
+  private _sortLine({ mandatory, info, from_pool }: Sort, more = "") {
+    const tag = (icon: string, text: string) =>
+      html`<span class="tag"><ha-icon .icon=${icon}></ha-icon>${text}</span>`;
+    return mandatory || info || from_pool || more
+      ? html`<small class="sort"
+          >${mandatory ? html`<em>${this._t("must")}</em>` : nothing}
+          ${info ? tag("mdi:bullseye-arrow", this._t("info")) : nothing}
+          ${from_pool ? tag("mdi:pin", this._t("board")) : nothing} ${more}</small
         >`
-      : nothing}`;
+      : nothing;
   }
 
   /** Opens what there is to read about a task; what has to be improved stands out. */
@@ -812,10 +861,10 @@ export class ChildCard extends LitElement {
     const missed = task.lock_reason === "missed";
     const parts = [
       reason && { head: this._t(missed ? "why_not" : "why_again"), text: reason, loud: true },
-      description && { head: this._t("what_to_do"), text: description },
+      description && { head: this._t("what_to_do"), text: description, formatted: true },
     ].filter((part) => !!part);
     const label = this._t(!reason ? "more_info" : missed ? "about_why" : "again");
-    return this._aboutButton(label, { id, title, parts });
+    return this._aboutButton(label, { id, title, sort: task, parts });
   }
 
   private _aboutButton(label: string, about: About) {
@@ -833,17 +882,18 @@ export class ChildCard extends LitElement {
     </button>`;
   }
 
-  private _aboutDialog({ id, title, parts }: About) {
-    const spoken = [title, ...parts.map(({ head, text }) => `${head}: ${text.trim().replace(/\.$/, "")}`)].join(". ");
+  private _aboutDialog({ id, title, sort, parts }: About) {
+    const spoken = [title, ...(sort ? this._sorts(sort) : []), ...parts.map(({ head, text, formatted }) => `${head}: ${(formatted ? plain(text) : text).trim().replace(/\.$/, "")}`)].join(". ");
     return html`<dialog aria-label=${title} @close=${this._closed}>
       <div class="shop">
         ${this._dialogTop(title, this._sayButton(`about-${id}`, title, spoken))}
+        ${sort ? this._sortLine(sort) : nothing}
         ${parts.map(
-          ({ head, text, loud }) => html`<section class=${classMap({ part: true, loud: !!loud })}>
+          ({ head, text, loud, formatted }) => html`<section class=${classMap({ part: true, loud: !!loud })}>
             <h4>
               ${loud ? html`<ha-icon icon="mdi:message-alert"></ha-icon>` : nothing}${head}
             </h4>
-            <p>${text}</p>
+            ${formatted ? markdown(text) : html`<p>${text}</p>`}
           </section>`,
         )}
         <button class="press" @click=${this._closeSheet}>${this._t("got_it")}</button>
@@ -856,12 +906,6 @@ export class ChildCard extends LitElement {
     return until
       ? html`<kinderarbeit-countdown .until=${until}></kinderarbeit-countdown>`
       : nothing;
-  }
-
-  private _infoTag() {
-    return html`<small class="info-tag"
-      ><ha-icon icon="mdi:information"></ha-icon>${this._t("info")}</small
-    >`;
   }
 
   private _backButton(task: Task) {
@@ -899,7 +943,7 @@ export class ChildCard extends LitElement {
     const locked = !!task.lock_reason;
     const waits = this._taskWaits(task);
     return html`<button
-      class=${classMap({ tile: true, off: locked, info: task.info, waits: !!waits })}
+      class=${classMap({ tile: true, off: locked, waits: !!waits })}
       data-id=${task.id}
       style=${locked ? nothing : this._color(task)}
       @click=${() => this._select(task)}
@@ -911,9 +955,9 @@ export class ChildCard extends LitElement {
         : nothing}
       ${this._icon(task)}
       <span class="name">${task.title}</span>
-      ${task.info ? this._infoTag() : this._worth(task)}
+      ${this._sortLine(task)} ${this._worth(task)}
       ${waits ? this._waitTag(waits) : nothing}
-      ${locked || task.info ? nothing : this._countdown(task.deadline)}
+      ${locked ? nothing : this._countdown(task.deadline)}
       ${locked
         ? html`<span class="why"
             ><ha-icon .icon=${this._lockIcon(task)}></ha-icon>${this._why(task)}</span
@@ -930,7 +974,6 @@ export class ChildCard extends LitElement {
       <div
         class=${classMap({
           ticket: true,
-          info: task.info,
           off: locked,
           waits,
           missed: task.lock_reason === "missed",
@@ -948,22 +991,16 @@ export class ChildCard extends LitElement {
           : html`<span class="stub">
                 ${worth === nothing
                   ? html`<ha-icon
-                      .icon=${task.info
-                        ? "mdi:information-variant"
-                        : task.photo
-                          ? "mdi:camera"
-                          : "mdi:check-bold"}
+                      .icon=${task.photo ? "mdi:camera" : "mdi:check-bold"}
                     ></ha-icon>`
                   : worth}
               </span>
-              ${task.info
-                ? nothing
-                : html`<button
+              <button
                     class="all"
                     ?disabled=${waits}
                     aria-label="${this._t("done")}: ${task.title}"
                     @click=${() => this._finish(task)}
-                  ></button>`}`}
+                  ></button>`}
         ${this._sayTask(task)} ${this._seal()}
       </div>
       ${this._backButton(task)}
@@ -996,7 +1033,7 @@ export class ChildCard extends LitElement {
         @click=${() => this._take(task)}>
         ${task.lock_reason
           ? this._why(task)
-          : html`${this._t("take")}${task.points ? this._amount(task.points) : nothing}`}
+          : html`${this._t("take")}${this._worth(task)}`}
       </button>
     </div>`;
   }
@@ -1021,19 +1058,15 @@ export class ChildCard extends LitElement {
         </div>
         <h3>${task.title}</h3>
         ${locked
-          ? this._aboutTask(task)
-          : html`<div class="text">${this._details(task, !task.info)}</div>`}
+          ? html`<div class="text">${this._sortLine(task)}${this._aboutTask(task)}</div>`
+          : html`<div class="text">${this._details(task)}</div>`}
         ${this._worth(task)}
         <hr />
         ${locked
           ? html`<p class="locked">
               <ha-icon .icon=${this._lockIcon(task)}></ha-icon>${this._why(task)}
             </p>`
-          : task.info
-            ? html`<p class="locked">
-                <ha-icon icon="mdi:information-variant"></ha-icon>${this._due(task)}
-              </p>`
-            : html`<button
+              : html`<button
               class="press"
               ?disabled=${!!this._taskWaits(task)}
               @click=${() => this._finish(task)}
@@ -1110,6 +1143,10 @@ export class ChildCard extends LitElement {
     const note = [status, entry.note].filter(Boolean).join(": ");
     const long = entry.note && entry.note.length > SHORT ? entry.note : undefined;
     const short = long ? status : note;
+    const parts = [
+      long && { head: status ?? this._t("feedback"), text: long },
+      entry.description && { head: this._t("what_to_do"), text: entry.description, formatted: true },
+    ].filter((part) => !!part);
     const worth =
       entry.points &&
       amount(entry.points, this._view!.currency, quiet ? number : signed);
@@ -1125,13 +1162,10 @@ export class ChildCard extends LitElement {
       <ha-icon .icon=${entry.icon ?? icon}></ha-icon>
       <span>
         ${title} ${short ? html`<small>${short}</small>` : nothing}
-        ${long
-          ? this._aboutButton(this._t("more_info"), {
-              id: entry.id,
-              title,
-              parts: [{ head: status ?? this._t("what_to_do"), text: long }],
-            })
-          : nothing}
+        <span class="foot">
+          ${this._sortLine(entry)}
+          ${this._aboutButton(this._t("more_info"), { id: entry.id, title, sort: entry, parts })}
+        </span>
       </span>
       <b
         >${entry.points
@@ -1142,7 +1176,7 @@ export class ChildCard extends LitElement {
               .icon=${entry.type === "task" ? "mdi:check-bold" : icon}
             ></ha-icon>`}</b
       >
-      ${this._sayButton(entry.id, title, [title, note, worth].filter(Boolean).join(". "))}
+      ${this._sayButton(entry.id, title, [title, ...this._sorts(entry), note, worth].filter(Boolean).join(". "))}
     </div>`;
   }
 

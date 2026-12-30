@@ -21,7 +21,7 @@ Benötigt Home Assistant 2026.12 oder neuer.
 Füge einem Dashboard für Eltern die Karte **Kinderarbeit Verwaltung** hinzu (YAML: `type: custom:kinderarbeit-admin-card`). Damit richtest du alles ein:
 
 - **Kinder:** Benutzer, Name, Foto oder Symbol, Farbe, Klang, Konfetti und Benachrichtigungen. Der verknüpfte Benutzer hat danach nur noch Kinderrechte. Hier stehen auch alle Buchungen.
-- **Vorlagen:** Aufgaben, die immer wieder vorkommen. Ihr Schlüssel für Automationen steht unten im Formular.
+- **Vorlagen:** Aufgaben, die immer wieder vorkommen. Ihr Schlüssel für Automationen steht unten im Formular. Mit Tags (z. B. „Automatisch“, „Schwarzes Brett“) filterst du die Liste. Ein neues Tag tippst du einfach in der Vorlage ein, ein unbenutztes verschwindet von selbst.
 - **Shop:** Belohnungen, die Kinder mit ihren Punkten kaufen, siehe [Shop](#shop).
 - **Gruppen:** Mehrere Vorlagen, die auf einmal angelegt werden, z. B. für den Schulmorgen.
 
@@ -116,7 +116,7 @@ actions:
 
 Die Integration verschickt sie selbst, über jeden Notify-Dienst (`notify.…`):
 
-- **Eltern** (Optionen der Integration): alles, was eine Freigabe braucht, Käufe zum Einlösen und verpasste Pflichtaufgaben.
+- **Eltern** (Optionen der Integration): alles, was eine Freigabe braucht, Käufe zum Einlösen, verpasste Pflichtaufgaben und Aufgaben, die am Schwarzen Brett abgelaufen sind. Die letzten beiden lassen sich abschalten.
 - **Kinder** (Verwaltungskarte, je Kind): neue Aufgaben, „Jetzt machbar“, Erinnerung vor Fristende, Verpasstes, Rückmeldung der Eltern, Schwarzes Brett. Jedes davon lässt sich abschalten.
 
 Alle sind gleich aufgebaut. Der Titel ist immer „Kinderarbeit“, im Text steht, was passiert ist, worum es geht, die Punkte mit Vorzeichen und warum oder bis wann:
@@ -199,7 +199,7 @@ Auf einem Dashboard die Karte **Kinderarbeit** hinzufügen (YAML: `type: custom:
 - **Zuletzt:** Was in den letzten sieben Tagen passiert ist, nach Tagen gruppiert und mit einer Summe je Tag.
 - **Kreise und Sterne unter dem Namen:** Kreise sind die Pflichtaufgaben von heute, Sterne alles Freiwillige, auch „Ich hab noch was gemacht“. Gelb ist erledigt, leer noch offen, gepunktet verpasst. Ab neun steht dort eine Zahl.
 - **Fotos:** Aufgaben mit „Nur mit Foto“ öffnen beim Abgeben die Kamera. Bei „Ich hab noch was gemacht“ geht ein Foto auch statt Text.
-- **Info:** Beschreibungen stehen hinter „Info“, auch bei gesperrten Aufgaben und am Schwarzen Brett. Kommt eine Aufgabe mit Begründung zurück, öffnet ein gelbes „Nochmal“ den Grund.
+- **Info:** Beschreibungen (auch mehrzeilig und mit Markdown) stehen hinter „Info“, auch bei gesperrten Aufgaben, am Schwarzen Brett und unter „Zuletzt“. „Muss“, „Tagesziel“ und „Schwarzes Brett“ stehen ebenfalls überall dabei. Kommt eine Aufgabe mit Begründung zurück, öffnet ein gelbes „Nochmal“ den Grund.
 - **Klang und Konfetti** stellen Eltern je Kind in der Verwaltungskarte ein.
 
 Die Karte wechselt mit dem Dashboard zwischen hellem und dunklem Design.
@@ -319,9 +319,9 @@ In den letzten 10 Minuten läuft auf der Kinderkarte ein Countdown, am Brett und
 - Automationen, die eine Vorlage anlegen, aktualisieren jetzt offene Aufgaben (siehe [Beispiele](#beispiele)).
 - Importiere den KI-Blueprint neu, wenn die KI die Anweisung für das Foto kennen soll.
 
-## Nur zur Info
+## Tagesziel
 
-Solche Aufgaben sieht das Kind, kann sie aber nicht abgeben. Zur Frist gehen sie in die Freigabe oder gelten als verpasst, je nachdem, was ihr wählt. Am Schwarzen Brett und mit Foto geht das nicht.
+Eine Erinnerung für den ganzen Tag, z. B. „Nett zueinander sein“ (Feld `info`). Tagesziele stehen auf der Kinderkarte über den Aufgaben und lassen sich nicht abhaken. Zur Frist gehen sie in die Freigabe oder gelten als verpasst, je nachdem, was ihr wählt. Am Schwarzen Brett und mit Foto geht das nicht.
 
 ## Shop
 

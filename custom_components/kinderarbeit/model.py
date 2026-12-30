@@ -245,6 +245,8 @@ class Template(TaskSpec):
     """Default values for tasks, found by its key."""
 
     key: str
+    # Only to find it again in a long list.
+    tags: list[str] = field(default_factory=list)
     available_from: time | None = None
     deadline: time | None = None
     depends_on: list[str] = field(default_factory=list)

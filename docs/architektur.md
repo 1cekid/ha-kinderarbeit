@@ -30,13 +30,15 @@ Home-Assistant-Integration mit Karten: Aufgaben an Kinder verteilen, Tagesroutin
 
 Vorlagen geben Standardwerte vor, beim Anlegen lässt sich jedes Feld überschreiben. Aufgaben ohne Vorlage sind möglich.
 
+`tags` gliedern nur die Liste der Vorlagen. Es gibt sie nur an den Vorlagen, nicht an Aufgaben und nicht als eigene Liste.
+
 | Feld | Bedeutung |
 |---|---|
 | `title`, `description`, `icon` | Darstellung |
 | `date` | Tag der Aufgabe, Standard heute (nur beim Anlegen) |
 | `mandatory` | Pflichtaufgabe |
 | `points` | feste Punktzahl |
-| `points_mode` | `fixed` oder `proposal` (Kind schlägt vor) |
+| `points_mode` | `fixed` oder `proposal` (Kind schlägt vor, `points` ist der Startwert) |
 | `max_points` | optionale Obergrenze für Vorschläge |
 | `penalty` | Punktabzug bei Verpassen, Standard 0 |
 | `available_from` | früheste Startzeit |

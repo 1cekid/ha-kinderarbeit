@@ -362,11 +362,56 @@ export const styles = css`
     white-space: pre-line;
     overflow-wrap: anywhere;
   }
+  dialog .top .say {
+    background: #fff;
+    color: var(--dark);
+  }
+  .part ha-markdown {
+    --markdown-link-color: var(--ink);
+    display: block;
+    font-size: 18px;
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
   .text .again {
     color: var(--red);
     font-weight: 700;
   }
-  .text em {
+  .sort {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 7px;
+  }
+  .sort .tag {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 3px;
+    font-weight: 700;
+  }
+  .sort .tag ha-icon {
+    font-size: 17px;
+  }
+  .tile .sort {
+    justify-content: center;
+    font-size: 13px;
+  }
+  .tile .sort .tag {
+    flex: 0 1 auto;
+    line-height: 1.15;
+  }
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 10px;
+  }
+  dialog .sort {
+    margin: -4px 0 12px;
+    font-size: 16px;
+  }
+  .sort em {
     color: var(--red);
     font-style: normal;
     font-weight: 700;
@@ -675,20 +720,51 @@ export const styles = css`
     border-radius: 50%;
     animation: turn 0.8s linear infinite;
   }
-  .ticket.info {
-    border: 2px dashed var(--rule);
-    -webkit-mask: none;
-    mask: none;
+  .goals {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 4px;
+    padding: 12px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--yellow) 24%, var(--paper));
+    box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--yellow) 75%, transparent);
   }
-  .tile.info {
-    outline: 2px dashed var(--rule);
-    outline-offset: -4px;
-  }
-  .info-tag {
-    display: inline-flex;
+  .goals h3 {
+    display: flex;
     align-items: center;
-    gap: 4px;
-    font-weight: 700;
+    gap: 7px;
+    margin: 0;
+    font-size: 19px;
+  }
+  .goal {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .goal .icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: var(--task);
+    color: #fff;
+    font-size: 28px;
+  }
+  .goal .text {
+    flex: 1;
+    padding: 0;
+    overflow-wrap: anywhere;
+  }
+  .goal small {
+    color: var(--ink);
+  }
+  .goal .about:not(.loud) {
+    box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ink) 35%, transparent);
+  }
+  .goal > .amount {
+    font-size: 20px;
   }
   .hint {
     display: flex;
@@ -846,7 +922,7 @@ export const styles = css`
   .line > ha-icon {
     font-size: 22px;
   }
-  .line small {
+  .line small:not(.sort) {
     display: block;
   }
   .line > b {

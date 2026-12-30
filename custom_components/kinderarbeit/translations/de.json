@@ -28,6 +28,7 @@
           "parents": "Eltern ohne Adminrechte",
           "parents_notify": "Eltern benachrichtigen über",
           "parents_missed": "Verpasste Pflichtaufgaben melden",
+          "parents_pool": "Abgelaufenes vom Schwarzen Brett melden",
           "pool_limit": "Pool-Aufgaben gleichzeitig",
           "photo_days": "Fotos löschen nach",
           "reminder": "Erinnerung vor Fristende"
@@ -39,6 +40,7 @@
           "parents": "Diese Benutzer dürfen hier alles verwalten und freigeben. Administratoren dürfen das immer.",
           "parents_notify": "Hierhin geht alles, was auf euch wartet. Beliebige Notify-Aktionen, auch mehrere.",
           "parents_missed": "Ob ihr auch erfahrt, was ein Kind bis zur Frist nicht geschafft hat.",
+          "parents_pool": "Ob ihr erfahrt, wenn die Zeit einer Aufgabe am Schwarzen Brett um ist und niemand sie erledigt hat.",
           "pool_limit": "Wie viele Pool-Aufgaben ein Kind gleichzeitig haben kann.",
           "photo_days": "So viele Tage nach eurer Entscheidung verschwindet ein Foto.",
           "reminder": "So viele Minuten vor der Frist wird ein Kind an eine offene Pflichtaufgabe erinnert. 0 schaltet das ab."
@@ -205,13 +207,13 @@
       "message": "Mit Foto kann sich eine Aufgabe zur Frist nicht selbst einreichen."
     },
     "task_info": {
-      "message": "„{title}“ ist nur zur Info und reicht sich selbst ein."
+      "message": "„{title}“ ist ein Tagesziel und reicht sich selbst ein."
     },
     "info_deadline": {
-      "message": "Bei „Nur zur Info“ braucht es eine Uhrzeit bei „Bis“."
+      "message": "Bei einem Tagesziel braucht es eine Uhrzeit bei „Bis“."
     },
     "info_not_possible": {
-      "message": "„Nur zur Info“ geht nicht zusammen mit Foto, Punktevorschlag oder dem Schwarzen Brett."
+      "message": "Ein Tagesziel geht nicht zusammen mit Foto, Punktevorschlag oder dem Schwarzen Brett."
     },
     "pool_times": {
       "message": "Am Schwarzen Brett gelten Start und Frist nicht. Nimm „Zeit am Schwarzen Brett“ und „Zeit nach dem Schnappen“."
@@ -336,7 +338,7 @@
         },
         "description": {
           "name": "Beschreibung",
-          "description": "Wie es gemacht wird."
+          "description": "Wie es gemacht wird, auf Wunsch mit Markdown."
         },
         "icon": {
           "name": "Symbol",
@@ -348,7 +350,7 @@
         },
         "points": {
           "name": "Punkte",
-          "description": "Die Punkte für die Aufgabe."
+          "description": "Die Punkte für die Aufgabe. Schlägt das Kind sie vor, ist das der Startwert."
         },
         "points_mode": {
           "name": "Wer die Punkte festlegt",
@@ -387,8 +389,8 @@
           "description": "Das Kind sieht das Vorbild in seiner Karte."
         },
         "info": {
-          "name": "Nur zur Info",
-          "description": "Das Kind sieht die Aufgabe nur und kann sie nicht einreichen. Ohne andere Angabe reicht sie sich zur Frist selbst ein."
+          "name": "Tagesziel",
+          "description": "Etwas, woran das Kind den ganzen Tag denken soll. Es kann das nicht selbst einreichen. Ohne andere Angabe reicht sie sich zur Frist selbst ein."
         },
         "approval": {
           "name": "Freigabe",
@@ -518,7 +520,7 @@
         },
         "description": {
           "name": "Beschreibung",
-          "description": "Wie es gemacht wird."
+          "description": "Wie es gemacht wird, auf Wunsch mit Markdown."
         },
         "icon": {
           "name": "Symbol",
@@ -530,7 +532,7 @@
         },
         "points": {
           "name": "Punkte",
-          "description": "Die Punkte für die Aufgabe."
+          "description": "Die Punkte für die Aufgabe. Schlägt das Kind sie vor, ist das der Startwert."
         },
         "points_mode": {
           "name": "Wer die Punkte festlegt",
@@ -569,8 +571,8 @@
           "description": "Das Kind sieht das Vorbild in seiner Karte."
         },
         "info": {
-          "name": "Nur zur Info",
-          "description": "Das Kind sieht die Aufgabe nur und kann sie nicht einreichen. Ohne andere Angabe reicht sie sich zur Frist selbst ein."
+          "name": "Tagesziel",
+          "description": "Etwas, woran das Kind den ganzen Tag denken soll. Es kann das nicht selbst einreichen. Ohne andere Angabe reicht sie sich zur Frist selbst ein."
         },
         "approval": {
           "name": "Freigabe",
@@ -890,7 +892,7 @@
         },
         "description": {
           "name": "Beschreibung",
-          "description": "Wie es gemacht wird."
+          "description": "Wie es gemacht wird, auf Wunsch mit Markdown."
         },
         "icon": {
           "name": "Symbol",
@@ -902,7 +904,7 @@
         },
         "points": {
           "name": "Punkte",
-          "description": "Die Punkte für die Aufgabe."
+          "description": "Die Punkte für die Aufgabe. Schlägt das Kind sie vor, ist das der Startwert."
         },
         "points_mode": {
           "name": "Wer die Punkte festlegt",
@@ -941,8 +943,8 @@
           "description": "Das Kind sieht das Vorbild in seiner Karte."
         },
         "info": {
-          "name": "Nur zur Info",
-          "description": "Das Kind sieht die Aufgabe nur und kann sie nicht einreichen. Ohne andere Angabe reicht sie sich zur Frist selbst ein."
+          "name": "Tagesziel",
+          "description": "Etwas, woran das Kind den ganzen Tag denken soll. Es kann das nicht selbst einreichen. Ohne andere Angabe reicht sie sich zur Frist selbst ein."
         },
         "approval": {
           "name": "Freigabe",
@@ -971,6 +973,10 @@
         "claim_timeout": {
           "name": "Zeit nach dem Schnappen",
           "description": "Wie lange ein Kind dann hat. Danach hängt die Aufgabe wieder am Brett, falls dort noch Zeit ist. Dieses Kind kann sie nicht noch einmal nehmen."
+        },
+        "tags": {
+          "name": "Tags",
+          "description": "Damit findet ihr die Vorlage in der Verwaltung wieder. Sonst ändern sie nichts."
         }
       },
       "sections": {
@@ -1360,7 +1366,8 @@
     "pool_again_many": "Wieder am Schwarzen Brett",
     "do_it_yourself": "Bitte selbst einlösen oder erstatten",
     "refused_before": "{count}-mal abgelehnt",
-    "info": "Nur zur Info",
-    "doubt": "Hinweis: {text}"
+    "info": "Tagesziel",
+    "doubt": "Hinweis: {text}",
+    "pool_expired": "Am Schwarzen Brett abgelaufen"
   }
 }

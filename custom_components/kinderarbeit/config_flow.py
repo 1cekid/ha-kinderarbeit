@@ -21,6 +21,7 @@ from .const import (
     CONF_PARENTS,
     CONF_PARENTS_MISSED,
     CONF_PARENTS_NOTIFY,
+    CONF_PARENTS_POOL,
     CONF_PHOTO_DAYS,
     CONF_POOL_LIMIT,
     CONF_REMINDER,
@@ -119,6 +120,10 @@ class KinderarbeitOptionsFlow(OptionsFlowWithReload):
                 probatio.Required(
                     CONF_PARENTS_MISSED,
                     default=options.get(CONF_PARENTS_MISSED, True),
+                ): selector.BooleanSelector(),
+                probatio.Required(
+                    CONF_PARENTS_POOL,
+                    default=options.get(CONF_PARENTS_POOL, True),
                 ): selector.BooleanSelector(),
                 probatio.Required(
                     CONF_POOL_LIMIT,

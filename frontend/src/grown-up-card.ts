@@ -10,6 +10,7 @@ import {
 import { live } from "lit/directives/live.js";
 import { styleMap } from "lit/directives/style-map.js";
 import { KeepController } from "./keep";
+import { loadMarkdown } from "./markdown";
 import { colorOf, initial, kidColor } from "./format";
 import { type Hass, failureText, holdPage, loadInputs, showToast } from "./ha";
 import { type Translate, translator } from "./i18n";
@@ -123,6 +124,7 @@ export abstract class GrownUpCard<
     super.connectedCallback();
     // Without them, only icons and the values of scripts are missing in the forms.
     void loadInputs().catch(() => undefined);
+    void loadMarkdown().catch(() => undefined);
     if (this.hass) this._subscribe();
   }
 

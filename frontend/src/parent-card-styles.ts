@@ -59,6 +59,7 @@ export const styles = css`
     touch-action: manipulation;
   }
   button:focus-visible,
+  textarea:focus-visible,
   input:focus-visible {
     outline: 2px solid var(--main);
     outline-offset: 2px;
@@ -531,7 +532,7 @@ export const styles = css`
     color: var(--soft);
   }
 
-  dialog :is(input:not([type="checkbox"]), ha-form, ha-icon-picker) {
+  dialog :is(input:not([type="checkbox"]), textarea, ha-form, ha-icon-picker) {
     user-select: text;
     -webkit-user-select: text;
   }
@@ -597,9 +598,24 @@ export const styles = css`
     display: inline-flex;
     color: inherit;
   }
-  input {
+  input,
+  textarea {
     color: var(--text);
     font: inherit;
+  }
+  textarea {
+    /* Grows with the text, where browsers can do that. */
+    field-sizing: content;
+    display: block;
+    width: 100%;
+    min-height: 84px;
+    max-height: 320px;
+    padding: 11px 12px;
+    border: 1px solid var(--soft);
+    border-radius: 10px;
+    background: none;
+    font-size: 16px;
+    resize: vertical;
   }
   form label > input:not([type="checkbox"], [type="number"]) {
     width: 100%;
@@ -753,6 +769,43 @@ export const styles = css`
     border-radius: 10px;
     background: var(--soft);
     object-fit: cover;
+  }
+  .chips.tags {
+    margin-bottom: 12px;
+  }
+  .chips.tags:empty {
+    display: none;
+  }
+  .chips.tags .chip {
+    gap: 6px;
+    padding: 5px 12px;
+    font-size: 15px;
+  }
+  .chips.filter .chip:not([aria-pressed="true"]) {
+    background: none;
+    box-shadow: inset 0 0 0 1px var(--soft);
+  }
+  .new-tag {
+    display: flex;
+    gap: 8px;
+  }
+  .new-tag input {
+    flex: 1;
+    min-width: 0;
+  }
+  .new-tag .chip[disabled] {
+    opacity: 0.5;
+  }
+  .labels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 4px;
+  }
+  .tag.label {
+    --tag: var(--soft);
+    margin: 0;
+    padding: 1px 8px;
   }
   .chips.scroll {
     overflow-y: auto;

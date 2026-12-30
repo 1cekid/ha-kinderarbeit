@@ -393,6 +393,23 @@ def test_proposal(engine: Engine) -> None:
     assert engine.balance("anna") == 5
 
 
+def test_proposal_start(engine: Engine) -> None:
+    """The points of the task count as long as nobody proposes others."""
+    proposal = {"points_mode": PointsMode.PROPOSAL, "points": 4}
+    task = add(engine, **proposal)
+    assert engine.submit_task(NOW, task.id, "anna").proposed_points == 4
+    task = add(engine, **proposal)
+    assert engine.submit_task(NOW, task.id, "anna", points=6).proposed_points == 6
+    task = add(engine, **proposal, max_points=3)
+    assert engine.submit_task(NOW, task.id, "anna").proposed_points == 3
+
+    late = add(engine, **proposal, deadline=at(7), on_deadline=OnDeadline.SUBMIT)
+    engine.process(at(7))
+    [submission] = [s for s in engine.pending_approvals() if s.task_id == late.id]
+    engine.approve_submission(at(7), submission.id)
+    assert engine.balance("anna") == 4
+
+
 def test_proposal_rules(engine: Engine) -> None:
     """Without a proposal somebody has to decide on the points."""
     proposal = {"points_mode": PointsMode.PROPOSAL, "deadline": at(7)}

@@ -347,7 +347,7 @@ async def test_info(
             )
         )["created"]
         tasks[approval] = task["id"]
-    with pytest.raises(ServiceValidationError, match="for information only"):
+    with pytest.raises(ServiceValidationError, match="goal of the day"):
         await act("submit_task", task_id=tasks["none"])
     freezer.tick(600)
     async_fire_time_changed(hass)
@@ -363,5 +363,5 @@ async def test_info(
         {"deadline": "08:00", "photo": True},
         {"deadline": "08:00", "points_mode": "proposal"},
     ):
-        with pytest.raises(ServiceValidationError, match="For information only"):
+        with pytest.raises(ServiceValidationError, match="goal of the day"):
             await act("create_task", device_id=anna, title="X", info=True, **wrong)

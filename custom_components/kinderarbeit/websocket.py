@@ -19,7 +19,7 @@ from .activity import activity, family_log, progress, submission_kind
 from .const import ACTOR_AUTOMATION, ACTOR_TIME, DOMAIN, SIGNAL_CHANGED
 from .manager import KinderarbeitConfigEntry, Manager
 from .messages import async_notify_targets
-from .model import Approval, Purchase, Submission, SubmissionStatus, Task
+from .model import Approval, OnDeadline, Purchase, Submission, SubmissionStatus, Task
 from .shop import async_script_action
 
 # Cards stay open while the entry is reloaded, which ends with an update.
@@ -410,6 +410,10 @@ def _task_view(manager: Manager, task: Task, now: datetime) -> dict[str, Any]:
         )
     } | {
         "reference": task.reference if task.show_reference else None,
+        # A goal of the day that parents look at in the end.
+        "judged": task.info
+        and task.on_deadline is OnDeadline.SUBMIT
+        and task.approval is Approval.PARENT,
         "kind": task.kind,
         "lock_reason": engine.lock_reason(task, now),
         "waits_for": [other.title for other in engine.missing_dependencies(task)],

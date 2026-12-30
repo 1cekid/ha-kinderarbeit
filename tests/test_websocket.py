@@ -109,6 +109,41 @@ async def test_tasks(
     assert len(card.sent) == count
 
 
+async def test_goal(hass: HomeAssistant, act: Act, anna: str, parent: MockUser) -> None:
+    """The card knows if parents decide about a goal of the day."""
+    card = Card(hass, parent, device_id=anna)
+    goal = {"device_id": anna, "info": True, "deadline": "23:59", "mandatory": True}
+    await act("create_task", **goal, title="Parents")
+    await act("create_task", **goal, title="Nobody", approval="none")
+    await act("create_task", **goal, title="Missed", on_deadline="miss")
+    judged = {task["title"]: task["judged"] for task in card.view["tasks"]}
+    assert judged == {"Parents": True, "Nobody": False, "Missed": False}
+
+
+async def test_basics(
+    hass: HomeAssistant, act: Act, anna: str, parent: MockUser
+) -> None:
+    """What sort of task it was stays known after it was done."""
+    card = Card(hass, parent, device_id=anna)
+    data = {"device_id": anna, "description": "All of it", "approval": "none"}
+    [duty] = (await act("create_task", title="Duty", mandatory=True, **data))["created"]
+    await act("submit_task", task_id=duty["id"])
+    [car] = (await act("create_task", title="Car", pool=True))["created"]
+    await act("claim_task", task_id=car["id"], device_id=anna)
+    await act("submit_task", task_id=car["id"])
+    await act("add_points", device_id=anna, points=1, reason="Gift")
+    keys = ("description", "mandatory", "info", "from_pool")
+    basics = {
+        entry["title"]: tuple(entry[key] for key in keys)
+        for entry in card.view["log"][0]["entries"]
+    }
+    assert basics == {
+        "Duty": ("All of it", True, False, False),
+        "Car": (None, False, False, True),
+        "Gift": (None, False, False, False),
+    }
+
+
 async def test_waiting_time(
     hass: HomeAssistant,
     act: Act,

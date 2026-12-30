@@ -5,6 +5,7 @@ import { repeat } from "lit/directives/repeat.js";
 import { styleMap } from "lit/directives/style-map.js";
 import { amount, dayText, isSameDay, kidColor, number, signed, timeOfDay, timeText } from "./format";
 import { showToast } from "./ha";
+import { markdown } from "./markdown";
 import { styles } from "./parent-card-styles";
 import { progressMarks, progressStyles, progressText } from "./progress";
 import { NEW_TASK, TaskFormCard, toggled } from "./task-form";
@@ -73,7 +74,7 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
   };
 
   constructor() {
-    super(["_open", "_logOpen", "_shown", "_changed", "_comments"]);
+    super(["_open", "_logOpen", "_shown", "_changed", "_comments", "_looking"]);
   }
 
   protected readonly _command = "kinderarbeit/subscribe_parent";
@@ -544,7 +545,9 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
             <span>${task.title}</span>
             ${this._facts(task, kid)}
           </span>
-          ${task.points ? this._amount(task.points) : nothing}
+          ${task.points
+            ? this._amount(task.points_mode === "proposal" ? `${task.points}?` : task.points)
+            : nothing}
         </button>`,
       )}
     </div>`;
@@ -564,15 +567,14 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
       task.pool_until && !kid && this._t("until", { time: time(task.pool_until) }),
     ].filter(Boolean);
     // On the notice board itself everything is from there.
-    const tag = task.info
+    const tag = task.kind === "pool" && !kid ? nothing : this._tag(task.kind);
+    const goal = task.info
       ? html`<span class="tag"
-          ><ha-icon icon="mdi:information"></ha-icon>${this._t("info")}</span
+          ><ha-icon icon="mdi:bullseye-arrow"></ha-icon>${this._t("info")}</span
         >`
-      : task.kind === "pool" && !kid
-        ? nothing
-        : this._tag(task.kind);
-    return facts.length || tag !== nothing
-      ? html`<small>${tag}${facts.join(" · ")}</small>`
+      : nothing;
+    return facts.length || goal !== nothing || tag !== nothing
+      ? html`<small>${tag}${goal}${facts.join(" · ")}</small>`
       : nothing;
   }
 
@@ -799,8 +801,9 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
         </div>
         ${templates.length
           ? html`<h4>${this._t("from_template")}</h4>
+              ${this._tagFilter(templates)}
               <div class="chips scroll">
-                ${templates.map(({ key, ...filled }) => {
+                ${this._found(templates).map(({ key, tags: _tags, ...filled }) => {
                   const chosen = key === sheet.template;
                   return this._choice(
                     html`<ha-icon .icon=${filled.icon ?? NO_ICON}></ha-icon>${filled.title}`,
@@ -833,7 +836,7 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
       this._finish("assign_task", { task_id: task.id, notify, ...target });
     return [
       task.title,
-      html`${task.description ? html`<p>${task.description}</p>` : nothing}
+      html`${task.description ? markdown(task.description) : nothing}
         ${this._facts(task, kid)}
         ${missed
           ? html`<label

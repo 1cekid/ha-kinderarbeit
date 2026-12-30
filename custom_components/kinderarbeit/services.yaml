@@ -585,6 +585,10 @@ save_template:
     icon:
       selector:
         icon:
+    tags:
+      selector:
+        text:
+          multiple: true
     duty:
       collapsed: true
       fields:
