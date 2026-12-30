@@ -109,6 +109,17 @@ async def test_tasks(
     assert len(card.sent) == count
 
 
+async def test_goal(hass: HomeAssistant, act: Act, anna: str, parent: MockUser) -> None:
+    """The card knows if parents decide about a goal of the day."""
+    card = Card(hass, parent, device_id=anna)
+    goal = {"device_id": anna, "info": True, "deadline": "23:59", "mandatory": True}
+    await act("create_task", **goal, title="Parents")
+    await act("create_task", **goal, title="Nobody", approval="none")
+    await act("create_task", **goal, title="Missed", on_deadline="miss")
+    judged = {task["title"]: task["judged"] for task in card.view["tasks"]}
+    assert judged == {"Parents": True, "Nobody": False, "Missed": False}
+
+
 async def test_waiting_time(
     hass: HomeAssistant,
     act: Act,

@@ -564,15 +564,14 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
       task.pool_until && !kid && this._t("until", { time: time(task.pool_until) }),
     ].filter(Boolean);
     // On the notice board itself everything is from there.
-    const tag = task.info
+    const tag = task.kind === "pool" && !kid ? nothing : this._tag(task.kind);
+    const goal = task.info
       ? html`<span class="tag"
-          ><ha-icon icon="mdi:information"></ha-icon>${this._t("info")}</span
+          ><ha-icon icon="mdi:bullseye-arrow"></ha-icon>${this._t("info")}</span
         >`
-      : task.kind === "pool" && !kid
-        ? nothing
-        : this._tag(task.kind);
-    return facts.length || tag !== nothing
-      ? html`<small>${tag}${facts.join(" · ")}</small>`
+      : nothing;
+    return facts.length || goal !== nothing || tag !== nothing
+      ? html`<small>${tag}${goal}${facts.join(" · ")}</small>`
       : nothing;
   }
 

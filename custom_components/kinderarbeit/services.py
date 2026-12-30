@@ -276,7 +276,7 @@ def _create_response(caller: Caller, results: list[CreateResult]) -> ServiceResp
 
 
 def _with_end(values: dict[str, Any]) -> dict[str, Any]:
-    """Hand in what is for information only, unless something else is wanted."""
+    """Hand in goals of the day, unless something else is wanted."""
     if values.get("info"):
         values.setdefault("on_deadline", OnDeadline.SUBMIT)
     return values

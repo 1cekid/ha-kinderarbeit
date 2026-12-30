@@ -319,9 +319,9 @@ In den letzten 10 Minuten läuft auf der Kinderkarte ein Countdown, am Brett und
 - Automationen, die eine Vorlage anlegen, aktualisieren jetzt offene Aufgaben (siehe [Beispiele](#beispiele)).
 - Importiere den KI-Blueprint neu, wenn die KI die Anweisung für das Foto kennen soll.
 
-## Nur zur Info
+## Tagesziel
 
-Solche Aufgaben sieht das Kind, kann sie aber nicht abgeben. Zur Frist gehen sie in die Freigabe oder gelten als verpasst, je nachdem, was ihr wählt. Am Schwarzen Brett und mit Foto geht das nicht.
+Eine Erinnerung für den ganzen Tag, z. B. „Nett zueinander sein“ (Feld `info`). Tagesziele stehen auf der Kinderkarte über den Aufgaben und lassen sich nicht abhaken. Zur Frist gehen sie in die Freigabe oder gelten als verpasst, je nachdem, was ihr wählt. Am Schwarzen Brett und mit Foto geht das nicht.
 
 ## Shop
 

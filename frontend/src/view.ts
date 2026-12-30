@@ -87,6 +87,8 @@ export interface Task {
   photo_hint: string | null;
   /** The child only sees it and can't hand it in. */
   info: boolean;
+  /** Parents decide at the end if it worked. */
+  judged: boolean;
   /** What it should look like, if the child may see it; a media source. */
   reference: string | null;
   from_pool: boolean;

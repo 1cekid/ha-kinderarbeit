@@ -675,20 +675,51 @@ export const styles = css`
     border-radius: 50%;
     animation: turn 0.8s linear infinite;
   }
-  .ticket.info {
-    border: 2px dashed var(--rule);
-    -webkit-mask: none;
-    mask: none;
+  .goals {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 4px;
+    padding: 12px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--yellow) 24%, var(--paper));
+    box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--yellow) 75%, transparent);
   }
-  .tile.info {
-    outline: 2px dashed var(--rule);
-    outline-offset: -4px;
-  }
-  .info-tag {
-    display: inline-flex;
+  .goals h3 {
+    display: flex;
     align-items: center;
-    gap: 4px;
-    font-weight: 700;
+    gap: 7px;
+    margin: 0;
+    font-size: 19px;
+  }
+  .goal {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .goal .icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: var(--task);
+    color: #fff;
+    font-size: 28px;
+  }
+  .goal .text {
+    flex: 1;
+    padding: 0;
+    overflow-wrap: anywhere;
+  }
+  .goal small {
+    color: var(--ink);
+  }
+  .goal .about:not(.loud) {
+    box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ink) 35%, transparent);
+  }
+  .goal > .amount {
+    font-size: 20px;
   }
   .hint {
     display: flex;

@@ -205,13 +205,13 @@
       "message": "Mit Foto kann sich eine Aufgabe zur Frist nicht selbst einreichen."
     },
     "task_info": {
-      "message": "„{title}“ ist nur zur Info und reicht sich selbst ein."
+      "message": "„{title}“ ist ein Tagesziel und reicht sich selbst ein."
     },
     "info_deadline": {
-      "message": "Bei „Nur zur Info“ braucht es eine Uhrzeit bei „Bis“."
+      "message": "Bei einem Tagesziel braucht es eine Uhrzeit bei „Bis“."
     },
     "info_not_possible": {
-      "message": "„Nur zur Info“ geht nicht zusammen mit Foto, Punktevorschlag oder dem Schwarzen Brett."
+      "message": "Ein Tagesziel geht nicht zusammen mit Foto, Punktevorschlag oder dem Schwarzen Brett."
     },
     "pool_times": {
       "message": "Am Schwarzen Brett gelten Start und Frist nicht. Nimm „Zeit am Schwarzen Brett“ und „Zeit nach dem Schnappen“."
@@ -387,8 +387,8 @@
           "description": "Das Kind sieht das Vorbild in seiner Karte."
         },
         "info": {
-          "name": "Nur zur Info",
-          "description": "Das Kind sieht die Aufgabe nur und kann sie nicht einreichen. Ohne andere Angabe reicht sie sich zur Frist selbst ein."
+          "name": "Tagesziel",
+          "description": "Etwas, woran das Kind den ganzen Tag denken soll. Es kann das nicht selbst einreichen. Ohne andere Angabe reicht sie sich zur Frist selbst ein."
         },
         "approval": {
           "name": "Freigabe",
@@ -569,8 +569,8 @@
           "description": "Das Kind sieht das Vorbild in seiner Karte."
         },
         "info": {
-          "name": "Nur zur Info",
-          "description": "Das Kind sieht die Aufgabe nur und kann sie nicht einreichen. Ohne andere Angabe reicht sie sich zur Frist selbst ein."
+          "name": "Tagesziel",
+          "description": "Etwas, woran das Kind den ganzen Tag denken soll. Es kann das nicht selbst einreichen. Ohne andere Angabe reicht sie sich zur Frist selbst ein."
         },
         "approval": {
           "name": "Freigabe",
@@ -941,8 +941,8 @@
           "description": "Das Kind sieht das Vorbild in seiner Karte."
         },
         "info": {
-          "name": "Nur zur Info",
-          "description": "Das Kind sieht die Aufgabe nur und kann sie nicht einreichen. Ohne andere Angabe reicht sie sich zur Frist selbst ein."
+          "name": "Tagesziel",
+          "description": "Etwas, woran das Kind den ganzen Tag denken soll. Es kann das nicht selbst einreichen. Ohne andere Angabe reicht sie sich zur Frist selbst ein."
         },
         "approval": {
           "name": "Freigabe",
@@ -1360,7 +1360,7 @@
     "pool_again_many": "Wieder am Schwarzen Brett",
     "do_it_yourself": "Bitte selbst einlösen oder erstatten",
     "refused_before": "{count}-mal abgelehnt",
-    "info": "Nur zur Info",
+    "info": "Tagesziel",
     "doubt": "Hinweis: {text}"
   }
 }

@@ -205,13 +205,13 @@
       "message": "A task that needs a photo can’t hand itself in at the deadline."
     },
     "task_info": {
-      "message": "“{title}” is for information only and hands itself in."
+      "message": "“{title}” is a goal of the day and hands itself in."
     },
     "info_deadline": {
-      "message": "“For information only” needs a deadline."
+      "message": "A goal of the day needs a deadline."
     },
     "info_not_possible": {
-      "message": "“For information only” doesn't go together with a photo, proposed points or the notice board."
+      "message": "A goal of the day doesn't go together with a photo, proposed points or the notice board."
     },
     "pool_times": {
       "message": "The notice board has no start and deadline. Use the time on the notice board and the time once taken."
@@ -387,8 +387,8 @@
           "description": "The child sees the example in its card."
         },
         "info": {
-          "name": "For information only",
-          "description": "The child only sees the task and can't hand it in. Unless you choose otherwise, it hands itself in at the deadline."
+          "name": "Goal of the day",
+          "description": "Something to keep in mind all day. The child can't hand it in. Unless you choose otherwise, it hands itself in at the deadline."
         },
         "approval": {
           "name": "Approval",
@@ -569,8 +569,8 @@
           "description": "The child sees the example in its card."
         },
         "info": {
-          "name": "For information only",
-          "description": "The child only sees the task and can't hand it in. Unless you choose otherwise, it hands itself in at the deadline."
+          "name": "Goal of the day",
+          "description": "Something to keep in mind all day. The child can't hand it in. Unless you choose otherwise, it hands itself in at the deadline."
         },
         "approval": {
           "name": "Approval",
@@ -941,8 +941,8 @@
           "description": "The child sees the example in its card."
         },
         "info": {
-          "name": "For information only",
-          "description": "The child only sees the task and can't hand it in. Unless you choose otherwise, it hands itself in at the deadline."
+          "name": "Goal of the day",
+          "description": "Something to keep in mind all day. The child can't hand it in. Unless you choose otherwise, it hands itself in at the deadline."
         },
         "approval": {
           "name": "Approval",
@@ -1360,7 +1360,7 @@
     "pool_again_many": "Back on the notice board",
     "do_it_yourself": "Please hand it over or refund it",
     "refused_before": "earlier rejections: {count}",
-    "info": "For information",
+    "info": "Goal of the day",
     "doubt": "Note: {text}"
   }
 }
