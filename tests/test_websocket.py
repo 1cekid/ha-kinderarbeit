@@ -597,3 +597,27 @@ async def test_refusal_is_one_event(
     assert (newest["note"], newest["again"]) == ("No", False)
     assert [entry["type"] for entry in before] == ["task"] * (approval == "none")
     assert card.view["log"][0]["total"] == card.view["balance"] == -2
+
+
+async def test_log_feedback(
+    hass: HomeAssistant, act: Act, anna: str, parent: MockUser
+) -> None:
+    """What a parent says to an approval is in the log, with and without points."""
+    card = Card(hass, parent, device_id=anna)
+    submissions = []
+    for title, points in (("Paid", 5), ("Free", 0), ("Revoked", 3)):
+        created = await act("create_task", device_id=anna, title=title, points=points)
+        task_id = created["created"][0]["id"]
+        submissions.append((await act("submit_task", task_id=task_id))["id"])
+        await act("approve_submission", submission_id=submissions[-1], reason="Great")
+    extra = await act("request_points", device_id=anna, text="Helped", points=3)
+    await act("approve_submission", submission_id=extra["id"], reason="Thanks")
+    await act("reject_submission", submission_id=submissions[-1], reason="Not true")
+    told = {(e["type"], e["title"], e["note"]) for e in card.view["log"][0]["entries"]}
+    assert told == {
+        ("task", "Paid", "Great"),
+        ("task", "Free", "Great"),
+        ("task", "Revoked", None),
+        ("reversal", "Revoked", "Not true"),
+        ("request", "Helped", "Thanks"),
+    }

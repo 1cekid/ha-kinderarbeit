@@ -3093,24 +3093,24 @@ Nach dem Schnappen: So lange hat das Kind, es wird vorher erinnert. Danach häng
           @click=${()=>{this._allDays=!0}}
         >
           <ha-icon icon="mdi:chevron-down"></ha-icon>${this._t("show_more")}
-        </button>`:h}`}_line(e){let t=e.points<0?"deduction":"bonus",i={task:"mdi:check-bold",request:"mdi:hand-heart",manual:e.points<0?"mdi:minus-thick":"mdi:gift",penalty:"mdi:close-thick",missed:"mdi:close-thick",reversal:"mdi:undo-variant",waiting:"mdi:timer-sand",rejected:e.again?"mdi:replay":"mdi:thumb-down",purchase:"mdi:shopping",refund:"mdi:undo-variant"}[e.type],s={task:void 0,request:void 0,manual:e.title?this._t(t):void 0,penalty:this._t("missed"),missed:this._t("missed"),reversal:e.again?`${this._t("taken_back")}, ${this._t("try_again")}`:this._t("taken_back"),waiting:this._t("waiting"),rejected:this._t(e.again?"try_again":"rejected"),purchase:e.status==="pending"||e.status==="open"?this._purchaseStatus(e.status):this._t("purchase"),refund:this._t("refunded")}[e.type],a=e.type==="waiting"||!e.points,l=e.title??this._t(t),d=[s,e.note].filter(Boolean).join(": "),c=e.note&&e.note.length>dn?e.note:void 0,m=c?s:d,p=[c&&{head:s??this._t("feedback"),text:c},e.description&&{head:this._t("what_to_do"),text:e.description,formatted:!0}].filter(u=>!!u),g=e.points&&k(e.points,this._view.currency,a?A:j);return r`<div
+        </button>`:h}`}_line(e){let t=e.points<0?"deduction":"bonus",i={task:"mdi:check-bold",request:"mdi:hand-heart",manual:e.points<0?"mdi:minus-thick":"mdi:gift",penalty:"mdi:close-thick",missed:"mdi:close-thick",reversal:"mdi:undo-variant",waiting:"mdi:timer-sand",rejected:e.again?"mdi:replay":"mdi:thumb-down",purchase:"mdi:shopping",refund:"mdi:undo-variant"}[e.type],s=e.note?this._t("feedback"):void 0,a={task:s,request:s,manual:e.title?this._t(t):void 0,penalty:this._t("missed"),missed:this._t("missed"),reversal:e.again?`${this._t("taken_back")}, ${this._t("try_again")}`:this._t("taken_back"),waiting:this._t("waiting"),rejected:this._t(e.again?"try_again":"rejected"),purchase:e.status==="pending"||e.status==="open"?this._purchaseStatus(e.status):this._t("purchase"),refund:this._t("refunded")}[e.type],l=e.type==="waiting"||!e.points,d=e.title??this._t(t),c=[a,e.note].filter(Boolean).join(": "),m=e.note&&e.note.length>dn?e.note:void 0,p=m?a===s?void 0:a:c,g=!!m&&e.type!=="waiting",u=[m&&{head:a??this._t("feedback"),text:m,loud:g},e.description&&{head:this._t("what_to_do"),text:e.description,formatted:!0}].filter(f=>!!f),_=e.points&&k(e.points,this._view.currency,l?A:j);return r`<div
       class=${$({line:!0,quiet:e.type==="waiting",minus:e.points<0&&e.type!=="purchase"})}
     >
       <time>${ue(this.hass,e.at)}</time>
       <ha-icon .icon=${e.icon??i}></ha-icon>
       <span>
-        ${l} ${m?r`<small>${m}</small>`:h}
+        ${d} ${p?r`<small>${p}</small>`:h}
         <span class="foot">
           ${this._sortLine(e)}
-          ${this._aboutButton(this._t("more_info"),{id:e.id,title:l,sort:e,parts:p})}
+          ${this._aboutButton(this._t(g?"feedback":"more_info"),{id:e.id,title:d,sort:e,parts:u})}
         </span>
       </span>
       <b
-        >${e.points?a?`(${e.points})`:j(e.points):r`<ha-icon
+        >${e.points?l?`(${e.points})`:j(e.points):r`<ha-icon
               .icon=${e.type==="task"?"mdi:check-bold":i}
             ></ha-icon>`}</b
       >
-      ${this._sayButton(e.id,l,[l,...this._sorts(e),d,g].filter(Boolean).join(". "))}
+      ${this._sayButton(e.id,d,[d,...this._sorts(e),c,_].filter(Boolean).join(". "))}
     </div>`}_dialogTop(e,t=h){return r`<div class="top">
       <h3>${e}</h3>
       ${t}
@@ -3457,9 +3457,9 @@ Nach dem Schnappen: So lange hat das Kind, es wird vorher erinnert. Danach häng
           @click=${()=>{this._shown+=3*Et}}
         >
           ${this._t("show_more")}
-        </button>`:h}`}_line(e){let t=this._kidOf(e.child_id),i=this._t(e.points<0?"deduction":"bonus"),s=e.again===null?void 0:this._t(e.again?"given_back":"refused"),a={task:void 0,request:void 0,manual:e.title?i:void 0,penalty:this._t("missed"),missed:this._t("missed"),reversal:[this._t("taken_back"),s].filter(Boolean).join(", "),rejected:s??this._t("rejected"),purchase:this._t("purchase"),refund:this._t("refunded")}[e.type],l={task:"mdi:check-bold",request:"mdi:check-bold",manual:e.points<0?"mdi:minus-thick":"mdi:gift",penalty:"mdi:clock-alert",missed:"mdi:clock-alert",reversal:"mdi:undo-variant",rejected:e.again?"mdi:replay":"mdi:close-thick",purchase:"mdi:shopping",refund:"mdi:undo-variant"}[e.type],{purchase_id:d,title:c}=e,p=e.type==="purchase"||["task","request","manual"].includes(e.type)&&e.points>=0?"good":e.again?"back":"bad",g=[a,e.note].filter(Boolean).join(": ");return r`<div class="line" style=${this._tint(t)}>
-      <span class="type ${p}"
-        ><ha-icon .icon=${l}></ha-icon
+        </button>`:h}`}_line(e){let t=this._kidOf(e.child_id),i=this._t(e.points<0?"deduction":"bonus"),s=e.again===null?void 0:this._t(e.again?"given_back":"refused"),a=e.note?this._t("feedback"):void 0,l={task:a,request:a,manual:e.title?i:void 0,penalty:this._t("missed"),missed:this._t("missed"),reversal:[this._t("taken_back"),s].filter(Boolean).join(", "),rejected:s??this._t("rejected"),purchase:this._t("purchase"),refund:this._t("refunded")}[e.type],d={task:"mdi:check-bold",request:"mdi:check-bold",manual:e.points<0?"mdi:minus-thick":"mdi:gift",penalty:"mdi:clock-alert",missed:"mdi:clock-alert",reversal:"mdi:undo-variant",rejected:e.again?"mdi:replay":"mdi:close-thick",purchase:"mdi:shopping",refund:"mdi:undo-variant"}[e.type],{purchase_id:c,title:m}=e,g=e.type==="purchase"||["task","request","manual"].includes(e.type)&&e.points>=0?"good":e.again?"back":"bad",u=[l,e.note].filter(Boolean).join(": ");return r`<div class="line" style=${this._tint(t)}>
+      <span class="type ${g}"
+        ><ha-icon .icon=${d}></ha-icon
       ></span>
       <span class="what">
         <span>${e.title??i}</span>
@@ -3468,16 +3468,16 @@ Nach dem Schnappen: So lange hat das Kind, es wird vorher erinnert. Danach häng
             >${[t?.name,ue(this.hass,e.at)].filter(Boolean).join(" · ")}</span
           >${e.actor?this._actor(e.actor,t):h}</small
         >
-        ${g?r`<small>${g}</small>`:h}
+        ${u?r`<small>${u}</small>`:h}
       </span>
       ${e.points?r`<span class=${$({minus:e.points<0})}
             >${this._amount(j(e.points))}</span
           >`:h}
       ${e.photo?r`<button
             class="undo"
-            aria-label=${this._t("photo_of",{title:c??""})}
-            title=${this._t("photo_of",{title:c??""})}
-            @click=${()=>this._showPhoto(c??"",e.photo)}
+            aria-label=${this._t("photo_of",{title:m??""})}
+            title=${this._t("photo_of",{title:m??""})}
+            @click=${()=>this._showPhoto(m??"",e.photo)}
           >
             <ha-icon icon="mdi:image"></ha-icon>
           </button>`:h}
@@ -3489,11 +3489,11 @@ Nach dem Schnappen: So lange hat das Kind, es wird vorher erinnert. Danach häng
           >
             <ha-icon icon="mdi:undo-variant"></ha-icon>
           </button>`:h}
-      ${d&&e.status!=="refunded"?r`<button
+      ${c&&e.status!=="refunded"?r`<button
             class="undo"
-            aria-label="${this._t("refund")}: ${c}"
+            aria-label="${this._t("refund")}: ${m}"
             title=${this._t("refund")}
-            @click=${()=>{this._sheet={kind:"refund",id:d,title:c??"",price:-e.points,kid:t,pending:e.status==="pending"}}}
+            @click=${()=>{this._sheet={kind:"refund",id:c,title:m??"",price:-e.points,kid:t,pending:e.status==="pending"}}}
           >
             <ha-icon icon="mdi:undo-variant"></ha-icon>
           </button>`:h}

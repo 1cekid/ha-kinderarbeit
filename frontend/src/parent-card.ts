@@ -605,9 +605,10 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
     const bonus = this._t(entry.points < 0 ? "deduction" : "bonus");
     const outcome =
       entry.again === null ? undefined : this._t(entry.again ? "given_back" : "refused");
+    const praise = entry.note ? this._t("feedback") : undefined;
     const status = {
-      task: undefined,
-      request: undefined,
+      task: praise,
+      request: praise,
       manual: entry.title ? bonus : undefined,
       penalty: this._t("missed"),
       missed: this._t("missed"),
