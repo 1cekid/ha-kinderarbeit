@@ -17,37 +17,6 @@
       }
     }
   },
-  "options": {
-    "step": {
-      "init": {
-        "title": "Settings",
-        "data": {
-          "currency_name": "Name of the points",
-          "currency_singular": "Name of a single point",
-          "currency_icon": "Icon of the points",
-          "parents": "Parents without admin rights",
-          "parents_notify": "Notify parents through",
-          "parents_missed": "Report missed mandatory tasks",
-          "parents_pool": "Report tasks nobody took",
-          "pool_limit": "Tasks from the pool at a time",
-          "photo_days": "Delete photos after",
-          "reminder": "Reminder before the deadline"
-        },
-        "data_description": {
-          "currency_name": "More than one of them, for example stars, coins or cookies.",
-          "currency_singular": "For “1 coin” if the name is “coins”. Empty means the same as the name.",
-          "currency_icon": "Shown next to every amount.",
-          "parents": "These users may manage and approve everything here. Administrators always can.",
-          "parents_notify": "Gets everything that waits for you. Any notify actions, also several.",
-          "parents_missed": "Whether you also hear what a child didn't get done in time.",
-          "parents_pool": "Whether you hear when the time of a task on the notice board is up and nobody did it.",
-          "pool_limit": "How many tasks from the pool a child can hold at the same time.",
-          "photo_days": "A photo disappears this many days after your decision.",
-          "reminder": "How many minutes before the deadline a child is reminded of an open mandatory task. 0 turns that off."
-        }
-      }
-    }
-  },
   "entity": {
     "binary_sensor": {
       "mandatory_done": {
@@ -83,8 +52,8 @@
     "template_not_found": {
       "message": "There is no template {id}."
     },
-    "group_not_found": {
-      "message": "There is no group {id}."
+    "tag_not_found": {
+      "message": "No template has the tag “{tag}”."
     },
     "task_not_found": {
       "message": "There is no task {id}."
@@ -464,13 +433,13 @@
         }
       }
     },
-    "create_group_tasks": {
-      "name": "Create tasks of a group",
-      "description": "Creates the tasks of a group for one or more children or for the pool.",
+    "create_tagged_tasks": {
+      "name": "Create tasks with a tag",
+      "description": "Creates tasks from all templates with a tag, for one or more children or for the pool. The children only get one message.",
       "fields": {
-        "group": {
-          "name": "Group",
-          "description": "The key of the group."
+        "tag": {
+          "name": "Tag",
+          "description": "The tag of the templates. Upper and lower case are the same."
         },
         "device_id": {
           "name": "Children",
@@ -976,7 +945,7 @@
         },
         "tags": {
           "name": "Tags",
-          "description": "They help you find the template in the admin card and change nothing else."
+          "description": "They help you find templates. “Create tasks with a tag” creates all with the same tag at once."
         }
       },
       "sections": {
@@ -1013,34 +982,6 @@
         "template": {
           "name": "Template",
           "description": "The key of the template."
-        }
-      }
-    },
-    "save_group": {
-      "name": "Save group",
-      "description": "Adds a group or replaces the one with the same key.",
-      "fields": {
-        "group": {
-          "name": "Group",
-          "description": "The key of the group."
-        },
-        "name": {
-          "name": "Name",
-          "description": "The name to show."
-        },
-        "templates": {
-          "name": "Templates",
-          "description": "The keys of the templates, in order."
-        }
-      }
-    },
-    "delete_group": {
-      "name": "Delete group",
-      "description": "Deletes a group. Its templates stay.",
-      "fields": {
-        "group": {
-          "name": "Group",
-          "description": "The key of the group."
         }
       }
     },
@@ -1092,7 +1033,7 @@
     },
     "get_config": {
       "name": "Get children and templates",
-      "description": "Returns the children, templates and groups."
+      "description": "Returns the children, templates and rewards."
     },
     "buy_reward": {
       "name": "Buy reward",

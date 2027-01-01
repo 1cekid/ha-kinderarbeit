@@ -245,20 +245,11 @@ class Template(TaskSpec):
     """Default values for tasks, found by its key."""
 
     key: str
-    # Only to find it again in a long list.
+    # To find it again in a long list, and to use several at once.
     tags: list[str] = field(default_factory=list)
     available_from: time | None = None
     deadline: time | None = None
     depends_on: list[str] = field(default_factory=list)
-
-
-@dataclass(kw_only=True, slots=True)
-class Group(Record):
-    """Templates that are used together."""
-
-    key: str
-    name: str
-    templates: list[str]
 
 
 @dataclass(kw_only=True, slots=True)
@@ -409,7 +400,6 @@ class Data:
 
     children: dict[str, Child] = field(default_factory=dict)
     templates: dict[str, Template] = field(default_factory=dict)
-    groups: dict[str, Group] = field(default_factory=dict)
     tasks: dict[str, Task] = field(default_factory=dict)
     submissions: dict[str, Submission] = field(default_factory=dict)
     ledger: list[LedgerEntry] = field(default_factory=list)
@@ -421,7 +411,6 @@ class Data:
         return {
             "children": [item.as_dict() for item in self.children.values()],
             "templates": [item.as_dict() for item in self.templates.values()],
-            "groups": [item.as_dict() for item in self.groups.values()],
             "tasks": [item.as_dict() for item in self.tasks.values()],
             "submissions": [item.as_dict() for item in self.submissions.values()],
             "ledger": [item.as_dict() for item in self.ledger],
@@ -435,7 +424,6 @@ class Data:
         return cls(
             children={d["id"]: Child.from_dict(d) for d in data["children"]},
             templates={d["key"]: Template.from_dict(d) for d in data["templates"]},
-            groups={d["key"]: Group.from_dict(d) for d in data["groups"]},
             tasks={d["id"]: Task.from_dict(d) for d in data["tasks"]},
             submissions={d["id"]: Submission.from_dict(d) for d in data["submissions"]},
             ledger=[LedgerEntry.from_dict(d) for d in data["ledger"]],

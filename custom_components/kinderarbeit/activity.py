@@ -250,6 +250,16 @@ def _entries(engine: Engine, child_id: str) -> Iterator[dict[str, Any]]:
     for booking, submission, points in _bookings(engine, child_id):
         refused = booking.kind is LedgerKind.PENALTY and submission is not None
         booked |= {submission.id if submission else None}
+        note = booking.reason
+        if submission and (
+            refused
+            or (
+                booking.kind in (LedgerKind.TASK, LedgerKind.REQUEST)
+                # Once it is taken back, the reason is that of the refusal.
+                and submission.status is SubmissionStatus.APPROVED
+            )
+        ):
+            note = submission.reason
         if booking.kind is LedgerKind.PENALTY:
             booked |= {booking.task_id}
         yield entry(
@@ -259,7 +269,7 @@ def _entries(engine: Engine, child_id: str) -> Iterator[dict[str, Any]]:
             data.tasks.get(booking.task_id or ""),
             title=booking_title(engine, booking) or booking.reason,
             points=points,
-            note=submission.reason if refused and submission else booking.reason,
+            note=note,
             submission=submission,
             actor=booking.actor,
             purchase=data.purchases.get(booking.purchase_id or ""),

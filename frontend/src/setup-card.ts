@@ -1,50 +1,15 @@
 import { html, nothing } from "lit";
-import { styleMap } from "lit/directives/style-map.js";
 import { live } from "lit/directives/live.js";
 import { repeat } from "lit/directives/repeat.js";
-import { adminStyles } from "./admin-card-styles";
 import { confetti } from "./confetti";
 import { KID_COLORS, kidColor, number, signed, timeText } from "./format";
-import { iconPath } from "./ha";
-import { styles } from "./parent-card-styles";
+import { errorText, iconPath, showToast } from "./ha";
 import { uploadFace } from "./photo";
 import { playDone } from "./sound";
+import type { ChildDraft, Sheet, SheetOf } from "./sheet";
 import { NEW_TASK, TaskFormCard, allTags, toggled } from "./task-form";
-import type { AdminView, Booking, Child, Group, Reward, TaskDraft, Template } from "./view";
+import type { Booking, Child, ParentView, Settings, TaskDraft } from "./view";
 
-type Draft = Pick<
-  Child,
-  | "name"
-  | "color"
-  | "icon"
-  | "picture"
-  | "person"
-  | "sound"
-  | "confetti"
-  | "notify"
-  | "notices"
->;
-
-/** What the dialog is about. Drafts hold what isn't typed into a field. */
-type Sheet =
-  | { kind: "child"; child?: Child; draft: Draft }
-  | { kind: "template"; template?: Template; draft: TaskDraft; tags: string[]; /** What is typed for a new one. */ tag: string }
-  | { kind: "group"; group?: Group; draft: string[] }
-  | {
-      kind: "reward";
-      reward?: Reward;
-      draft: Omit<Reward, "id">;
-    }
-  | { kind: "ledger"; child: Child; balance?: number; entries?: Booking[] }
-  | {
-      kind: "delete";
-      title: string;
-      warning: string;
-      action: string;
-      data: Record<string, unknown>;
-    };
-
-const TABS = ["children", "templates", "groups", "rewards"] as const;
 const SOUNDS = [
   "cannon",
   "fanfare",
@@ -70,7 +35,7 @@ const PURCHASE = new Set([
 ]);
 
 const NOTICES = ["new_task", "unlocked", "reminder", "missed", "feedback", "pool"] as const;
-const NEW_CHILD: Draft = {
+const NEW_CHILD: ChildDraft = {
   name: "",
   color: null,
   icon: null,
@@ -101,22 +66,17 @@ function newKey(name: string, others: { key: string }[]): string {
 
 const shortTime = (time: string | null) => time?.slice(0, 5) ?? "";
 
-export class AdminCard extends TaskFormCard<AdminView, Sheet> {
-  static override styles = [styles, adminStyles];
-
+/** The part of the parents' card that sets everything up. */
+export abstract class SetupCard extends TaskFormCard<ParentView, Sheet> {
   static override properties = {
     ...TaskFormCard.properties,
-    _tab: { state: true },
     _uploading: { state: true },
   };
 
-  constructor() {
-    super(["_tab", "_looking"]);
-  }
-
-  protected readonly _command = "kinderarbeit/subscribe_admin";
-  private _tab: (typeof TABS)[number] = "children";
   private _uploading = false;
+
+  /** Start a task with what a template says. */
+  protected abstract _useTemplate(key: string, draft: TaskDraft): void;
 
   // Actions
 
@@ -141,11 +101,47 @@ export class AdminCard extends TaskFormCard<AdminView, Sheet> {
       this._sheet = { kind: "ledger", child, ...result.response };
   }
 
+  protected _editChild(child?: Child): void {
+    this._sheet = { kind: "child", child, draft: child ?? NEW_CHILD };
+  }
+
+  /** The settings aren't part of the view, because they are rarely needed. */
+  protected _openSettings(): void {
+    void this._once(async () => {
+      try {
+        const { settings, users, notify_targets: targets } =
+          await this.hass!.connection.sendMessagePromise<{
+            settings: Settings;
+            users: { id: string; name: string }[];
+            notify_targets: string[];
+          }>({ type: "kinderarbeit/get_settings" });
+        this._sheet = { kind: "settings", draft: settings, users, targets };
+      } catch (err) {
+        showToast(this, errorText(err));
+      }
+    });
+  }
+
+  private _saveSettings(settings: Settings): void {
+    void this._once(async () => {
+      this._failure = undefined;
+      try {
+        await this.hass!.connection.sendMessagePromise({
+          type: "kinderarbeit/save_settings",
+          settings,
+        });
+        this._close();
+      } catch (err) {
+        this._failure = errorText(err);
+      }
+    });
+  }
+
   private async _upload(event: Event): Promise<void> {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
     if (!file || this._uploading) return;
-    const { child } = this._sheet as Sheet & { kind: "child" };
+    const { child } = this._sheet as SheetOf<"child">;
     this._uploading = true;
     this._failure = undefined;
     try {
@@ -162,14 +158,10 @@ export class AdminCard extends TaskFormCard<AdminView, Sheet> {
     }
   }
 
-  protected _submitSheet(event: SubmitEvent): void {
-    event.preventDefault();
-    const sheet = this._sheet!;
-    const form = new FormData(event.target as HTMLFormElement);
-    const value = (name: string) => String(form.get(name) ?? "").trim();
-    const { templates, groups } = this._view!;
+  /** Save what was set up; returns false if the dialog is about something else. */
+  protected _submitSetup(sheet: Sheet): boolean {
     if (sheet.kind === "child") {
-      if (this._uploading) return;
+      if (this._uploading) return true;
       const { child, draft } = sheet;
       const { name, person, color, icon, picture, sound, confetti, notify, notices } = draft;
       this._finish("save_child", {
@@ -187,27 +179,16 @@ export class AdminCard extends TaskFormCard<AdminView, Sheet> {
       });
     } else if (sheet.kind === "template") {
       const { template, draft } = sheet;
-      if (!this._ready(draft)) return;
+      if (!this._ready(draft)) return true;
       this._finish("save_template", {
-        template: template?.key ?? newKey(draft.title, templates),
+        template: template?.key ?? newKey(draft.title, this._view!.templates),
         ...this._taskData(draft),
         // Whoever typed one and forgot to add it wants it, too.
         tags: this._withTag(sheet.tags, sheet.tag),
       });
-    } else if (sheet.kind === "group") {
-      if (!sheet.draft.length) {
-        this._failure = this._t("choose_one");
-        return;
-      }
-      const name = value("name");
-      this._finish("save_group", {
-        group: sheet.group?.key ?? newKey(name, groups),
-        name,
-        templates: sheet.draft,
-      });
     } else if (sheet.kind === "reward") {
       const { reward, draft } = sheet;
-      if (!this._complete(draft, PURCHASE)) return;
+      if (!this._complete(draft, PURCHASE)) return true;
       this._finish("save_reward", {
         ...(reward && { reward_id: reward.id }),
         title: draft.title.trim(),
@@ -222,41 +203,15 @@ export class AdminCard extends TaskFormCard<AdminView, Sheet> {
           .filter(({ id }) => draft.children.includes(id))
           .map((child) => child.device_id),
       });
-    } else if (sheet.kind === "delete") this._finish(sheet.action, sheet.data);
+    } else if (sheet.kind === "settings") this._saveSettings(sheet.draft);
+    else if (sheet.kind === "delete") this._finish(sheet.action, sheet.data);
+    else return false;
+    return true;
   }
 
   // Rendering
 
-  protected _content(view: AdminView) {
-    return html`<header>
-        <ha-icon icon="mdi:cog"></ha-icon>
-        <h2>${this._t("setup")}</h2>
-      </header>
-      <div class="tabs" role="tablist">
-        ${TABS.map(
-          (tab) => html`<button
-            role="tab"
-            aria-selected=${tab === this._tab}
-            @click=${() => {
-              this._tab = tab;
-            }}
-          >
-            ${this._t(tab)}<small>${view[tab].length}</small>
-          </button>`,
-        )}
-      </div>
-      <section role="tabpanel" aria-label=${this._t(this._tab)}>
-        ${this._tab === "children"
-          ? this._children(view)
-          : this._tab === "templates"
-            ? this._templates(view)
-            : this._tab === "groups"
-              ? this._groups(view)
-              : this._rewards(view)}
-      </section>`;
-  }
-
-  private _add(label: string, tap: () => void) {
+  protected _add(label: string, tap: () => void) {
     return html`<button class="wide" @click=${tap}>
       <ha-icon icon="mdi:plus"></ha-icon>${label}
     </button>`;
@@ -268,13 +223,8 @@ export class AdminCard extends TaskFormCard<AdminView, Sheet> {
     facts: unknown,
     end: unknown,
     tap: () => void,
-    kid?: Child,
   ) {
-    return html`<button
-      class=${kid ? "task colored" : "task"}
-      style=${kid ? styleMap({ "--kid": kidColor(kid) }) : nothing}
-      @click=${tap}
-    >
+    return html`<button class="task" @click=${tap}>
       ${start}<span class="what"><span>${title}</span>${facts}</span>${end}<ha-icon
         class="chevron"
         icon="mdi:chevron-right"
@@ -282,42 +232,11 @@ export class AdminCard extends TaskFormCard<AdminView, Sheet> {
     </button>`;
   }
 
-  private _children({ children, persons }: AdminView) {
-    return html`${children.length
-      ? html`<div class="tasks">
-          ${repeat(children, ({ id }) => id, (child) => {
-            const person = persons.find(({ entity_id: id }) => id === child.person);
-            return this._row(
-              this._face(child),
-              child.name,
-              html`<small
-                >${person
-                  ? this._t("linked", { name: person.name })
-                  : this._t("not_linked")}</small
-              >`,
-              this._amount(number(child.balance)),
-              () => {
-                this._sheet = { kind: "child", child, draft: child };
-              },
-              child,
-            );
-          })}
-        </div>`
-      : html`<p>${this._t("no_children_yet")}</p>`}
-    ${this._add(this._t("add_child"), () => {
-      this._sheet = { kind: "child", draft: NEW_CHILD };
-    })}
-    ${this.hass!.user?.is_admin
-      ? html`<a href="/config/integrations/integration/kinderarbeit">
-          <ha-icon icon="mdi:tune"></ha-icon>${this._t("family_settings")}
-        </a>`
-      : nothing}`;
-  }
-
-  private _templates({ templates }: AdminView) {
-    return html`${this._tagFilter(templates)}
+  protected _templates({ templates }: ParentView) {
+    return html`<p>${this._t("template_hint")}</p>
+    ${this._tagFilter(templates)}
     ${templates.length
-      ? html`<div class="tasks">
+      ? html`<div class="tasks list">
           ${repeat(this._found(templates), ({ key }) => key, (template) => {
             const { icon, title, mandatory, points, points_mode: mode, tags } = template;
             const facts = [
@@ -347,7 +266,7 @@ export class AdminCard extends TaskFormCard<AdminView, Sheet> {
             );
           })}
         </div>`
-      : html`<p>${this._t("no_templates")}</p>`}
+      : nothing}
     ${this._add(this._t("add_template"), () => {
       // It should show up where it was added.
       const tags = this._looking.length === 1 ? this._looking.filter(Boolean) : [];
@@ -355,35 +274,10 @@ export class AdminCard extends TaskFormCard<AdminView, Sheet> {
     })}`;
   }
 
-  private _groups({ groups, templates }: AdminView) {
-    const titles = new Map(templates.map(({ key, title }) => [key, title]));
-    return html`${groups.length
-      ? html`<div class="tasks">
-          ${repeat(groups, ({ key }) => key, (group) =>
-            this._row(
-              this._icon("mdi:playlist-star", group.name),
-              group.name,
-              html`<small
-                >${group.templates.map((key) => titles.get(key) ?? key).join(", ")}</small
-              >`,
-              nothing,
-              () => {
-                this._sheet = { kind: "group", group, draft: group.templates };
-              },
-            ),
-          )}
-        </div>`
-      : html`<p>${this._t(templates.length ? "no_groups" : "group_needs_templates")}</p>`}
-    ${templates.length
-      ? this._add(this._t("add_group"), () => {
-          this._sheet = { kind: "group", draft: [] };
-        })
-      : nothing}`;
-  }
-
-  private _rewards({ rewards, children }: AdminView) {
-    return html`${rewards.length
-      ? html`<div class="tasks">
+  protected _rewards({ rewards, children }: ParentView) {
+    return html`<p>${this._t("rewards_hint")}</p>
+    ${rewards.length
+      ? html`<div class="tasks list">
           ${repeat(rewards, ({ id }) => id, (reward) => {
             const names = children
               .filter(({ id }) => reward.children.includes(id))
@@ -399,7 +293,7 @@ export class AdminCard extends TaskFormCard<AdminView, Sheet> {
             );
           })}
         </div>`
-      : html`<p>${this._t("no_rewards")}</p>`}
+      : nothing}
     ${this._add(this._t("add_reward"), () => {
       this._sheet = {
         kind: "reward",
@@ -420,19 +314,20 @@ export class AdminCard extends TaskFormCard<AdminView, Sheet> {
 
   // Dialogs
 
-  protected _form(sheet: Sheet): [string, unknown] {
+  /** The title and the content of a dialog that sets something up. */
+  protected _setupForm(sheet: Sheet): [string, unknown] | undefined {
     switch (sheet.kind) {
       case "child":
         return this._childForm(sheet);
       case "template":
         return this._templateForm(sheet);
-      case "group":
-        return this._groupForm(sheet);
       case "reward":
         return this._rewardForm(sheet);
       case "ledger":
         return this._ledger(sheet);
-      default:
+      case "settings":
+        return this._settingsForm(sheet);
+      case "delete":
         return [
           this._t("delete_title", { title: sheet.title }),
           html`<p>${sheet.warning}</p>
@@ -443,6 +338,8 @@ export class AdminCard extends TaskFormCard<AdminView, Sheet> {
               <button class="solid danger">${this._t("delete")}</button>
             </div>`,
         ];
+      default:
+        return undefined;
     }
   }
 
@@ -458,10 +355,10 @@ export class AdminCard extends TaskFormCard<AdminView, Sheet> {
       : nothing;
   }
 
-  private _childForm(sheet: Sheet & { kind: "child" }): [string, unknown] {
+  private _childForm(sheet: SheetOf<"child">): [string, unknown] {
     const { child, draft } = sheet;
     const { children, persons, currency, notify_targets: targets } = this._view!;
-    const set = (change: Partial<Draft>) => {
+    const set = (change: Partial<ChildDraft>) => {
       this._sheet = { ...sheet, draft: { ...draft, ...change } };
     };
     const person = persons.find(({ entity_id: id }) => id === draft.person);
@@ -618,7 +515,7 @@ export class AdminCard extends TaskFormCard<AdminView, Sheet> {
     return html`<button type="button" class="chip" @click=${tap}>${label}</button>`;
   }
 
-  private _ledger(sheet: Sheet & { kind: "ledger" }): [string, unknown] {
+  private _ledger(sheet: SheetOf<"ledger">): [string, unknown] {
     const { child, balance, entries } = sheet;
     const currency = this._view!.currency.name;
     return [
@@ -660,7 +557,7 @@ export class AdminCard extends TaskFormCard<AdminView, Sheet> {
     return [...tags, allTags(this._view!.templates).find(same) ?? tag];
   }
 
-  private _tagFields(sheet: Sheet & { kind: "template" }) {
+  private _tagFields(sheet: SheetOf<"template">) {
     const { tags, tag } = sheet;
     const known = allTags(this._view!.templates);
     const add = () => {
@@ -703,7 +600,7 @@ export class AdminCard extends TaskFormCard<AdminView, Sheet> {
       </div>`;
   }
 
-  private _templateForm(sheet: Sheet & { kind: "template" }): [string, unknown] {
+  private _templateForm(sheet: SheetOf<"template">): [string, unknown] {
     const { template, draft } = sheet;
     const set = (change: Partial<TaskDraft>) => {
       this._sheet = { ...sheet, draft: { ...draft, ...change } };
@@ -720,6 +617,15 @@ export class AdminCard extends TaskFormCard<AdminView, Sheet> {
         ${this._keyHint(template?.key)}
         ${template ? html`<small>${this._t("key_update")}</small>` : nothing}
         ${template
+          ? html`<button
+              type="button"
+              class="wide"
+              @click=${() => this._useTemplate(template.key, draft)}
+            >
+              <ha-icon icon="mdi:playlist-plus"></ha-icon>${this._t("use_template")}
+            </button>`
+          : nothing}
+        ${template
           ? this._deleteButton(() =>
               this._deleteLater(template.title, this._t("delete_template"), "delete_template", {
                 template: template.key,
@@ -729,7 +635,7 @@ export class AdminCard extends TaskFormCard<AdminView, Sheet> {
     ];
   }
 
-  private _rewardForm(sheet: Sheet & { kind: "reward" }): [string, unknown] {
+  private _rewardForm(sheet: SheetOf<"reward">): [string, unknown] {
     const { reward, draft } = sheet;
     const { children } = this._view!;
     const set = (change: Partial<typeof draft>) => {
@@ -793,41 +699,74 @@ export class AdminCard extends TaskFormCard<AdminView, Sheet> {
     ];
   }
 
-  private _groupForm(sheet: Sheet & { kind: "group" }): [string, unknown] {
-    const { group, draft } = sheet;
+  private _settingsForm(sheet: SheetOf<"settings">): [string, unknown] {
+    const { draft, users, targets } = sheet;
+    const set = (change: Partial<Settings>) => {
+      this._sheet = { ...sheet, draft: { ...draft, ...change } };
+    };
+    const typed = (event: Event) => (event.target as HTMLInputElement).value;
+    const own = this.hass!.user?.id;
+    const number = (name: "pool_limit" | "reminder" | "photo_days", min: number, max: number) =>
+      html`<h4>${this._t(`set_${name}`)}</h4>
+        ${this._stepper(draft[name], min, (value) => set({ [name]: value }), {
+          max,
+          label: this._t(`set_${name}`),
+        })}
+        <small>${this._t(`set_${name}_hint`)}</small>`;
     return [
-      group?.name ?? this._t("add_group"),
+      this._t("settings"),
       html`<label
-          >${this._t("name")}
+          >${this._t("currency_name")}
           <input
-            name="name"
-            maxlength="100"
+            maxlength="30"
             required
             pattern=".*\\S.*"
-            value=${group?.name ?? ""}
+            .value=${draft.currency_name}
+            @input=${(event: Event) => set({ currency_name: typed(event) })}
           />
         </label>
-        <h4>${this._t("contains")}</h4>
-        <div class="chips">
-          ${this._view!.templates.map(({ key, title, icon }) =>
-            this._choice(
-              html`<ha-icon .icon=${icon ?? NO_ICON}></ha-icon>${title}`,
-              draft.includes(key),
-              () => {
-                this._sheet = { ...sheet, draft: toggled(draft, key) };
-              },
+        <label
+          >${this._t("currency_singular")}
+          <input
+            maxlength="30"
+            .value=${draft.currency_singular}
+            @input=${(event: Event) => set({ currency_singular: typed(event) })}
+          />
+          <small>${this._t("currency_singular_hint")}</small>
+        </label>
+        ${this._iconPicker(draft.currency_icon, (icon) =>
+          set({ currency_icon: icon ?? "mdi:star" }),
+        )}
+        <h4>${this._t("set_parents")}</h4>
+        ${users.length
+          ? html`<div class="chips">
+              ${users.map(({ id, name }) =>
+                this._choice(name, draft.parents.includes(id), () => {
+                  // Nobody locks themselves out.
+                  if (id !== own) set({ parents: toggled(draft.parents, id) });
+                }),
+              )}
+            </div>`
+          : nothing}
+        <small>${this._t(users.length ? "set_parents_hint" : "set_parents_none")}</small>
+        <h4>${this._t("parents_notify")}</h4>
+        <div class="chips scroll">
+          ${[...new Set([...draft.parents_notify, ...targets])].map((target) =>
+            this._choice(target, draft.parents_notify.includes(target), () =>
+              set({ parents_notify: toggled(draft.parents_notify, target) }),
             ),
           )}
         </div>
-        <button class="solid">${this._t("save")}</button>
-        ${this._keyHint(group?.key)}
-        ${group
-          ? this._deleteButton(() =>
-              this._deleteLater(group.name, this._t("delete_group"), "delete_group", {
-                group: group.key,
-              }),
-            )
-          : nothing}`,
+        <small>${this._t("parents_notify_hint")}</small>
+        ${draft.parents_notify.length
+          ? html`${this._check("parents_missed", draft.parents_missed, (on) =>
+              set({ parents_missed: on }),
+            )}
+            ${this._check("parents_pool", draft.parents_pool, (on) => set({ parents_pool: on }))}`
+          : nothing}
+        ${number("reminder", 0, 1440)} ${number("pool_limit", 1, 20)}
+        ${number("photo_days", 1, 30)}
+        <button class="solid">${this._t("save")}</button>`,
     ];
   }
 }

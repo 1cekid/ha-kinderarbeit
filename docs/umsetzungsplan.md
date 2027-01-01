@@ -30,7 +30,7 @@ Jede Phase endet mit etwas Benutzbarem. Grundlage ist die [Architektur](architek
 
 - [x] Kinder, Vorlagen und Gruppen verwalten
 - [x] Punktebuch ansehen
-- Funktionen können später zwischen Eltern- und Verwaltungskarte wandern oder in beiden stehen
+- Seit 0.40 Teil der Elternkarte. Gruppen sind durch Tags ersetzt, die Einstellungen der Integration stehen hinter dem Zahnrad
 
 **Fertig, wenn** niemand mehr YAML für Stammdaten braucht.
 
@@ -66,9 +66,12 @@ Jede Phase endet mit etwas Benutzbarem. Grundlage ist die [Architektur](architek
   - Nach einem Neustart verschwinden bisher nur offene Freigaben und Käufe von selbst
 - Blueprints entfernen, dafür ausführlichere Doku mit Beispielen für Skripte und Automationen zum Kopieren
   - Erst die Beispiele, dann entfernen: KI-Prüfung (Skript), Freigabe, Rückmeldung und Schwarzes Brett (Automationen)
-- Einfache Wochenzuweisung
+- Zeitplan direkt an der Vorlage, ohne Automation: Wochentage und für wen, z. B. „Mo–Fr für Kind A“. Deckt auch die einfache Wochenzuweisung ab
 - Hilfe holen: Kind ruft bei einer Aufgabe die Eltern
 - Themen je Kind (z. B. Weltraum statt Stempelkarte)
 - Kinder passen ihre Karte selbst an (Klang, Konfetti, Farbe, Bild)
-- „Ich hab noch was gemacht“ ohne Schreiben: Bilder zum Antippen, Foto oder Spracheingabe
+- „Ich hab noch was gemacht“ ablösen, damit Extras nicht ohne Absprache entstehen und Pflichtaufgaben liegen bleiben
+  - **Melden:** nur noch Kategorien, die Eltern anlegen, z. B. „Gute Note“. Keine freie Eingabe von Tätigkeiten
+  - **Beantragen:** Das Kind schlägt eine Extra-Aufgabe vor, **bevor** es anfängt. Eltern genehmigen oder lehnen ab und legen dabei Punkte, Frist usw. fest. Daraus wird eine gewöhnliche Aufgabe mit normaler Freigabe am Ende
+  - Offen: Dürfen Kinder beantragen, solange Pflichtaufgaben offen sind? Feste Punkte je Kategorie oder je Meldung entscheiden? Wie beantragt ein Kind, das noch nicht schreibt (Bilder, Foto, Spracheingabe)? Wie viele Anträge gleichzeitig?
 - Veröffentlichung

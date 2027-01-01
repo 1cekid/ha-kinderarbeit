@@ -1122,9 +1122,10 @@ export class ChildCard extends LitElement {
       purchase: "mdi:shopping",
       refund: "mdi:undo-variant",
     }[entry.type];
+    const praise = entry.note ? this._t("feedback") : undefined;
     const status = {
-      task: undefined,
-      request: undefined,
+      task: praise,
+      request: praise,
       manual: entry.title ? this._t(bonus) : undefined,
       penalty: this._t("missed"),
       missed: this._t("missed"),
@@ -1142,9 +1143,12 @@ export class ChildCard extends LitElement {
     const title = entry.title ?? this._t(bonus);
     const note = [status, entry.note].filter(Boolean).join(": ");
     const long = entry.note && entry.note.length > SHORT ? entry.note : undefined;
-    const short = long ? status : note;
+    // The button says it already.
+    const short = !long ? note : status === praise ? undefined : status;
+    // While it waits, the text is what the child wrote.
+    const answer = !!long && entry.type !== "waiting";
     const parts = [
-      long && { head: status ?? this._t("feedback"), text: long },
+      long && { head: status ?? this._t("feedback"), text: long, loud: answer },
       entry.description && { head: this._t("what_to_do"), text: entry.description, formatted: true },
     ].filter((part) => !!part);
     const worth =
@@ -1164,7 +1168,7 @@ export class ChildCard extends LitElement {
         ${title} ${short ? html`<small>${short}</small>` : nothing}
         <span class="foot">
           ${this._sortLine(entry)}
-          ${this._aboutButton(this._t("more_info"), { id: entry.id, title, sort: entry, parts })}
+          ${this._aboutButton(this._t(answer ? "feedback" : "more_info"), { id: entry.id, title, sort: entry, parts })}
         </span>
       </span>
       <b

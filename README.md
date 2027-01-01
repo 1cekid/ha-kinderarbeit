@@ -18,12 +18,12 @@ Benötigt Home Assistant 2026.12 oder neuer.
 
 ## Einrichten
 
-Füge einem Dashboard für Eltern die Karte **Kinderarbeit Verwaltung** hinzu (YAML: `type: custom:kinderarbeit-admin-card`). Damit richtest du alles ein:
+Füge einem Dashboard für Eltern die Karte **Kinderarbeit für Eltern** hinzu (YAML: `type: custom:kinderarbeit-parent-card`). Damit richtest du alles ein:
 
-- **Kinder:** Benutzer, Name, Foto oder Symbol, Farbe, Klang, Konfetti und Benachrichtigungen. Der verknüpfte Benutzer hat danach nur noch Kinderrechte. Hier stehen auch alle Buchungen.
-- **Vorlagen:** Aufgaben, die immer wieder vorkommen. Ihr Schlüssel für Automationen steht unten im Formular. Mit Tags (z. B. „Automatisch“, „Schwarzes Brett“) filterst du die Liste. Ein neues Tag tippst du einfach in der Vorlage ein, ein unbenutztes verschwindet von selbst.
+- **Kinder** (Stift neben dem Namen, neue darunter): Benutzer, Name, Foto oder Symbol, Farbe, Klang, Konfetti und Benachrichtigungen. Der verknüpfte Benutzer hat danach nur noch Kinderrechte. Hier stehen auch alle Buchungen.
+- **Vorlagen:** Muster für Aufgaben, die immer wieder vorkommen. Ihr Schlüssel für Automationen steht unten im Formular. Mit Tags (z. B. „Schulmorgen“, „Schwarzes Brett“) filterst du die Liste, und Automationen legen alle Vorlagen mit einem Tag auf einmal an. Ein neues Tag tippst du einfach in der Vorlage ein, ein unbenutztes verschwindet von selbst.
 - **Shop:** Belohnungen, die Kinder mit ihren Punkten kaufen, siehe [Shop](#shop).
-- **Gruppen:** Mehrere Vorlagen, die auf einmal angelegt werden, z. B. für den Schulmorgen.
+- **Einstellungen** (Zahnrad oben): was für die ganze Familie gilt, siehe unten.
 
 Das Formular einer Aufgabe ist in Abschnitte geteilt: Pflicht, Punkte, Zeiten und Reihenfolge, Schwarzes Brett, Freigabe und Foto. Zugeklappt zeigt jeder kurz, was eingestellt ist. Die Aktionen im Automationseditor sind genauso gegliedert, in YAML bleibt alles auf einer Ebene.
 
@@ -45,6 +45,7 @@ action: kinderarbeit.save_template
 data:
   template: bus
   title: Den Bus kriegen
+  tags: [Schulmorgen]
   mandatory: true
   points: 3
   deadline: "07:30"
@@ -52,29 +53,22 @@ data:
   approval: automatic
 ```
 
-```yaml
-# 3. Vorlagen zu einer Gruppe zusammenfassen
-action: kinderarbeit.save_group
-data:
-  group: schulmorgen
-  name: Schulmorgen
-  templates: [aufstehen, schulsachen, bus]
-```
+`save_template` ersetzt die vorhandene Vorlage komplett, auch ihre Tags. `save_child` ändert mit `device_id` nur die angegebenen Felder.
 
-`save_template` und `save_group` ersetzen den vorhandenen Eintrag komplett. `save_child` ändert mit `device_id` nur die angegebenen Felder.
+Hinter dem Zahnrad der Elternkarte:
 
-Unter **Einstellungen → Geräte & Dienste → Kinderarbeit → Konfigurieren**:
-
-| Option | Bedeutung |
+| Einstellung | Bedeutung |
 |---|---|
 | Name, Einzahl und Symbol der Punkte | Wie eure Währung heißt und aussieht, z. B. „Münzen“ und „Münze“. So steht und klingt es überall. Wird schon beim Einrichten abgefragt. |
-| Eltern ohne Adminrechte | Benutzer, die verwalten und freigeben dürfen. Admins dürfen das immer. |
-| Pool-Aufgaben gleichzeitig | Wie viele Pool-Aufgaben ein Kind gleichzeitig haben kann (Standard 2) |
+| Wer gehört zu den Eltern? | Benutzer ohne Adminrechte, die alles verwalten und freigeben dürfen, auch diese Einstellungen. Admins dürfen das immer. |
+| Aufgaben vom Schwarzen Brett gleichzeitig | Wie viele Pool-Aufgaben ein Kind gleichzeitig haben kann (Standard 2) |
 | Fotos löschen nach | Tage nach eurer Entscheidung (Standard 7, höchstens 30) |
-| Stimme | Liest auf der Kinderkarte vor. Ohne Angabe die erste Sprachausgabe von Home Assistant |
 | Eltern benachrichtigen über | Notify-Dienste, an die jede Freigabe geht |
 | Verpasste Pflichtaufgaben melden | Ob auch ihr davon erfahrt |
+| Abgelaufenes vom Schwarzen Brett melden | Ob ihr erfahrt, was dort niemand erledigt hat |
 | Erinnerung vor Fristende | Minuten vor jeder Frist, Standard 30, 0 schaltet sie ab. Ist am Schwarzen Brett weniger Zeit, kommt sie zur Hälfte |
+
+**Umstieg auf 0.40:** Die Karte „Kinderarbeit Verwaltung“ gibt es nicht mehr, entferne sie aus dem Dashboard. Gruppen sind jetzt Tags: Jede Vorlage hat den Namen ihrer Gruppen als Tag bekommen. In Automationen wird aus `create_group_tasks` mit `group: schulmorgen` die Aktion `create_tagged_tasks` mit dem Namen der Gruppe, z. B. `tag: Schulmorgen`.
 
 ## Beispiele
 
@@ -89,9 +83,9 @@ conditions:
     entity_id: binary_sensor.schultag
     state: "on"
 actions:
-  - action: kinderarbeit.create_group_tasks
+  - action: kinderarbeit.create_tagged_tasks
     data:
-      group: schulmorgen
+      tag: Schulmorgen
       device_id: <Gerät des Kindes>
       time_shift: "01:00"   # optional: alle Zeiten 1 Stunde später, "-00:30" ist früher
 ```
@@ -116,8 +110,8 @@ actions:
 
 Die Integration verschickt sie selbst, über jeden Notify-Dienst (`notify.…`):
 
-- **Eltern** (Optionen der Integration): alles, was eine Freigabe braucht, Käufe zum Einlösen, verpasste Pflichtaufgaben und Aufgaben, die am Schwarzen Brett abgelaufen sind. Die letzten beiden lassen sich abschalten.
-- **Kinder** (Verwaltungskarte, je Kind): neue Aufgaben, „Jetzt machbar“, Erinnerung vor Fristende, Verpasstes, Rückmeldung der Eltern, Schwarzes Brett. Jedes davon lässt sich abschalten.
+- **Eltern** (Einstellungen in der Elternkarte): alles, was eine Freigabe braucht, Käufe zum Einlösen, verpasste Pflichtaufgaben und Aufgaben, die am Schwarzen Brett abgelaufen sind. Die letzten beiden lassen sich abschalten.
+- **Kinder** (Elternkarte, Stift neben dem Namen): neue Aufgaben, „Jetzt machbar“, Erinnerung vor Fristende, Verpasstes, Rückmeldung der Eltern, Schwarzes Brett. Jedes davon lässt sich abschalten.
 
 Alle sind gleich aufgebaut. Der Titel ist immer „Kinderarbeit“, im Text steht, was passiert ist, worum es geht, die Punkte mit Vorzeichen und warum oder bis wann:
 
@@ -127,7 +121,7 @@ Alle sind gleich aufgebaut. Der Titel ist immer „Kinderarbeit“, im Text steh
 >
 > Genehmigt: Zimmer aufräumen · +5 Münzen · „Super!“ · Kontostand: 12 Münzen
 
-Beim Anlegen und Zuweisen lässt sich die Nachricht einzeln abschalten: in der Elternkarte mit „Kind benachrichtigen“, in Automationen mit `notify: false` bei `create_task`, `create_group_tasks` und `assign_task`. Eigene Automationen sehen das an `trigger.notify`. Eine Gruppe meldet sich nur einmal, mit allen Titeln.
+Beim Anlegen und Zuweisen lässt sich die Nachricht einzeln abschalten: in der Elternkarte mit „Kind benachrichtigen“, in Automationen mit `notify: false` bei `create_task`, `create_tagged_tasks` und `assign_task`. Eigene Automationen sehen das an `trigger.notify`. Was auf einmal angelegt wird, meldet sich nur einmal, mit allen Titeln.
 
 Knöpfe und das Verschwinden erledigter Nachrichten gibt es mit der Home-Assistant-App. Andere Dienste bekommen dieselben Daten (`tag`, `actions`) und können sie weiterreichen.
 
@@ -145,11 +139,11 @@ Eltern können direkt in der Benachrichtigung genehmigen oder mit „Nochmal“ 
 
 | Bereich | Aktionen |
 |---|---|
-| Aufgaben | `create_task`, `create_group_tasks`, `update_task`, `delete_task`, `assign_task` |
+| Aufgaben | `create_task`, `create_tagged_tasks`, `update_task`, `delete_task`, `assign_task` |
 | Für Kinder | `claim_task`, `release_task`, `submit_task`, `request_points` |
 | Freigabe | `approve_submission`, `reject_submission`, `escalate_submission` |
 | Punkte | `add_points` |
-| Stammdaten | `save_child`, `delete_child`, `save_template`, `delete_template`, `save_group`, `delete_group` |
+| Stammdaten | `save_child`, `delete_child`, `save_template`, `delete_template` |
 | Abfragen | `get_tasks`, `get_submissions`, `get_ledger`, `get_config` |
 
 Alle Felder sind in Home Assistant beschrieben. Zeiten wie `"18:00"` gelten für den Tag der Aufgabe.
@@ -200,7 +194,7 @@ Auf einem Dashboard die Karte **Kinderarbeit** hinzufügen (YAML: `type: custom:
 - **Kreise und Sterne unter dem Namen:** Kreise sind die Pflichtaufgaben von heute, Sterne alles Freiwillige, auch „Ich hab noch was gemacht“. Gelb ist erledigt, leer noch offen, gepunktet verpasst. Ab neun steht dort eine Zahl.
 - **Fotos:** Aufgaben mit „Nur mit Foto“ öffnen beim Abgeben die Kamera. Bei „Ich hab noch was gemacht“ geht ein Foto auch statt Text.
 - **Info:** Beschreibungen (auch mehrzeilig und mit Markdown) stehen hinter „Info“, auch bei gesperrten Aufgaben, am Schwarzen Brett und unter „Zuletzt“. „Muss“, „Tagesziel“ und „Schwarzes Brett“ stehen ebenfalls überall dabei. Kommt eine Aufgabe mit Begründung zurück, öffnet ein gelbes „Nochmal“ den Grund.
-- **Klang und Konfetti** stellen Eltern je Kind in der Verwaltungskarte ein.
+- **Klang und Konfetti** stellen Eltern je Kind in der Elternkarte ein.
 
 Die Karte wechselt mit dem Dashboard zwischen hellem und dunklem Design.
 
@@ -325,7 +319,7 @@ Eine Erinnerung für den ganzen Tag, z. B. „Nett zueinander sein“ (Feld `inf
 
 ## Shop
 
-Belohnungen legst du in der Verwaltungskarte unter **Shop** an: Name, Preis, für wen, auf Wunsch mit Skript und Freigabe. Sobald es eine gibt, öffnet das Kind den Shop mit einem Tipp auf seinen Punktestand.
+Belohnungen legst du in der Elternkarte unter **Shop** an: Name, Preis, für wen, auf Wunsch mit Skript und Freigabe. Sobald es eine gibt, öffnet das Kind den Shop mit einem Tipp auf seinen Punktestand.
 
 - **Mit Skript:** Es startet beim Kauf, bei „Erfordert Freigabe“ erst nach eurem Ja. Schlägt es fehl, landet der Kauf in der Elternkarte.
 - **Ohne Skript:** Der Kauf steht oben in der Elternkarte, bis ihr ihn als eingelöst abhakt.
@@ -366,11 +360,12 @@ Für Automationen gibt es die Auslöser „Etwas wurde gekauft“ und „Kauf ge
 
 ## Elternkarte
 
-Die Karte **Kinderarbeit für Eltern** (YAML: `type: custom:kinderarbeit-parent-card`) sehen nur Admins und eingetragene Eltern. Sie hat keine Einstellungen.
+Die Karte **Kinderarbeit für Eltern** (YAML: `type: custom:kinderarbeit-parent-card`) sehen nur Admins und eingetragene Eltern.
 
 - **Oben:** Was auf eine Entscheidung wartet. Punkte lassen sich vor dem Genehmigen ändern, beim Ablehnen wählst du „Nochmal machen“ oder „Endgültig ablehnen“. Auch ein abgelehntes „Ich hab noch was gemacht“ kommt als Aufgabe zum Kind zurück.
 - **Kinder:** Fortschritt und Punktestand, Punkte mit Grund buchen. Antippen zeigt die Aufgaben zum Abhaken, Weitergeben oder Löschen.
 - **Neue Aufgabe:** für ein oder mehrere Kinder oder das Schwarze Brett. Eine Vorlage füllt nur das Formular aus, alles lässt sich noch ändern.
+- **Vorlagen** und **Shop:** öffnen sich in der Karte. Aus einer Vorlage kannst du dort auch gleich eine Aufgabe anlegen.
 - **Aktivität** (eingeklappt): Die letzten sieben Tage aller Kinder, mit Auslöser (Benutzer, Automation oder Zeitablauf). Was zurück ans Kind ging, ist gelb, endgültig Abgelehntes rot. Genehmigungen lassen sich hier zurücknehmen.
 
 Was keine gewöhnliche Aufgabe ist, trägt eine Marke: **Pflicht**, **Brett** (vom Schwarzen Brett) oder **Extra** (vom Kind über „Ich hab noch was gemacht“ eingereicht).

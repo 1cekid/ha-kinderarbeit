@@ -57,7 +57,7 @@ from .model import (
 from .photos import async_purge_photos
 
 STORAGE_VERSION = 1
-STORAGE_MINOR_VERSION = 4
+STORAGE_MINOR_VERSION = 5
 SAVE_DELAY = 1
 
 type KinderarbeitConfigEntry = ConfigEntry[Manager]
@@ -108,6 +108,15 @@ def _convert_pool_times(task: dict[str, Any]) -> None:
         task["deadline"] = until.isoformat()
 
 
+def _groups_to_tags(data: dict[str, Any]) -> None:
+    """Tag the templates of each group with its name; there are no groups any more."""
+    for group in data.pop("groups", []):
+        for template in data["templates"]:
+            tags = template.setdefault("tags", [])
+            if template["key"] in group["templates"] and group["name"] not in tags:
+                tags.append(group["name"])
+
+
 class FamilyStore(Store[dict[str, Any]]):
     """Stores the family's data."""
 
@@ -128,6 +137,8 @@ class FamilyStore(Store[dict[str, Any]]):
                 _convert_end(spec)
             for task in old_data["tasks"]:
                 _convert_pool_times(task)
+        if old_major_version == 1 and old_minor_version < 5:
+            _groups_to_tags(old_data)
         return old_data
 
 

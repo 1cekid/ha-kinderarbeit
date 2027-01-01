@@ -109,18 +109,20 @@ async def test_template_tags(act: Act, anna: str) -> None:
     assert "tags" not in result["created"][0]
 
 
-async def test_templates_and_groups(act: Act, anna: str) -> None:
-    """Templates are linked when a group is created."""
-    await act("save_template", template="room", title="Room", deadline="18:00")
+async def test_tagged_tasks(act: Act, anna: str) -> None:
+    """Templates are linked when all with a tag are used."""
+    await act(
+        "save_template", template="room", title="Room", deadline="18:00", tags="Noon"
+    )
     await act(
         "save_template",
         template="play",
         title="Play",
         depends_on="room",
+        tags="Noon",
         claim_timeout={"minutes": 5},
     )
-    await act("save_group", group="noon", name="Noon", templates=["room", "play"])
-    result = await act("create_group_tasks", group="noon", device_id=anna)
+    result = await act("create_tagged_tasks", tag="noon", device_id=anna)
     room, play = result["created"]
     assert play["lock_reason"] == "dependencies"
     assert play["waits_for"] == [{"task_id": room["id"], "title": "Room"}]
@@ -128,7 +130,7 @@ async def test_templates_and_groups(act: Act, anna: str) -> None:
 
     result = await act("create_task", template="play", pool=True)
     assert result["dropped_dependencies"][0]["template"] == "room"
-    again = await act("create_group_tasks", group="noon", device_id=anna)
+    again = await act("create_tagged_tasks", tag="noon", device_id=anna)
     assert again["created"] == again["skipped"] == []
     assert [task["id"] for task in again["updated"]] == [room["id"], play["id"]]
     assert again["updated"][1]["waits_for"][0]["task_id"] == room["id"]
@@ -142,9 +144,8 @@ async def test_templates_and_groups(act: Act, anna: str) -> None:
     config = await act("get_config")
     assert [t["key"] for t in config["templates"]] == ["room", "play"]
     assert config["children"][0]["device_id"] == anna
-    await act("delete_group", group="noon")
     await act("delete_template", template="play")
-    assert (await act("get_config"))["groups"] == []
+    assert len((await act("get_config"))["templates"]) == 1
 
 
 async def test_points(act: Act, anna: str) -> None:

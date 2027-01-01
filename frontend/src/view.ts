@@ -149,7 +149,29 @@ export interface ParentView {
   pool: Task[];
   log: LogEntry[];
   templates: Template[];
+  rewards: Reward[];
+  persons: Person[];
+  /** Everything that can deliver a notification. */
+  notify_targets: string[];
   scripts: Script[];
+}
+
+/** What applies to the whole family. */
+export interface Settings {
+  currency_name: string;
+  /** Empty if it is like the name. */
+  currency_singular: string;
+  currency_icon: string;
+  /** The users that are parents without being admins. */
+  parents: string[];
+  parents_notify: string[];
+  parents_missed: boolean;
+  parents_pool: boolean;
+  pool_limit: number;
+  /** Days. */
+  photo_days: number;
+  /** Minutes. */
+  reminder: number;
 }
 
 /** A script of Home Assistant, with the action that starts it. */
@@ -159,9 +181,7 @@ export interface Script {
   action: string;
 }
 
-export interface Kid
-  extends Pick<ChildView, "balance" | "progress" | "tasks">,
-    Pick<ChildView["child"], "id" | "device_id" | "name" | "color" | "icon" | "picture"> {}
+export type Kid = Child & Pick<ChildView, "progress" | "tasks">;
 
 export interface Approval {
   id: string;
@@ -208,19 +228,6 @@ export interface LogEntry extends Entry {
   actor: Actor | null;
   can_repeat: boolean;
   deadline: string | null;
-}
-
-/** What `kinderarbeit/subscribe_admin` sends. */
-export interface AdminView {
-  currency: ChildView["currency"];
-  children: Child[];
-  persons: Person[];
-  /** Everything that can deliver a notification. */
-  notify_targets: string[];
-  templates: Template[];
-  groups: Group[];
-  rewards: Reward[];
-  scripts: Script[];
 }
 
 export interface Reward extends Offer {
@@ -286,14 +293,8 @@ export interface TaskDraft {
 
 export interface Template extends TaskDraft {
   key: string;
-  /** Only to find it again. */
+  /** To find it again, and to use several at once. */
   tags: string[];
-}
-
-export interface Group {
-  key: string;
-  name: string;
-  templates: string[];
 }
 
 /** A line of what `kinderarbeit.get_ledger` returns. */

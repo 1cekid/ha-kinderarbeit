@@ -8,12 +8,14 @@ import { showToast } from "./ha";
 import { markdown } from "./markdown";
 import { styles } from "./parent-card-styles";
 import { progressMarks, progressStyles, progressText } from "./progress";
-import { NEW_TASK, TaskFormCard, toggled } from "./task-form";
+import { setupStyles } from "./setup-card-styles";
+import { SetupCard } from "./setup-card";
+import type { Sheet, SheetOf } from "./sheet";
+import { NEW_TASK, toggled } from "./task-form";
 import type {
   Actor,
   Approval,
   Kid,
-  Kind,
   LogEntry,
   ParentView,
   Purchase,
@@ -21,51 +23,18 @@ import type {
   TaskDraft,
 } from "./view";
 
-/** What the dialog is about. */
-type Sheet =
-  | { kind: "points"; kid: Kid; points: number; take: boolean }
-  | {
-      kind: "new";
-      targets: string[];
-      /** The template that filled in the form. */
-      template?: string;
-      draft: TaskDraft;
-      /** Children get a message. */
-      notify: boolean;
-    }
-  | { kind: "task"; task: Task; kid?: Kid; notify?: boolean }
-  | { kind: "photo"; title: string; path: string }
-  | {
-      kind: "refund";
-      id: string;
-      title: string;
-      price: number;
-      kid?: Kid;
-      /** It wasn't agreed to yet. */
-      pending: boolean;
-    }
-  | {
-      kind: "reject";
-      id: string;
-      title: string;
-      work: Kind | null;
-      /** An approval is taken back, instead of never given. */
-      revoke: boolean;
-      /** A deleted task can't be done again. */
-      canRepeat: boolean;
-      /** The deadline has passed, so doing it again needs a new one. */
-      late: boolean;
-      /** The child gets no second try. */
-      final: boolean;
-    };
+/** What the card shows; the first page is what matters every day. */
+type Page = "home" | "templates" | "rewards";
 
 const POOL = "pool";
 const NO_ICON = "mdi:clipboard-check-outline";
 const LOG_STEP = 8;
-export class ParentCard extends TaskFormCard<ParentView, Sheet> {
-  static override styles = [styles, progressStyles];
+export class ParentCard extends SetupCard {
+  static override styles = [styles, setupStyles, progressStyles];
 
   static override properties = {
+    ...SetupCard.properties,
+    _page: { state: true },
     _open: { state: true },
     _logOpen: { state: true },
     _shown: { state: true },
@@ -74,10 +43,13 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
   };
 
   constructor() {
-    super(["_open", "_logOpen", "_shown", "_changed", "_comments", "_looking"]);
+    super(["_page", "_open", "_logOpen", "_shown", "_changed", "_comments", "_looking"]);
   }
 
   protected readonly _command = "kinderarbeit/subscribe_parent";
+  private _page: Page = "home";
+  /** Where the first page was left. */
+  private _left = 0;
   /** The child, or the notice board, whose tasks are shown. */
   private _open?: string;
   private _logOpen = false;
@@ -88,6 +60,14 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
   private _comments: Record<string, string> = {};
 
   // Actions
+
+  private async _go(page: Page): Promise<void> {
+    if (this._page === "home") this._left = window.scrollY;
+    this._page = page;
+    await this.updateComplete;
+    if (page === "home") window.scrollTo(0, this._left);
+    else if (this.getBoundingClientRect().top < 0) this.scrollIntoView();
+  }
 
   private _approve(approvals: Approval[]): void {
     void this._once(async () => {
@@ -114,7 +94,7 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
       deadline,
       canRepeat,
       revoke,
-    }: Pick<Sheet & { kind: "reject" }, "work" | "canRepeat" | "revoke"> & {
+    }: Pick<SheetOf<"reject">, "work" | "canRepeat" | "revoke"> & {
       deadline: string | null;
     },
   ): void {
@@ -170,7 +150,7 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
       .map(([key, title]) => ({ key, title }));
   }
 
-  private _create(sheet: Sheet & { kind: "new" }): void {
+  private _create(sheet: SheetOf<"new">): void {
     const { targets, template, draft, notify } = sheet;
     if (!targets.length) {
       this._failure = this._t("choose_target");
@@ -215,6 +195,7 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
   protected _submitSheet(event: SubmitEvent): void {
     event.preventDefault();
     const sheet = this._sheet!;
+    if (this._submitSetup(sheet)) return;
     const form = new FormData(event.target as HTMLFormElement);
     const value = (name: string) => String(form.get(name) ?? "").trim();
     const optional = (name: string, as = name) => value(name) && { [as]: value(name) };
@@ -235,7 +216,7 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
     else if (sheet.kind === "refund")
       this._finish("refund_purchase", { purchase_id: sheet.id, ...optional("reason") });
     else if (sheet.kind === "new") this._create(sheet);
-    else
+    else if (sheet.kind === "task")
       this._finish("update_task", {
         task_id: sheet.task.id,
         deadline: value("deadline"),
@@ -245,6 +226,19 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
   // Rendering
 
   protected _content(view: ParentView) {
+    if (this._page === "home") return this._home(view);
+    return html`<header>
+        <button aria-label=${this._t("back")} @click=${() => this._go("home")}>
+          <ha-icon icon="mdi:arrow-left"></ha-icon>
+        </button>
+        <h2>${this._t(this._page)}</h2>
+      </header>
+      <section>
+        ${this._page === "templates" ? this._templates(view) : this._rewards(view)}
+      </section>`;
+  }
+
+  private _home(view: ParentView) {
     // An automation decides on the others, unless it is stuck.
     const asked = view.approvals.filter((approval) => approval.asked);
     const waiting = asked.length + view.purchases.length;
@@ -252,6 +246,9 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
         <ha-icon icon="mdi:shield-account"></ha-icon>
         <h2>${this._t("parents")}</h2>
         ${waiting ? html`<span class="count">${waiting}</span>` : nothing}
+        <button aria-label=${this._t("settings")} @click=${this._openSettings}>
+          <ha-icon icon="mdi:cog"></ha-icon>
+        </button>
       </header>
       <section class="urgent">
         ${waiting
@@ -278,13 +275,22 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
         <h3>${this._t("children")}</h3>
         ${view.children.length
           ? repeat(view.children, ({ id }) => id, (kid) => this._kid(kid))
-          : html`<p>${this._t("no_children")}</p>`}
+          : html`<p>${this._t("no_children_yet")}</p>`}
+        ${this._add(this._t("add_child"), () => this._editChild())}
         ${view.children.length
           ? html`${this._board(view.pool)}
-              <button class="wide" @click=${this._newTask}>
+              <button class="solid" @click=${this._newTask}>
                 <ha-icon icon="mdi:playlist-plus"></ha-icon>${this._t("new_task")}
               </button>`
           : nothing}
+        <div class="pair">
+          <button class="wide" @click=${() => this._go("templates")}>
+            <ha-icon icon="mdi:content-copy"></ha-icon>${this._t("templates")}
+          </button>
+          <button class="wide" @click=${() => this._go("rewards")}>
+            <ha-icon icon="mdi:storefront"></ha-icon>${this._t("rewards")}
+          </button>
+        </div>
       </section>
       <section>
         <button
@@ -470,22 +476,33 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
   private _kid(kid: Kid) {
     const open = this._open === kid.id;
     return html`<div class="kid" style=${styleMap({ "--kid": kidColor(kid) })}>
-      <button
-        class="row colored"
-        aria-expanded=${open}
-        @click=${() => this._toggle(kid.id)}
-      >
+      <div class="row colored">
         ${this._face(kid)}
         <span class="what">
-          <b>${kid.name}</b>
+          <span class="name"
+            ><b>${kid.name}</b
+            ><button
+              class="edit"
+              aria-label=${this._t("edit_child", { name: kid.name })}
+              @click=${() => this._editChild(kid)}
+            >
+              <ha-icon icon="mdi:pencil"></ha-icon></button
+          ></span>
           <small>${progressText(this._t, kid.progress) || this._t("no_tasks")}</small>
           ${progressMarks(this._t, kid.progress)}
         </span>
         <span class=${classMap({ balance: true, debt: kid.balance < 0 })}
           >${this._amount(number(kid.balance))}</span
         >
-        <ha-icon class="chevron" icon="mdi:chevron-down"></ha-icon>
-      </button>
+        <button
+          class="open"
+          aria-label=${kid.name}
+          aria-expanded=${open}
+          @click=${() => this._toggle(kid.id)}
+        >
+          <ha-icon class="chevron" icon="mdi:chevron-down"></ha-icon>
+        </button>
+      </div>
       ${open ? this._tasks(kid.tasks, kid) : nothing}
       <div class="controls">
         <button
@@ -497,6 +514,11 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
         </button>
       </div>
     </div>`;
+  }
+
+  protected _useTemplate(template: string, draft: TaskDraft): void {
+    this._newTask();
+    this._sheet = { ...(this._sheet as SheetOf<"new">), template, draft };
   }
 
   private _newTask(): void {
@@ -605,9 +627,10 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
     const bonus = this._t(entry.points < 0 ? "deduction" : "bonus");
     const outcome =
       entry.again === null ? undefined : this._t(entry.again ? "given_back" : "refused");
+    const praise = entry.note ? this._t("feedback") : undefined;
     const status = {
-      task: undefined,
-      request: undefined,
+      task: praise,
+      request: praise,
       manual: entry.title ? bonus : undefined,
       penalty: this._t("missed"),
       missed: this._t("missed"),
@@ -715,6 +738,10 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
   // Dialogs
 
   protected _form(sheet: Sheet): [string, unknown] {
+    return this._setupForm(sheet) ?? this._workForm(sheet);
+  }
+
+  private _workForm(sheet: Sheet): [string, unknown] {
     switch (sheet.kind) {
       case "points":
         return this._pointsForm(sheet);
@@ -735,11 +762,11 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
       case "refund":
         return this._refundForm(sheet);
       default:
-        return this._rejectForm(sheet);
+        return this._rejectForm(sheet as SheetOf<"reject">);
     }
   }
 
-  private _pointsForm(sheet: Sheet & { kind: "points" }): [string, unknown] {
+  private _pointsForm(sheet: SheetOf<"points">): [string, unknown] {
     const set = (change: Partial<typeof sheet>) => {
       this._sheet = { ...sheet, ...change };
     };
@@ -775,7 +802,7 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
     ];
   }
 
-  private _newForm(sheet: Sheet & { kind: "new" }): [string, unknown] {
+  private _newForm(sheet: SheetOf<"new">): [string, unknown] {
     const { children, templates } = this._view!;
     const { targets, draft } = sheet;
     const set = (change: Partial<typeof sheet>) => {
@@ -828,7 +855,7 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
     ];
   }
 
-  private _taskForm(sheet: Sheet & { kind: "task" }): [string, unknown] {
+  private _taskForm(sheet: SheetOf<"task">): [string, unknown] {
     const { task, kid, notify = true } = sheet;
     const missed = task.lock_reason === "missed";
     const others = this._view!.children.filter((other) => other.id !== kid?.id);
@@ -882,7 +909,7 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
     ];
   }
 
-  private _refundForm(sheet: Sheet & { kind: "refund" }): [string, unknown] {
+  private _refundForm(sheet: SheetOf<"refund">): [string, unknown] {
     const { title, price, kid, pending } = sheet;
     return [
       this._t(pending ? "reject_final_title" : "refund_title", { title }),
@@ -897,7 +924,7 @@ export class ParentCard extends TaskFormCard<ParentView, Sheet> {
     ];
   }
 
-  private _rejectForm(sheet: Sheet & { kind: "reject" }): [string, unknown] {
+  private _rejectForm(sheet: SheetOf<"reject">): [string, unknown] {
     const suggest = (text: string) =>
       html`<button
         type="button"

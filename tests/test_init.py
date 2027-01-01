@@ -26,6 +26,7 @@ from custom_components.kinderarbeit.model import (
     SubmissionStatus,
     Task,
     TaskStatus,
+    Template,
 )
 
 from .conftest import Act
@@ -174,6 +175,29 @@ async def test_new_ends_and_pool_times(
     assert tasks["pool"].pool_until == now + timedelta(hours=2)
     assert tasks["pool"].deadline is None
     assert tasks["own"].deadline == now + timedelta(minutes=10)
+
+
+async def test_groups_become_tags(
+    hass: HomeAssistant, hass_storage: dict[str, Any]
+) -> None:
+    """The templates of a group are tagged with its name."""
+    templates = {
+        key: Template(key=key, title=key, tags=tags)
+        for key, tags in (("bed", ["Early"]), ("bus", ["Out"]), ("nap", []))
+    }
+    data = Data(templates=templates).as_dict()
+    del data["templates"][1]["tags"]
+    data["groups"] = [
+        {"key": "a", "name": "Early", "templates": ["bed", "bus"]},
+        {"key": "b", "name": "School", "templates": ["bus"]},
+    ]
+    hass_storage[DOMAIN] = {"version": 1, "minor_version": 4, "data": data}
+    entry = MockConfigEntry(domain=DOMAIN)
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    stored = entry.runtime_data.engine.data.templates
+    tags = {key: template.tags for key, template in stored.items()}
+    assert tags == {"bed": ["Early"], "bus": ["Early", "School"], "nap": []}
 
 
 async def test_remove_device(
