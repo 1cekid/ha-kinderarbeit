@@ -18,7 +18,6 @@ from pytest_homeassistant.common import (
 )
 
 from custom_components.kinderarbeit.websocket import (
-    ws_subscribe_admin,
     ws_subscribe_child,
     ws_subscribe_parent,
 )
@@ -45,7 +44,6 @@ class Card:
         {
             "child": ws_subscribe_child,
             "parent": ws_subscribe_parent,
-            "admin": ws_subscribe_admin,
         }[kind](
             hass,
             self.connection,
@@ -512,7 +510,7 @@ async def test_log_tells_who_and_what(
     assert Card(hass, parent, "parent").view["log"][0]["actor"] is None
 
 
-async def test_admin_view(
+async def test_setup_view(
     hass: HomeAssistant, act: Act, anna: str, parent: MockUser
 ) -> None:
     """Parents see everything they can set up, children nothing."""
@@ -523,22 +521,20 @@ async def test_admin_view(
         {"user_id": child.id, "friendly_name": "Anna M.", "entity_picture": "/a.jpg"},
     )
     hass.states.async_set("person.gran", "home", {"friendly_name": "Gran"})
-    card = Card(hass, parent, "admin")
+    card = Card(hass, parent, "parent")
     assert card.view["children"][0]["person"] is None
     assert card.view["persons"] == [
         {"entity_id": "person.anna", "name": "Anna M.", "picture": "/a.jpg"}
     ]
     await act("save_child", device_id=anna, person="person.anna", sound="magic")
     await act("save_template", template="bed", title="Bed", deadline="07:00")
-    await act("save_group", group="early", name="Early", templates=["bed"])
     [shown] = card.view["children"]
     assert (shown["person"], shown["sound"]) == ("person.anna", "magic")
     assert "user_id" not in shown
     assert card.view["templates"][0]["deadline"] == "07:00:00"
-    assert card.view["groups"][0]["templates"] == ["bed"]
 
     with pytest.raises(Unauthorized):
-        Card(hass, child, "admin")
+        Card(hass, child, "parent")
 
 
 async def test_reference(

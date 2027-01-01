@@ -36,8 +36,8 @@
         "creation": "mdi:bell-outline"
       }
     },
-    "create_group_tasks": {
-      "service": "mdi:playlist-star"
+    "create_tagged_tasks": {
+      "service": "mdi:tag-plus"
     },
     "update_task": {
       "service": "mdi:playlist-edit",
@@ -99,12 +99,6 @@
     },
     "delete_template": {
       "service": "mdi:delete"
-    },
-    "save_group": {
-      "service": "mdi:content-save-all"
-    },
-    "delete_group": {
-      "service": "mdi:delete-sweep"
     },
     "get_tasks": {
       "service": "mdi:format-list-checks"

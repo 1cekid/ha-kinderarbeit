@@ -1,7 +1,7 @@
 /** The part of Home Assistant's `hass` object the cards use. */
 export interface Hass {
   language: string;
-  user?: { is_admin: boolean };
+  user?: { id: string; is_admin: boolean };
   config: { time_zone: string };
   themes?: { darkMode?: boolean };
   devices?: Record<string, Device | undefined>;

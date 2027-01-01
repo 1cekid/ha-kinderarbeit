@@ -18,7 +18,6 @@ from .model import (
     Approval,
     Child,
     Data,
-    Group,
     LedgerEntry,
     LedgerKind,
     OnDeadline,
@@ -67,7 +66,7 @@ class EngineEvent:
 
 @dataclass(slots=True)
 class CreateResult:
-    """What came out of creating tasks from a template or group."""
+    """What came out of creating tasks from templates."""
 
     created: list[Task] = field(default_factory=list)
     # Tasks that were still open and got the values of today.
@@ -118,9 +117,17 @@ class Engine:
         """Return a template."""
         return self._get(self.data.templates, key, "template_not_found")
 
-    def group(self, key: str) -> Group:
-        """Return a group."""
-        return self._get(self.data.groups, key, "group_not_found")
+    def tagged(self, tag: str) -> list[str]:
+        """Return the keys of the templates with a tag."""
+        wanted = tag.casefold()
+        keys = [
+            template.key
+            for template in self.data.templates.values()
+            if any(other.casefold() == wanted for other in template.tags)
+        ]
+        if not keys:
+            raise EngineError("tag_not_found", tag=tag)
+        return keys
 
     def task(self, task_id: str) -> Task:
         """Return a task."""
@@ -259,7 +266,7 @@ class Engine:
             if since is None or submission.created_at >= since
         ]
 
-    # Children, templates and groups
+    # Children and templates
 
     def save_child(self, child_id: str | None, changes: dict[str, Any]) -> Child:
         """Add a child, or change the given fields of one."""
@@ -317,22 +324,10 @@ class Engine:
     def delete_template(self, key: str) -> None:
         """Remove a template nothing refers to."""
         self.template(key)
-        users = [g.name for g in self.data.groups.values() if key in g.templates]
-        users += [t.title for t in self.data.templates.values() if key in t.depends_on]
+        users = [t.title for t in self.data.templates.values() if key in t.depends_on]
         if users:
             raise EngineError("template_in_use", users=", ".join(users))
         del self.data.templates[key]
-
-    def save_group(self, group: Group) -> None:
-        """Add or replace a group."""
-        for key in group.templates:
-            self.template(key)
-        self.data.groups[group.key] = group
-
-    def delete_group(self, key: str) -> None:
-        """Remove a group; its templates stay."""
-        self.group(key)
-        del self.data.groups[key]
 
     def save_reward(self, reward_id: str | None, changes: dict[str, Any]) -> Reward:
         """Add a reward, or change the given fields of one."""
@@ -410,21 +405,21 @@ class Engine:
         self._add_tasks(now, [task], result, resolve=explicit is None, notify=notify)
         return result
 
-    def create_group(
+    def create_tagged(
         self,
         now: datetime,
         *,
-        group_key: str,
+        tag: str,
         child_id: str | None,
         day: date | None = None,
         time_shift: timedelta = timedelta(),
         notify: bool = True,
         refresh: bool = False,
     ) -> CreateResult:
-        """Create the tasks of a group that make sense right now."""
+        """Create tasks from all templates with a tag, if they make sense right now."""
         result = CreateResult()
         tasks: list[Task] = []
-        for key in self.group(group_key).templates:
+        for key in self.tagged(tag):
             try:
                 task = self._new_task(now, key, child_id, day, {}, shift=time_shift)
             except EngineError as err:

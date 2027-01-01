@@ -30,7 +30,7 @@ Jede Phase endet mit etwas Benutzbarem. Grundlage ist die [Architektur](architek
 
 - [x] Kinder, Vorlagen und Gruppen verwalten
 - [x] Punktebuch ansehen
-- Funktionen können später zwischen Eltern- und Verwaltungskarte wandern oder in beiden stehen
+- Seit 0.40 Teil der Elternkarte. Gruppen sind durch Tags ersetzt, die Einstellungen der Integration stehen hinter dem Zahnrad
 
 **Fertig, wenn** niemand mehr YAML für Stammdaten braucht.
 

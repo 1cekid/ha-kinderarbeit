@@ -128,13 +128,17 @@ async def test_new_tasks_and_reminder(
     phones: Phones,
     freezer: FrozenDateTimeFactory,
 ) -> None:
-    """A group is one message; the reminder takes the place of the first one."""
+    """Tasks made at once are one message; the reminder takes the place of the first one."""
     await act(
-        "save_template", template="bed", title="Bed", deadline="07:00", mandatory=True
+        "save_template",
+        template="bed",
+        title="Bed",
+        deadline="07:00",
+        mandatory=True,
+        tags="Day",
     )
-    await act("save_template", template="bag", title="Bag")
-    await act("save_group", group="day", name="Day", templates=["bed", "bag"])
-    result = await act("create_group_tasks", group="day", device_id=anna)
+    await act("save_template", template="bag", title="Bag", tags="Day")
+    result = await act("create_tagged_tasks", tag="day", device_id=anna)
     [message] = phones.take("mobile_app_anna")
     assert message["message"] == (
         "2 new tasks:\n• Bed · Mandatory · until 07:00\n• Bag"
@@ -257,10 +261,9 @@ async def test_pool_expired(
 
 async def test_quiet(act: Act, anna: str, ben: str, phones: Phones) -> None:
     """Whoever creates or assigns tasks decides if children hear about it."""
-    await act("save_template", template="bed", title="Bed")
-    await act("save_group", group="day", name="Day", templates=["bed"])
+    await act("save_template", template="bed", title="Bed", tags="Day")
     quiet = {"notify": False}
-    await act("create_group_tasks", group="day", device_id=anna, **quiet)
+    await act("create_tagged_tasks", tag="day", device_id=anna, **quiet)
     [task] = (await act("create_task", device_id=anna, title="Room", **quiet))[
         "created"
     ]

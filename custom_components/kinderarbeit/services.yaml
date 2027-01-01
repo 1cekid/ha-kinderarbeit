@@ -156,11 +156,11 @@ create_task:
           selector:
             boolean:
 
-create_group_tasks:
+create_tagged_tasks:
   fields:
-    group:
+    tag:
       required: true
-      example: school_morning
+      example: School morning
       selector:
         text:
     device_id:
@@ -707,31 +707,6 @@ delete_template:
     template:
       required: true
       example: tidy_room
-      selector:
-        text:
-
-save_group:
-  fields:
-    group:
-      required: true
-      example: school_morning
-      selector:
-        text:
-    name:
-      required: true
-      selector:
-        text:
-    templates:
-      required: true
-      selector:
-        text:
-          multiple: true
-
-delete_group:
-  fields:
-    group:
-      required: true
-      example: school_morning
       selector:
         text:
 

@@ -13,7 +13,6 @@ from custom_components.kinderarbeit.model import (
     Approval,
     Child,
     Data,
-    Group,
     LedgerKind,
     OnDeadline,
     PointsMode,
@@ -162,12 +161,17 @@ def test_reminder(engine: Engine) -> None:
 
 
 def test_time_shift(engine: Engine) -> None:
-    """All times of a group move together, even out of the past."""
+    """All times move together, even out of the past."""
     engine.save_template(
-        Template(key="bed", title="Bed", available_from=time(5), deadline=time(5, 30))
+        Template(
+            key="bed",
+            title="Bed",
+            tags=["Morning"],
+            available_from=time(5),
+            deadline=time(5, 30),
+        )
     )
-    engine.save_group(Group(key="morning", name="Morning", templates=["bed"]))
-    create = partial(engine.create_group, NOW, group_key="morning", child_id="anna")
+    create = partial(engine.create_tagged, NOW, tag="morning", child_id="anna")
     assert create().skipped == [("bed", "deadline_passed")]
     [task] = create(time_shift=timedelta(hours=1, minutes=30)).created
     assert (task.available_from, task.deadline) == (at(6, 30), at(7))
@@ -652,48 +656,43 @@ def _school_morning(engine: Engine) -> None:
         "pack": {"depends_on": ["wake_up"], "points": 2},
         "bus": {"depends_on": ["pack"], "deadline": time(7, 30)},
     }.items():
-        engine.save_template(Template(key=key, title=key, **changes))
-    engine.save_group(
-        Group(key="school", name="School", templates=["bus", "pack", "wake_up"])
-    )
+        engine.save_template(Template(key=key, title=key, tags=["School"], **changes))
 
 
-def test_group(engine: Engine) -> None:
-    """A group creates its tasks, linked to each other."""
+def test_tagged(engine: Engine) -> None:
+    """All templates with a tag become tasks, linked to each other."""
     _school_morning(engine)
-    result = engine.create_group(NOW, group_key="school", child_id="anna")
-    bus, pack, wake_up = result.created
+    result = engine.create_tagged(NOW, tag="school", child_id="anna")
+    wake_up, pack, bus = result.created
     assert bus.depends_on == [pack.id]
     assert pack.depends_on == [wake_up.id]
     assert bus.deadline == at(7, 30)
     assert result.skipped == result.dropped == []
 
     # A second time they are linked among themselves.
-    again = engine.create_group(NOW, group_key="school", child_id="anna")
+    again = engine.create_tagged(NOW, tag="school", child_id="anna")
     assert again.skipped == []
-    assert again.created[0].depends_on == [again.created[1].id]
-    assert again.created[1].depends_on == [again.created[2].id]
+    assert again.created[2].depends_on == [again.created[1].id]
+    assert again.created[1].depends_on == [again.created[0].id]
 
 
-def test_group_later(engine: Engine) -> None:
+def test_tagged_later(engine: Engine) -> None:
     """Tasks that are too late are left out, for another day they are not."""
     _school_morning(engine)
-    result = engine.create_group(at(7), group_key="school", child_id="anna")
+    result = engine.create_tagged(at(7), tag="school", child_id="anna")
     assert result.skipped == [("wake_up", "deadline_passed")]
     [(task, key)] = result.dropped
     assert (task.template, key) == ("pack", "wake_up")
     tomorrow = TODAY + timedelta(days=1)
-    result = engine.create_group(
-        at(20), group_key="school", child_id="anna", day=tomorrow
-    )
-    assert result.created[0].deadline == at(7, 30, days=1)
+    result = engine.create_tagged(at(20), tag="school", child_id="anna", day=tomorrow)
+    assert result.created[-1].deadline == at(7, 30, days=1)
     assert result.created[0] not in engine.open_tasks("anna", at(20))
 
 
-def test_group_in_pool(engine: Engine) -> None:
+def test_tagged_in_pool(engine: Engine) -> None:
     """Pool tasks can't depend on anything."""
     _school_morning(engine)
-    result = engine.create_group(NOW, group_key="school", child_id=None)
+    result = engine.create_tagged(NOW, tag="school", child_id=None)
     assert all(task.depends_on == [] for task in result.created)
     assert len(result.dropped) == 2
 
@@ -757,10 +756,9 @@ def test_template_rules(engine: Engine) -> None:
             Template(key="new", title="New", available_from=time(9), deadline=time(8))
         )
     with error("template_not_found"):
-        engine.save_group(Group(key="new", name="New", templates=["nope"]))
-    with error("template_in_use"):
-        engine.delete_template("bus")
-    engine.delete_group("school")
+        engine.create_task(NOW, template_key="nope", child_id="anna", changes={})
+    with error("tag_not_found"):
+        engine.tagged("nope")
     with error("template_in_use"):
         engine.delete_template("pack")
     engine.delete_template("bus")
@@ -811,7 +809,7 @@ def test_cleanup(engine: Engine) -> None:
 def test_data_survives_storage(engine: Engine) -> None:
     """What is stored can be read again."""
     _school_morning(engine)
-    engine.create_group(NOW, group_key="school", child_id="anna")
+    engine.create_tagged(NOW, tag="school", child_id="anna")
     engine.process(at(6, 30))
     engine.request_points(NOW, "anna", "Please", 1)
     engine.add_points(NOW, "anna", 5, "Gift")

@@ -38,11 +38,18 @@ async def test_school_morning(
     hass: HomeAssistant, act: Act, anna: str, freezer: FrozenDateTimeFactory
 ) -> None:
     """Automations create the morning and check whether Anna got the bus."""
-    await act("save_template", template="wake_up", title="Wake up", mandatory=True)
+    await act(
+        "save_template",
+        template="wake_up",
+        title="Wake up",
+        tags="School",
+        mandatory=True,
+    )
     await act(
         "save_template",
         template="pack",
         title="Pack",
+        tags="School",
         depends_on=["wake_up"],
         deadline="07:15",
         on_deadline="submit",
@@ -51,16 +58,11 @@ async def test_school_morning(
         "save_template",
         template="bus",
         title="Bus",
+        tags="School",
         points=3,
         deadline="07:30",
         on_deadline="submit",
         approval="automatic",
-    )
-    await act(
-        "save_group",
-        group="school",
-        name="School",
-        templates=["wake_up", "pack", "bus"],
     )
     hass.states.async_set("binary_sensor.school_day", "on")
     hass.states.async_set("person.anna", "home")
@@ -77,8 +79,8 @@ async def test_school_morning(
                 "state": "on",
             },
             "actions": {
-                "action": "kinderarbeit.create_group_tasks",
-                "data": {"group": "school", "device_id": anna},
+                "action": "kinderarbeit.create_tagged_tasks",
+                "data": {"tag": "School", "device_id": anna},
             },
         },
         {

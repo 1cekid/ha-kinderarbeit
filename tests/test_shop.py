@@ -287,7 +287,7 @@ async def test_views(
     family = Card(hass, parent, "parent").view
     assert len(family["purchases"]) == 2
     assert {e["purchase_id"] for e in family["log"]} >= {zoo["purchase_id"]}
-    assert len(Card(hass, parent, "admin").view["rewards"]) == 2
+    assert len(Card(hass, parent, "parent").view["rewards"]) == 2
     waiting = hass.states.get("sensor.kinderarbeit_pending_approvals")
     assert waiting is not None
     assert waiting.state == "1"

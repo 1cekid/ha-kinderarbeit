@@ -32,7 +32,6 @@ from .model import (
     SPEC_FIELDS,
     Approval,
     Confetti,
-    Group,
     Notice,
     OnDeadline,
     PointsMode,
@@ -54,7 +53,6 @@ ATTR_DATE = "date"
 ATTR_DEADLINE = "deadline"
 ATTR_DEPENDS_ON = "depends_on"
 ATTR_EXTEND_DEADLINE = "extend_deadline"
-ATTR_GROUP = "group"
 ATTR_LIMIT = "limit"
 ATTR_NAME = "name"
 ATTR_NEW_DEADLINE = "new_deadline"
@@ -74,7 +72,7 @@ ATTR_STATUS = "status"
 ATTR_SUBMISSION_ID = "submission_id"
 ATTR_TASK_ID = "task_id"
 ATTR_TEMPLATE = "template"
-ATTR_TEMPLATES = "templates"
+ATTR_TAG = "tag"
 ATTR_TAGS = "tags"
 ATTR_TEXT = "text"
 ATTR_TIME_SHIFT = "time_shift"
@@ -305,14 +303,14 @@ async def _create_task(caller: Caller) -> ServiceResponse:
     )
 
 
-async def _create_group_tasks(caller: Caller) -> ServiceResponse:
+async def _create_tagged_tasks(caller: Caller) -> ServiceResponse:
     data = caller.data
     return _create_response(
         caller,
         [
             caller.run(
-                caller.manager.engine.create_group,
-                group_key=data[ATTR_GROUP],
+                caller.manager.engine.create_tagged,
+                tag=data[ATTR_TAG],
                 child_id=child_id,
                 day=data.get(ATTR_DATE),
                 time_shift=data[ATTR_TIME_SHIFT],
@@ -586,7 +584,7 @@ async def _delete_reward(caller: Caller) -> None:
     )
 
 
-# Children, templates and groups
+# Children and templates
 
 
 async def _save_child(caller: Caller) -> ServiceResponse:
@@ -646,24 +644,6 @@ async def _save_template(caller: Caller) -> None:
 async def _delete_template(caller: Caller) -> None:
     caller.manager.async_run(
         lambda engine, _: engine.delete_template(caller.data[ATTR_TEMPLATE]),
-        caller.call.context,
-    )
-
-
-async def _save_group(caller: Caller) -> None:
-    group = Group(
-        key=caller.data[ATTR_GROUP],
-        name=caller.data[ATTR_NAME],
-        templates=list(dict.fromkeys(caller.data[ATTR_TEMPLATES])),
-    )
-    caller.manager.async_run(
-        lambda engine, _: engine.save_group(group), caller.call.context
-    )
-
-
-async def _delete_group(caller: Caller) -> None:
-    caller.manager.async_run(
-        lambda engine, _: engine.delete_group(caller.data[ATTR_GROUP]),
         caller.call.context,
     )
 
@@ -730,7 +710,6 @@ async def _get_config(caller: Caller) -> ServiceResponse:
             for child in data.children.values()
         ],
         "templates": [template.as_dict() for template in data.templates.values()],
-        "groups": [group.as_dict() for group in data.groups.values()],
         "rewards": [reward.as_dict() for reward in data.rewards.values()],
     }
 
@@ -764,11 +743,11 @@ _PARENT_ACTIONS: list[tuple[str, _Handler, dict[Any, Any], SupportsResponse]] = 
         SupportsResponse.OPTIONAL,
     ),
     (
-        "create_group_tasks",
-        _create_group_tasks,
+        "create_tagged_tasks",
+        _create_tagged_tasks,
         {
             **_TARGET_SCHEMA,
-            probatio.Required(ATTR_GROUP): cv.slug,
+            probatio.Required(ATTR_TAG): _TEXT,
             probatio.Optional(ATTR_DATE): cv.date,
             probatio.Optional(ATTR_TIME_SHIFT, default=timedelta): cv.time_period,
             probatio.Optional(ATTR_UPDATE, default=True): cv.boolean,
@@ -882,24 +861,6 @@ _PARENT_ACTIONS: list[tuple[str, _Handler, dict[Any, Any], SupportsResponse]] = 
         "delete_template",
         _delete_template,
         {probatio.Required(ATTR_TEMPLATE): cv.slug},
-        SupportsResponse.NONE,
-    ),
-    (
-        "save_group",
-        _save_group,
-        {
-            probatio.Required(ATTR_GROUP): cv.slug,
-            probatio.Required(ATTR_NAME): _TEXT,
-            probatio.Required(ATTR_TEMPLATES): probatio.All(
-                cv.ensure_list, probatio.Length(min=1), [cv.slug]
-            ),
-        },
-        SupportsResponse.NONE,
-    ),
-    (
-        "delete_group",
-        _delete_group,
-        {probatio.Required(ATTR_GROUP): cv.slug},
         SupportsResponse.NONE,
     ),
     (

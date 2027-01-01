@@ -153,12 +153,29 @@ export const styles = css`
     font-size: 26px;
   }
   h2 {
+    flex: 1;
     font-size: 20px;
     font-weight: 600;
   }
+  header button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin: -9px;
+  }
+  header button:last-child {
+    margin-inline-start: 0;
+  }
+  header button:first-child {
+    margin-inline-end: 0;
+  }
+  header button:focus-visible {
+    outline-color: currentcolor;
+  }
   .count {
     min-width: 28px;
-    margin-inline-start: auto;
     padding: 3px 8px;
     border-radius: 14px;
     background: #fff;
@@ -348,11 +365,45 @@ export const styles = css`
     box-shadow: var(--shadow);
   }
   .row {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 10px;
     min-height: 64px;
     padding: 10px 12px;
+  }
+  /* The whole row opens, except for what is above it. */
+  .row .open {
+    display: grid;
+  }
+  .row .open::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+  }
+  .name {
+    display: flex;
+    align-items: center;
+  }
+  .edit {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin: -11px 0;
+  }
+  .edit ha-icon {
+    font-size: 18px;
+  }
+  .row .open:focus-visible {
+    outline: none;
+  }
+  .row .open:focus-visible::after {
+    outline: 2px solid var(--on-kid);
+    outline-offset: -4px;
   }
   .row:focus-visible {
     outline-color: var(--on-kid);

@@ -20,6 +20,7 @@ from .const import ACTOR_AUTOMATION, ACTOR_TIME, DOMAIN, SIGNAL_CHANGED
 from .manager import KinderarbeitConfigEntry, Manager
 from .messages import async_notify_targets
 from .model import Approval, OnDeadline, Purchase, Submission, SubmissionStatus, Task
+from .settings import ws_get_settings, ws_save_settings
 from .shop import async_script_action
 
 # Cards stay open while the entry is reloaded, which ends with an update.
@@ -31,7 +32,8 @@ def async_setup_websocket(hass: HomeAssistant) -> None:
     """Register the commands."""
     websocket_api.async_register_command(hass, ws_subscribe_child)
     websocket_api.async_register_command(hass, ws_subscribe_parent)
-    websocket_api.async_register_command(hass, ws_subscribe_admin)
+    websocket_api.async_register_command(hass, ws_get_settings)
+    websocket_api.async_register_command(hass, ws_save_settings)
 
 
 @callback
@@ -75,25 +77,6 @@ def ws_subscribe_parent(
         if not manager.is_parent(connection.user):
             raise Unauthorized
         return _parent_view(hass, manager)
-
-    _subscribe(hass, connection, msg["id"], view, {"children": None})
-
-
-@callback
-@websocket_api.websocket_command(
-    {probatio.Required("type"): f"{DOMAIN}/subscribe_admin"}
-)
-def ws_subscribe_admin(
-    hass: HomeAssistant,
-    connection: websocket_api.ActiveConnection,
-    msg: dict[str, Any],
-) -> None:
-    """Send everything the setup card shows, now and after every change."""
-
-    def view(manager: Manager) -> dict[str, Any]:
-        if not manager.is_parent(connection.user):
-            raise Unauthorized
-        return _admin_view(hass, manager)
 
     _subscribe(hass, connection, msg["id"], view, {"children": None})
 
@@ -196,6 +179,12 @@ def _child_view(manager: Manager, child_id: str) -> dict[str, Any]:
 def _parent_view(hass: HomeAssistant, manager: Manager) -> dict[str, Any]:
     engine = manager.engine
     now = dt_util.utcnow()
+    # Only a person with a user can be linked to a child.
+    persons = {
+        user_id: state
+        for state in hass.states.async_all("person")
+        if (user_id := state.attributes.get("user_id"))
+    }
     return {
         "currency": _currency_view(manager),
         "approvals": [
@@ -207,12 +196,11 @@ def _parent_view(hass: HomeAssistant, manager: Manager) -> dict[str, Any]:
         ],
         "children": [
             {
-                "id": child.id,
+                **{k: v for k, v in child.as_dict().items() if k != "user_id"},
                 "device_id": manager.async_device_id(child.id),
-                "name": child.name,
-                "color": child.color,
-                "icon": child.icon,
-                "picture": child.picture,
+                "person": persons[child.user_id].entity_id
+                if child.user_id in persons
+                else None,
                 "balance": engine.balance(child.id),
                 "progress": progress(engine, child.id, now),
                 "tasks": _tasks_view(manager, child.id, now),
@@ -226,30 +214,7 @@ def _parent_view(hass: HomeAssistant, manager: Manager) -> dict[str, Any]:
         ],
         "scripts": _scripts_view(hass),
         "templates": [item.as_dict() for item in engine.data.templates.values()],
-    }
-
-
-def _admin_view(hass: HomeAssistant, manager: Manager) -> dict[str, Any]:
-    engine = manager.engine
-    # Only a person with a user can be linked to a child.
-    persons = {
-        user_id: state
-        for state in hass.states.async_all("person")
-        if (user_id := state.attributes.get("user_id"))
-    }
-    return {
-        "currency": _currency_view(manager),
-        "children": [
-            {
-                **{k: v for k, v in child.as_dict().items() if k != "user_id"},
-                "device_id": manager.async_device_id(child.id),
-                "person": persons[child.user_id].entity_id
-                if child.user_id in persons
-                else None,
-                "balance": engine.balance(child.id),
-            }
-            for child in engine.data.children.values()
-        ],
+        "rewards": [item.as_dict() for item in engine.data.rewards.values()],
         "persons": [
             {
                 "entity_id": state.entity_id,
@@ -259,10 +224,6 @@ def _admin_view(hass: HomeAssistant, manager: Manager) -> dict[str, Any]:
             for state in persons.values()
         ],
         "notify_targets": async_notify_targets(hass),
-        "templates": [item.as_dict() for item in engine.data.templates.values()],
-        "groups": [item.as_dict() for item in engine.data.groups.values()],
-        "rewards": [item.as_dict() for item in engine.data.rewards.values()],
-        "scripts": _scripts_view(hass),
     }
 
 

@@ -8,7 +8,7 @@ Home-Assistant-Integration mit Karten: Aufgaben an Kinder verteilen, Tagesroutin
 
 1. Alles, was die UI kann, geht auch per Aktion. Beide nutzen denselben Code.
 2. Jede Zustandsänderung löst ein Event aus.
-3. Der Setup-Flow legt nur die Integration an. Alles andere passiert in der Verwaltungskarte oder per Aktion.
+3. Der Setup-Flow legt nur die Integration an. Alles andere passiert in der Elternkarte oder per Aktion.
 4. *Wann* und *für wen* eine Aufgabe entsteht, entscheiden HA-Automationen (z. B. „morgen ist Schule“). Die Integration kennt keine Schultage.
 5. Die Integration verschickt Benachrichtigungen über beliebige Notify-Dienste, aber nur an eingetragene Ziele. Trigger gibt es für alles andere.
 6. Es gelten die Regeln der [HA Integration Quality Scale](https://contributors.home-assistant.io/core/quality-scale/).
@@ -19,7 +19,6 @@ Home-Assistant-Integration mit Karten: Aufgaben an Kinder verteilen, Tagesroutin
 |---|---|---|
 | Kind | `child` | Name, Bild oder Symbol, Farbe, HA-Benutzer, Notify-Dienst |
 | Vorlage | `template` | Schlüssel und Standardwerte einer Aufgabe |
-| Gruppe | `group` | geordnete Liste von Vorlagen, z. B. „Schulmorgen“ |
 | Aufgabe | `task` | konkrete Aufgabe für genau ein Kind oder im Pool |
 | Einreichung | `submission` | Kind, dazu optional Aufgabe, Text, Foto, Punktevorschlag |
 | Buchung | `ledger entry` | Kind, Punkte, Grund, Bezug, Zeitpunkt |
@@ -30,7 +29,7 @@ Home-Assistant-Integration mit Karten: Aufgaben an Kinder verteilen, Tagesroutin
 
 Vorlagen geben Standardwerte vor, beim Anlegen lässt sich jedes Feld überschreiben. Aufgaben ohne Vorlage sind möglich.
 
-`tags` gliedern nur die Liste der Vorlagen. Es gibt sie nur an den Vorlagen, nicht an Aufgaben und nicht als eigene Liste.
+`tags` gliedern die Liste der Vorlagen, und `create_tagged_tasks` legt alle mit einem Tag auf einmal an. Es gibt sie nur an den Vorlagen, nicht an Aufgaben und nicht als eigene Liste.
 
 | Feld | Bedeutung |
 |---|---|
@@ -85,7 +84,7 @@ stateDiagram-v2
 - Eine Voraussetzung ist erfüllt, sobald sie eingereicht ist, mit `after_approval` erst nach der Genehmigung.
 - Wird sie verpasst, bleibt die Folgeaufgabe gesperrt.
 - Wird sie abgelehnt, bleiben schon erledigte Folgeaufgaben erledigt. Offene sind wieder gesperrt.
-- Vorlagen verweisen auf Vorlagen. Aufgelöst wird zuerst innerhalb der angelegten Gruppe, dann unter den heutigen Aufgaben des Kindes. Fehlt die Voraussetzung, entfällt sie und die Aktion meldet das zurück.
+- Vorlagen verweisen auf Vorlagen. Aufgelöst wird zuerst unter den zugleich angelegten Aufgaben, dann unter den heutigen Aufgaben des Kindes. Fehlt die Voraussetzung, entfällt sie und die Aktion meldet das zurück.
 - Zirkelbezüge werden beim Speichern abgelehnt.
 
 ### Fristen
@@ -109,7 +108,7 @@ stateDiagram-v2
 
 ### Erneut aus einer Vorlage
 
-`create_task` und `create_group_tasks` aktualisieren mit `update_existing` (Standard) die offene Aufgabe derselben Vorlage, je Kind oder im Pool. Die ID bleibt, Versuche zählen an einem neuen Tag neu, und niemand wird benachrichtigt.
+`create_task` und `create_tagged_tasks` aktualisieren mit `update_existing` (Standard) die offene Aufgabe derselben Vorlage, je Kind oder im Pool. Die ID bleibt, Versuche zählen an einem neuen Tag neu, und niemand wird benachrichtigt.
 
 - Eingereichte und erledigte Aufgaben bleiben, eine neue kommt dazu.
 - Ist eine Pool-Aufgabe geschnappt, kommt keine zweite (`skipped`: `already_claimed`).
@@ -118,7 +117,7 @@ stateDiagram-v2
 
 ### Zeitverschiebung
 
-`time_shift` verschiebt beim Anlegen `available_from` und `deadline` aller Aufgaben, z. B. für einen späteren Schulbeginn. Der Tag der Aufgabe bleibt. Aufgaben, deren Frist auch verschoben schon vorbei ist, überspringt eine Gruppe.
+`time_shift` verschiebt beim Anlegen `available_from` und `deadline` aller Aufgaben, z. B. für einen späteren Schulbeginn. Der Tag der Aufgabe bleibt. Aufgaben, deren Frist auch verschoben schon vorbei ist, überspringt `create_tagged_tasks`.
 
 ## Freigabe
 
@@ -138,7 +137,7 @@ Eltern können genehmigen, mit anderer Punktzahl genehmigen oder mit Begründung
 
 ## Benachrichtigungen
 
-`messages.py` macht aus den Events einer Änderung Nachrichten, höchstens eine je Kind und Anlass. Ziel ist jeder Notify-Dienst oder jede Notify-Entität, für Eltern in den Optionen, für Kinder am Kind.
+`messages.py` macht aus den Events einer Änderung Nachrichten, höchstens eine je Kind und Anlass. Ziel ist jeder Notify-Dienst oder jede Notify-Entität, für Eltern in den Einstellungen, für Kinder am Kind.
 
 - Was ein Kind selbst ausgelöst hat, meldet es ihm nicht.
 - Aufgaben für spätere Tage werden nicht gemeldet, weil die Karte sie noch nicht zeigt.
@@ -158,12 +157,12 @@ Eltern können genehmigen, mit anderer Punktzahl genehmigen oder mit Begründung
 
 | Bereich | Aktionen |
 |---|---|
-| Aufgaben | `create_task`, `create_group_tasks`, `update_task`, `delete_task`, `assign_task` |
+| Aufgaben | `create_task`, `create_tagged_tasks`, `update_task`, `delete_task`, `assign_task` |
 | Kind | `claim_task`, `release_task`, `submit_task`, `request_points`, `buy_reward` |
 | Freigabe | `approve_submission`, `reject_submission`, `escalate_submission` |
 | Punkte | `add_points` |
 | Käufe | `approve_purchase`, `redeem_purchase`, `refund_purchase` |
-| Stammdaten | `save_` und `delete_` für `child`, `template`, `group`, `reward` |
+| Stammdaten | `save_` und `delete_` für `child`, `template`, `reward` |
 | Abfragen | `get_tasks`, `get_submissions`, `get_ledger`, `get_config` |
 
 In Aktionen und Triggern wird das Kind über sein HA-Gerät ausgewählt. Anlegende Aktionen und Abfragen liefern Daten über `response_variable`.
@@ -199,7 +198,7 @@ Listen stehen nicht in Attributen, weil sie die Datenbank aufblähen. Dafür gib
 Kinder nutzen eigene Geräte mit eigenem HA-Benutzer. Geprüft wird im Backend, nicht nur in der UI:
 
 - Mit einem Kind verknüpfte Benutzer dürfen nur die Aktionen aus dem Bereich „Kind“, und nur für sich selbst.
-- Alles andere dürfen HA-Admins und Benutzer, die in den Optionen als Eltern eingetragen sind.
+- Alles andere dürfen HA-Admins und Benutzer, die in den Einstellungen als Eltern eingetragen sind. Jeder von ihnen darf auch weitere eintragen, aber niemand kann sich selbst aussperren.
 - Aufrufe ohne Benutzer (Automationen) sind erlaubt.
 - Startet ein Kind selbst ein Skript, läuft es mit den Rechten des Kindes.
 
@@ -218,8 +217,7 @@ Kinder nutzen eigene Geräte mit eigenem HA-Benutzer. Geprüft wird im Backend, 
 |---|---|---|
 | Kinderkarte | Kinder | Tab „Aufgaben“: offen, Pool, gesperrt (mit Grund), verpasst, Punkte beantragen. Tab „Zuletzt“: Erledigtes, Strafen, Boni, Käufe der letzten sieben Tage, nach Tagen. Einstellungen der Karte: große Symbole, Stimme |
 | Shop | Kinder | Öffnet sich in der Kinderkarte über den Punktestand: Belohnungen, Preis, fehlende Punkte |
-| Elternkarte | Eltern | Oben wartende Freigaben, dann je Kind Stand, Fortschritt und Punkte buchen, dann „Neue Aufgabe“, zuletzt eingeklappt die Aktivität aller Kinder. Schlicht, in den Farben des Dashboards |
-| Verwaltungskarte | Eltern | Kinder, Vorlagen, Gruppen, Belohnungen, Punktebuch. Selten gebraucht, deshalb getrennt |
+| Elternkarte | Eltern | Oben wartende Freigaben, dann je Kind Stand, Fortschritt und Punkte buchen, dann „Neue Aufgabe“, zuletzt eingeklappt die Aktivität aller Kinder. Vorlagen und Shop sind eigene Ansichten in der Karte, Kinder und Einstellungen Dialoge. Schlicht, in den Farben des Dashboards |
 
 - **Stil:** rund, bunt, verspielt. Dezente Bewegung überall, Konfetti und Sound beim Abschließen. „Bewegung reduzieren“ des Geräts wird beachtet, Sound ist abschaltbar.
 - **Große Symbole** (`big_icons`) ändert nur die Anordnung der Aufgaben, Inhalt und Verhalten sind gleich. Mit einer Stimme (`tts_engine`) gibt es überall Vorlese-Knöpfe, unabhängig davon.

@@ -1,4 +1,3 @@
-import { AdminCard } from "./admin-card";
 import { ChildCard } from "./child-card";
 import { ChildCardEditor } from "./child-card-editor";
 import { Countdown } from "./countdown";
@@ -33,23 +32,10 @@ registerCard(
     type: "kinderarbeit-parent-card",
     name: german ? "Kinderarbeit für Eltern" : "Kinderarbeit for parents",
     description: german
-      ? "Freigaben, alle Kinder auf einen Blick und was passiert ist."
-      : "Approvals, all children at a glance and what happened.",
+      ? "Freigaben, Kinder, Aufgaben, Vorlagen, Shop und Einstellungen."
+      : "Approvals, children, tasks, templates, shop and settings.",
     preview: true,
     documentationURL: "https://github.com/1cekid/ha-kinderarbeit",
   },
   ParentCard,
-);
-
-registerCard(
-  {
-    type: "kinderarbeit-admin-card",
-    name: german ? "Kinderarbeit Verwaltung" : "Kinderarbeit setup",
-    description: german
-      ? "Kinder, Vorlagen und Gruppen einrichten."
-      : "Set up children, templates and groups.",
-    preview: true,
-    documentationURL: "https://github.com/1cekid/ha-kinderarbeit",
-  },
-  AdminCard,
 );

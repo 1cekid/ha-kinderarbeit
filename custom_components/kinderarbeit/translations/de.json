@@ -17,37 +17,6 @@
       }
     }
   },
-  "options": {
-    "step": {
-      "init": {
-        "title": "Einstellungen",
-        "data": {
-          "currency_name": "Name der Punkte",
-          "currency_singular": "Einzahl der Punkte",
-          "currency_icon": "Symbol der Punkte",
-          "parents": "Eltern ohne Adminrechte",
-          "parents_notify": "Eltern benachrichtigen über",
-          "parents_missed": "Verpasste Pflichtaufgaben melden",
-          "parents_pool": "Abgelaufenes vom Schwarzen Brett melden",
-          "pool_limit": "Pool-Aufgaben gleichzeitig",
-          "photo_days": "Fotos löschen nach",
-          "reminder": "Erinnerung vor Fristende"
-        },
-        "data_description": {
-          "currency_name": "Mehrzahl, zum Beispiel Sterne, Münzen oder Kekse.",
-          "currency_singular": "Für „1 Münze“, wenn der Name „Münzen“ ist. Leer heißt wie der Name.",
-          "currency_icon": "Steht neben jedem Betrag.",
-          "parents": "Diese Benutzer dürfen hier alles verwalten und freigeben. Administratoren dürfen das immer.",
-          "parents_notify": "Hierhin geht alles, was auf euch wartet. Beliebige Notify-Aktionen, auch mehrere.",
-          "parents_missed": "Ob ihr auch erfahrt, was ein Kind bis zur Frist nicht geschafft hat.",
-          "parents_pool": "Ob ihr erfahrt, wenn die Zeit einer Aufgabe am Schwarzen Brett um ist und niemand sie erledigt hat.",
-          "pool_limit": "Wie viele Pool-Aufgaben ein Kind gleichzeitig haben kann.",
-          "photo_days": "So viele Tage nach eurer Entscheidung verschwindet ein Foto.",
-          "reminder": "So viele Minuten vor der Frist wird ein Kind an eine offene Pflichtaufgabe erinnert. 0 schaltet das ab."
-        }
-      }
-    }
-  },
   "entity": {
     "binary_sensor": {
       "mandatory_done": {
@@ -83,8 +52,8 @@
     "template_not_found": {
       "message": "Es gibt keine Vorlage {id}."
     },
-    "group_not_found": {
-      "message": "Es gibt keine Gruppe {id}."
+    "tag_not_found": {
+      "message": "Keine Vorlage hat das Tag „{tag}“."
     },
     "task_not_found": {
       "message": "Es gibt keine Aufgabe {id}."
@@ -464,13 +433,13 @@
         }
       }
     },
-    "create_group_tasks": {
-      "name": "Aufgaben einer Gruppe anlegen",
-      "description": "Legt die Aufgaben einer Gruppe für ein oder mehrere Kinder oder für den Pool an.",
+    "create_tagged_tasks": {
+      "name": "Aufgaben mit einem Tag anlegen",
+      "description": "Legt aus allen Vorlagen mit einem Tag Aufgaben an, für ein oder mehrere Kinder oder für den Pool. Die Kinder bekommen nur eine Nachricht.",
       "fields": {
-        "group": {
-          "name": "Gruppe",
-          "description": "Der Schlüssel der Gruppe."
+        "tag": {
+          "name": "Tag",
+          "description": "Das Tag der Vorlagen. Groß- und Kleinschreibung ist egal."
         },
         "device_id": {
           "name": "Kinder",
@@ -976,7 +945,7 @@
         },
         "tags": {
           "name": "Tags",
-          "description": "Damit findet ihr die Vorlage in der Verwaltung wieder. Sonst ändern sie nichts."
+          "description": "Damit findet ihr Vorlagen wieder. „Aufgaben mit einem Tag anlegen“ legt alle mit demselben Tag auf einmal an."
         }
       },
       "sections": {
@@ -1013,34 +982,6 @@
         "template": {
           "name": "Vorlage",
           "description": "Der Schlüssel der Vorlage."
-        }
-      }
-    },
-    "save_group": {
-      "name": "Gruppe speichern",
-      "description": "Fügt eine Gruppe hinzu oder ersetzt die mit demselben Schlüssel.",
-      "fields": {
-        "group": {
-          "name": "Gruppe",
-          "description": "Der Schlüssel der Gruppe."
-        },
-        "name": {
-          "name": "Name",
-          "description": "Der angezeigte Name."
-        },
-        "templates": {
-          "name": "Vorlagen",
-          "description": "Die Schlüssel der Vorlagen, in der gewünschten Reihenfolge."
-        }
-      }
-    },
-    "delete_group": {
-      "name": "Gruppe löschen",
-      "description": "Löscht eine Gruppe. Ihre Vorlagen bleiben.",
-      "fields": {
-        "group": {
-          "name": "Gruppe",
-          "description": "Der Schlüssel der Gruppe."
         }
       }
     },
@@ -1092,7 +1033,7 @@
     },
     "get_config": {
       "name": "Kinder und Vorlagen abfragen",
-      "description": "Liefert die Kinder, Vorlagen und Gruppen."
+      "description": "Liefert die Kinder, Vorlagen und Belohnungen."
     },
     "buy_reward": {
       "name": "Belohnung kaufen",

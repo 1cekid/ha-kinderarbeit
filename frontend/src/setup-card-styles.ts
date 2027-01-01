@@ -1,59 +1,22 @@
 import { css } from "lit";
 
-/** What the setup card needs on top of the styles of the parents' card. */
-export const adminStyles = css`
-  .tabs {
-    display: flex;
-    background: var(--band);
-    color: #fff;
-  }
-  .tabs button {
-    display: flex;
-    flex: 1 1 auto;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    min-height: 48px;
-    padding: 0 6px;
-    font-weight: 600;
-  }
-  .tabs [aria-selected="true"] {
-    border-radius: 12px 12px 0 0;
-    background: var(--page);
-    color: var(--main);
-  }
-  .tabs small {
-    color: inherit;
-    font-weight: 400;
-  }
-  /* Not those in a dialog. */
-  section > .tasks {
+/** What setting up needs on top of the other styles. */
+export const setupStyles = css`
+  .list {
     gap: 8px;
   }
-  section button.task {
+  .list > .task {
     min-height: 62px;
     padding: 8px 12px;
     border: 0;
     border-radius: 12px;
-    box-shadow: var(--shadow);
-  }
-  section button.task:not(.colored) {
     background: var(--back);
+    box-shadow: var(--shadow);
   }
   .task .minus .amount ha-icon {
     color: inherit;
   }
-  a {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    min-height: 44px;
-    color: var(--main);
-    text-decoration: none;
-  }
-
-  :disabled {
+  form :disabled {
     opacity: 0.5;
   }
   .photo > .face {
